@@ -1,0 +1,400 @@
+@import './base.css';
+
+/* ===============================
+   Design Tokens — Dark Finance UI
+   =============================== */
+:root {
+  --cor-fundo: #0f1115;
+  --cor-fundo-claro: #181b20;
+  --cor-fundo-modal: #1d2026;
+  --cor-fundo-hover: #20242b;
+  --cor-borda: #2a2f38;
+  --cor-texto: #e5e7eb;
+  --cor-texto-secundario: #9ca3af;
+  --cor-texto-suave: #6b7280;
+  --cor-primaria: #3b82f6;
+  --cor-primaria-hover: #2563eb;
+  --cor-danger: #ef4444;
+  --cor-success: #22c55e;
+  --cor-warning: #f59e0b;
+  --radius: 8px;
+  --shadow-elevacao: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ===============================
+   Global
+   =============================== */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===============================
+   Botões
+   =============================== */
+button {
+  padding: 10px 16px;
+  background-color: var(--cor-primaria);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+button:hover { background-color: var(--cor-primaria-hover); }
+
+button.btn-secundario {
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+}
+button.btn-secundario:hover { background-color: var(--cor-fundo-hover); }
+
+/* ===============================
+   Modal (Genérico)
+   =============================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.70);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Garante que o modal de cadastro fique acima de tudo e clicável */
+.trade-modal-overlay {
+  z-index: 9999;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background-color: var(--cor-fundo-modal);
+  padding: 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--cor-borda);
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-elevacao);
+}
+
+.modal-content h2 {
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  font-size: 20px;
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+/* Formulários */
+.modal-content form { display: flex; flex-direction: column; gap: 18px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 14px; color: var(--cor-texto-secundario); font-weight: 500; }
+.form-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.form-row .form-group { flex: 1; min-width: 200px; }
+
+.form-group input, .form-group select, .form-group textarea {
+  background-color: var(--cor-fundo-claro);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--cor-primaria);
+}
+.form-group textarea { min-height: 110px; resize: vertical; }
+.form-group input[type="file"] { padding: 6px; }
+.image-preview {
+  margin-top: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--radius);
+  overflow: hidden;
+  max-height: 240px;
+}
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background-color: #0c0f14;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--cor-borda); }
+
+/* ===============================
+   App / Lista / Cards (RESTAURADO)
+   =============================== */
+.app-container { padding: 24px; }
+.app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+.trade-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+.trade-card {
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.15s, border-color 0.2s;
+  cursor: pointer;
+}
+.trade-card:hover { border-color: var(--cor-primaria); transform: translateY(-2px); }
+
+.card-image {
+  background-color: #262a31;
+  height: 180px; /* Altura ajustada para o card */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+.card-image img { width: 100%; height: 100%; object-fit: cover; }
+
+.card-content { padding: 16px 18px; }
+.card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.card-row:last-child { margin-bottom: 0; }
+
+.card-ativo { font-size: 1.1rem; font-weight: 600; color: var(--cor-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-setup { font-size: 0.9rem; color: var(--cor-texto-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-data { font-size: 0.85rem; font-weight: 500; color: var(--cor-texto-secundario); white-space: nowrap; padding-left: 12px; }
+.card-tags-inline { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* ESTILOS RESTAURADOS DOS RESULTADOS */
+.card-resultado-compacto { font-size: 1.25rem; font-weight: 700; line-height: 1; }
+.card-resultado-compacto span { margin-left: 6px; font-size: 0.85rem; color: var(--cor-texto-secundario); font-weight: 400; }
+
+/* Classes Globais de Cor (Usadas nos Cards e Tags) */
+.lucro { color: var(--cor-success); }
+.prejuizo { color: var(--cor-danger); }
+
+/* Tags */
+.tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid;
+  background-color: transparent;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
+}
+.tag-lucro { border-color: var(--cor-success); color: var(--cor-success); }
+.tag-prejuizo { border-color: var(--cor-danger); color: var(--cor-danger); }
+.tag-fechado { border-color: var(--cor-texto-secundario); color: var(--cor-texto-secundario); }
+.tag-aberto { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.tag-compra { border-color: #38bdf8; color: #38bdf8; }
+.tag-venda { border-color: #f97316; color: #f97316; }
+
+/* ===============================
+   Modal de Detalhes (Large)
+   =============================== */
+.modal-content.large {
+  width: 96%;
+  max-width: 1800px;
+  height: auto; 
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-container {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 28px;
+}
+
+.detail-header {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 28px;
+  align-items: center;
+  border-bottom: 1px solid var(--cor-borda);
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+}
+
+.header-left-col h2 {
+  margin: 0;
+  padding: 0;
+  border: none !important;
+  font-size: 1.4rem;
+  color: var(--cor-texto);
+}
+
+.header-right-col {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.summary-tags { display: flex; gap: 8px; }
+.detail-actions { display: flex; gap: 12px; }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.25rem;
+  padding: 4px;
+  color: var(--cor-texto-secundario);
+  transition: color 0.2s;
+}
+.icon-btn:hover { color: var(--cor-primaria); }
+.icon-btn.delete:hover { color: var(--cor-danger); }
+
+.media-section {
+  display: flex;
+  flex-direction: column;
+  background-color: #0c0c0c;
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  height: 600px; 
+  min-height: 600px;
+  border: 1px solid var(--cor-borda);
+  box-shadow: var(--shadow-elevacao);
+}
+.media-display { flex: 1; display: flex; justify-content: center; align-items: center; }
+.media-display img, .media-display video { max-width: 100%; max-height: 100%; object-fit: contain; }
+.media-dots { position: absolute; bottom: 16px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background-color: rgba(255,255,255,0.25); cursor: pointer; }
+.dot.active { background-color: var(--cor-primaria); }
+
+.info-section { 
+  display: flex; 
+  flex-direction: column;
+  height: 600px;
+  overflow: hidden;
+}
+
+.tabs { display: flex; border-bottom: 1px solid var(--cor-borda); margin-bottom: 16px; }
+.tab-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 12px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  border-bottom: 2px solid transparent;
+}
+.tab-btn.active { color: var(--cor-texto); border-bottom-color: var(--cor-primaria); }
+
+.tab-content { 
+  flex: 1; 
+  overflow-y: auto; 
+  padding-right: 6px;
+}
+
+.text-block { margin-bottom: 32px; }
+.text-block h4 {
+  margin: 0 0 12px 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cor-primaria);
+}
+.text-block p {
+  margin: 0;
+  padding: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--cor-texto);
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.details-grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.details-column { display: flex; flex-direction: column; gap: 24px; }
+.detail-group { display: flex; flex-direction: column; }
+.detail-group h4 {
+  margin: 0 0 12px 0;
+  padding-bottom: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--cor-primaria);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.group-list { display: flex; flex-direction: column; gap: 10px; }
+
+.detail-item { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2f38; padding-bottom: 6px; }
+.detail-item:last-child { border-bottom: none; }
+.detail-label { font-size: 0.9rem; color: var(--cor-texto-secundario); }
+.detail-value { font-size: 0.9rem; color: var(--cor-texto); font-weight: 500; }
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .trade-list { grid-template-columns: 1fr; }
+  .detail-container { grid-template-columns: 1fr; }
+  .detail-header { grid-template-columns: 1fr; gap: 16px; }
+  .media-section { height: 300px; min-height: 300px; }
+  .info-section { height: auto; overflow: visible; }
+  .modal-content.large { width: 90%; height: 90vh; overflow-y: auto; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: #333842;
+  border-radius: 6px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: #4b5563; }
+
+/* ===============================
+   Modal Overlay & Z-Index Fix
+   =============================== */
+
+/* Garante que o fundo escuro cubra tudo e aceite cliques */
+.modal-overlay,
+.trade-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000 !important; /* Força ficar no topo */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(8, 10, 20, 0.85); /* Fundo escuro */
+  backdrop-filter: blur(2px);
+  pointer-events: auto !important; /* Garante que aceita cliques */
+}
+
+/* Garante que a caixa branca do modal esteja acima do fundo */
+.modal-content {
+  position: relative;
+  z-index: 10001 !important; /* Acima do overlay */
+  pointer-events: auto !important;
+  
+  /* Estilos visuais */
+  background-color: var(--cor-fundo-modal);
+  padding: 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--cor-borda);
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-elevacao);
+}
