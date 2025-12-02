@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import Icons from './Icons'
+import * as Icons from './Icons'
 
 import { ASSET_TYPES, OP_BUY, OP_SELL } from '../utils'
 

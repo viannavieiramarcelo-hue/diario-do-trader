@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import Icons from './Icons'
+import * as Icons from './Icons'
 import './Sidebar.css'
 
 const Sidebar = () => {

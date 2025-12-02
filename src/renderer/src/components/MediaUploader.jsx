@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import Icons from './Icons'
+import * as Icons from './Icons'
 import { ACCEPTED_IMAGE_TYPES, ACCEPTED_VIDEO_TYPES } from '../utils'
 
 const getPreview = (path) => {

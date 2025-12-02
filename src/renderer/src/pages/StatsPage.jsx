@@ -8,11 +8,9 @@ import {
   TrendingUp,
   ShieldAlert
 } from 'lucide-react'
+
 import StatsCard from '../components/StatsCard'
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
-
-const DonutChart = lazy(() => import('../components/DonutChart'))
-const EquityChart = lazy(() => import('../components/EquityChart'))
 import {
   calculateAllStatsExtended,
   calculateEquityCurve,
@@ -20,7 +18,11 @@ import {
   matchDateFilter,
   logger
 } from '../utils'
+
 import './StatsPage.css'
+
+const DonutChart = lazy(() => import('../components/DonutChart'))
+const EquityChart = lazy(() => import('../components/EquityChart'))
 
 function StatsPage() {
   const [isLoading, setIsLoading] = useState(true)

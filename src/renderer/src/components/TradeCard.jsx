@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import { tradePropType } from '../types/tradePropTypes'
+import './TradeCard.css'
 import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
 
 const getImageUrl = (path) => {
@@ -91,7 +92,9 @@ function TradeCard({ trade }) {
                 <span>({pontosTxt})</span>
               </>
             ) : (
-              <span style={{ fontSize: '0.9rem', color: 'var(--cor-texto-secundario)' }}>Em andamento</span>
+              <span style={{ fontSize: '0.9rem', color: 'var(--cor-texto-secundario)' }}>
+                Em andamento
+              </span>
             )}
           </div>
           <div className="card-tags-inline">

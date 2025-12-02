@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
+
+import { useToast } from './Toast'
+import TradeFormLeft from './TradeFormLeft'
+import TradeFormRight from './TradeFormRight'
+import SuccessAnimation from './SuccessAnimation'
+
 import {
   toSafeNumber,
   getCurrentDateTimeISO,
@@ -16,10 +22,6 @@ import {
   OP_SELL,
   logger
 } from '../utils'
-import { useToast } from './Toast'
-import TradeFormLeft from './TradeFormLeft'
-import TradeFormRight from './TradeFormRight'
-import SuccessAnimation from './SuccessAnimation'
 
 export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) {
   const toast = useToast()

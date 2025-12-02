@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types'
 import MediaCarousel from './MediaCarousel'
-import Icons from './Icons'
+import * as Icons from './Icons'
 
-export default function TradeDetailSidebar({
+export function TradeDetailSidebar({
   mediaList,
   mediaIndex,
   setMediaIndex,

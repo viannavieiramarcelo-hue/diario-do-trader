@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import { parseMarkdown } from '../utils'
 
-import Icons from './Icons'
+import * as Icons from './Icons'
 
 /**
  * TradeNarrativeTab - Aba de Narrativa do Trade Detail

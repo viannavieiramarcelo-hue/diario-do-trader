@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import Icons from './Icons'
+import * as Icons from './Icons'
 import MarkdownTextarea from './MarkdownTextarea'
 import MediaUploader from './MediaUploader'
 

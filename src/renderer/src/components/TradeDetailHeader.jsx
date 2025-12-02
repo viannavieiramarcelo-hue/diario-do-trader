@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import Icons from './Icons'
+import * as Icons from './Icons'
 import { getTimeFromDate, getDateFromDate } from '../utils'
 
 export default function TradeDetailHeader({ trade, onEdit, onDeleteClick, onClose }) {

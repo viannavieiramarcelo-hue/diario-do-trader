@@ -2,15 +2,15 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
 
-import { toSafeNumber, useTradeMetrics, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
-import TradeDetailSidebar from './TradeDetailSidebar'
+import { TradeDetailSidebar } from './TradeDetailSidebar'
 import TradeDetailHeader from './TradeDetailHeader'
 import TradeDetailBody from './TradeDetailBody'
+import * as Icons from './Icons'
+
+import { toSafeNumber, useTradeMetrics, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
+
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
-
-// Ícones SVG inline (Zero dependências)
-import Icons from './Icons'
 
 const getMediaUrl = (path) => {
   if (!path) return null

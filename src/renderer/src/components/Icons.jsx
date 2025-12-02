@@ -365,30 +365,6 @@ export const ArrowRight = (props) => (
 )
 
 // Export default object for backward compatibility if needed, but named exports are preferred
-const Icons = {
-  X,
-  Edit,
-  Trash,
-  Calendar,
-  Clock,
-  TrendingUp,
-  TrendingDown,
-  Target,
-  Activity,
-  Book,
-  BarChart,
-  FileText,
-  Settings,
-  Layers,
-  DollarSign,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  Info,
-  Image,
-  Video,
-  Save,
-  ArrowRight
-}
-
-export default Icons
+// Default export removed to encourage tree-shaking.
+// Use named imports: import { IconName } from './Icons'
+// Or namespace import: import * as Icons from './Icons'
