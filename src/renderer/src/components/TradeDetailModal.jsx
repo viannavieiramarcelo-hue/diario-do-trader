@@ -5,14 +5,12 @@ import PropTypes from 'prop-types'
 import {
   toSafeNumber,
   useTradeMetrics,
-  getTimeFromDate,
-  getDateFromDate,
   MS_IN_MINUTE,
   MINUTES_IN_HOUR
 } from '../utils'
-import MediaCarousel from './MediaCarousel'
-import TradeMetricsTab from './TradeMetricsTab'
-import TradeNarrativeTab from './TradeNarrativeTab'
+import TradeDetailSidebar from './TradeDetailSidebar'
+import TradeDetailHeader from './TradeDetailHeader'
+import TradeDetailBody from './TradeDetailBody'
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
 
@@ -129,8 +127,6 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
     }
   }, [trade, baseMetrics])
 
-  // if (!isOpen || !trade) return null // Removido para usar AnimatePresence
-
   const handleDeleteClick = () => {
     setShowDeleteConfirm(true)
   }
@@ -183,126 +179,26 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
                 </div>
               </div>
             )}
+
             {/* --- COLUNA ESQUERDA: Mídia --- */}
-            <div className="detail-hero">
-              <MediaCarousel
-                mediaList={mediaList}
-                mediaIndex={mediaIndex}
-                onMediaIndexChange={setMediaIndex}
+            <TradeDetailSidebar
+              mediaList={mediaList}
+              mediaIndex={mediaIndex}
+              setMediaIndex={setMediaIndex}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+            />
+
+            {/* --- COLUNA DIREITA: Conteúdo --- */}
+            <div className="detail-journal">
+              <TradeDetailHeader
+                trade={trade}
+                onEdit={onEdit}
+                onDeleteClick={handleDeleteClick}
+                onClose={onClose}
               />
 
-              {/* Segmented Control - Canto Superior Direito */}
-              <div className="detail-hero-tabs">
-                <div className="segment-track">
-                  <div
-                    className="segment-slider"
-                    style={{
-                      transform: activeTab === 'narrativa' ? 'translateX(0)' : 'translateX(100%)'
-                    }}
-                  />
-                  <button
-                    className={`segment-btn ${activeTab === 'narrativa' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('narrativa')}
-                    aria-label="Ver narrativa do trade"
-                  >
-                    <Icons.FileText size={14} />
-                    Narrativa
-                  </button>
-                  <button
-                    className={`segment-btn ${activeTab === 'metricas' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('metricas')}
-                    aria-label="Ver métricas do trade"
-                  >
-                    <Icons.BarChart size={14} />
-                    Métricas
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* --- COLUNA DIREITA: ConteÃºdo --- */}
-            <div className="detail-journal">
-              {/* CabeÃ§alho Fixo */}
-              <div className="journal-header">
-                <div className="flex-col">
-                  <h2 className="journal-title">{trade.setup || 'Setup nÃ£o definido'}</h2>
-                  <div className="journal-meta">
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.ativo}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.tipo_ativo || '-'}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.tipo_operacao || '-'}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.tempo_grafico || '-'}
-                    </span>
-                    <span style={{ color: '#52525b', userSelect: 'none' }}>|</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Icons.Calendar /> {getDateFromDate(trade.datetime_entrada)}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Icons.Clock /> {getTimeFromDate(trade.datetime_entrada)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="journal-actions">
-                  <button
-                    className="action-icon-btn"
-                    title="Editar"
-                    aria-label="Editar trade"
-                    onClick={() => onEdit(trade)}
-                  >
-                    <Icons.Edit />
-                  </button>
-                  <button
-                    className="action-icon-btn delete"
-                    title="Excluir"
-                    aria-label="Excluir trade"
-                    onClick={handleDeleteClick}
-                  >
-                    <Icons.Trash />
-                  </button>
-                  <button
-                    className="action-icon-btn"
-                    title="Fechar"
-                    aria-label="Fechar"
-                    onClick={onClose}
-                  >
-                    <Icons.X />
-                  </button>
-                </div>
-              </div>
-
-              {/* --- CONTEÚDO SCROLLABLE --- */}
-              <div className="scroll-container custom-scrollbar">
-                <AnimatePresence mode="wait">
-                  {activeTab === 'narrativa' ? (
-                    <motion.div
-                      key="narrativa"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <TradeNarrativeTab trade={trade} />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="metricas"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <TradeMetricsTab trade={trade} metrics={metrics} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <TradeDetailBody activeTab={activeTab} trade={trade} metrics={metrics} />
             </div>
           </motion.div>
         </motion.div>
