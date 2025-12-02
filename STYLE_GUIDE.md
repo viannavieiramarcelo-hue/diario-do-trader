@@ -50,27 +50,61 @@ components/
 
 ### CSS Variables (Design Tokens)
 
-Sempre usar variáveis CSS definidas em `assets/base.css`:
+Sempre usar variáveis CSS definidas em `tokens/`:
 
 ```css
 /* ✅ Correto */
 .my-button {
   color: var(--cor-primaria);
   background: var(--cor-fundo-modal);
+  padding: var(--padding-btn);
+  font-size: var(--text-base);
+  border-radius: var(--radius);
 }
 
 /* ❌ Evitar */
 .my-button {
   color: #3b82f6;
   background: #1d2026;
+  padding: 10px 16px;
+  font-size: 14px;
+  border-radius: 8px;
 }
 ```
 
-**Variáveis disponíveis:**
+**Tokens disponíveis:**
 
-- Cores: `--cor-fundo`, `--cor-texto`, `--cor-primaria`, `--cor-danger`, etc.
-- Layout: `--radius`, `--shadow-elevacao`
-- Animações: `--transition-default`
+#### Cores (`tokens/colors.css`)
+
+- Fundos: `--cor-fundo`, `--cor-fundo-claro`, `--cor-fundo-modal`, `--cor-fundo-hover`
+- Bordas: `--cor-borda`, `--cor-borda-light`
+- Textos: `--cor-texto`, `--cor-texto-secundario`, `--cor-texto-suave`
+- Brand: `--cor-primaria`, `--cor-primaria-hover`, `--cor-primaria-light`
+- Status: `--cor-success`, `--cor-danger`, `--cor-warning`
+- Accent: `--cor-orange`, `--cor-lime`, `--cor-purple`
+
+#### Espaçamento (`tokens/spacing.css`)
+
+- Radius: `--radius` (8px), `--radius-sm` (6px), `--radius-lg` (12px), `--radius-xl` (16px)
+- Escala: `--space-1` (4px) até `--space-10` (40px)
+- Padding semântico: `--padding-btn`, `--padding-input`, `--padding-card`, `--padding-modal`
+- Gap semântico: `--gap-xs`, `--gap-sm`, `--gap-md`, `--gap-lg`, `--gap-xl`
+
+#### Tipografia (`tokens/typography.css`)
+
+- Famílias: `--font-sans`, `--font-mono`
+- Tamanhos: `--text-xs` até `--text-2xl`
+- Pesos: `--font-normal` (400), `--font-medium` (500), `--font-semibold` (600), `--font-bold` (700), `--font-extrabold` (800)
+- Line height: `--leading-tight`, `--leading-normal`, `--leading-relaxed`
+- Letter spacing: `--tracking-tight`, `--tracking-normal`, `--tracking-wide`
+
+#### Sombras (`tokens/shadows.css`)
+
+- `--shadow-elevacao` - Sombra padrão para elevação
+
+#### Transições (`tokens/transitions.css`)
+
+- `--transition-default` - 0.2s ease
 
 ## 🔧 Classes Utilitárias Disponíveis
 
@@ -220,7 +254,12 @@ Ao criar novo código:
 
 ## 📚 Referências
 
-- CSS Variables: `src/renderer/src/assets/base.css`
+- Design Tokens: `src/renderer/src/tokens/`
+  - `colors.css` - Todas as variáveis de cores
+  - `spacing.css` - Espaçamentos e radius
+  - `typography.css` - Fontes, tamanhos e pesos
+  - `shadows.css` - Sombras
+  - `transitions.css` - Transições
 - Componentes existentes com boas práticas:
   - `TradeMetrics.css` - Exemplo de CSS componentizado
   - `FilterBar.css` - Grid e layout responsivo

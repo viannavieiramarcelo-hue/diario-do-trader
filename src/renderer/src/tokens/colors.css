@@ -1,0 +1,66 @@
+/**
+ * Design Tokens - Cores
+ * 
+ * Todas as variáveis de cores do sistema consolidadas.
+ */
+:root {
+  /* Base Colors (from base.css) */
+  --ev-c-white: #ffffff;
+  --ev-c-white-soft: #f8f8f8;
+  --ev-c-white-mute: #f2f2f2;
+  --ev-c-black: #1b1b1f;
+  --ev-c-black-soft: #222222;
+  --ev-c-black-mute: #282828;
+  --ev-c-gray-1: #515c67;
+  --ev-c-gray-2: #414853;
+  --ev-c-gray-3: #32363f;
+  --ev-c-text-1: rgba(255, 255, 245, 0.86);
+  --ev-c-text-2: rgba(235, 235, 245, 0.6);
+  --ev-c-text-3: rgba(235, 235, 245, 0.38);
+
+  /* Button Colors (from base.css) */
+  --ev-button-alt-border: transparent;
+  --ev-button-alt-text: var(--ev-c-text-1);
+  --ev-button-alt-bg: var(--ev-c-gray-3);
+  --ev-button-alt-hover-border: transparent;
+  --ev-button-alt-hover-text: var(--ev-c-text-1);
+  --ev-button-alt-hover-bg: var(--ev-c-gray-2);
+
+  /* Semantic Colors (from base.css) */
+  --color-background: var(--ev-c-black);
+  --color-background-soft: var(--ev-c-black-soft);
+  --color-background-mute: var(--ev-c-black-mute);
+  --color-text: var(--ev-c-text-1);
+
+  /* Application Colors (from main.css) */
+  --cor-fundo: #0f1115;
+  --cor-fundo-claro: #181b20;
+  --cor-fundo-modal: #1d2026;
+  --cor-fundo-hover: #20242b;
+  --cor-borda: #2a2f38;
+  --cor-borda-light: #3f3f46;
+  --cor-texto: #e5e7eb;
+  --cor-texto-secundario: #9ca3af;
+  --cor-texto-suave: #6b7280;
+  --cor-texto-zinc: #a1a1aa;
+  --cor-texto-zinc-light: #d4d4d8;
+  --cor-texto-white: #e4e4e7;
+
+  /* Brand Colors */
+  --cor-primaria: #3b82f6;
+  --cor-primaria-hover: #2563eb;
+  --cor-primaria-light: #38bdf8;
+
+  /* Status Colors */
+  --cor-danger: #ef4444;
+  --cor-danger-dark: #dc2626;
+  --cor-success: #22c55e;
+  --cor-warning: #f59e0b;
+  --cor-warning-amber: #fbbf24;
+
+  /* Accent Colors */
+  --cor-orange: #f97316;
+  --cor-lime: #84cc16;
+  --cor-purple: #a855f7;
+  --cor-cinza-medio: #666;
+}

@@ -79,7 +79,7 @@ const ipcResponse = (promise) => {
   return promise
     .then((res) => ({ success: true, ...res }))
     .catch((err) => {
-      console.error('[IPC ERROR]', err)
+      logger.error('[IPC ERROR]', err)
       return {
         success: false,
         message: err.message || 'Erro desconhecido no servidor.',
@@ -123,21 +123,18 @@ app.whenReady().then(async () => {
   // Inicializa diretórios de mídia
   try {
     await initializeMediaDirectories()
-    console.log('✓ Diretórios de mídia inicializados com sucesso')
   } catch (error) {
-    console.error('❌ Erro ao inicializar diretórios de mídia:', error)
+    logger.error('Erro ao inicializar diretórios de mídia:', error)
   }
 
   // Verifica e executa migração de mídia Base64 → Filesystem
   try {
     const shouldMigrate = await needsMigration()
     if (shouldMigrate) {
-      console.log('⏳ Detectada necessidade de migração de mídia...')
-      const result = await runMigration()
-      console.log(`✓ Migração concluída: ${result.migrated} migrados, ${result.errors} erros`)
+      await runMigration()
     }
   } catch (error) {
-    console.error('❌ Erro durante migração de mídia:', error)
+    logger.error('Erro durante migração de mídia:', error)
   }
 
   // Inicializa sistema de backup
@@ -146,13 +143,12 @@ app.whenReady().then(async () => {
     // Agenda backups automáticos (24h)
     scheduleAutoBackup()
   } catch (error) {
-    console.error('❌ Erro ao inicializar sistema de backup:', error)
+    logger.error('Erro ao inicializar sistema de backup:', error)
   }
 
   // Agenda garbage collector para rodar a cada 24h
   setInterval(
     async () => {
-      console.log('⏰ Executando Garbage Collector agendado...')
       await runGarbageCollector()
     },
     24 * 60 * 60 * 1000
@@ -213,7 +209,7 @@ app.whenReady().then(async () => {
         headers: { 'Content-Type': mimeType }
       })
     } catch (error) {
-      console.error('Erro ao servir mídia:', error)
+      logger.error('Erro ao servir mídia:', error)
       return new Response('Internal Server Error', { status: 500 })
     }
   })
@@ -537,7 +533,7 @@ app.on('before-quit', async (event) => {
   try {
     await closeDatabase()
   } catch (error) {
-    console.error('Erro ao fechar banco de dados:', error)
+    logger.error('Erro ao fechar banco de dados:', error)
   }
   app.exit(0)
 })

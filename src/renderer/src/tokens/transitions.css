@@ -1,0 +1,8 @@
+/**
+ * Design Tokens - Transitions
+ * 
+ * Durações e easings de transições.
+ */
+:root {
+  --transition-default: 0.2s ease;
+}

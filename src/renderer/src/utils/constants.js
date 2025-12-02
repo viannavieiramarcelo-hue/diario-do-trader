@@ -67,9 +67,12 @@ export const ASSET_TYPES = [
 /**
  * Tipos de operação (direção)
  */
+export const OP_BUY = 'Compra'
+export const OP_SELL = 'Venda'
+
 export const OPERATION_TYPES = [
-  { value: 'Compra', label: 'Compra' },
-  { value: 'Venda', label: 'Venda' }
+  { value: OP_BUY, label: 'Compra' },
+  { value: OP_SELL, label: 'Venda' }
 ]
 
 /**

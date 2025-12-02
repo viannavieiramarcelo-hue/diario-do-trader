@@ -5,6 +5,7 @@ const ErrorBoundaryTest =
   import.meta.env.MODE === 'development' ? lazy(() => import('../__dev__/ErrorBoundaryTest')) : null
 import { useToast } from '../components/Toast'
 import { TOAST_DELAY_SHORT, TOAST_DELAY_MEDIUM, TOAST_DELAY_LONG } from '../utils'
+import './SettingsPage.css'
 
 function SettingsPage() {
   const [showTest, setShowTest] = useState(false)
@@ -29,7 +30,7 @@ function SettingsPage() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ color: 'var(--cor-texto-suave)', marginBottom: '24px' }}
+          className="settings-icon"
         >
           <circle cx="12" cy="12" r="3" />
           <path d="M12 1v6m0 6v6m-5.5-12.5l4.5 4.5m0 6l-4.5 4.5m12-16l-4.5 4.5m0 6l4.5 4.5" />
@@ -39,37 +40,17 @@ function SettingsPage() {
 
         {/* Botões de Teste (apenas em desenvolvimento) */}
         {process.env.NODE_ENV === 'development' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '32px' }}>
+          <div className="dev-buttons-container">
             <button
               onClick={() => setShowTest(true)}
-              style={{
-                padding: '12px 24px',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                color: 'var(--cor-warning-amber)',
-                backgroundColor: 'rgba(251, 191, 36, 0.1)',
-                border: '1px solid rgba(251, 191, 36, 0.3)',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
+              className="btn-test-base btn-test-error"
             >
               ⚠️ Testar Error Boundary
             </button>
 
             <button
               onClick={handleTestToasts}
-              style={{
-                padding: '12px 24px',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                color: 'var(--cor-primaria)',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                border: '1px solid rgba(59, 130, 246, 0.3)',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
+              className="btn-test-base btn-test-toast"
             >
               🔔 Testar Toast Notifications
             </button>

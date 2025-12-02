@@ -4,47 +4,17 @@ import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import { applyAllFilters, logger } from '../utils'
 import { useToast } from '../components/Toast'
+import './DiaryPage.css'
 
 const TradeModal = lazy(() => import('../components/TradeModal'))
 const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
 
 function ModalLoader() {
   return (
-    <div
-      className="modal-overlay"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.7)'
-      }}
-    >
-      <div
-        style={{
-          padding: '32px',
-          background: 'var(--cor-fundo-modal)',
-          borderRadius: 'var(--radius)',
-          color: 'var(--cor-texto)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '16px'
-        }}
-      >
-        <div
-          className="spinner"
-          style={{
-            width: '40px',
-            height: '40px',
-            border: '4px solid var(--cor-borda)',
-            borderTop: '4px solid var(--cor-primaria)',
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite'
-          }}
-        />
-        <p style={{ margin: 0, fontSize: '14px', color: 'var(--cor-texto-secundario)' }}>
-          Carregando...
-        </p>
+    <div className="modal-overlay modal-loader-overlay">
+      <div className="modal-loader-content">
+        <div className="spinner modal-loader-spinner" />
+        <p className="modal-loader-text">Carregando...</p>
       </div>
     </div>
   )
@@ -96,7 +66,7 @@ function DiaryPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [toast])
 
   useEffect(() => {
     fetchTrades()
@@ -196,22 +166,22 @@ function DiaryPage() {
           </div>
         )}
         {error && (
-          <p className="error-msg" style={{ color: 'var(--cor-danger)' }}>
+          <p className="error-msg error-message">
             {error}
           </p>
         )}
 
         {!isLoading && !error && trades.length === 0 && (
-          <div style={{ textAlign: 'center', color: 'var(--cor-cinza-medio)', marginTop: '40px' }}>
+          <div className="empty-state-container">
             <p>Nenhum registro encontrado.</p>
-            <p style={{ fontSize: '0.9rem' }}>Clique em &quot;Novo Trade&quot; para começar.</p>
+            <p className="empty-state-subtext">Clique em &quot;Novo Trade&quot; para começar.</p>
           </div>
         )}
 
         {!isLoading && !error && trades.length > 0 && filteredTrades.length === 0 && (
-          <div style={{ textAlign: 'center', color: '#666', marginTop: '40px' }}>
+          <div className="empty-filtered-container">
             <p>Nenhum trade encontrado com os filtros aplicados.</p>
-            <p style={{ fontSize: '0.9rem' }}>Tente ajustar os filtros.</p>
+            <p className="empty-state-subtext">Tente ajustar os filtros.</p>
           </div>
         )}
 

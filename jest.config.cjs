@@ -5,8 +5,8 @@
  * e padrões de arquivos a serem testados.
  */
 module.exports = {
-  // Ambiente de teste Node.js
-  testEnvironment: 'node',
+  // Ambiente de teste - jsdom para componentes React
+  testEnvironment: 'jsdom',
 
   // Extensões de arquivo reconhecidas
   moduleFileExtensions: ['js', 'jsx'],
@@ -17,11 +17,13 @@ module.exports = {
   },
 
   // Padrões de arquivos de teste
-  testMatch: ['**/__tests__/**/*.test.js', '**/*.test.js'],
+  testMatch: ['**/__tests__/**/*.test.js', '**/__tests__/**/*.test.jsx', '**/*.test.js'],
 
   // Cobertura de código
   collectCoverageFrom: [
     'src/renderer/src/utils/**/*.js',
+    'src/renderer/src/components/**/*.jsx',
+    '!src/renderer/src/components/**/*.test.jsx',
     '!src/renderer/src/utils/**/*.test.js',
     '!**/node_modules/**'
   ],
@@ -44,6 +46,15 @@ module.exports = {
 
   // Limpa mocks automaticamente entre testes
   clearMocks: true,
+
+  // Mock de módulos CSS e assets
+  moduleNameMapper: {
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '^.*/utils/logger$': '<rootDir>/src/renderer/src/utils/__mocks__/logger.js'
+  },
+
+  // Setup files after environment
+  setupFiles: ['<rootDir>/jest.setup.js'],
 
   // Verbose output
   verbose: true

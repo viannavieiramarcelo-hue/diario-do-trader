@@ -130,7 +130,7 @@
 }
 
 /* Bottom Row Cards - Reset justify-content */
-.stats-dashboard-grid>.stat-card {
+.stats-dashboard-grid > .stat-card {
   justify-content: flex-start;
 }
 
@@ -584,7 +584,9 @@
   height: 100%;
   background-color: var(--cor-primaria);
   border-radius: 3px;
-  transition: width 0.5s ease, background-color 0.3s ease;
+  transition:
+    width 0.5s ease,
+    background-color 0.3s ease;
 }
 
 .risk-bar-fill.bg-success {
@@ -703,7 +705,7 @@
     flex-wrap: wrap;
   }
 
-  .dashboard-sidebar-content>* {
+  .dashboard-sidebar-content > * {
     flex: 1;
     min-width: 300px;
   }

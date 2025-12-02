@@ -639,8 +639,6 @@ export const calculateAllStatsExtended = (trades) => {
 
     // Métricas Avançadas
     expectancyR: calculateExpectancyInR(trades),
-    sqn: calculateSQN(trades),
-    gainToPain: calculateGainToPain(trades),
     riskOfRuin: calculateRiskOfRuin(trades),
     directionalStats: calculateDirectionalStats(trades)
   }

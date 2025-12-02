@@ -26,7 +26,6 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 function EquityChart({ labels, data, drawdownData }) {
   const chartRef = useRef(null)
 
-
   // Criar gradiente para a área sob a curva
   const createGradient = (ctx) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, 400)

@@ -12,27 +12,14 @@ import {
   ACCEPTED_IMAGE_TYPES,
   ACCEPTED_VIDEO_TYPES,
   VALIDATION_MESSAGES,
+  OP_BUY,
+  OP_SELL,
   logger
 } from '../utils'
-import MarkdownTextarea from './MarkdownTextarea'
 import { useToast } from './Toast'
-
-// Ícones SVG inline para o novo layout
-import Icons from './Icons'
-
-const ASSET_TYPE_OPTIONS = [
-  { value: 'Ação', label: 'Ação' },
-  { value: 'Futuro', label: 'Futuro' },
-  { value: 'Opção', label: 'Opção' },
-  { value: 'Forex', label: 'Forex' },
-  { value: 'Cripto', label: 'Cripto' }
-]
-
-const getPreview = (path) => {
-  if (!path) return null
-  if (path.startsWith('data:')) return path
-  return `local-media://${path.replace(/\\/g, '/')}`
-}
+import TradeFormLeft from './TradeFormLeft'
+import TradeFormRight from './TradeFormRight'
+import SuccessAnimation from './SuccessAnimation'
 
 export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) {
   const toast = useToast()
@@ -50,9 +37,9 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
           ...editData,
           tipo_operacao:
             editData.tipo_operacao === 'COMPRA'
-              ? 'Compra'
+              ? OP_BUY
               : editData.tipo_operacao === 'VENDA'
-                ? 'Venda'
+                ? OP_SELL
                 : editData.tipo_operacao,
           datetime_entrada: formatToDateTimeInput(editData.datetime_entrada),
           datetime_saida: formatToDateTimeInput(editData.datetime_saida),
@@ -71,7 +58,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
           ...editData, // Keep this to ensure any passed defaults are respected if needed, though usually editData is null here
           datetime_entrada: getCurrentDateTimeISO(),
           tipo_ativo: 'Futuro',
-          tipo_operacao: 'Compra'
+          tipo_operacao: OP_BUY
         })
       }
     }
@@ -228,429 +215,28 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
           >
             <AnimatePresence mode="wait">
               {isSuccess ? (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  className="success-animation-container success-animation-layout"
-                >
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 200, damping: 10, delay: 0.1 }}
-                  >
-                    <div
-                      className="success-icon-circle"
-                    >
-                      <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="white"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <motion.path
-                          d="M20 6L9 17l-5-5"
-                          initial={{ pathLength: 0 }}
-                          animate={{ pathLength: 1 }}
-                          transition={{ duration: 0.5, delay: 0.2 }}
-                        />
-                      </svg>
-                    </div>
-                  </motion.div>
-                  <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="success-heading"
-                  >
-                    Sucesso!
-                  </motion.h2>
-                  <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.4 }}
-                    className="success-paragraph"
-                  >
-                    {editData ? 'Trade atualizado corretamente.' : 'Trade salvo corretamente.'}
-                  </motion.p>
-                </motion.div>
+                <SuccessAnimation editData={editData} />
               ) : (
                 <div className="modal-layout-container">
                   {/* ================= LEFT PANEL: DADOS TÉCNICOS ================= */}
-                  <aside className="modal-left-panel">
-                    <div className="left-panel-scroll custom-scrollbar">
-                      {/* 1. Header & Ativo */}
-                      <div>
-                        <div className="section-header section-header-mb-12">
-                          <Icons.Activity /> Dados da Operação
-                        </div>
-
-                        <div className="input-hero-wrapper">
-                          <input
-                            className="input-hero"
-                            name="ativo"
-                            value={form.ativo}
-                            onChange={handleChange}
-                            onBlur={handleAssetBlur}
-                            placeholder="ATIVO"
-                            maxLength={10}
-                            autoFocus
-                          />
-                        </div>
-
-                        <div className="direction-toggles">
-                          <button
-                            type="button"
-                            className={`toggle-btn compra ${form.tipo_operacao === 'Compra' ? 'active' : ''}`}
-                            onClick={() =>
-                              setForm((prev) => ({ ...prev, tipo_operacao: 'Compra' }))
-                            }
-                          >
-                            <Icons.TrendingUp /> Compra
-                          </button>
-                          <button
-                            type="button"
-                            className={`toggle-btn venda ${form.tipo_operacao === 'Venda' ? 'active' : ''}`}
-                            onClick={() => setForm((prev) => ({ ...prev, tipo_operacao: 'Venda' }))}
-                          >
-                            <Icons.TrendingDown /> Venda
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* 2. Configuração */}
-                      <div className="panel-section">
-                        <div className="section-header">
-                          <Icons.Layers /> Configuração
-                        </div>
-                        <div className="grid-3">
-                          <div className="input-box">
-                            <label>Tipo</label>
-                            <select
-                              name="tipo_ativo"
-                              value={form.tipo_ativo}
-                              onChange={handleChange}
-                            >
-                              {ASSET_TYPE_OPTIONS.map((t) => (
-                                <option key={t.value} value={t.value}>
-                                  {t.label}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                          <div className="input-box">
-                            <label>Timeframe</label>
-                            <input
-                              name="tempo_grafico"
-                              value={form.tempo_grafico}
-                              onChange={handleChange}
-                              placeholder="5m"
-                              maxLength={8}
-                            />
-                          </div>
-                          <div className="input-box">
-                            <label>Valor do Tick</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="valor_tick"
-                              value={form.valor_tick}
-                              onChange={handleChange}
-                              placeholder="0.20"
-                            />
-                          </div>
-                        </div>
-                        <div className="input-box border-blue">
-                          <label>Setup / Estratégia</label>
-                          <input
-                            name="setup"
-                            value={form.setup}
-                            onChange={handleChange}
-                            placeholder="Ex: Pullback na Média"
-                            maxLength={80}
-                          />
-                        </div>
-                      </div>
-
-                      {/* 3. Timing */}
-                      <div className="panel-section">
-                        <div className="section-header">
-                          <Icons.Clock /> Timing
-                        </div>
-                        <div className="input-box border-blue">
-                          <label style={{ color: 'var(--cor-primaria)' }}>
-                            Entrada (Data/Hora)
-                          </label>
-                          <input
-                            type="datetime-local"
-                            name="datetime_entrada"
-                            value={form.datetime_entrada}
-                            onChange={handleChange}
-                          />
-                        </div>
-                        <div className="input-box">
-                          <label>Saída (Data/Hora)</label>
-                          <input
-                            type="datetime-local"
-                            name="datetime_saida"
-                            value={form.datetime_saida}
-                            onChange={handleChange}
-                          />
-                        </div>
-                      </div>
-
-                      {/* 4. Execução */}
-                      <div className="panel-section">
-                        <div className="section-header">
-                          <Icons.DollarSign /> Execução & Financeiro
-                        </div>
-                        <div className="grid-2" style={{ marginBottom: '4px' }}>
-                          <div className="input-box">
-                            <label>Quantidade</label>
-                            <input
-                              type="number"
-                              name="qtd_contratos"
-                              value={form.qtd_contratos}
-                              onChange={handleChange}
-                              placeholder="1"
-                            />
-                          </div>
-                        </div>
-                        <div className="grid-2">
-                          <div className="input-box border-blue">
-                            <label>Pr. Entrada</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="preco_entrada"
-                              value={form.preco_entrada}
-                              onChange={handleChange}
-                              placeholder="0.00"
-                            />
-                          </div>
-                          <div className="input-box">
-                            <label>Pr. Saída</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="preco_saida"
-                              value={form.preco_saida}
-                              onChange={handleChange}
-                              placeholder="0.00"
-                            />
-                          </div>
-                        </div>
-                        <div className="grid-2">
-                          <div className="input-box">
-                            <label>Custos</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="custo_operacional"
-                              value={form.custo_operacional}
-                              onChange={handleChange}
-                              placeholder="0.00"
-                            />
-                          </div>
-                          <div className="input-box">
-                            <label>IRRF</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="irrf_descontado"
-                              value={form.irrf_descontado}
-                              onChange={handleChange}
-                              placeholder="0.00"
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* 5. Risco */}
-                      <div
-                        className="panel-section"
-                        style={{ borderTop: '1px solid var(--cor-borda)', paddingTop: '16px' }}
-                      >
-                        <div className="section-header">
-                          <Icons.AlertTriangle /> Risco
-                        </div>
-                        <div className="grid-2">
-                          <div className="input-box border-red">
-                            <label style={{ color: 'var(--cor-danger)' }}>Stop Loss</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="preco_stop"
-                              value={form.preco_stop}
-                              onChange={handleChange}
-                              placeholder="0.00"
-                            />
-                          </div>
-                          <div className="input-box border-green">
-                            <label style={{ color: 'var(--cor-success)' }}>Take Profit</label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              name="preco_alvo"
-                              value={form.preco_alvo}
-                              onChange={handleChange}
-                              placeholder="0.00"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </aside>
+                  <TradeFormLeft
+                    form={form}
+                    handleChange={handleChange}
+                    handleAssetBlur={handleAssetBlur}
+                    setForm={setForm}
+                  />
 
                   {/* ================= RIGHT PANEL: DIÁRIO & STORYTELLING ================= */}
-                  <main className="modal-right-panel">
-                    {/* Sticky Header */}
-                    <header className="right-panel-header">
-                      <div className="modal-title">Diário de Trade</div>
-                      {validationError && (
-                        <div className="validation-error-box">
-                          {validationError}
-                        </div>
-                      )}
-
-                      <div className="action-group">
-                        <button type="button" className="btn-cancel" onClick={onClose}>
-                          <Icons.X size={16} />
-                          Cancelar
-                        </button>
-                        <button type="submit" className="btn-save" disabled={isSaving}>
-                          <span>
-                            {isSaving
-                              ? 'Salvando...'
-                              : editData
-                                ? 'Salvar Alterações'
-                                : 'Registrar Trade'}
-                          </span>
-                          <Icons.ArrowRight size={16} className="btn-save-arrow" />
-                        </button>
-                      </div>
-                    </header>
-
-                    {/* Scrollable Content */}
-                    <div className="right-panel-scroll custom-scrollbar">
-                      <div className="journal-max-width">
-                        {/* Contexto */}
-                        <div className="journal-group">
-                          <div className="journal-label blue">
-                            <Icons.Target /> Contexto & Gatilho
-                          </div>
-                          <MarkdownTextarea
-                            name="contexto"
-                            value={form.contexto}
-                            onChange={handleChange}
-                            placeholder="Descreva o cenário macro, indicadores e o motivo exato da entrada..."
-                            rows={10}
-                          />
-                        </div>
-
-                        {/* Execução */}
-                        <div className="journal-group">
-                          <div className="journal-label purple" style={{ color: '#a855f7' }}>
-                            <Icons.Activity /> Execução & Sentimento
-                          </div>
-                          <MarkdownTextarea
-                            name="execucao"
-                            value={form.execucao}
-                            onChange={handleChange}
-                            placeholder="Sentiu ansiedade? Hesitou? Seguiu o plano à risca?"
-                            rows={10}
-                          />
-                        </div>
-
-                        {/* Aprendizado (Highlighted) */}
-                        <div className="journal-group">
-                          <div className="journal-label amber">
-                            <Icons.AlertTriangle /> Lição Aprendida
-                          </div>
-                          <MarkdownTextarea
-                            name="aprendizado"
-                            value={form.aprendizado}
-                            onChange={handleChange}
-                            placeholder="O que você faria diferente na próxima vez? Qual regra foi reforçada?"
-                            rows={10}
-                          />
-                        </div>
-
-                        {/* Mídia */}
-                        <div className="media-section-pt">
-                          <div className="section-header section-header-mb-16">
-                            <Icons.Image /> Evidências Visuais
-                          </div>
-                          <div className="media-grid-modern">
-                            <label htmlFor="path_imagem" className="media-drop-btn">
-                              {form.path_imagem ? (
-                                <img
-                                  src={getPreview(form.path_imagem)}
-                                  className="media-preview-cover"
-                                  alt="Gráfico"
-                                />
-                              ) : (
-                                <>
-                                  <Icons.Image size={24} />
-                                  <span>Adicionar Imagem</span>
-                                  {uploadProgress.imagem > 0 && uploadProgress.imagem < 100 && (
-                                    <div className="upload-progress-bar">
-                                      <div
-                                        className="progress-fill"
-                                        style={{ width: `${uploadProgress.imagem}%` }}
-                                      ></div>
-                                    </div>
-                                  )}
-                                </>
-                              )}
-                              <input
-                                type="file"
-                                id="path_imagem"
-                                accept={ACCEPTED_IMAGE_TYPES.join(',')}
-                                onChange={(e) => handleFile(e, 'path_imagem')}
-                                className="file-input-hidden"
-                              />
-                            </label>
-
-                            <label htmlFor="path_video" className="media-drop-btn">
-                              {form.path_video ? (
-                                <video
-                                  src={getPreview(form.path_video)}
-                                  className="media-preview-cover"
-                                  controls
-                                />
-                              ) : (
-                                <>
-                                  <Icons.Video size={24} />
-                                  <span>Adicionar Vídeo</span>
-                                  {uploadProgress.video > 0 && uploadProgress.video < 100 && (
-                                    <div className="upload-progress-bar">
-                                      <div
-                                        className="progress-fill"
-                                        style={{ width: `${uploadProgress.video}%` }}
-                                      ></div>
-                                    </div>
-                                  )}
-                                </>
-                              )}
-                              <input
-                                type="file"
-                                id="path_video"
-                                accept={ACCEPTED_VIDEO_TYPES.join(',')}
-                                onChange={(e) => handleFile(e, 'path_video')}
-                                className="file-input-hidden"
-                              />
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </main>
+                  <TradeFormRight
+                    form={form}
+                    handleChange={handleChange}
+                    handleFile={handleFile}
+                    uploadProgress={uploadProgress}
+                    validationError={validationError}
+                    isSaving={isSaving}
+                    editData={editData}
+                    onClose={onClose}
+                  />
                 </div>
               )}
             </AnimatePresence>

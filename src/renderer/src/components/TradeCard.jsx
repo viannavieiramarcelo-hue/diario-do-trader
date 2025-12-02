@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { tradePropType } from '../types/tradePropTypes'
-import { calculateTradeResult, formatCurrency, formatDateTime } from '../utils'
+import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY, OP_SELL } from '../utils'
 
 const getImageUrl = (path) => {
   if (!path) return null
@@ -27,7 +27,7 @@ const getImageUrl = (path) => {
  *     ativo: 'WDOZ24',
  *     setup: 'Rompimento',
  *     datetime_entrada: '2025-11-18 09:30:00',
- *     tipo_operacao: 'Compra',
+ *     tipo_operacao: OP_BUY,
  *     preco_entrada: 131500,
  *     preco_saida: 131550,
  *     path_imagem: '/path/to/screenshot.png'
@@ -95,7 +95,7 @@ function TradeCard({ trade }) {
             )}
           </div>
           <div className="card-tags-inline">
-            <span className={`tag ${tipo_operacao === 'Compra' ? 'tag-compra' : 'tag-venda'}`}>
+            <span className={`tag ${tipo_operacao === OP_BUY ? 'tag-compra' : 'tag-venda'}`}>
               {tipo_operacao.toUpperCase()}
             </span>
           </div>

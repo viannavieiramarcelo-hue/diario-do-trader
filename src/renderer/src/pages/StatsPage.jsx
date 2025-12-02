@@ -1,5 +1,13 @@
 import { useCallback, useState, useEffect, useRef, Suspense, lazy, useMemo } from 'react'
-import { Wallet, TrendingDown, Target, ArrowUpRight, ArrowDownRight, TrendingUp, ShieldAlert } from 'lucide-react'
+import {
+  Wallet,
+  TrendingDown,
+  Target,
+  ArrowUpRight,
+  ArrowDownRight,
+  TrendingUp,
+  ShieldAlert
+} from 'lucide-react'
 import StatsCard from '../components/StatsCard'
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
 
@@ -292,8 +300,6 @@ function StatsPage() {
       <header className="app-header">
         <h1>Performance</h1>
 
-
-
         <div className="header-actions">
           <button
             ref={buttonRef}
@@ -388,12 +394,8 @@ function StatsPage() {
 
       {/* MAIN DASHBOARD GRID */}
       <div className="stats-dashboard-grid">
-
         {/* LEFT COLUMN: MAIN CONTENT (CHART ONLY) */}
         <div className="dashboard-main-content">
-
-
-
           {/* KPI STRIP (Redesigned) */}
           <div className="kpi-strip">
             {/* PNL */}
@@ -412,11 +414,15 @@ function StatsPage() {
                 <div className="kpi-footer">
                   <div className="kpi-sub-metric" title="Lucro Bruto">
                     <ArrowUpRight size={14} className="text-success" />
-                    <span className="text-success">{formatCurrency(stats.profitFactor.grossProfit)}</span>
+                    <span className="text-success">
+                      {formatCurrency(stats.profitFactor.grossProfit)}
+                    </span>
                   </div>
                   <div className="kpi-sub-metric" title="Prejuízo Bruto">
                     <ArrowDownRight size={14} className="text-danger" />
-                    <span className="text-danger">{formatCurrency(stats.profitFactor.grossLoss)}</span>
+                    <span className="text-danger">
+                      {formatCurrency(stats.profitFactor.grossLoss)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -503,47 +509,65 @@ function StatsPage() {
 
         {/* RIGHT COLUMN: SIDEBAR (WINRATE, RISK METRICS) */}
         <div className="dashboard-sidebar-content">
-
           {/* Risk Metrics Card (30%) */}
           <StatsCard
             className="risk-card"
-            style={{ flex: 3, minHeight: 0, padding: '12px 24px 24px 24px', display: 'flex', flexDirection: 'column' }}
+            style={{
+              flex: 3,
+              minHeight: 0,
+              padding: '12px 24px 24px 24px',
+              display: 'flex',
+              flexDirection: 'column'
+            }}
           >
             <h3 className="winrate-header" style={{ marginBottom: '14px' }}>
               <ShieldAlert size={14} /> GESTÃO DE RISCO
             </h3>
 
-            <div className="risk-metrics-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
-
+            <div
+              className="risk-metrics-content"
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-around'
+              }}
+            >
               {/* Risco de Ruína */}
               <div className="risk-item">
                 <div className="risk-info">
                   <span className="risk-label">Risco de Ruína</span>
-                  <span className="risk-value">{stats.riskOfRuin.percentage < 1 ? '< 1%' : `${stats.riskOfRuin.percentage.toFixed(1)}%`}</span>
+                  <span className="risk-value">
+                    {stats.riskOfRuin.percentage < 1
+                      ? '< 1%'
+                      : `${stats.riskOfRuin.percentage.toFixed(1)}%`}
+                  </span>
                 </div>
                 <div className="risk-bar-bg">
                   <div
-                    className={`risk-bar-fill ${stats.riskOfRuin.percentage < 1
-                      ? 'bg-success'
-                      : stats.riskOfRuin.percentage < 5
-                        ? 'bg-warning'
-                        : stats.riskOfRuin.percentage < 10
-                          ? 'bg-orange'
-                          : 'bg-danger'
-                      }`}
+                    className={`risk-bar-fill ${
+                      stats.riskOfRuin.percentage < 1
+                        ? 'bg-success'
+                        : stats.riskOfRuin.percentage < 5
+                          ? 'bg-warning'
+                          : stats.riskOfRuin.percentage < 10
+                            ? 'bg-orange'
+                            : 'bg-danger'
+                    }`}
                     style={{ width: `${Math.min(stats.riskOfRuin.percentage, 100)}%` }}
                   ></div>
                 </div>
                 <div className="risk-status">
                   <span
-                    className={`risk-badge ${stats.riskOfRuin.percentage < 1
-                      ? 'badge-success'
-                      : stats.riskOfRuin.percentage < 5
-                        ? 'badge-warning'
-                        : stats.riskOfRuin.percentage < 10
-                          ? 'badge-orange'
-                          : 'badge-danger'
-                      }`}
+                    className={`risk-badge ${
+                      stats.riskOfRuin.percentage < 1
+                        ? 'badge-success'
+                        : stats.riskOfRuin.percentage < 5
+                          ? 'badge-warning'
+                          : stats.riskOfRuin.percentage < 10
+                            ? 'badge-orange'
+                            : 'badge-danger'
+                    }`}
                   >
                     {stats.riskOfRuin.percentage < 1
                       ? 'Seguro'
@@ -564,27 +588,29 @@ function StatsPage() {
                 </div>
                 <div className="risk-bar-bg">
                   <div
-                    className={`risk-bar-fill ${stats.riskReturnRatio < 0.8
-                      ? 'bg-danger'
-                      : stats.riskReturnRatio < 1.0
-                        ? 'bg-neutral'
-                        : stats.riskReturnRatio < 1.5
-                          ? 'bg-primary'
-                          : 'bg-success'
-                      }`}
+                    className={`risk-bar-fill ${
+                      stats.riskReturnRatio < 0.8
+                        ? 'bg-danger'
+                        : stats.riskReturnRatio < 1.0
+                          ? 'bg-neutral'
+                          : stats.riskReturnRatio < 1.5
+                            ? 'bg-primary'
+                            : 'bg-success'
+                    }`}
                     style={{ width: `${Math.min((stats.riskReturnRatio / 3) * 100, 100)}%` }}
                   ></div>
                 </div>
                 <div className="risk-status">
                   <span
-                    className={`risk-badge ${stats.riskReturnRatio < 0.8
-                      ? 'badge-danger'
-                      : stats.riskReturnRatio < 1.0
-                        ? 'badge-neutral'
-                        : stats.riskReturnRatio < 1.5
-                          ? 'badge-primary'
-                          : 'badge-success'
-                      }`}
+                    className={`risk-badge ${
+                      stats.riskReturnRatio < 0.8
+                        ? 'badge-danger'
+                        : stats.riskReturnRatio < 1.0
+                          ? 'badge-neutral'
+                          : stats.riskReturnRatio < 1.5
+                            ? 'badge-primary'
+                            : 'badge-success'
+                    }`}
                   >
                     {stats.riskReturnRatio < 0.8
                       ? 'Ruim'
@@ -598,59 +624,56 @@ function StatsPage() {
                   </span>
                 </div>
               </div>
-
             </div>
           </StatsCard>
 
           {/* Win Rate Card (70%) */}
-          <StatsCard
-            className="winrate-card stats-card-winrate"
-          >
+          <StatsCard className="winrate-card stats-card-winrate">
             <h3 className="winrate-header">
               <TrendingUp size={14} /> EFICIÊNCIA
             </h3>
 
             <div className="efficiency-content-wrapper">
-
               {/* Top Section: Donut (Left) + Metrics (Right) */}
               <div className="efficiency-top-section">
-
                 {/* Left: Donut + Chip */}
                 <div className="donut-section">
                   <div className="donut-container">
                     <Suspense fallback={<div className="spinner" />}>
-                      <DonutChart
-                        percentage={stats.winRate.percentage}
-                      />
+                      <DonutChart percentage={stats.winRate.percentage} />
                     </Suspense>
                   </div>
-                  <div className="total-trades-pill">
-                    Total: {stats.winRate.total} Trades
-                  </div>
+                  <div className="total-trades-pill">Total: {stats.winRate.total} Trades</div>
                 </div>
 
                 {/* Right: Avg Metrics (Stacked) */}
                 <div className="metrics-section">
                   <div className="winrate-metric-box box-outline winrate-metric-box-horizontal">
                     <span className="winrate-metric-label">MÉDIA GANHO</span>
-                    <span className="winrate-metric-value text-success">+{formatCurrency(stats.winRate.avgWin)}</span>
+                    <span className="winrate-metric-value text-success">
+                      +{formatCurrency(stats.winRate.avgWin)}
+                    </span>
                   </div>
                   <div className="winrate-metric-box box-outline winrate-metric-box-horizontal">
                     <span className="winrate-metric-label">MÉDIA PERDA</span>
-                    <span className="winrate-metric-value text-danger">-{formatCurrency(stats.winRate.avgLoss)}</span>
+                    <span className="winrate-metric-value text-danger">
+                      -{formatCurrency(stats.winRate.avgLoss)}
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* Bottom: Full-width Directional Stats */}
               <div className="directional-stats-container directional-stats-container-full">
-
                 {/* Compradores */}
                 <div className="directional-row">
                   <div className="directional-header">
                     <span className="directional-label">COMPRADORES</span>
-                    <span className={`directional-value ${stats.directionalStats.long.result >= 0 ? 'text-success' : 'text-danger'}`}>
-                      {stats.directionalStats.long.result >= 0 ? '+' : ''}{formatCurrency(stats.directionalStats.long.result)}
+                    <span
+                      className={`directional-value ${stats.directionalStats.long.result >= 0 ? 'text-success' : 'text-danger'}`}
+                    >
+                      {stats.directionalStats.long.result >= 0 ? '+' : ''}
+                      {formatCurrency(stats.directionalStats.long.result)}
                     </span>
                   </div>
                   <div className="directional-bar-bg">
@@ -662,7 +685,10 @@ function StatsPage() {
                     ></div>
                   </div>
                   <div className="directional-footer">
-                    <span>{stats.directionalStats.long.wins} Ganhos | {stats.directionalStats.long.losses} Perdas</span>
+                    <span>
+                      {stats.directionalStats.long.wins} Ganhos |{' '}
+                      {stats.directionalStats.long.losses} Perdas
+                    </span>
                   </div>
                 </div>
 
@@ -670,8 +696,11 @@ function StatsPage() {
                 <div className="directional-row">
                   <div className="directional-header">
                     <span className="directional-label">VENDEDORES</span>
-                    <span className={`directional-value ${stats.directionalStats.short.result >= 0 ? 'text-success' : 'text-danger'}`}>
-                      {stats.directionalStats.short.result >= 0 ? '+' : ''}{formatCurrency(stats.directionalStats.short.result)}
+                    <span
+                      className={`directional-value ${stats.directionalStats.short.result >= 0 ? 'text-success' : 'text-danger'}`}
+                    >
+                      {stats.directionalStats.short.result >= 0 ? '+' : ''}
+                      {formatCurrency(stats.directionalStats.short.result)}
                     </span>
                   </div>
                   <div className="directional-bar-bg">
@@ -683,16 +712,16 @@ function StatsPage() {
                     ></div>
                   </div>
                   <div className="directional-footer">
-                    <span>{stats.directionalStats.short.wins} Ganhos | {stats.directionalStats.short.losses} Perdas</span>
+                    <span>
+                      {stats.directionalStats.short.wins} Ganhos |{' '}
+                      {stats.directionalStats.short.losses} Perdas
+                    </span>
                   </div>
                 </div>
-
               </div>
-
             </div>
           </StatsCard>
         </div>
-
       </div>
     </div>
   )
