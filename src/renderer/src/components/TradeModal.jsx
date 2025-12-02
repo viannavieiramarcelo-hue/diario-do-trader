@@ -233,15 +233,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
-                  className="success-animation-container"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '100%',
-                    minHeight: '400px'
-                  }}
+                  className="success-animation-container success-animation-layout"
                 >
                   <motion.div
                     initial={{ scale: 0 }}
@@ -249,17 +241,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     transition={{ type: 'spring', stiffness: 200, damping: 10, delay: 0.1 }}
                   >
                     <div
-                      style={{
-                        width: '80px',
-                        height: '80px',
-                        borderRadius: '50%',
-                        backgroundColor: 'var(--cor-success)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: '24px',
-                        boxShadow: '0 0 20px rgba(34, 197, 94, 0.4)'
-                      }}
+                      className="success-icon-circle"
                     >
                       <svg
                         width="40"
@@ -284,7 +266,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    style={{ color: 'var(--cor-texto)', marginBottom: '8px' }}
+                    className="success-heading"
                   >
                     Sucesso!
                   </motion.h2>
@@ -292,7 +274,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.4 }}
-                    style={{ color: 'var(--cor-texto-secundario)' }}
+                    className="success-paragraph"
                   >
                     {editData ? 'Trade atualizado corretamente.' : 'Trade salvo corretamente.'}
                   </motion.p>
@@ -304,7 +286,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     <div className="left-panel-scroll custom-scrollbar">
                       {/* 1. Header & Ativo */}
                       <div>
-                        <div className="section-header" style={{ marginBottom: '12px' }}>
+                        <div className="section-header section-header-mb-12">
                           <Icons.Activity /> Dados da Operação
                         </div>
 
@@ -531,18 +513,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     <header className="right-panel-header">
                       <div className="modal-title">Diário de Trade</div>
                       {validationError && (
-                        <div
-                          style={{
-                            padding: '12px 16px',
-                            background: 'rgba(239, 68, 68, 0.1)',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
-                            borderRadius: '8px',
-                            color: '#ef4444',
-                            fontSize: '14px',
-                            fontWeight: 500,
-                            marginBottom: '16px'
-                          }}
-                        >
+                        <div className="validation-error-box">
                           {validationError}
                         </div>
                       )}
@@ -611,8 +582,8 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                         </div>
 
                         {/* Mídia */}
-                        <div style={{ paddingTop: '16px' }}>
-                          <div className="section-header" style={{ marginBottom: '16px' }}>
+                        <div className="media-section-pt">
+                          <div className="section-header section-header-mb-16">
                             <Icons.Image /> Evidências Visuais
                           </div>
                           <div className="media-grid-modern">
@@ -642,7 +613,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                                 id="path_imagem"
                                 accept={ACCEPTED_IMAGE_TYPES.join(',')}
                                 onChange={(e) => handleFile(e, 'path_imagem')}
-                                style={{ display: 'none' }}
+                                className="file-input-hidden"
                               />
                             </label>
 
@@ -672,7 +643,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                                 id="path_video"
                                 accept={ACCEPTED_VIDEO_TYPES.join(',')}
                                 onChange={(e) => handleFile(e, 'path_video')}
-                                style={{ display: 'none' }}
+                                className="file-input-hidden"
                               />
                             </label>
                           </div>

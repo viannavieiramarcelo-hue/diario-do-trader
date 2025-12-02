@@ -604,21 +604,20 @@ function StatsPage() {
 
           {/* Win Rate Card (70%) */}
           <StatsCard
-            className="winrate-card"
-            style={{ flex: 7, minHeight: 0, padding: '12px 20px 20px 20px', display: 'flex', flexDirection: 'column' }}
+            className="winrate-card stats-card-winrate"
           >
             <h3 className="winrate-header">
               <TrendingUp size={14} /> EFICIÊNCIA
             </h3>
 
-            <div className="efficiency-content-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1 }}>
+            <div className="efficiency-content-wrapper">
 
               {/* Top Section: Donut (Left) + Metrics (Right) */}
-              <div className="efficiency-top-section" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '24px', width: '100%' }}>
+              <div className="efficiency-top-section">
 
                 {/* Left: Donut + Chip */}
-                <div className="donut-section" style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-                  <div className="donut-container" style={{ padding: 0, width: '180px', height: '180px' }}>
+                <div className="donut-section">
+                  <div className="donut-container">
                     <Suspense fallback={<div className="spinner" />}>
                       <DonutChart
                         percentage={stats.winRate.percentage}
@@ -631,12 +630,12 @@ function StatsPage() {
                 </div>
 
                 {/* Right: Avg Metrics (Stacked) */}
-                <div className="metrics-section" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', justifyContent: 'center' }}>
-                  <div className="winrate-metric-box box-outline" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
+                <div className="metrics-section">
+                  <div className="winrate-metric-box box-outline winrate-metric-box-horizontal">
                     <span className="winrate-metric-label">MÉDIA GANHO</span>
                     <span className="winrate-metric-value text-success">+{formatCurrency(stats.winRate.avgWin)}</span>
                   </div>
-                  <div className="winrate-metric-box box-outline" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
+                  <div className="winrate-metric-box box-outline winrate-metric-box-horizontal">
                     <span className="winrate-metric-label">MÉDIA PERDA</span>
                     <span className="winrate-metric-value text-danger">-{formatCurrency(stats.winRate.avgLoss)}</span>
                   </div>
@@ -644,7 +643,7 @@ function StatsPage() {
               </div>
 
               {/* Bottom: Full-width Directional Stats */}
-              <div className="directional-stats-container" style={{ width: '100%', marginTop: '0' }}>
+              <div className="directional-stats-container directional-stats-container-full">
 
                 {/* Compradores */}
                 <div className="directional-row">
