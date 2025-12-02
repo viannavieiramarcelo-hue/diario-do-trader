@@ -264,3 +264,49 @@ Ao criar novo código:
   - `TradeMetrics.css` - Exemplo de CSS componentizado
   - `FilterBar.css` - Grid e layout responsivo
   - `TradeDetailModal.css` - Modal patterns
+
+---
+
+## 📦 Padrões de Importação e Estrutura
+
+### Ordem de Imports
+
+Para manter a consistência e legibilidade, siga estritamente esta ordem:
+
+1.  **React e Hooks:** `import { useState, useEffect } from 'react'`
+2.  **Bibliotecas Externas:** `import { motion } from 'framer-motion'`, `import { X } from 'lucide-react'`
+3.  **Componentes Locais:** `import Sidebar from './Sidebar'`
+4.  **Utils/Hooks/Types:** `import { formatCurrency } from '../utils'`
+5.  **Estilos (CSS):** `import './Component.css'`
+
+### Exemplo:
+
+```javascript
+// 1. React
+import { useState, useEffect } from 'react'
+
+// 2. Libs
+import { motion } from 'framer-motion'
+
+// 3. Componentes
+import StatsCard from './StatsCard'
+
+// 4. Utils
+import { formatCurrency } from '../utils'
+
+// 5. CSS
+import './StatsPage.css'
+```
+
+### Estrutura de Componentes
+
+- **Decomposição:** Componentes grandes (> 300 linhas) devem ser quebrados em sub-componentes menores.
+- **Co-locação:** Arquivos CSS devem ficar na mesma pasta do componente.
+- **Lazy Loading:** Rotas e modais pesados devem ser carregados via `React.lazy` e `Suspense`.
+
+## ⚡ Performance
+
+- **Lazy Loading:** Use para todas as rotas secundárias em `App.jsx`.
+- **Imports Otimizados:** Use imports nomeados para ícones (`import * as Icons from './Icons'`) para permitir tree-shaking.
+- **Memoização:** Use `useMemo` e `useCallback` para operações custosas ou funções passadas como props.
+
