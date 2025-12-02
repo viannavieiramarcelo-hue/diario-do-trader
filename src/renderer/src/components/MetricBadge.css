@@ -1,0 +1,56 @@
+.metric-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+}
+
+/* Variant: Neutral (cinza) */
+.metric-badge-neutral {
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto-suave);
+  border-color: var(--cor-borda);
+}
+
+/* Variant: Success (verde) */
+.metric-badge-success {
+  background-color: rgba(34, 197, 94, 0.1);
+  color: var(--cor-success);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+/* Variant: Warning (amarelo/laranja) */
+.metric-badge-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--cor-warning);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+/* Variant: Danger (vermelho) */
+.metric-badge-danger {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: var(--cor-danger);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+/* Hover effects */
+.metric-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Responsividade */
+@media (max-width: 640px) {
+  .metric-badge {
+    font-size: 0.65rem;
+    padding: 3px 10px;
+  }
+}

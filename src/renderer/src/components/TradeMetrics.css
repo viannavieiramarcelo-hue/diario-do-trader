@@ -1,0 +1,215 @@
+.metrics-container {
+  padding: 24px;
+  font-family: 'Inter', sans-serif;
+}
+
+/* HERO SECTION */
+.metrics-hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.hero-label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cor-texto-secundario);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.hero-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.hero-value.profit {
+  color: var(--cor-success);
+}
+
+.hero-value.loss {
+  color: var(--cor-danger);
+}
+
+/* SECONDARY STATS */
+.secondary-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #a1a1aa;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #f4f4f5;
+}
+
+.stat-value.profit {
+  color: var(--cor-success);
+}
+
+.stat-value.loss {
+  color: var(--cor-danger);
+}
+
+.stat-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--cor-borda);
+}
+
+/* SECTIONS GENERAL */
+.metrics-section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a1a1aa;
+  margin-bottom: 16px;
+}
+
+/* PRICE LEVELS */
+.price-levels-container {
+  background: var(--cor-fundo-claro);
+  border-radius: var(--radius);
+  padding: 16px;
+  border: 1px solid var(--cor-borda);
+}
+
+.price-level-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.price-level-row:last-child {
+  margin-bottom: 0;
+}
+
+.price-level-row.nested {
+  padding-left: 2px;
+  border-left: 2px solid var(--cor-texto-suave);
+  margin-left: 2px;
+}
+
+.level-label-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.level-label-group.nested {
+  padding-left: 10px;
+}
+
+.level-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.level-dot.target {
+  background: var(--cor-success);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+}
+
+.level-dot.entry {
+  background: var(--cor-primaria);
+}
+
+.level-dot.stop {
+  background: var(--cor-danger);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.level-label {
+  font-size: 0.9rem;
+  color: #d4d4d8;
+}
+
+.level-value {
+  font-size: 1rem;
+  font-family: 'Roboto Mono', monospace;
+  font-weight: 500;
+  color: var(--cor-texto);
+}
+
+.level-value.target {
+  color: var(--cor-success);
+}
+
+.level-value.stop {
+  color: var(--cor-danger);
+}
+
+/* METRICS GRID */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.metric-card {
+  padding: 12px;
+  background: var(--cor-fundo-claro);
+  border-radius: var(--radius);
+  border: 1px solid var(--cor-borda);
+}
+
+.metric-card-label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #a1a1aa;
+  margin-bottom: 4px;
+}
+
+.metric-card-value {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #f4f4f5;
+}
+
+.metric-card-value.danger {
+  color: var(--cor-danger);
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .secondary-stats {
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .stat-divider {
+    width: 32px;
+    height: 1px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

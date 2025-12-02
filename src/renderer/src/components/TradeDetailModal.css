@@ -1,0 +1,125 @@
+/* ======================================
+   Modal de Confirmação
+   ====================================== */
+
+/* Overlay do modal de confirmação */
+.confirm-modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(9, 9, 11, 0.85);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  backdrop-filter: blur(4px);
+}
+
+/* Container do conteúdo do modal de confirmação */
+.confirm-modal-content {
+  background-color: #18181b;
+  border: 1px solid #3f3f46;
+  padding: 24px;
+  border-radius: 12px;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+/* Ícone do modal de confirmação */
+.confirm-modal-icon {
+  color: #ef4444;
+  margin-bottom: 16px;
+}
+
+/* Título do modal de confirmação */
+.confirm-modal-title {
+  margin: 0 0 8px 0;
+  color: #f4f4f5;
+  font-size: 1.1rem;
+}
+
+/* Descrição do modal de confirmação */
+.confirm-modal-description {
+  margin: 0 0 24px 0;
+  color: #a1a1aa;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Container de ações do modal de confirmação */
+.confirm-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Botão de cancelar */
+.confirm-modal-cancel {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #3f3f46;
+  background: transparent;
+  color: #e4e4e7;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+/* Botão de confirmar (danger) */
+.confirm-modal-confirm {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  background: #ef4444;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* Variantes de confirmação */
+.confirm-modal-confirm--danger {
+  background: var(--cor-danger);
+}
+
+.confirm-modal-confirm--warning {
+  background: var(--cor-warning);
+}
+
+.confirm-modal-confirm--info {
+  background: var(--cor-primaria);
+}
+
+/* ======================================
+   Utilitários de Layout
+   ====================================== */
+
+/* Flex helpers */
+.flex-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+/* Separador visual */
+.meta-separator {
+  color: #52525b;
+  user-select: none;
+}
+
+/* Container de conteúdo scrollável */
+.scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}

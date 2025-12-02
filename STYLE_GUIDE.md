@@ -1,0 +1,227 @@
+# Guia de Contribuição - Padrões de Estilo
+
+## 🎨 Filosofia de Estilização
+
+### Princípios Fundamentais
+
+1. **CSS sobre Inline**: Sempre preferir classes CSS externas a estilos inline
+2. **Reutilização**: Criar classes genéricas para padrões repetidos
+3. **Consistência**: Usar CSS variables definidas em `base.css`
+4. **Performance**: Evitar objetos inline que causam re-renderizações
+
+## 📋 Padrões Estabelecidos
+
+### Classes CSS vs Estilos Inline
+
+#### ❌ Evitar
+
+```jsx
+// Estilos inline - causa re-renderizações
+<div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+  <button style={{ padding: '8px 16px', borderRadius: '6px' }}>Cancelar</button>
+</div>
+```
+
+#### ✅ Preferir
+
+```jsx
+// Classes CSS reutilizáveis
+<div className="confirm-modal-actions">
+  <button className="confirm-modal-cancel">Cancelar</button>
+</div>
+```
+
+### Organização de Arquivos CSS
+
+**Estrutura:**
+
+```
+components/
+├── ComponentName.jsx
+├── ComponentName.css   # CSS específico do componente
+└── ...
+```
+
+**Convenção de nomenclatura:**
+
+- Classes específicas: `.component-name-element`
+- Utilitários: `.flex-row`, `.flex-col`, `.scroll-container`
+- Estados: `.is-active`, `.is-loading`
+
+### CSS Variables (Design Tokens)
+
+Sempre usar variáveis CSS definidas em `assets/base.css`:
+
+```css
+/* ✅ Correto */
+.my-button {
+  color: var(--cor-primaria);
+  background: var(--cor-fundo-modal);
+}
+
+/* ❌ Evitar */
+.my-button {
+  color: #3b82f6;
+  background: #1d2026;
+}
+```
+
+**Variáveis disponíveis:**
+
+- Cores: `--cor-fundo`, `--cor-texto`, `--cor-primaria`, `--cor-danger`, etc.
+- Layout: `--radius`, `--shadow-elevacao`
+- Animações: `--transition-default`
+
+## 🔧 Classes Utilitárias Disponíveis
+
+### Layout
+
+- `.flex-row` - Display flex com align-items: center, gap: 4px
+- `.flex-col` - Display flex column com gap: 12px, flex: 1
+- `.scroll-container` - Container scrollável com flex: 1, overflow-y: auto
+
+### Modais
+
+- `.confirm-modal-overlay` - Overlay de modal de confirmação
+- `.confirm-modal-content` - Conteúdo centralizado do modal
+- `.confirm-modal-icon` - Ícone colorido
+- `.confirm-modal-title` - Título do modal
+- `.confirm-modal-description` - Texto de descrição
+- `.confirm-modal-actions` - Container de botões
+- `.confirm-modal-cancel` - Botão secundário
+- `.confirm-modal-confirm` - Botão primário de confirmação
+
+## 📝 Checklist de Refatoração
+
+Ao migrar estilos inline para CSS:
+
+- [ ] Identificar padrões repetidos (3+ ocorrências)
+- [ ] Criar classes descritivas e reutilizáveis
+- [ ] Usar CSS variables quando possível
+- [ ] Testar visualmente após mudanças
+- [ ] Verificar se não há quebras em responsividade
+- [ ] Executar `npm run format` para consistência
+- [ ] Documentar novas classes neste guia
+
+## 🚫 Exceções
+
+Estilos inline são aceitáveis quando:
+
+1. Valores são dinâmicos (ex: `width: ${progress}%`)
+2. Animações via Framer Motion
+3. Casos únicos e não reutilizáveis
+
+---
+
+## 📛 Padrões de Nomenclatura
+
+### Convenções Gerais
+
+**Idioma:**
+
+- **Código JavaScript/React**: Preferir **Português** para nomes de variáveis, funções e componentes de domínio específico
+- **Código genérico**: Inglês é aceitável (ex: `handleClick`, `useState`)
+- **Comentários**: Português
+
+**Formato:**
+
+- **Variáveis e funções**: `camelCase`
+- **Componentes React**: `PascalCase`
+- **Constantes**: `UPPER_SNAKE_CASE`
+- **Classes CSS**: `kebab-case`
+
+### Campos de Banco de Dados
+
+> **⚠️ IMPORTANTE**: Campos do banco de dados usam `snake_case` devido ao schema SQL existente. **NÃO refatorar** estes campos para evitar quebrar o banco de dados.
+
+**Campos que usam snake_case (manter como estão):**
+
+```javascript
+// ✅ Correto - Manter snake_case para campos do banco
+trade.datetime_entrada
+trade.datetime_saida
+trade.path_imagem
+trade.path_video
+trade.preco_entrada
+trade.preco_saida
+trade.tipo_operacao
+trade.tipo_ativo
+trade.tempo_grafico
+```
+
+### Código JavaScript Novo
+
+Para **novas** variáveis, funções e estados que não sejam campos do banco:
+
+```javascript
+// ✅ Correto - camelCase para código novo
+const [isLoading, setIsLoading] = useState(false)
+const [dateRange, setDateRange] = useState('all')
+const filteredTrades = trades.filter(...)
+const handleSubmit = () => {}
+
+// ❌ Evitar - snake_case em código novo
+const [is_loading, set_is_loading] = useState(false)
+const filtered_trades = trades.filter(...)
+```
+
+### Componentes e Arquivos
+
+```
+✅ Correto:
+- TradeModal.jsx / TradeModal.css
+- FilterBar.jsx / FilterBar.css
+- StatsCard.jsx / StatsCard.css
+
+❌ Evitar:
+- trade_modal.jsx
+- filter-bar.jsx
+- stats_card.jsx
+```
+
+### Funções Utilitárias
+
+```javascript
+// ✅ Preferir português para domínio específico
+function formatarMoeda(valor) {}
+function calcularResultado(trade) {}
+function filtrarPorData(trades, filtro) {}
+
+// ✅ Inglês aceitável para funções genéricas
+function formatCurrency(value) {}
+function calculateResult(trade) {}
+function filterByDate(trades, filter) {}
+```
+
+### Handlers de Eventos
+
+```javascript
+// ✅ Correto - camelCase com prefixo 'handle'
+const handleClick = () => {}
+const handleSubmit = () => {}
+const handleDateChange = () => {}
+
+// ❌ Evitar
+const onClick = () => {} // Muito genérico
+const submit = () => {} // Sem prefixo 'handle'
+```
+
+### Checklist de Nomenclatura
+
+Ao criar novo código:
+
+- [ ] Usar `camelCase` para variáveis e funções
+- [ ] Usar `PascalCase` para componentes
+- [ ] **Manter** `snake_case` para campos do banco de dados
+- [ ] Usar nomes descritivos em português ou inglês (consistente por arquivo)
+- [ ] Prefixar handlers com `handle`
+- [ ] Prefixar estados bool com `is`, `has`, `should`
+- [ ] Executar `npm run format` para consistência
+
+## 📚 Referências
+
+- CSS Variables: `src/renderer/src/assets/base.css`
+- Componentes existentes com boas práticas:
+  - `TradeMetrics.css` - Exemplo de CSS componentizado
+  - `FilterBar.css` - Grid e layout responsivo
+  - `TradeDetailModal.css` - Modal patterns

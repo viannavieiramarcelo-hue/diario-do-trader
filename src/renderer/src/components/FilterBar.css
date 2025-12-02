@@ -1,0 +1,201 @@
+/* =========================================
+   FILTER BAR - Cápsula de Filtro
+   ========================================= */
+
+.filter-capsule {
+  display: flex;
+  align-items: center;
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 99px;
+  padding: 4px;
+  width: 100%;
+  max-width: 600px;
+  transition: border-color 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.filter-capsule:focus-within {
+  border-color: var(--cor-texto-suave);
+}
+
+.search-area {
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  flex: 1;
+  gap: 10px;
+}
+
+.search-input {
+  background: transparent;
+  border: none;
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  width: 100%;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--cor-texto-suave);
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--cor-borda);
+  margin: 0 8px;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  color: var(--cor-texto);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.tab-btn.active {
+  background-color: var(--cor-fundo-modal);
+  color: var(--cor-texto);
+  border-color: var(--cor-borda);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tab-btn.active[data-filter='gain'] {
+  color: var(--cor-success);
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.2);
+}
+
+.tab-btn.active[data-filter='loss'] {
+  color: var(--cor-danger);
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Botão de Data */
+.date-filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-right: 4px;
+}
+
+.date-filter-btn:hover {
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+}
+
+.date-filter-btn.active {
+  color: var(--cor-primaria);
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+/* Dropdown de Data */
+.date-dropdown {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  width: 280px;
+  background-color: var(--cor-fundo-modal);
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  padding: 16px;
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.date-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.date-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+
+.date-option:hover {
+  background-color: var(--cor-fundo-hover);
+}
+
+.date-option.selected {
+  background-color: var(--cor-fundo-claro);
+  color: var(--cor-primaria);
+  font-weight: 600;
+}
+
+.date-custom-inputs {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-field label {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.date-field input {
+  width: 100%;
+  background-color: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+
+/* Corrigir ícone de calendário nativo do input date para dark mode */
+.date-field input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.5;
+  cursor: pointer;
+}

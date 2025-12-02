@@ -1,0 +1,22 @@
+/**
+ * Índice de Migrations
+ *
+ * Exporta todas as migrations em ordem de versão.
+ * Novas migrations devem ser adicionadas aqui.
+ *
+ * @module database/migrations
+ */
+
+import migration001 from './001_initial_schema.js'
+import migration002 from './002_add_indexes.js'
+import migration003 from './003_add_constraints.js'
+
+/**
+ * Array de migrations ordenadas por versão
+ *
+ * IMPORTANTE: Nunca modifique migrations já aplicadas!
+ * Para fazer alterações, crie uma nova migration.
+ */
+export const migrations = [migration001, migration002, migration003]
+
+export default migrations

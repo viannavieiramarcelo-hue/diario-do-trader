@@ -1,166 +1,330 @@
-// src/renderer/src/components/TradeDetailModal.jsx
+﻿import { useState, useEffect, useMemo } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import PropTypes from 'prop-types'
 
-import React, { useState, useEffect } from 'react'
+import {
+  toSafeNumber,
+  useTradeMetrics,
+  getTimeFromDate,
+  getDateFromDate,
+  MS_IN_MINUTE,
+  MINUTES_IN_HOUR
+} from '../utils'
+import MediaCarousel from './MediaCarousel'
+import TradeMetricsTab from './TradeMetricsTab'
+import TradeNarrativeTab from './TradeNarrativeTab'
+import './TradeDetailModal.css'
+import './MarkdownContent.css'
 
-// Helper de URL (Consistente com o resto do app)
+// Ícones SVG inline (Zero dependências)
+import Icons from './Icons'
+
 const getMediaUrl = (path) => {
-  if (!path) return null;
-  if (path.startsWith('data:')) return path;
-  return `local-media://${path.replace(/\\/g, '/')}`;
+  if (!path) return null
+  if (path.startsWith('data:')) return path
+  return `local-media://${path.replace(/\\/g, '/')}`
 }
 
-// ... (Helpers de formatação iguais) ...
-function formatarDataHora(dt) { return !dt ? '-' : new Date(dt.replace(' ', 'T')).toLocaleString('pt-BR') }
-function formatarMoeda(val) { return val?.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) || '-' }
-function calcularDuracao(ent, sai) {
-    if(!ent||!sai) return '-'; 
-    const d = new Date(sai.replace(' ','T')) - new Date(ent.replace(' ','T')); 
-    return d<0 ? '-' : `${Math.floor(d/3600000)}h ${Math.floor((d%3600000)/60000)}m`
-}
-function calcularRR(t) { 
-    if(!t.preco_alvo || !t.preco_stop) return '-'; 
-    const r = Math.abs(t.preco_entrada - t.preco_stop); 
-    if(r===0) return '-';
-    return `1:${(Math.abs(t.preco_alvo - t.preco_entrada)/r).toFixed(2)}`
-}
-
-export default function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
-  const [activeTab, setActiveTab] = useState('anotacoes')
+function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
   const [mediaIndex, setMediaIndex] = useState(0)
   const [mediaList, setMediaList] = useState([])
+  const [activeTab, setActiveTab] = useState('narrativa')
+
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   useEffect(() => {
     if (!isOpen || !trade) {
       setMediaList([])
       return
     }
-
     const items = []
-    
-    // Imagem
     const imgSrc = getMediaUrl(trade.path_imagem)
     if (imgSrc) items.push({ type: 'image', src: imgSrc })
-    
-    // Vídeo
     const vidSrc = getMediaUrl(trade.path_video)
     if (vidSrc) items.push({ type: 'video', src: vidSrc })
-
     setMediaList(items)
     setMediaIndex(0)
-
   }, [isOpen, trade])
 
-  if (!isOpen || !trade) return null
-  
-  const currentMedia = mediaList[mediaIndex]
+  // Navegação por teclado (Setas + Esc)
+  useEffect(() => {
+    if (!isOpen) return
 
-  // ... (Cálculos de resultado iguais) ...
-  const isFechado = !!trade.preco_saida
-  let resPontos = 0, resBruto = 0, resLiquido = 0
-  if (isFechado) {
-      const mult = trade.tipo_operacao === 'Compra' ? 1 : -1
-      resPontos = (trade.preco_saida - trade.preco_entrada) * mult
-      resBruto = resPontos * trade.valor_tick * trade.qtd_contratos
-      resLiquido = resBruto - (trade.custo_operacional||0) - (trade.irrf_descontado||0)
-  }
-  
-  const statusTag = isFechado ? 'FECHADO' : 'ABERTO'
-  const resultClass = resLiquido >= 0 ? 'tag-lucro' : 'tag-prejuizo'
-  const opClass = trade.tipo_operacao === 'Compra' ? 'tag-compra' : 'tag-venda'
-  const statusClass = isFechado ? 'tag-fechado' : 'tag-aberto'
+    const handleKeyPress = (e) => {
+      if (mediaList.length > 1) {
+        if (e.key === 'ArrowRight') {
+          setMediaIndex((prev) => (prev + 1) % mediaList.length)
+        }
+        if (e.key === 'ArrowLeft') {
+          setMediaIndex((prev) => (prev - 1 + mediaList.length) % mediaList.length)
+        }
+      }
+      if (e.key === 'Escape') {
+        onClose()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyPress)
+    return () => window.removeEventListener('keydown', handleKeyPress)
+  }, [isOpen, mediaList, onClose])
+
+  // Limpeza de vídeo para evitar memory leaks
+  useEffect(() => {
+    return () => {
+      const videos = document.querySelectorAll('.detail-media-img')
+      videos.forEach((v) => {
+        if (v.tagName === 'VIDEO') {
+          v.pause()
+          v.src = ''
+          v.load()
+        }
+      })
+    }
+  }, [isOpen])
+
+  // Usa hook com caching para métricas básicas
+  const baseMetrics = useTradeMetrics(trade)
+
+  const metrics = useMemo(() => {
+    if (!trade) return { liquido: 0, isProfit: false, pontos: 0, bruto: 0, duration: 'N/A' }
+
+    // Calcular Duração
+    let duration = 'N/A'
+    if (trade.datetime_saida && trade.datetime_entrada) {
+      const start = new Date(trade.datetime_entrada)
+      const end = new Date(trade.datetime_saida)
+      const diffMs = end - start
+      const diffMins = Math.floor(diffMs / MS_IN_MINUTE)
+      if (diffMins < MINUTES_IN_HOUR) {
+        duration = `${diffMins}m`
+      } else {
+        const hours = Math.floor(diffMins / MINUTES_IN_HOUR)
+        const mins = diffMins % MINUTES_IN_HOUR
+        duration = `${hours}h ${mins}m`
+      }
+    }
+
+    // Calcular Risco:Retorno
+    let riskReward = 'N/A'
+    if (trade.preco_entrada && trade.preco_stop && trade.preco_alvo) {
+      const entry = Number(trade.preco_entrada)
+      const stop = Number(trade.preco_stop)
+      const target = Number(trade.preco_alvo)
+
+      const risk = Math.abs(entry - stop)
+      const reward = Math.abs(target - entry)
+
+      if (risk > 0) {
+        const ratio = reward / risk
+        riskReward = `1:${ratio.toFixed(1)}`
+      }
+    }
+
+    return {
+      ...baseMetrics,
+      custosOp: toSafeNumber(trade.custo_operacional),
+      irrf: toSafeNumber(trade.irrf_descontado),
+      duration,
+      riskReward
+    }
+  }, [trade, baseMetrics])
+
+  // if (!isOpen || !trade) return null // Removido para usar AnimatePresence
 
   const handleDeleteClick = () => {
-    if (window.confirm('Tem certeza?')) onDelete(trade.id)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = () => {
+    setShowDeleteConfirm(false)
+    onDelete(trade.id)
+  }
+
+  const cancelDelete = () => {
+    setShowDeleteConfirm(false)
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content large" onClick={e => e.stopPropagation()}>
-        
-        <div className="detail-header">
-          <div className="header-left-col">
-            <h2>{trade.ativo} - {trade.setup || 'Sem Setup'}</h2>
-          </div>
-          <div className="header-right-col">
-            <div className="summary-tags">
-              <span className={`tag ${isFechado ? resultClass : ''}`}>{isFechado ? `LÍQ: ${formatarMoeda(resLiquido)}` : 'EM ANDAMENTO'}</span>
-              <span className={`tag ${opClass}`}>{trade.tipo_operacao.toUpperCase()}</span>
-              <span className={`tag ${statusClass}`}>{statusTag}</span>
-            </div>
-            <div className="detail-actions">
-              <button className="icon-btn" onClick={() => onEdit(trade)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></button>
-              <button className="icon-btn delete" onClick={handleDeleteClick}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
-              <button className="icon-btn" onClick={onClose}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-            </div>
-          </div>
-        </div>
-
-        <div className="detail-container">
-          <div className="media-section">
-            <div className="media-display">
-              {!currentMedia ? <span style={{color:'#666'}}>Sem mídia</span> : 
-               currentMedia.type === 'image' ? <img src={currentMedia.src} alt="Trade" /> :
-               <video src={currentMedia.src} controls style={{width:'100%', height:'100%', objectFit:'contain'}} />
-              }
-            </div>
-            {mediaList.length > 1 && (
-              <div className="media-dots">
-                {mediaList.map((_, idx) => (
-                  <div key={idx} className={`dot ${mediaIndex === idx ? 'active' : ''}`} onClick={() => setMediaIndex(idx)}/>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="info-section">
-            <div className="tabs">
-              <button className={`tab-btn ${activeTab === 'anotacoes' ? 'active' : ''}`} onClick={() => setActiveTab('anotacoes')}>Anotações</button>
-              <button className={`tab-btn ${activeTab === 'detalhes' ? 'active' : ''}`} onClick={() => setActiveTab('detalhes')}>Detalhes</button>
-            </div>
-
-            <div className="tab-content">
-              {activeTab === 'anotacoes' ? (
-                 <>
-                  <div className="text-block"><h4>Contexto</h4><p>{trade.contexto || '-'}</p></div>
-                  <div className="text-block"><h4>Execução</h4><p>{trade.execucao || '-'}</p></div>
-                  <div className="text-block"><h4>Aprendizado</h4><p>{trade.aprendizado || '-'}</p></div>
-                </>
-              ) : (
-                <div className="details-grid-layout">
-                  <div className="details-column">
-                    <DetailGroup title="Classificação">
-                       <DetailRow label="Categoria" value={trade.categoria} />
-                       <DetailRow label="Tipo Ativo" value={trade.tipo_ativo} />
-                       <DetailRow label="Tipo Ordem" value={trade.tipo_ordem} />
-                       <DetailRow label="Tempo Gráfico" value={trade.tempo_grafico} />
-                    </DetailGroup>
-                    <DetailGroup title="Tempo">
-                       <DetailRow label="Entrada" value={formatarDataHora(trade.datetime_entrada)} />
-                       <DetailRow label="Saída" value={formatarDataHora(trade.datetime_saida)} />
-                       <DetailRow label="Duração" value={calcularDuracao(trade.datetime_entrada, trade.datetime_saida)} />
-                    </DetailGroup>
+    <AnimatePresence>
+      {isOpen && trade && (
+        <motion.div
+          className="detail-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <motion.div
+            className="detail-card"
+            onClick={(e) => e.stopPropagation()}
+            initial={{ scale: 0.95, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0, y: 20 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+          >
+            {showDeleteConfirm && (
+              <div className="confirm-modal-overlay">
+                <div className="confirm-modal-content">
+                  <div className="confirm-modal-icon">
+                    <Icons.Trash />
                   </div>
-                  <div className="details-column">
-                    <DetailGroup title="Preços">
-                       <DetailRow label="Entrada" value={formatarMoeda(trade.preco_entrada)} />
-                       <DetailRow label="Saída" value={formatarMoeda(trade.preco_saida)} />
-                       <DetailRow label="Alvo" value={formatarMoeda(trade.preco_alvo)} />
-                       <DetailRow label="Stop" value={formatarMoeda(trade.preco_stop)} />
-                    </DetailGroup>
-                    <DetailGroup title="Financeiro">
-                       <DetailRow label="R:R" value={calcularRR(trade)} />
-                       <DetailRow label="Resultado" value={formatarMoeda(resLiquido)} highlighted={true} />
-                    </DetailGroup>
+                  <h3 className="confirm-modal-title">Excluir Registro?</h3>
+                  <p className="confirm-modal-description">
+                    Esta ação é permanente e não pode ser desfeita.
+                  </p>
+                  <div className="confirm-modal-actions">
+                    <button onClick={cancelDelete} className="confirm-modal-cancel">
+                      Cancelar
+                    </button>
+                    <button onClick={confirmDelete} className="confirm-modal-confirm">
+                      Confirmar Exclusão
+                    </button>
                   </div>
                 </div>
-              )}
+              </div>
+            )}
+            {/* --- COLUNA ESQUERDA: Mídia --- */}
+            <div className="detail-hero">
+              <MediaCarousel
+                mediaList={mediaList}
+                mediaIndex={mediaIndex}
+                onMediaIndexChange={setMediaIndex}
+              />
+
+              {/* Segmented Control - Canto Superior Direito */}
+              <div className="detail-hero-tabs">
+                <div className="segment-track">
+                  <div
+                    className="segment-slider"
+                    style={{
+                      transform: activeTab === 'narrativa' ? 'translateX(0)' : 'translateX(100%)'
+                    }}
+                  />
+                  <button
+                    className={`segment-btn ${activeTab === 'narrativa' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('narrativa')}
+                    aria-label="Ver narrativa do trade"
+                  >
+                    <Icons.FileText size={14} />
+                    Narrativa
+                  </button>
+                  <button
+                    className={`segment-btn ${activeTab === 'metricas' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('metricas')}
+                    aria-label="Ver métricas do trade"
+                  >
+                    <Icons.BarChart size={14} />
+                    Métricas
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
+
+            {/* --- COLUNA DIREITA: ConteÃºdo --- */}
+            <div className="detail-journal">
+              {/* CabeÃ§alho Fixo */}
+              <div className="journal-header">
+                <div className="flex-col">
+                  <h2 className="journal-title">{trade.setup || 'Setup nÃ£o definido'}</h2>
+                  <div className="journal-meta">
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {trade.ativo}
+                    </span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {trade.tipo_ativo || '-'}
+                    </span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {trade.tipo_operacao || '-'}
+                    </span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {trade.tempo_grafico || '-'}
+                    </span>
+                    <span style={{ color: '#52525b', userSelect: 'none' }}>|</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Icons.Calendar /> {getDateFromDate(trade.datetime_entrada)}
+                    </span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Icons.Clock /> {getTimeFromDate(trade.datetime_entrada)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="journal-actions">
+                  <button
+                    className="action-icon-btn"
+                    title="Editar"
+                    aria-label="Editar trade"
+                    onClick={() => onEdit(trade)}
+                  >
+                    <Icons.Edit />
+                  </button>
+                  <button
+                    className="action-icon-btn delete"
+                    title="Excluir"
+                    aria-label="Excluir trade"
+                    onClick={handleDeleteClick}
+                  >
+                    <Icons.Trash />
+                  </button>
+                  <button
+                    className="action-icon-btn"
+                    title="Fechar"
+                    aria-label="Fechar"
+                    onClick={onClose}
+                  >
+                    <Icons.X />
+                  </button>
+                </div>
+              </div>
+
+              {/* --- CONTEÚDO SCROLLABLE --- */}
+              <div className="scroll-container custom-scrollbar">
+                <AnimatePresence mode="wait">
+                  {activeTab === 'narrativa' ? (
+                    <motion.div
+                      key="narrativa"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <TradeNarrativeTab trade={trade} />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="metricas"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <TradeMetricsTab trade={trade} metrics={metrics} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
-// (Componentes DetailGroup e DetailRow iguais ao anterior)
-function DetailGroup({ title, children }) { return <div className="detail-group"><h4>{title}</h4><div className="group-list">{children}</div></div> }
-function DetailRow({ label, value, highlighted }) { return <div className="detail-item"><span className="detail-label">{label}</span><span className="detail-value" style={highlighted?{fontWeight:'bold',color:'var(--cor-primaria)'}:{}}>{value}</span></div> }
+
+TradeDetailModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  trade: (props, propName, componentName) => {
+    if (props.isOpen && !props[propName]) {
+      return new Error(`${componentName}: 'trade' is required when 'isOpen' is true.`)
+    }
+    if (props[propName] && typeof props[propName] !== 'object') {
+      return new Error(`${componentName}: 'trade' must be an object.`)
+    }
+    return null
+  },
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired
+}
+
+export default TradeDetailModal

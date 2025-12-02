@@ -1,51 +1,62 @@
-// src/renderer/src/components/TradeCard.jsx
-import React from 'react'
+import React, { useMemo } from 'react'
+import { tradePropType } from '../types/tradePropTypes'
+import { calculateTradeResult, formatCurrency, formatDateTime } from '../utils'
 
 const getImageUrl = (path) => {
   if (!path) return null
-  if (path.startsWith('data:')) return path 
+  if (path.startsWith('data:')) return path
   const normalized = path.replace(/\\/g, '/')
   return `local-media://${normalized}`
 }
 
-function formatarData(datetime) {
-  if (!datetime) return ''
-  const data = new Date(datetime.replace(' ', 'T'))
-  return `${data.toLocaleDateString('pt-BR')} às ${data.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}`
-}
-
-function formatarBRL(valor) {
-  const prefixo = valor >= 0 ? '+ ' : ''
-  return prefixo + valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-}
-
-function formatarPontos(pontos) {
-  const prefixo = pontos >= 0 ? '+' : ''
-  return `${prefixo}${pontos.toFixed(2)}pts`
-}
-
+/**
+ * Card compacto para exibição de trade na lista principal
+ *
+ * Componente otimizado com React.memo para evitar re-renders desnecessários
+ * em listas grandes. Calcula resultado financeiro usando useMemo para performance.
+ *
+ * @component
+ * @param {object} props - Propriedades do componente
+ * @param {object} props.trade - Objeto contendo dados completos do trade
+ *
+ * @example
+ * // Renderizar card de um trade:
+ * <TradeCard
+ *   trade={{
+ *     id: 1,
+ *     ativo: 'WDOZ24',
+ *     setup: 'Rompimento',
+ *     datetime_entrada: '2025-11-18 09:30:00',
+ *     tipo_operacao: 'Compra',
+ *     preco_entrada: 131500,
+ *     preco_saida: 131550,
+ *     path_imagem: '/path/to/screenshot.png'
+ *   }}
+ * />
+ *
+ * @example
+ * // Uso em lista (padrão do App.jsx):
+ * {trades.map((trade) => (
+ *   <div key={trade.id} onClick={() => openDetails(trade)}>
+ *     <TradeCard trade={trade} />
+ *   </div>
+ * ))}
+ *
+ * @returns {JSX.Element} Card visual do trade
+ */
 function TradeCard({ trade }) {
-  const {
-    ativo, setup, datetime_entrada, tipo_operacao, preco_entrada, preco_saida,
-    qtd_contratos, valor_tick, custo_operacional, irrf_descontado, path_imagem
-  } = trade
+  const { ativo, setup, datetime_entrada, tipo_operacao, path_imagem } = trade
+
+  // Memoizamos o cálculo para evitar recálculo em re-renders de lista
+  const { pontos, liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
 
   const imageSrc = getImageUrl(path_imagem)
-  const isFechado = !!preco_saida && preco_saida > 0
   const status = isFechado ? 'FECHADO' : 'ABERTO'
-  
-  let resPontos = 0
-  let resLiquido = 0
+  const resultadoTipo = liquido >= 0 ? 'LUCRO' : 'PREJUÍZO'
+  const corValor = liquido >= 0 ? 'lucro' : 'prejuizo'
 
-  if (isFechado) {
-    const mult = tipo_operacao === 'Compra' ? 1 : -1
-    resPontos = (preco_saida - preco_entrada) * mult
-    const resBruto = resPontos * valor_tick * qtd_contratos
-    const custos = (custo_operacional || 0) + (irrf_descontado || 0)
-    resLiquido = resBruto - custos
-  }
-  
-  const resultadoTipo = resLiquido >= 0 ? 'LUCRO' : 'PREJUÍZO'
+  // Formatação de pontos
+  const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
 
   return (
     <div className="trade-card">
@@ -53,31 +64,56 @@ function TradeCard({ trade }) {
         {imageSrc ? (
           <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" />
         ) : (
-          <span>IMAGEM DO GRÁFICO</span>
+          <span>SEM IMAGEM</span>
         )}
       </div>
       <div className="card-content">
         <div className="card-row">
           <span className="card-ativo">{ativo}</span>
-          <span className="card-data">{formatarData(datetime_entrada)}</span>
+          <span className="card-data">{formatDateTime(datetime_entrada)}</span>
         </div>
         <div className="card-row">
-          <span className="card-setup">{setup || 'Operação sem setup'}</span>
+          <span className="card-setup">{setup || 'Sem Setup'}</span>
           <div className="card-tags-inline">
-            {isFechado && <span className={`tag ${resultadoTipo === 'LUCRO' ? 'tag-lucro' : 'tag-prejuizo'}`}>{resultadoTipo}</span>}
+            {isFechado && (
+              <span className={`tag ${resultadoTipo === 'LUCRO' ? 'tag-lucro' : 'tag-prejuizo'}`}>
+                {resultadoTipo}
+              </span>
+            )}
             <span className={`tag ${isFechado ? 'tag-fechado' : 'tag-aberto'}`}>{status}</span>
           </div>
         </div>
         <div className="card-row">
-          <div className={`card-resultado-compacto ${isFechado ? (resultadoTipo === 'LUCRO' ? 'lucro' : 'prejuizo') : ''}`}>
-            {isFechado ? <>{formatarBRL(resLiquido)}<span>({formatarPontos(resPontos)})</span></> : "Em andamento..."}
+          <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
+            {isFechado ? (
+              <>
+                {formatCurrency(liquido)}
+                <span>({pontosTxt})</span>
+              </>
+            ) : (
+              <span style={{ fontSize: '0.9rem', color: '#666' }}>Em andamento</span>
+            )}
           </div>
           <div className="card-tags-inline">
-            <span className={`tag ${tipo_operacao === 'Compra' ? 'tag-compra' : 'tag-venda'}`}>{tipo_operacao.toUpperCase()}</span>
+            <span className={`tag ${tipo_operacao === 'Compra' ? 'tag-compra' : 'tag-venda'}`}>
+              {tipo_operacao.toUpperCase()}
+            </span>
           </div>
         </div>
       </div>
     </div>
   )
 }
-export default TradeCard
+
+// PropTypes validation
+TradeCard.propTypes = {
+  /**
+   * Objeto trade completo contendo todos os dados da operação.
+   * Campos principais: ativo, setup, datetime_entrada, tipo_operacao,
+   * preco_entrada, preco_saida, path_imagem
+   */
+  trade: tradePropType.isRequired
+}
+
+// Otimização: Só re-renderiza se as props mudarem profundamente
+export default React.memo(TradeCard)

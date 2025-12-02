@@ -1,0 +1,158 @@
+import PropTypes from 'prop-types'
+import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
+
+/**
+ * Componente de Carrossel de Mídia para Trade Detail
+ *
+ * Exibe imagens com zoom/pan e vídeos com controles
+ * Navegação por indicadores clicáveis na parte inferior
+ *
+ * @component
+ */
+function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange }) {
+  const currentMedia = mediaList[mediaIndex]
+
+  if (!currentMedia) {
+    return <div style={{ color: '#52525b' }}>Sem registro visual</div>
+  }
+
+  return (
+    <>
+      {currentMedia.type === 'image' ? (
+        <TransformWrapper
+          key={currentMedia.src}
+          initialScale={1}
+          minScale={0.5}
+          maxScale={8}
+          centerOnInit
+          wheel={{ step: 0.1 }}
+        >
+          {(params) => {
+            const { state } = params
+            const scale = state?.scale || 1
+            return (
+              <>
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    overflow: 'hidden',
+                    cursor: scale > 1 ? 'grab' : 'default',
+                    userSelect: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <TransformComponent
+                    wrapperStyle={{
+                      width: '100%',
+                      height: '100%'
+                    }}
+                    contentStyle={{
+                      width: '100%',
+                      height: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <img
+                      src={currentMedia.src}
+                      alt="Trade"
+                      className="detail-media-img"
+                      draggable={false}
+                      style={{
+                        maxWidth: '100%',
+                        maxHeight: '100%',
+                        objectFit: 'contain'
+                      }}
+                      onError={(e) => {
+                        e.target.style.display = 'none'
+                        e.target.parentElement.innerHTML +=
+                          '<div style="color: #ef4444; font-size: 14px;">⚠️ Imagem não encontrada</div>'
+                      }}
+                    />
+                  </TransformComponent>
+                </div>
+
+                {/* Zoom Indicator */}
+                {scale > 1 && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      bottom: '16px',
+                      right: '16px',
+                      background: 'rgba(0, 0, 0, 0.7)',
+                      color: 'white',
+                      padding: '6px 12px',
+                      borderRadius: '6px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      backdropFilter: 'blur(4px)',
+                      userSelect: 'none',
+                      pointerEvents: 'none',
+                      zIndex: 10
+                    }}
+                  >
+                    {Math.round(scale * 100)}%
+                  </div>
+                )}
+              </>
+            )
+          }}
+        </TransformWrapper>
+      ) : (
+        <video src={currentMedia.src} controls className="detail-media-img" preload="metadata" />
+      )}
+
+      {/* Carousel Navigation - Centro Inferior */}
+      {mediaList.length > 1 && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '16px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            gap: '8px',
+            padding: '8px 16px',
+            background: 'rgba(0, 0, 0, 0.5)',
+            backdropFilter: 'blur(8px)',
+            borderRadius: '20px',
+            cursor: 'pointer',
+            zIndex: 20,
+            userSelect: 'none'
+          }}
+          onClick={() => onMediaIndexChange((mediaIndex + 1) % mediaList.length)}
+        >
+          {mediaList.map((_, idx) => (
+            <div
+              key={idx}
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: mediaIndex === idx ? '#ffffff' : 'rgba(255, 255, 255, 0.4)',
+                transition: 'all 0.3s ease'
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+MediaCarousel.propTypes = {
+  mediaList: PropTypes.arrayOf(
+    PropTypes.shape({
+      type: PropTypes.oneOf(['image', 'video']).isRequired,
+      src: PropTypes.string.isRequired
+    })
+  ).isRequired,
+  mediaIndex: PropTypes.number.isRequired,
+  onMediaIndexChange: PropTypes.func.isRequired
+}
+
+export default MediaCarousel

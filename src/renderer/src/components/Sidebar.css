@@ -1,0 +1,42 @@
+.sidebar {
+  width: 60px;
+  background-color: var(--cor-fundo-claro);
+  border-right: 1px solid var(--cor-borda);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.sidebar-item {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.sidebar-item:hover {
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+}
+
+.sidebar-item.active {
+  background-color: var(--cor-primaria);
+  color: white;
+}
+
+.sidebar-item.active:hover {
+  background-color: var(--cor-primaria-hover);
+}
+
+.settings-item {
+  margin-top: auto;
+}
