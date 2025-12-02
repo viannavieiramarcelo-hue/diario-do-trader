@@ -72,7 +72,7 @@ class ErrorBoundary extends React.Component {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#0f1115',
+            backgroundColor: 'var(--cor-fundo)',
             padding: '24px'
           }}
         >
@@ -80,8 +80,8 @@ class ErrorBoundary extends React.Component {
             style={{
               maxWidth: '600px',
               width: '100%',
-              backgroundColor: '#1d2026',
-              border: '1px solid #3f3f46',
+              backgroundColor: 'var(--cor-fundo-modal)',
+              border: '1px solid var(--cor-borda-light)',
               borderRadius: '16px',
               padding: '48px 32px',
               textAlign: 'center'
@@ -105,7 +105,7 @@ class ErrorBoundary extends React.Component {
                 height="48"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#ef4444"
+                stroke="var(--cor-danger)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -121,7 +121,7 @@ class ErrorBoundary extends React.Component {
               style={{
                 fontSize: '1.75rem',
                 fontWeight: '700',
-                color: '#f4f4f5',
+                color: 'var(--cor-texto-white)',
                 marginBottom: '12px',
                 letterSpacing: '-0.025em'
               }}
@@ -133,7 +133,7 @@ class ErrorBoundary extends React.Component {
             <p
               style={{
                 fontSize: '1rem',
-                color: '#a1a1aa',
+                color: 'var(--cor-texto-zinc)',
                 marginBottom: '32px',
                 lineHeight: '1.6'
               }}
@@ -147,8 +147,8 @@ class ErrorBoundary extends React.Component {
                 style={{
                   marginBottom: '32px',
                   textAlign: 'left',
-                  backgroundColor: '#18181b',
-                  border: '1px solid #3f3f46',
+                  backgroundColor: 'var(--cor-fundo-claro)',
+                  border: '1px solid var(--cor-borda-light)',
                   borderRadius: '8px',
                   padding: '16px'
                 }}
@@ -157,7 +157,7 @@ class ErrorBoundary extends React.Component {
                   style={{
                     cursor: 'pointer',
                     fontWeight: '600',
-                    color: '#e4e4e7',
+                    color: 'var(--cor-texto-white)',
                     marginBottom: '12px'
                   }}
                 >
@@ -166,12 +166,12 @@ class ErrorBoundary extends React.Component {
                 <div
                   style={{
                     fontSize: '0.85rem',
-                    color: '#a1a1aa',
+                    color: 'var(--cor-texto-zinc)',
                     fontFamily: 'monospace',
                     overflowX: 'auto'
                   }}
                 >
-                  <p style={{ marginBottom: '8px', color: '#ef4444' }}>
+                  <p style={{ marginBottom: '8px', color: 'var(--cor-danger)' }}>
                     <strong>Erro:</strong> {this.state.error.toString()}
                   </p>
                   {this.state.errorInfo && (
@@ -206,7 +206,7 @@ class ErrorBoundary extends React.Component {
                   fontSize: '0.95rem',
                   fontWeight: '600',
                   color: 'white',
-                  backgroundColor: '#3b82f6',
+                  backgroundColor: 'var(--cor-primaria)',
                   border: 'none',
                   borderRadius: '8px',
                   cursor: 'pointer',
@@ -214,11 +214,11 @@ class ErrorBoundary extends React.Component {
                   boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
                 }}
                 onMouseOver={(e) => {
-                  e.target.style.backgroundColor = '#2563eb'
+                  e.target.style.backgroundColor = 'var(--cor-primaria-hover)'
                   e.target.style.transform = 'translateY(-1px)'
                 }}
                 onMouseOut={(e) => {
-                  e.target.style.backgroundColor = '#3b82f6'
+                  e.target.style.backgroundColor = 'var(--cor-primaria)'
                   e.target.style.transform = 'translateY(0)'
                 }}
               >
@@ -231,20 +231,20 @@ class ErrorBoundary extends React.Component {
                   padding: '12px 24px',
                   fontSize: '0.95rem',
                   fontWeight: '600',
-                  color: '#e4e4e7',
+                  color: 'var(--cor-texto-white)',
                   backgroundColor: 'transparent',
-                  border: '1px solid #3f3f46',
+                  border: '1px solid var(--cor-borda-light)',
                   borderRadius: '8px',
                   cursor: 'pointer',
                   transition: 'all 0.2s'
                 }}
                 onMouseOver={(e) => {
-                  e.target.style.backgroundColor = '#27272a'
-                  e.target.style.borderColor = '#52525b'
+                  e.target.style.backgroundColor = 'var(--cor-borda)'
+                  e.target.style.borderColor = 'var(--cor-texto-muted)'
                 }}
                 onMouseOut={(e) => {
                   e.target.style.backgroundColor = 'transparent'
-                  e.target.style.borderColor = '#3f3f46'
+                  e.target.style.borderColor = 'var(--cor-borda-light)'
                 }}
               >
                 Recarregar Página
@@ -256,7 +256,7 @@ class ErrorBoundary extends React.Component {
               style={{
                 marginTop: '32px',
                 fontSize: '0.85rem',
-                color: '#71717a'
+                color: 'var(--cor-texto-suave)'
               }}
             >
               Se o problema persistir, entre em contato com o suporte.

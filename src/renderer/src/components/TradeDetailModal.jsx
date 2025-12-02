@@ -2,12 +2,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
 
-import {
-  toSafeNumber,
-  useTradeMetrics,
-  MS_IN_MINUTE,
-  MINUTES_IN_HOUR
-} from '../utils'
+import { toSafeNumber, useTradeMetrics, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
 import TradeDetailSidebar from './TradeDetailSidebar'
 import TradeDetailHeader from './TradeDetailHeader'
 import TradeDetailBody from './TradeDetailBody'

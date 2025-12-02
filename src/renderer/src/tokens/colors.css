@@ -45,6 +45,9 @@
   --cor-texto-zinc: #a1a1aa;
   --cor-texto-zinc-light: #d4d4d8;
   --cor-texto-white: #e4e4e7;
+  --cor-texto-muted: #52525b;
+  --cor-hover-overlay: rgba(255, 255, 255, 0.05);
+  --cor-modal-overlay: rgba(9, 9, 11, 0.85);
 
   /* Brand Colors */
   --cor-primaria: #3b82f6;

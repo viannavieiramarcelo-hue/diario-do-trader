@@ -130,7 +130,7 @@
 }
 
 /* Bottom Row Cards - Reset justify-content */
-.stats-dashboard-grid > .stat-card {
+.stats-dashboard-grid>.stat-card {
   justify-content: flex-start;
 }
 
@@ -598,7 +598,7 @@
 }
 
 .risk-bar-fill.bg-orange {
-  background-color: #f97316;
+  background-color: var(--cor-orange);
 }
 
 /* Orange 500 */
@@ -611,7 +611,7 @@
 }
 
 .risk-bar-fill.bg-neutral {
-  background-color: #94a3b8;
+  background-color: var(--cor-texto-secundario);
 }
 
 /* Slate 400 */
@@ -642,7 +642,7 @@
 }
 
 .risk-badge.badge-orange {
-  color: #f97316;
+  color: var(--cor-orange);
   background-color: rgba(249, 115, 22, 0.15);
 }
 
@@ -657,7 +657,7 @@
 }
 
 .risk-badge.badge-neutral {
-  color: #94a3b8;
+  color: var(--cor-texto-secundario);
   background-color: rgba(148, 163, 184, 0.15);
 }
 
@@ -705,7 +705,7 @@
     flex-wrap: wrap;
   }
 
-  .dashboard-sidebar-content > * {
+  .dashboard-sidebar-content>* {
     flex: 1;
     min-width: 300px;
   }

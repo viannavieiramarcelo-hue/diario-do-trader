@@ -41,17 +41,11 @@ function SettingsPage() {
         {/* Botões de Teste (apenas em desenvolvimento) */}
         {process.env.NODE_ENV === 'development' && (
           <div className="dev-buttons-container">
-            <button
-              onClick={() => setShowTest(true)}
-              className="btn-test-base btn-test-error"
-            >
+            <button onClick={() => setShowTest(true)} className="btn-test-base btn-test-error">
               ⚠️ Testar Error Boundary
             </button>
 
-            <button
-              onClick={handleTestToasts}
-              className="btn-test-base btn-test-toast"
-            >
+            <button onClick={handleTestToasts} className="btn-test-base btn-test-toast">
               🔔 Testar Toast Notifications
             </button>
           </div>

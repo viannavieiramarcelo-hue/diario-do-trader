@@ -131,7 +131,7 @@ button.btn-secondary:active {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: rgba(0, 0, 0, 0.85);
+  background-color: var(--cor-modal-overlay);
   backdrop-filter: blur(2px);
   pointer-events: auto;
 }
@@ -1217,6 +1217,16 @@ button.btn-secondary:active {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.kpi-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cor-texto-white);
 }
 
 .metric-label {

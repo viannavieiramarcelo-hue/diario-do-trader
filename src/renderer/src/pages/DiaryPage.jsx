@@ -165,11 +165,7 @@ function DiaryPage() {
             ))}
           </div>
         )}
-        {error && (
-          <p className="error-msg error-message">
-            {error}
-          </p>
-        )}
+        {error && <p className="error-msg error-message">{error}</p>}
 
         {!isLoading && !error && trades.length === 0 && (
           <div className="empty-state-container">

@@ -9,7 +9,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(9, 9, 11, 0.85);
+  background-color: var(--cor-modal-overlay);
   z-index: 50;
   display: flex;
   align-items: center;
@@ -20,8 +20,8 @@
 
 /* Container do conteúdo do modal de confirmação */
 .confirm-modal-content {
-  background-color: #18181b;
-  border: 1px solid #3f3f46;
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda-light);
   padding: 24px;
   border-radius: 12px;
   max-width: 320px;
@@ -31,21 +31,22 @@
 
 /* Ícone do modal de confirmação */
 .confirm-modal-icon {
-  color: #ef4444;
+  color: var(--cor-danger);
   margin-bottom: 16px;
 }
 
 /* Título do modal de confirmação */
 .confirm-modal-title {
   margin: 0 0 8px 0;
-  color: #f4f4f5;
+  color: var(--cor-texto-white);
+  /* #f4f4f5 is close to white/zinc-100 */
   font-size: 1.1rem;
 }
 
 /* Descrição do modal de confirmação */
 .confirm-modal-description {
   margin: 0 0 24px 0;
-  color: #a1a1aa;
+  color: var(--cor-texto-zinc);
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -61,9 +62,9 @@
 .confirm-modal-cancel {
   padding: 8px 16px;
   border-radius: 6px;
-  border: 1px solid #3f3f46;
+  border: 1px solid var(--cor-borda-light);
   background: transparent;
-  color: #e4e4e7;
+  color: var(--cor-texto-white);
   cursor: pointer;
   font-size: 0.9rem;
 }
@@ -73,7 +74,7 @@
   padding: 8px 16px;
   border-radius: 6px;
   border: none;
-  background: #ef4444;
+  background: var(--cor-danger);
   color: white;
   cursor: pointer;
   font-weight: 500;
@@ -113,7 +114,7 @@
 
 /* Separador visual */
 .meta-separator {
-  color: #52525b;
+  color: var(--cor-texto-muted);
   user-select: none;
 }
 
