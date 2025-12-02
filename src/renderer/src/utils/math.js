@@ -170,34 +170,6 @@ export const calculateProfitFactor = (trades) => {
 }
 
 /**
- * Calcula o Valor Esperado (Expectancy) por trade
- * @param {Array} trades - Lista de trades
- * @returns {{value: number, isPositive: boolean}}
- */
-export const calculateExpectancy = (trades) => {
-  const closedTrades = trades.filter((t) => {
-    const result = calculateTradeResult(t)
-    return result.isFechado
-  })
-
-  if (closedTrades.length === 0) {
-    return { value: 0, isPositive: false }
-  }
-
-  const totalProfit = closedTrades.reduce((sum, t) => {
-    const result = calculateTradeResult(t)
-    return sum + result.liquido
-  }, 0)
-
-  const value = roundFloat(totalProfit / closedTrades.length)
-
-  return {
-    value,
-    isPositive: value > 0
-  }
-}
-
-/**
  * Calcula o Máximo Drawdown (maior queda do pico ao fundo)
  * @param {Array} trades - Lista de trades
  * @returns {{percentage: number, value: number, peak: number}}
@@ -275,33 +247,6 @@ export const calculateRiskReturnRatio = (trades) => {
 }
 
 /**
- * Calcula o Fator de Recuperação
- * @param {Array} trades - Lista de trades
- * @returns {number}
- */
-export const calculateRecoveryFactor = (trades) => {
-  const closedTrades = trades.filter((t) => {
-    const result = calculateTradeResult(t)
-    return result.isFechado
-  })
-
-  if (closedTrades.length === 0) return 0
-
-  const netProfit = closedTrades.reduce((sum, t) => {
-    const result = calculateTradeResult(t)
-    return sum + result.liquido
-  }, 0)
-
-  const drawdown = calculateMaxDrawdown(trades)
-
-  if (drawdown.value === 0) {
-    return netProfit > 0 ? GAUGE_MAX_VALUE : 0
-  }
-
-  return roundFloat(netProfit / drawdown.value, 1)
-}
-
-/**
  * Calcula todas as estatísticas de uma vez
  * @param {Array} trades - Lista de trades
  * @returns {Object} Objeto com todas as estatísticas
@@ -310,10 +255,8 @@ export const calculateAllStats = (trades) => {
   return {
     winRate: calculateWinRate(trades),
     profitFactor: calculateProfitFactor(trades),
-    expectancy: calculateExpectancy(trades),
     maxDrawdown: calculateMaxDrawdown(trades),
-    riskReturnRatio: calculateRiskReturnRatio(trades),
-    recoveryFactor: calculateRecoveryFactor(trades)
+    riskReturnRatio: calculateRiskReturnRatio(trades)
   }
 }
 
@@ -639,68 +582,6 @@ export const calculateRiskOfRuin = (trades, capitalUnits = 20) => {
 }
 
 /**
- * Calcula o Tempo de Retenção médio de Wins vs Losses
- * Identifica viés comportamental (segurar perdas, cortar ganhos cedo)
- *
- * @param {Array} trades - Lista de trades
- * @returns {{avgWinMinutes: number, avgLossMinutes: number, ratio: number, hasData: boolean}}
- */
-export const calculateHoldingTime = (trades) => {
-  const closedTrades = trades.filter((t) => {
-    const result = calculateTradeResult(t)
-    return result.isFechado && t.datetime_entrada && t.datetime_saida
-  })
-
-  if (closedTrades.length === 0) {
-    return { avgWinMinutes: 0, avgLossMinutes: 0, ratio: 0, hasData: false }
-  }
-
-  const wins = []
-  const losses = []
-
-  closedTrades.forEach((t) => {
-    const result = calculateTradeResult(t)
-
-    // Converte formato do banco para ISO
-    const entryStr = (t.datetime_entrada || '').replace(' ', 'T')
-    const exitStr = (t.datetime_saida || '').replace(' ', 'T')
-
-    const entryDate = new Date(entryStr)
-    const exitDate = new Date(exitStr)
-
-    // Valida datas
-    if (isNaN(entryDate.getTime()) || isNaN(exitDate.getTime())) {
-      return
-    }
-
-    const durationMinutes = (exitDate - entryDate) / (1000 * 60)
-
-    if (result.liquido > 0) {
-      wins.push(durationMinutes)
-    } else if (result.liquido < 0) {
-      losses.push(durationMinutes)
-    }
-  })
-
-  const avgWinMinutes =
-    wins.length > 0 ? roundFloat(wins.reduce((sum, val) => sum + val, 0) / wins.length, 0) : 0
-
-  const avgLossMinutes =
-    losses.length > 0 ? roundFloat(losses.reduce((sum, val) => sum + val, 0) / losses.length, 0) : 0
-
-  // Ratio > 1 significa que wins são mantidos por mais tempo (ideal)
-  // Ratio < 1 significa que losses são mantidos por mais tempo (problema comportamental)
-  const ratio = avgLossMinutes > 0 ? roundFloat(avgWinMinutes / avgLossMinutes, 2) : 0
-
-  return {
-    avgWinMinutes,
-    avgLossMinutes,
-    ratio,
-    hasData: wins.length > 0 || losses.length > 0
-  }
-}
-
-/**
  * Calcula estatísticas direcionais (Compradores vs Vendedores)
  * @param {Array} trades - Lista de trades
  * @returns {{long: Object, short: Object}}
@@ -750,20 +631,17 @@ export const calculateDirectionalStats = (trades) => {
  */
 export const calculateAllStatsExtended = (trades) => {
   return {
-    // Métricas originais
+    // Métricas Core
     winRate: calculateWinRate(trades),
     profitFactor: calculateProfitFactor(trades),
-    expectancy: calculateExpectancy(trades),
     maxDrawdown: calculateMaxDrawdown(trades),
     riskReturnRatio: calculateRiskReturnRatio(trades),
-    recoveryFactor: calculateRecoveryFactor(trades),
 
-    // Novas métricas essenciais
+    // Métricas Avançadas
     expectancyR: calculateExpectancyInR(trades),
     sqn: calculateSQN(trades),
     gainToPain: calculateGainToPain(trades),
     riskOfRuin: calculateRiskOfRuin(trades),
-    holdingTime: calculateHoldingTime(trades),
     directionalStats: calculateDirectionalStats(trades)
   }
 }
