@@ -23,7 +23,7 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
  * @param {Array} props.labels - Labels do eixo X (datas)
  * @param {Array} props.data - Dados do equity (saldo acumulado)
  */
-function EquityChart({ labels, data, drawdownData }) {
+function EquityChart({ labels, data, drawdownData, datasetLabel = 'Capital Acumulado' }) {
   const chartRef = useRef(null)
 
   // Criar gradiente para a área sob a curva
@@ -38,7 +38,7 @@ function EquityChart({ labels, data, drawdownData }) {
     labels,
     datasets: [
       {
-        label: 'Capital Acumulado',
+        label: datasetLabel,
         data,
         borderColor: '#3b82f6', // Blue 500
         backgroundColor: (context) => {
@@ -74,7 +74,22 @@ function EquityChart({ labels, data, drawdownData }) {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { display: false },
+      legend: {
+        display: true,
+        position: 'top',
+        align: 'end',
+        labels: {
+          color: '#9ca3af', // Gray 400
+          font: {
+            size: 12,
+            family: "'Inter', sans-serif"
+          },
+          boxWidth: 12,
+          padding: 15,
+          usePointStyle: true,
+          pointStyle: 'circle'
+        }
+      },
       tooltip: {
         mode: 'index',
         intersect: false,
@@ -91,10 +106,15 @@ function EquityChart({ labels, data, drawdownData }) {
               label += ': '
             }
             if (context.parsed.y !== null) {
-              label += new Intl.NumberFormat('pt-BR', {
-                style: 'currency',
-                currency: 'BRL'
-              }).format(context.parsed.y)
+              // Verifica se é valor monetário ou R
+              if (datasetLabel.includes('R')) {
+                label += context.parsed.y.toFixed(2) + 'R'
+              } else {
+                label += new Intl.NumberFormat('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL'
+                }).format(context.parsed.y)
+              }
             }
             return label
           }
@@ -117,6 +137,9 @@ function EquityChart({ labels, data, drawdownData }) {
             size: 11
           },
           callback: function (value) {
+            if (datasetLabel.includes('R')) {
+              return value.toFixed(1) + 'R'
+            }
             return new Intl.NumberFormat('pt-BR', {
               style: 'currency',
               currency: 'BRL',
@@ -143,7 +166,8 @@ function EquityChart({ labels, data, drawdownData }) {
 EquityChart.propTypes = {
   labels: PropTypes.arrayOf(PropTypes.string).isRequired,
   data: PropTypes.arrayOf(PropTypes.number).isRequired,
-  drawdownData: PropTypes.arrayOf(PropTypes.number).isRequired
+  drawdownData: PropTypes.arrayOf(PropTypes.number).isRequired,
+  datasetLabel: PropTypes.string
 }
 
 export default EquityChart

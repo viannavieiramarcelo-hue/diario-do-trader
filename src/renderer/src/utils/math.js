@@ -340,6 +340,82 @@ export const calculateEquityCurve = (trades, initialCapital = 0) => {
   }
 }
 
+/**
+ * Calcula a curva de equity em R (R-Multiple acumulado)
+ * @param {Array} trades - Lista de trades
+ * @returns {{labels: Array, data: Array}}
+ */
+export const calculateEquityCurveInR = (trades) => {
+  const closedTrades = trades
+    .filter((t) => {
+      const result = calculateTradeResult(t)
+      return result.isFechado
+    })
+    .sort((a, b) => {
+      const dateStrA = (a.datetime_saida || a.datetime_entrada || '').replace(' ', 'T')
+      const dateStrB = (b.datetime_saida || b.datetime_entrada || '').replace(' ', 'T')
+      const dateA = new Date(dateStrA)
+      const dateB = new Date(dateStrB)
+      return dateA - dateB
+    })
+
+  if (closedTrades.length === 0) {
+    return {
+      labels: [],
+      data: []
+    }
+  }
+
+  const labels = []
+  const data = []
+
+  let accumulatedR = 0
+
+  // Ponto inicial
+  labels.push('Início')
+  data.push(0)
+
+  closedTrades.forEach((trade) => {
+    const rMultiple = calculateRMultiple(trade)
+    
+    // Se R-Multiple for inválido (ex: sem stop), consideramos 0 para a curva
+    const rValue = rMultiple.isValid ? rMultiple.value : 0
+    
+    accumulatedR += rValue
+
+    // Formata label
+    const dateStr = (trade.datetime_saida || trade.datetime_entrada || '').replace(' ', 'T')
+    const date = new Date(dateStr)
+    let label
+
+    if (!isNaN(date.getTime())) {
+      label = date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+    } else {
+      label = `#${labels.length}`
+    }
+
+    labels.push(label)
+    data.push(roundFloat(accumulatedR, 2))
+  })
+
+  return {
+    labels,
+    data
+  }
+}
+
+/**
+ * Calcula o valor financeiro do risco (R) de um trade.
+ * R_valor = |Entrada - Stop| * Quantidade
+ * @param {Object} trade - Objeto do trade
+ * @returns {number} Valor financeiro do risco
+ */
+export const calculateRiskValue = (trade) => {
+  const riskPerShare = Math.abs(toSafeNumber(trade.preco_entrada) - toSafeNumber(trade.preco_stop))
+  const totalRisk = riskPerShare * toSafeNumber(trade.qtd_contratos)
+  return roundFloat(totalRisk)
+}
+
 // ============================================================================
 // NOVAS MÉTRICAS ESSENCIAIS (Essencialismo em Trading)
 // ============================================================================
@@ -359,28 +435,234 @@ export const calculateRMultiple = (trade) => {
     return { value: null, isValid: false }
   }
 
-  const entrada = toSafeNumber(trade.preco_entrada)
-  const saida = toSafeNumber(trade.preco_saida)
-  const stop = toSafeNumber(trade.preco_stop)
+  const riskValue = calculateRiskValue(trade)
 
   // Evita divisão por zero
-  const riscoInicial = Math.abs(entrada - stop)
-  if (riscoInicial === 0) {
+  if (riskValue === 0) {
     return { value: null, isValid: false }
   }
 
-  // Calcula R-Multiple considerando o tipo de operação
-  let rMultiple
-  if (trade.tipo_operacao === 'Compra') {
-    rMultiple = (saida - entrada) / riscoInicial
-  } else {
-    // Para vendas, inverte a lógica
-    rMultiple = (entrada - saida) / riscoInicial
-  }
+  // R-Múltiplo Líquido = Resultado Líquido / Risco em Dinheiro
+  // Isso remove a ilusão de competência causada por custos operacionais
+  const rMultiple = result.liquido / riskValue
 
   return {
     value: roundFloat(rMultiple, 2),
     isValid: true
+  }
+}
+
+/**
+ * Calcula o Índice de Eficiência de Captura (IEC)
+ * Mede a discrepância entre a intenção (Alvo) e a realidade (Saída Líquida).
+ * IEC = (R_realizado / R_planejado) * 100
+ *
+ * @param {Object} trade - Trade individual
+ * @returns {{value: number|null, isValid: boolean}} IEC ou null se inválido
+ */
+export const calculateEfficiencyIndex = (trade) => {
+  // 1. Obter R_realizado (Líquido)
+  const rRealizado = calculateRMultiple(trade)
+  if (!rRealizado.isValid) {
+    return { value: null, isValid: false }
+  }
+
+  // 2. Calcular R_planejado (Bruto, baseado no gráfico)
+  // R_planejado = |Alvo - Entrada| / |Entrada - Stop|
+  const entrada = toSafeNumber(trade.preco_entrada)
+  const alvo = toSafeNumber(trade.preco_alvo)
+  const stop = toSafeNumber(trade.preco_stop)
+
+  // Validação: precisa ter alvo definido
+  if (!trade.preco_alvo || alvo === 0) {
+    return { value: null, isValid: false }
+  }
+
+  const riscoGrafico = Math.abs(entrada - stop)
+  if (riscoGrafico === 0) {
+    return { value: null, isValid: false }
+  }
+
+  const retornoPlanejado = Math.abs(alvo - entrada)
+  const rPlanejado = retornoPlanejado / riscoGrafico
+
+  if (rPlanejado === 0) {
+    return { value: null, isValid: false }
+  }
+
+  // 3. Calcular IEC
+  const iec = (rRealizado.value / rPlanejado) * 100
+
+  return {
+    value: roundFloat(iec, 1),
+    isValid: true
+  }
+}
+
+/**
+ * Calcula a Integridade de Risco (Stop Violation)
+ * Mede a disciplina em respeitar o stop loss.
+ * Detecta a incapacidade de aceitar perdas (o "Erro Fatal").
+ *
+ * @param {Array} trades - Lista de trades
+ * @param {number} tolerance - Tolerância para slippage (padrão 1.1 = 10% de slippage aceitável)
+ * @returns {{percentage: number, violations: number, totalLosers: number}}
+ */
+export const calculateRiskIntegrity = (trades, tolerance = 1.1) => {
+  // 1. Filtrar apenas trades perdedores (R < 0)
+  const losingTrades = trades
+    .map((t) => ({ ...t, rMultiple: calculateRMultiple(t) }))
+    .filter((t) => t.rMultiple.isValid && t.rMultiple.value < 0)
+
+  if (losingTrades.length === 0) {
+    return { percentage: 100, violations: 0, totalLosers: 0 }
+  }
+
+  // 2. Contar violações (Perda excedeu o limite de tolerância)
+  // Ex: Se stop era -1R e saiu com -1.5R, violou.
+  // Limite é -1.1 (tolerando 10% de slippage)
+  const limit = -Math.abs(tolerance)
+  
+  const violations = losingTrades.filter((t) => t.rMultiple.value < limit).length
+  const respected = losingTrades.length - violations
+
+  // 3. Calcular porcentagem de integridade
+  const percentage = (respected / losingTrades.length) * 100
+
+  return {
+    percentage: roundFloat(percentage, 1),
+    violations,
+    totalLosers: losingTrades.length
+  }
+}
+
+/**
+ * Calcula o Breakeven de Custo (Cost Drag) em R
+ * Quantos "R" o trader começa perdendo devido às taxas.
+ *
+ * @param {Array} trades - Lista de trades
+ * @returns {number} Valor em R (ex: 0.05R)
+ */
+export const calculateBreakevenR = (trades) => {
+  if (trades.length === 0) return 0
+
+  // 1. Somar custos totais e calcular média
+  const totalCosts = trades.reduce((sum, t) => {
+    return sum + toSafeNumber(t.custo_operacional) + toSafeNumber(t.irrf_descontado)
+  }, 0)
+  
+  const avgCost = totalCosts / trades.length
+
+  // 2. Calcular média financeira do valor de 1R
+  const riskValues = trades
+    .map((t) => calculateRiskValue(t))
+    .filter((r) => r > 0)
+
+  if (riskValues.length === 0) return 0
+
+  const avgRiskValue = riskValues.reduce((sum, r) => sum + r, 0) / riskValues.length
+
+  if (avgRiskValue === 0) return 0
+
+  // 3. Cost Drag = Média Custos / Média R$ de 1R
+  return roundFloat(avgCost / avgRiskValue, 3)
+}
+
+/**
+ * Calcula estatísticas agrupadas por Setup (Matriz de Setup)
+ * Permite identificar quais estratégias têm melhor Expectativa Matemática.
+ *
+ * @param {Array} trades - Lista de trades
+ * @returns {Array} Array de objetos ordenado por Expectativa (decrescente)
+ */
+export const calculateStatsBySetup = (trades) => {
+  const groups = {}
+
+  // 1. Agrupar trades por setup
+  trades.forEach((trade) => {
+    // Normaliza o nome do setup (minúsculas, sem espaços extras)
+    // Se não tiver setup, usa "Sem Setup"
+    const setupName = trade.setup ? trade.setup.trim() : 'Sem Setup'
+    
+    if (!groups[setupName]) {
+      groups[setupName] = []
+    }
+    groups[setupName].push(trade)
+  })
+
+  // 2. Calcular estatísticas para cada grupo
+  const stats = Object.keys(groups).map((setup) => {
+    const groupTrades = groups[setup]
+    
+    const winRate = calculateWinRate(groupTrades)
+    const expectancy = calculateExpectancyInR(groupTrades)
+    const sqn = calculateSQN(groupTrades)
+
+    return {
+      setup,
+      totalTrades: groupTrades.length,
+      winRate: winRate.percentage,
+      expectancy: expectancy.value,
+      sqn: sqn.value,
+      sqnClassification: sqn.classification
+    }
+  })
+
+  // 3. Ordenar por Expectativa (do maior para o menor)
+  return stats.sort((a, b) => b.expectancy - a.expectancy)
+}
+
+/**
+ * Calcula o Índice de Reflexão
+ * Verifica se o trader escreve menos quando perde (evitação).
+ * Compara a média de caracteres escritos em trades vencedores vs perdedores.
+ *
+ * @param {Array} trades - Lista de trades
+ * @returns {{avgCharsWin: number, avgCharsLoss: number, ratio: number}}
+ */
+export const calculateReflectionIndex = (trades) => {
+  const calculateTextLength = (trade) => {
+    // Concatena campos de texto relevantes
+    const text = [
+      trade.narrativa,
+      trade.licoes,
+      trade.o_que_funcionou,
+      trade.o_que_melhorar
+    ]
+      .filter(Boolean) // Remove null/undefined/empty
+      .join(' ')
+    
+    return text.length
+  }
+
+  const winners = trades.filter((t) => {
+    const res = calculateTradeResult(t)
+    return res.isFechado && res.liquido > 0
+  })
+
+  const losers = trades.filter((t) => {
+    const res = calculateTradeResult(t)
+    return res.isFechado && res.liquido < 0
+  })
+
+  const avgCharsWin =
+    winners.length > 0
+      ? winners.reduce((sum, t) => sum + calculateTextLength(t), 0) / winners.length
+      : 0
+
+  const avgCharsLoss =
+    losers.length > 0
+      ? losers.reduce((sum, t) => sum + calculateTextLength(t), 0) / losers.length
+      : 0
+
+  // Ratio = Média Perdedores / Média Vencedores
+  // Se < 1, indica que escreve menos quando perde
+  const ratio = avgCharsWin > 0 ? avgCharsLoss / avgCharsWin : 0
+
+  return {
+    avgCharsWin: roundFloat(avgCharsWin, 0),
+    avgCharsLoss: roundFloat(avgCharsLoss, 0),
+    ratio: roundFloat(ratio, 2)
   }
 }
 

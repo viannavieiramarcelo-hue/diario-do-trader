@@ -14,6 +14,7 @@ import StatsPageSkeleton from '../components/StatsPageSkeleton'
 import {
   calculateAllStatsExtended,
   calculateEquityCurve,
+  calculateEquityCurveInR,
   formatCurrency,
   matchDateFilter,
   logger
@@ -29,6 +30,8 @@ function StatsPage() {
   const [error, setError] = useState(null)
   const [stats, setStats] = useState(null)
   const [equityData, setEquityData] = useState({ labels: [], data: [], drawdownData: [] })
+  const [equityDataInR, setEquityDataInR] = useState({ labels: [], data: [] })
+  const [showEquityInR, setShowEquityInR] = useState(false)
   const [allTrades, setAllTrades] = useState([])
   const [filteredTradesForMemo, setFilteredTradesForMemo] = useState([])
 
@@ -118,10 +121,15 @@ function StatsPage() {
     return calculateEquityCurve(filteredTradesForMemo)
   }, [filteredTradesForMemo])
 
+  const equityCurveInR = useMemo(() => {
+    return calculateEquityCurveInR(filteredTradesForMemo)
+  }, [filteredTradesForMemo])
+
   useEffect(() => {
     setStats(calculatedStats)
     setEquityData(equityCurve)
-  }, [calculatedStats, equityCurve])
+    setEquityDataInR(equityCurveInR)
+  }, [calculatedStats, equityCurve, equityCurveInR])
 
   useEffect(() => {
     fetchTrades()
@@ -489,7 +497,28 @@ function StatsPage() {
 
           {/* EQUITY CHART (Now at top) */}
           <div className="equity-chart-container" style={{ flex: 1, minHeight: 0 }}>
-            {/* Title removed as requested */}
+            <div className="chart-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', padding: '0 10px' }}>
+              <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--cor-texto-secundario)' }}>
+                {showEquityInR ? 'Curva de Equity (R-Multiple)' : 'Curva de Patrimônio (R$)'}
+              </h3>
+              <button
+                className="btn-toggle-chart"
+                onClick={() => setShowEquityInR(!showEquityInR)}
+                style={{
+                  background: 'var(--cor-fundo-input)',
+                  border: '1px solid var(--cor-borda)',
+                  color: 'var(--cor-texto)',
+                  padding: '4px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                {showEquityInR ? 'Ver em R$' : 'Ver em R'}
+              </button>
+            </div>
+
             {equityData.labels.length > 0 && (
               <Suspense
                 fallback={
@@ -500,9 +529,10 @@ function StatsPage() {
                 }
               >
                 <EquityChart
-                  labels={equityData.labels}
-                  data={equityData.data}
-                  drawdownData={equityData.drawdownData}
+                  labels={showEquityInR ? equityDataInR.labels : equityData.labels}
+                  data={showEquityInR ? equityDataInR.data : equityData.data}
+                  drawdownData={showEquityInR ? [] : equityData.drawdownData}
+                  datasetLabel={showEquityInR ? 'R Acumulado' : 'Capital Acumulado'}
                 />
               </Suspense>
             )}
@@ -547,29 +577,27 @@ function StatsPage() {
                 </div>
                 <div className="risk-bar-bg">
                   <div
-                    className={`risk-bar-fill ${
-                      stats.riskOfRuin.percentage < 1
-                        ? 'bg-success'
-                        : stats.riskOfRuin.percentage < 5
-                          ? 'bg-warning'
-                          : stats.riskOfRuin.percentage < 10
-                            ? 'bg-orange'
-                            : 'bg-danger'
-                    }`}
+                    className={`risk-bar-fill ${stats.riskOfRuin.percentage < 1
+                      ? 'bg-success'
+                      : stats.riskOfRuin.percentage < 5
+                        ? 'bg-warning'
+                        : stats.riskOfRuin.percentage < 10
+                          ? 'bg-orange'
+                          : 'bg-danger'
+                      }`}
                     style={{ width: `${Math.min(stats.riskOfRuin.percentage, 100)}%` }}
                   ></div>
                 </div>
                 <div className="risk-status">
                   <span
-                    className={`risk-badge ${
-                      stats.riskOfRuin.percentage < 1
-                        ? 'badge-success'
-                        : stats.riskOfRuin.percentage < 5
-                          ? 'badge-warning'
-                          : stats.riskOfRuin.percentage < 10
-                            ? 'badge-orange'
-                            : 'badge-danger'
-                    }`}
+                    className={`risk-badge ${stats.riskOfRuin.percentage < 1
+                      ? 'badge-success'
+                      : stats.riskOfRuin.percentage < 5
+                        ? 'badge-warning'
+                        : stats.riskOfRuin.percentage < 10
+                          ? 'badge-orange'
+                          : 'badge-danger'
+                      }`}
                   >
                     {stats.riskOfRuin.percentage < 1
                       ? 'Seguro'
@@ -590,29 +618,27 @@ function StatsPage() {
                 </div>
                 <div className="risk-bar-bg">
                   <div
-                    className={`risk-bar-fill ${
-                      stats.riskReturnRatio < 0.8
-                        ? 'bg-danger'
-                        : stats.riskReturnRatio < 1.0
-                          ? 'bg-neutral'
-                          : stats.riskReturnRatio < 1.5
-                            ? 'bg-primary'
-                            : 'bg-success'
-                    }`}
+                    className={`risk-bar-fill ${stats.riskReturnRatio < 0.8
+                      ? 'bg-danger'
+                      : stats.riskReturnRatio < 1.0
+                        ? 'bg-neutral'
+                        : stats.riskReturnRatio < 1.5
+                          ? 'bg-primary'
+                          : 'bg-success'
+                      }`}
                     style={{ width: `${Math.min((stats.riskReturnRatio / 3) * 100, 100)}%` }}
                   ></div>
                 </div>
                 <div className="risk-status">
                   <span
-                    className={`risk-badge ${
-                      stats.riskReturnRatio < 0.8
-                        ? 'badge-danger'
-                        : stats.riskReturnRatio < 1.0
-                          ? 'badge-neutral'
-                          : stats.riskReturnRatio < 1.5
-                            ? 'badge-primary'
-                            : 'badge-success'
-                    }`}
+                    className={`risk-badge ${stats.riskReturnRatio < 0.8
+                      ? 'badge-danger'
+                      : stats.riskReturnRatio < 1.0
+                        ? 'badge-neutral'
+                        : stats.riskReturnRatio < 1.5
+                          ? 'badge-primary'
+                          : 'badge-success'
+                      }`}
                   >
                     {stats.riskReturnRatio < 0.8
                       ? 'Ruim'
