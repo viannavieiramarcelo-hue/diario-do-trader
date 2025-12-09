@@ -124,3 +124,104 @@
   overflow-y: auto;
   padding-right: 4px;
 }
+
+/* Chips de Detalhes (Sidebar) */
+.detail-chips {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  z-index: 10;
+}
+
+
+
+.chip-asset {
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  color: white;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chip-info {
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Ajuste para tags dentro do sidebar */
+.detail-chips .tag {
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  font-size: 0.75rem;
+  padding: 4px 8px;
+}
+
+/* Header Right Side */
+.header-right-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.header-right-side .journal-meta {
+  margin-top: 0;
+}
+
+.header-tab-selector {
+  display: flex;
+  gap: 24px;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  width: fit-content;
+}
+
+.header-tab-btn {
+  padding: 4px 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.header-tab-btn:hover {
+  color: var(--cor-texto);
+  background-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+.header-tab-btn.active {
+  color: var(--cor-texto);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.header-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--cor-primaria);
+  border-radius: 2px;
+}

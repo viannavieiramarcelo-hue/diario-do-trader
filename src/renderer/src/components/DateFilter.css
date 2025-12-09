@@ -1,0 +1,117 @@
+.date-filter-container {
+    position: relative;
+}
+
+.date-filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    color: var(--cor-texto-secundario);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.date-filter-toggle:hover {
+    background: var(--cor-fundo-medio);
+    border-color: var(--cor-primaria);
+    color: var(--cor-texto-primario);
+}
+
+.date-filter-toggle.active {
+    background: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: white;
+}
+
+.date-filter-toggle svg {
+    flex-shrink: 0;
+}
+
+.date-filter-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    padding: 8px;
+    min-width: 200px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: all 0.2s ease;
+    z-index: 1000;
+}
+
+.date-filter-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.date-option {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--cor-texto-secundario);
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.date-option:hover {
+    background: var(--cor-fundo-medio);
+    color: var(--cor-texto-primario);
+}
+
+.date-option.selected {
+    background: var(--cor-primaria);
+    color: white;
+}
+
+.date-custom-inputs {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--cor-borda);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.date-field label {
+    font-size: 0.75rem;
+    color: var(--cor-texto-suave);
+    font-weight: 500;
+}
+
+.date-field input[type="date"] {
+    padding: 6px 8px;
+    background: var(--cor-fundo-escuro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    color: var(--cor-texto-primario);
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+}
+
+.date-field input[type="date"]:focus {
+    outline: none;
+    border-color: var(--cor-primaria);
+}

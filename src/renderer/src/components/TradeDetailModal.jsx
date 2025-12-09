@@ -5,9 +5,11 @@ import PropTypes from 'prop-types'
 import { TradeDetailSidebar } from './TradeDetailSidebar'
 import TradeDetailHeader from './TradeDetailHeader'
 import TradeDetailBody from './TradeDetailBody'
+import TradeDetailSkeleton from './TradeDetailSkeleton'
 import * as Icons from './Icons'
 
-import { toSafeNumber, useTradeMetrics, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
+import { toSafeNumber, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
+import { useTradeMetrics } from '../hooks/useTradeMetrics'
 
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
@@ -18,7 +20,7 @@ const getMediaUrl = (path) => {
   return `local-media://${path.replace(/\\/g, '/')}`
 }
 
-function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
+function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading }) {
   const [mediaIndex, setMediaIndex] = useState(0)
   const [mediaList, setMediaList] = useState([])
   const [activeTab, setActiveTab] = useState('narrativa')
@@ -137,7 +139,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
 
   return (
     <AnimatePresence>
-      {isOpen && trade && (
+      {isOpen && (
         <motion.div
           className="detail-overlay"
           initial={{ opacity: 0 }}
@@ -153,48 +155,55 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           >
-            {showDeleteConfirm && (
-              <div className="confirm-modal-overlay">
-                <div className="confirm-modal-content">
-                  <div className="confirm-modal-icon">
-                    <Icons.Trash />
+            {isLoading ? (
+              <TradeDetailSkeleton />
+            ) : trade ? (
+              <>
+                {showDeleteConfirm && (
+                  <div className="confirm-modal-overlay">
+                    <div className="confirm-modal-content">
+                      <div className="confirm-modal-icon">
+                        <Icons.Trash />
+                      </div>
+                      <h3 className="confirm-modal-title">Excluir Registro?</h3>
+                      <p className="confirm-modal-description">
+                        Esta ação é permanente e não pode ser desfeita.
+                      </p>
+                      <div className="confirm-modal-actions">
+                        <button onClick={cancelDelete} className="confirm-modal-cancel">
+                          Cancelar
+                        </button>
+                        <button onClick={confirmDelete} className="confirm-modal-confirm">
+                          Confirmar Exclusão
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="confirm-modal-title">Excluir Registro?</h3>
-                  <p className="confirm-modal-description">
-                    Esta ação é permanente e não pode ser desfeita.
-                  </p>
-                  <div className="confirm-modal-actions">
-                    <button onClick={cancelDelete} className="confirm-modal-cancel">
-                      Cancelar
-                    </button>
-                    <button onClick={confirmDelete} className="confirm-modal-confirm">
-                      Confirmar Exclusão
-                    </button>
-                  </div>
+                )}
+
+                {/* --- COLUNA ESQUERDA: Mídia --- */}
+                <TradeDetailSidebar
+                  mediaList={mediaList}
+                  mediaIndex={mediaIndex}
+                  setMediaIndex={setMediaIndex}
+                  trade={trade}
+                />
+
+                {/* --- COLUNA DIREITA: Conteúdo --- */}
+                <div className="detail-journal">
+                  <TradeDetailHeader
+                    trade={trade}
+                    onEdit={onEdit}
+                    onDeleteClick={handleDeleteClick}
+                    onClose={onClose}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                  />
+
+                  <TradeDetailBody activeTab={activeTab} trade={trade} metrics={metrics} />
                 </div>
-              </div>
-            )}
-
-            {/* --- COLUNA ESQUERDA: Mídia --- */}
-            <TradeDetailSidebar
-              mediaList={mediaList}
-              mediaIndex={mediaIndex}
-              setMediaIndex={setMediaIndex}
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-            />
-
-            {/* --- COLUNA DIREITA: Conteúdo --- */}
-            <div className="detail-journal">
-              <TradeDetailHeader
-                trade={trade}
-                onEdit={onEdit}
-                onDeleteClick={handleDeleteClick}
-                onClose={onClose}
-              />
-
-              <TradeDetailBody activeTab={activeTab} trade={trade} metrics={metrics} />
-            </div>
+              </>
+            ) : null}
           </motion.div>
         </motion.div>
       )}
@@ -215,7 +224,8 @@ TradeDetailModal.propTypes = {
     return null
   },
   onEdit: PropTypes.func.isRequired,
-  onDelete: PropTypes.func.isRequired
+  onDelete: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool
 }
 
 export default TradeDetailModal

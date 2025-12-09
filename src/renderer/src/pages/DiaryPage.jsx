@@ -9,6 +9,7 @@ import './DiaryPage.css'
 const TradeModal = lazy(() => import('../components/TradeModal'))
 const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
 
+import TradeDetailLoader from '../components/TradeDetailLoader'
 function ModalLoader() {
   return (
     <div className="modal-overlay modal-loader-overlay">
@@ -202,7 +203,7 @@ function DiaryPage() {
       )}
 
       {activeModal === 'detail' && selectedTrade && (
-        <Suspense fallback={<ModalLoader />}>
+        <Suspense fallback={<TradeDetailLoader />}>
           <TradeDetailModal
             isOpen={true}
             onClose={closeAll}

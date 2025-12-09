@@ -1250,3 +1250,36 @@ button.btn-secondary:active {
 .file-input-hidden {
   display: none;
 }
+
+/* ===============================
+   Utility Classes - Inline Replacements
+   =============================== */
+
+/* Suspense Fallback - Centralized loading message */
+.suspense-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--cor-texto-secundario);
+}
+
+/* Chart Container - Flex wrapper for responsive chart */
+.chart-container-flex {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Flex Center - Generic centering utility */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Flex with gap */
+.flex-gap-sm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

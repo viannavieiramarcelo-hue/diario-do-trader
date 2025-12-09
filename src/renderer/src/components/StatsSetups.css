@@ -1,0 +1,312 @@
+/* ========================================
+   STATS SETUPS COMPONENT
+   Estilos para StatsSetups.jsx
+   ======================================== */
+
+.setup-stats-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.setup-card {
+    flex: 1 1 calc(25% - 12px);
+    min-width: 220px;
+    max-width: 300px;
+    background: linear-gradient(145deg, var(--cor-fundo) 0%, var(--cor-fundo-claro) 100%);
+    border: 1px solid var(--cor-borda);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.setup-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--setup-accent, var(--cor-primaria));
+    opacity: 0.8;
+}
+
+.setup-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--cor-primaria);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.setup-card.rank-1 {
+    --setup-accent: #FFD700;
+}
+
+.setup-card.rank-2 {
+    --setup-accent: #C0C0C0;
+}
+
+.setup-card.rank-3 {
+    --setup-accent: #CD7F32;
+}
+
+.setup-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.setup-rank-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: var(--cor-fundo);
+    border: 2px solid var(--cor-borda);
+    flex-shrink: 0;
+}
+
+.setup-rank-badge.gold {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    border-color: #FFD700;
+    color: #1a1a1a;
+}
+
+.setup-rank-badge.silver {
+    background: linear-gradient(135deg, #E8E8E8 0%, #A0A0A0 100%);
+    border-color: #C0C0C0;
+    color: #1a1a1a;
+}
+
+.setup-rank-badge.bronze {
+    background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%);
+    border-color: #CD7F32;
+    color: #fff;
+}
+
+.setup-rank-badge.loser {
+    background: rgba(234, 179, 8, 0.15);
+    border-color: var(--cor-warning);
+    color: var(--cor-warning);
+}
+
+.setup-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--cor-texto);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.setup-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 0.7fr 0.8fr;
+    gap: 8px;
+}
+
+.setup-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    background: var(--cor-fundo);
+    border-radius: 8px;
+}
+
+.setup-stat-label {
+    font-size: 0.65rem;
+    color: var(--cor-texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.setup-stat-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cor-texto);
+}
+
+.setup-stat-value.positive {
+    color: var(--cor-success);
+}
+
+.setup-stat-value.negative {
+    color: var(--cor-danger);
+}
+
+.setup-winrate-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.setup-winrate-bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.setup-winrate-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.setup-winrate-fill.high {
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.setup-winrate-fill.medium {
+    background: linear-gradient(90deg, #eab308, #facc15);
+}
+
+.setup-winrate-fill.low {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.setup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.setup-sqn-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.setup-sqn-badge.excellent {
+    background: rgba(34, 197, 94, 0.15);
+    color: var(--cor-success);
+}
+
+.setup-sqn-badge.good {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--cor-primaria);
+}
+
+.setup-sqn-badge.neutral {
+    background: rgba(234, 179, 8, 0.15);
+    color: var(--cor-warning);
+}
+
+.setup-sqn-badge.poor {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--cor-danger);
+}
+
+.setup-trades-count {
+    font-size: 0.7rem;
+    color: var(--cor-texto-suave);
+    margin-left: auto;
+}
+
+/* SQN Label - nova label colorida expandida */
+.setup-sqn-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+}
+
+.setup-sqn-label.excellent {
+    background: var(--cor-success-bg);
+    color: var(--cor-success);
+}
+
+.setup-sqn-label.good {
+    background: var(--cor-primaria-bg);
+    color: var(--cor-primaria);
+}
+
+.setup-sqn-label.neutral {
+    background: var(--cor-warning-bg);
+    color: var(--cor-warning);
+}
+
+.setup-sqn-label.poor {
+    background: var(--cor-danger-bg);
+    color: var(--cor-danger);
+}
+
+.setup-empty-state {
+    width: 100%;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .setup-card {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+}
+
+/* ========================================
+   INCUBATION STATE - Setup em Validação
+   ======================================== */
+
+.setup-card.incubating {
+    opacity: 0.7;
+}
+
+.setup-card.incubating::before {
+    background: var(--cor-texto-muted);
+}
+
+.setup-rank-badge.incubating {
+    background: var(--cor-fundo);
+    border-color: var(--cor-texto-muted);
+    color: var(--cor-texto-muted);
+    font-size: 1rem;
+}
+
+.setup-incubating-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 10px;
+    text-align: center;
+}
+
+.incubating-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cor-texto-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.incubating-progress {
+    font-size: 0.75rem;
+    color: var(--cor-texto-suave);
+    background: var(--cor-fundo);
+    padding: 4px 10px;
+    border-radius: 10px;
+}

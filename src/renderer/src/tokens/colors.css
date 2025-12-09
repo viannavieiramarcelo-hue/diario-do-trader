@@ -66,4 +66,46 @@
   --cor-lime: #84cc16;
   --cor-purple: #a855f7;
   --cor-cinza-medio: #666;
+
+  /* Color with Opacity - Backgrounds (10-15% opacity) */
+  --cor-success-bg: rgba(34, 197, 94, 0.1);
+  --cor-success-bg-strong: rgba(34, 197, 94, 0.15);
+  --cor-danger-bg: rgba(239, 68, 68, 0.1);
+  --cor-danger-bg-strong: rgba(239, 68, 68, 0.15);
+  --cor-warning-bg: rgba(234, 179, 8, 0.1);
+  --cor-warning-bg-strong: rgba(234, 179, 8, 0.15);
+  --cor-primaria-bg: rgba(59, 130, 246, 0.1);
+  --cor-primaria-bg-strong: rgba(59, 130, 246, 0.15);
+  --cor-orange-bg: rgba(249, 115, 22, 0.1);
+  --cor-orange-bg-strong: rgba(249, 115, 22, 0.15);
+  --cor-purple-bg: rgba(168, 85, 247, 0.15);
+  --cor-lime-bg: rgba(132, 204, 22, 0.15);
+
+  /* Color with Opacity - Borders (20% opacity) */
+  --cor-success-border: rgba(34, 197, 94, 0.2);
+  --cor-danger-border: rgba(239, 68, 68, 0.2);
+  --cor-warning-border: rgba(234, 179, 8, 0.2);
+  --cor-primaria-border: rgba(59, 130, 246, 0.2);
+  --cor-orange-border: rgba(249, 115, 22, 0.2);
+  --cor-purple-border: rgba(168, 85, 247, 0.2);
+
+  /* Overlay & Shadow Colors */
+  --cor-overlay-light: rgba(255, 255, 255, 0.05);
+  --cor-overlay-medium: rgba(255, 255, 255, 0.1);
+  --cor-shadow-dark: rgba(0, 0, 0, 0.2);
+  --cor-shadow-medium: rgba(0, 0, 0, 0.1);
+
+  /* Gradient Color Stops (for linear-gradients) */
+  --cor-success-light: #4ade80;
+  --cor-danger-light: #f87171;
+  --cor-primaria-gradient: #60a5fa;
+
+  /* Medal Colors (for rankings) */
+  --cor-gold: #FFD700;
+  --cor-gold-dark: #FFA500;
+  --cor-silver: #C0C0C0;
+  --cor-silver-light: #E8E8E8;
+  --cor-silver-dark: #A0A0A0;
+  --cor-bronze: #CD7F32;
+  --cor-bronze-dark: #8B4513;
 }

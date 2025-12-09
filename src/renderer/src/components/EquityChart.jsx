@@ -11,6 +11,7 @@ import {
   Filler
 } from 'chart.js'
 import { Line } from 'react-chartjs-2'
+import EquityChartSkeleton from './EquityChartSkeleton'
 import './EquityChart.css'
 
 // Registrar componentes do Chart.js
@@ -23,13 +24,23 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
  * @param {Array} props.labels - Labels do eixo X (datas)
  * @param {Array} props.data - Dados do equity (saldo acumulado)
  */
-function EquityChart({ labels, data, drawdownData, datasetLabel = 'Capital Acumulado' }) {
+function EquityChart({
+  labels,
+  data,
+  drawdownData,
+  datasetLabel = 'Capital Acumulado',
+  isLoading
+}) {
   const chartRef = useRef(null)
+
+  if (isLoading) {
+    return <EquityChartSkeleton />
+  }
 
   // Criar gradiente para a área sob a curva
   const createGradient = (ctx) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, 400)
-    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)') // #3b82f6 (Blue 500) com 0.2 opacity
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.05)') // #3b82f6 (Blue 500) com 0.05 opacity
     gradient.addColorStop(0.95, 'rgba(59, 130, 246, 0)') // #3b82f6 com 0 opacity
     return gradient
   }
@@ -75,7 +86,7 @@ function EquityChart({ labels, data, drawdownData, datasetLabel = 'Capital Acumu
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: true,
+        display: false,
         position: 'top',
         align: 'end',
         labels: {
@@ -167,7 +178,8 @@ EquityChart.propTypes = {
   labels: PropTypes.arrayOf(PropTypes.string).isRequired,
   data: PropTypes.arrayOf(PropTypes.number).isRequired,
   drawdownData: PropTypes.arrayOf(PropTypes.number).isRequired,
-  datasetLabel: PropTypes.string
+  datasetLabel: PropTypes.string,
+  isLoading: PropTypes.bool
 }
 
 export default EquityChart

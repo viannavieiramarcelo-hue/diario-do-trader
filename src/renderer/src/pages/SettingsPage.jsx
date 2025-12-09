@@ -2,7 +2,7 @@ import { useState, lazy, Suspense } from 'react'
 
 // Importação condicional - apenas em desenvolvimento
 const ErrorBoundaryTest =
-  import.meta.env.MODE === 'development' ? lazy(() => import('../__dev__/ErrorBoundaryTest')) : null
+  import.meta.env.MODE === 'development' ? lazy(() => import('../components/__tests__/helpers/ErrorBoundaryTest')) : null
 import { useToast } from '../components/Toast'
 import { TOAST_DELAY_SHORT, TOAST_DELAY_MEDIUM, TOAST_DELAY_LONG } from '../utils'
 import './SettingsPage.css'

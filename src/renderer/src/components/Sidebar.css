@@ -8,6 +8,8 @@
   padding: 24px 0;
   gap: 12px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 100;
 }
 
 .sidebar-item {

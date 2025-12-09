@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { calculateTradeResult } from './math'
+import { calculateTradeResult } from '../utils/math/index'
 
 /**
  * Hook customizado para calcular métricas de trade com caching

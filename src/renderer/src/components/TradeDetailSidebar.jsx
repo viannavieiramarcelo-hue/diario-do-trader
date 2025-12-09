@@ -1,14 +1,8 @@
 import PropTypes from 'prop-types'
 import MediaCarousel from './MediaCarousel'
-import * as Icons from './Icons'
+import { OP_BUY } from '../utils'
 
-export function TradeDetailSidebar({
-  mediaList,
-  mediaIndex,
-  setMediaIndex,
-  activeTab,
-  setActiveTab
-}) {
+export function TradeDetailSidebar({ mediaList, mediaIndex, setMediaIndex, trade }) {
   return (
     <div className="detail-hero">
       <MediaCarousel
@@ -17,33 +11,19 @@ export function TradeDetailSidebar({
         onMediaIndexChange={setMediaIndex}
       />
 
-      {/* Segmented Control - Canto Superior Direito */}
-      <div className="detail-hero-tabs">
-        <div className="segment-track">
-          <div
-            className="segment-slider"
-            style={{
-              transform: activeTab === 'narrativa' ? 'translateX(0)' : 'translateX(100%)'
-            }}
-          />
-          <button
-            className={`segment-btn ${activeTab === 'narrativa' ? 'active' : ''}`}
-            onClick={() => setActiveTab('narrativa')}
-            aria-label="Ver narrativa do trade"
-          >
-            <Icons.FileText size={14} />
-            Narrativa
-          </button>
-          <button
-            className={`segment-btn ${activeTab === 'metricas' ? 'active' : ''}`}
-            onClick={() => setActiveTab('metricas')}
-            aria-label="Ver métricas do trade"
-          >
-            <Icons.BarChart size={14} />
-            Métricas
-          </button>
+      {/* Chips de Detalhes */}
+      {trade && (
+        <div className="detail-chips">
+          <span className="chip-asset">{trade.ativo}</span>
+          {trade.tipo_ativo && <span className="chip-asset">{trade.tipo_ativo}</span>}
+          {trade.tempo_grafico && <span className="chip-asset">{trade.tempo_grafico}</span>}
+          {trade.tipo_operacao && (
+            <span className={`tag ${trade.tipo_operacao === OP_BUY ? 'tag-compra' : 'tag-venda'}`}>
+              {trade.tipo_operacao.toUpperCase()}
+            </span>
+          )}
         </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -52,6 +32,10 @@ TradeDetailSidebar.propTypes = {
   mediaList: PropTypes.array.isRequired,
   mediaIndex: PropTypes.number.isRequired,
   setMediaIndex: PropTypes.func.isRequired,
-  activeTab: PropTypes.string.isRequired,
-  setActiveTab: PropTypes.func.isRequired
+  trade: PropTypes.shape({
+    ativo: PropTypes.string,
+    tipo_ativo: PropTypes.string,
+    tipo_operacao: PropTypes.string,
+    tempo_grafico: PropTypes.string
+  })
 }

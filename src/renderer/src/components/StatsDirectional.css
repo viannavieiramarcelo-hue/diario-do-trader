@@ -1,0 +1,111 @@
+/* ========================================
+   STATS DIRECTIONAL COMPONENT
+   Estilos para StatsDirectional.jsx
+   ======================================== */
+
+.directional-stats-content {
+    display: flex;
+    gap: 32px;
+    align-items: stretch;
+}
+
+.directional-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--cor-fundo);
+    border-radius: 12px;
+    border: 1px solid var(--cor-borda);
+}
+
+.directional-column.long {
+    border-left: 3px solid var(--cor-success);
+}
+
+.directional-column.short {
+    border-left: 3px solid var(--cor-danger);
+}
+
+.directional-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.directional-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.directional-label.long {
+    color: var(--cor-success);
+}
+
+.directional-label.short {
+    color: var(--cor-danger);
+}
+
+.directional-percentage {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.directional-percentage.long {
+    color: var(--cor-success);
+}
+
+.directional-percentage.short {
+    color: var(--cor-danger);
+}
+
+.directional-stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+}
+
+.directional-stats-row span:last-child {
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.directional-result {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--cor-borda);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.directional-result-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--cor-texto-suave);
+}
+
+.directional-result-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.directional-result-value.positive {
+    color: var(--cor-success);
+}
+
+.directional-result-value.negative {
+    color: var(--cor-danger);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .directional-stats-content {
+        flex-direction: column;
+    }
+}
