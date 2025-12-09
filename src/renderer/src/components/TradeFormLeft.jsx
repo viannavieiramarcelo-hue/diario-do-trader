@@ -71,7 +71,7 @@ export default function TradeFormLeft({ form, handleChange, handleAssetBlur, set
               />
             </div>
             <div className="input-box">
-              <label>Valor do Tick</label>
+              <label>Valor por Ponto</label>
               <input
                 type="number"
                 step="0.01"

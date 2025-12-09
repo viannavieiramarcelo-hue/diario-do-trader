@@ -2,29 +2,42 @@ import { useState, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import './FilterBar.css'
 
-const FilterBar = ({ onFilterChange }) => {
+const FilterBar = ({ onFilterChange, availableAssets = [] }) => {
   const [filters, setFilters] = useState({
-    searchText: '',
+    selectedAsset: 'all',
     activeTab: 'all',
     dateRange: 'all',
     dateStart: '',
     dateEnd: '',
-    isDateDropdownOpen: false
+    isDateDropdownOpen: false,
+    isAssetDropdownOpen: false
   })
 
-  const dropdownRef = useRef(null)
-  const buttonRef = useRef(null)
+  const dateDropdownRef = useRef(null)
+  const dateButtonRef = useRef(null)
+  const assetDropdownRef = useRef(null)
+  const assetButtonRef = useRef(null)
 
-  // Fechar dropdown ao clicar fora
+  // Fechar dropdowns ao clicar fora
   useEffect(() => {
     const handleClickOutside = (event) => {
+      // Fechar dropdown de data
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target)
+        dateDropdownRef.current &&
+        !dateDropdownRef.current.contains(event.target) &&
+        dateButtonRef.current &&
+        !dateButtonRef.current.contains(event.target)
       ) {
         setFilters((prev) => ({ ...prev, isDateDropdownOpen: false }))
+      }
+      // Fechar dropdown de ativo
+      if (
+        assetDropdownRef.current &&
+        !assetDropdownRef.current.contains(event.target) &&
+        assetButtonRef.current &&
+        !assetButtonRef.current.contains(event.target)
+      ) {
+        setFilters((prev) => ({ ...prev, isAssetDropdownOpen: false }))
       }
     }
 
@@ -35,7 +48,7 @@ const FilterBar = ({ onFilterChange }) => {
   // Notificar App quando filtros mudarem
   useEffect(() => {
     onFilterChange({
-      search: filters.searchText,
+      search: filters.selectedAsset === 'all' ? '' : filters.selectedAsset,
       status: filters.activeTab,
       date: {
         range: filters.dateRange,
@@ -44,13 +57,21 @@ const FilterBar = ({ onFilterChange }) => {
       }
     })
   }, [
-    filters.searchText,
+    filters.selectedAsset,
     filters.activeTab,
     filters.dateRange,
     filters.dateStart,
     filters.dateEnd,
     onFilterChange
   ])
+
+  const handleAssetSelect = (asset) => {
+    setFilters((prev) => ({
+      ...prev,
+      selectedAsset: asset,
+      isAssetDropdownOpen: false
+    }))
+  }
 
   const handleTabClick = (tab) => {
     setFilters((prev) => ({ ...prev, activeTab: tab }))
@@ -67,30 +88,73 @@ const FilterBar = ({ onFilterChange }) => {
   }
 
   const isDateFilterActive = filters.dateRange !== 'all'
+  const isAssetFilterActive = filters.selectedAsset !== 'all'
+  const totalTrades = availableAssets.reduce((sum, a) => sum + a.count, 0)
 
   return (
     <div className="filter-capsule">
-      {/* Área de Busca */}
-      <div className="search-area">
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          style={{ color: 'var(--cor-texto-suave)' }}
+      {/* Dropdown de Ativo */}
+      <div className="asset-filter-container">
+        <button
+          ref={assetButtonRef}
+          className={`asset-filter-btn ${isAssetFilterActive ? 'active' : ''}`}
+          onClick={() =>
+            setFilters((prev) => ({ ...prev, isAssetDropdownOpen: !prev.isAssetDropdownOpen }))
+          }
         >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.35-4.35" />
-        </svg>
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Buscar trade..."
-          value={filters.searchText}
-          onChange={(e) => setFilters((prev) => ({ ...prev, searchText: e.target.value }))}
-        />
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <span className="asset-filter-label">
+            {filters.selectedAsset === 'all' ? 'Filtrar Ativo' : filters.selectedAsset}
+          </span>
+          <svg
+            className={`asset-filter-chevron ${filters.isAssetDropdownOpen ? 'open' : ''}`}
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        {/* Dropdown de Ativos */}
+        <div
+          ref={assetDropdownRef}
+          className={`asset-dropdown ${filters.isAssetDropdownOpen ? 'show' : ''}`}
+        >
+          <div className="asset-dropdown-header">ATIVOS DISPONÍVEIS</div>
+          <button
+            className={`asset-option ${filters.selectedAsset === 'all' ? 'selected' : ''}`}
+            onClick={() => handleAssetSelect('all')}
+          >
+            <span className="asset-option-bullet all">•</span>
+            <span className="asset-option-name">Todos os Ativos</span>
+            <span className="asset-option-count">{totalTrades}</span>
+          </button>
+          {availableAssets.map((asset) => (
+            <button
+              key={asset.name}
+              className={`asset-option ${filters.selectedAsset === asset.name ? 'selected' : ''}`}
+              onClick={() => handleAssetSelect(asset.name)}
+            >
+              <span className="asset-option-bullet">•</span>
+              <span className="asset-option-name">{asset.name}</span>
+              <span className="asset-option-count">{asset.count}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="divider" />
@@ -129,7 +193,7 @@ const FilterBar = ({ onFilterChange }) => {
 
       {/* Botão de Filtro de Data */}
       <button
-        ref={buttonRef}
+        ref={dateButtonRef}
         className={`date-filter-btn ${isDateFilterActive ? 'active' : ''}`}
         onClick={() =>
           setFilters((prev) => ({ ...prev, isDateDropdownOpen: !prev.isDateDropdownOpen }))
@@ -153,7 +217,7 @@ const FilterBar = ({ onFilterChange }) => {
 
       {/* Dropdown de Data */}
       <div
-        ref={dropdownRef}
+        ref={dateDropdownRef}
         className={`date-dropdown ${filters.isDateDropdownOpen ? 'show' : ''}`}
       >
         <button
@@ -211,7 +275,13 @@ const FilterBar = ({ onFilterChange }) => {
 }
 
 FilterBar.propTypes = {
-  onFilterChange: PropTypes.func.isRequired
+  onFilterChange: PropTypes.func.isRequired,
+  availableAssets: PropTypes.arrayOf(
+    PropTypes.shape({
+      name: PropTypes.string.isRequired,
+      count: PropTypes.number.isRequired
+    })
+  )
 }
 
 export default FilterBar

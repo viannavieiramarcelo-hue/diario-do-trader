@@ -51,6 +51,19 @@ function DiaryPage() {
     return trades.filter((trade) => applyAllFilters(trade, filters))
   }, [trades, filters])
 
+  // Calcular lista de ativos disponíveis com contagem
+  const availableAssets = useMemo(() => {
+    const assetCounts = {}
+    trades.forEach(trade => {
+      if (trade.ativo) {
+        assetCounts[trade.ativo] = (assetCounts[trade.ativo] || 0) + 1
+      }
+    })
+    return Object.entries(assetCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+  }, [trades])
+
   const fetchTrades = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -140,7 +153,7 @@ function DiaryPage() {
     <div className="app-container">
       <header className="app-header">
         <h1>Diário do Trader</h1>
-        <FilterBar onFilterChange={handleFilterChange} />
+        <FilterBar onFilterChange={handleFilterChange} availableAssets={availableAssets} />
         <button onClick={openNewForm} className="btn-new-trade" title="Novo Trade">
           <svg
             width="24"

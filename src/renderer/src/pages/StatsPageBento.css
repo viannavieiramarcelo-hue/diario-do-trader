@@ -20,6 +20,7 @@
 .stats-page-container .app-header {
     position: relative;
     justify-content: flex-start;
+    z-index: 100;
 }
 
 .stats-page-container .app-header h1 {

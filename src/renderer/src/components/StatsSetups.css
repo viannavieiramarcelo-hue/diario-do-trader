@@ -5,17 +5,18 @@
 
 .setup-stats-content {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 16px;
-    max-height: 320px;
-    overflow-y: auto;
-    padding: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 4px 12px 4px;
+    scroll-behavior: smooth;
 }
 
 .setup-card {
-    flex: 1 1 calc(25% - 12px);
-    min-width: 220px;
-    max-width: 300px;
+    flex: 0 0 260px;
+    min-width: 260px;
+    max-width: 280px;
     background: linear-gradient(145deg, var(--cor-fundo) 0%, var(--cor-fundo-claro) 100%);
     border: 1px solid var(--cor-borda);
     border-radius: 12px;

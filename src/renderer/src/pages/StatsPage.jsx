@@ -57,11 +57,24 @@ function StatsPage() {
   const { stats, isLoading: isStatsLoading } = useStatsData(tradesFilteredByAsset, memoizedDateFilter)
   const isLoading = isLoadingTrades || isStatsLoading
 
+  // Calcular lista de ativos disponíveis com contagem
+  const availableAssets = useMemo(() => {
+    const assetCounts = {}
+    trades.forEach(trade => {
+      if (trade.ativo) {
+        assetCounts[trade.ativo] = (assetCounts[trade.ativo] || 0) + 1
+      }
+    })
+    return Object.entries(assetCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+  }, [trades])
+
   return (
     <div className="stats-page-container">
       <header className="app-header">
         <h1>Performance</h1>
-        <StatsFilterBar onFilterChange={handleFilterChange} />
+        <StatsFilterBar onFilterChange={handleFilterChange} availableAssets={availableAssets} />
       </header>
 
       {/* Content Area */}

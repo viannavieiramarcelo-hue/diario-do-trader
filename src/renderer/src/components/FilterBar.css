@@ -9,8 +9,7 @@
   border: 1px solid var(--cor-borda);
   border-radius: 99px;
   padding: 4px;
-  width: 100%;
-  max-width: 600px;
+  width: fit-content;
   transition: border-color 0.2s;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   position: relative;
@@ -127,7 +126,7 @@
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   padding: 16px;
-  z-index: 100;
+  z-index: 1000;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px);
@@ -198,4 +197,143 @@
   filter: invert(1);
   opacity: 0.5;
   cursor: pointer;
+}
+
+/* =========================================
+   ASSET FILTER DROPDOWN
+   ========================================= */
+
+.asset-filter-container {
+  position: relative;
+}
+
+.asset-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: none;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.asset-filter-btn:hover {
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+}
+
+.asset-filter-btn.active {
+  color: var(--cor-primaria);
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.asset-filter-label {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.asset-filter-chevron {
+  transition: transform 0.2s ease;
+}
+
+.asset-filter-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Dropdown de Ativos */
+.asset-dropdown {
+  position: absolute;
+  top: 120%;
+  left: 0;
+  min-width: 220px;
+  background-color: var(--cor-fundo-modal);
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  padding: 12px 8px;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.asset-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.asset-dropdown-header {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cor-texto-suave);
+  padding: 4px 12px 10px;
+  border-bottom: 1px solid var(--cor-borda);
+  margin-bottom: 8px;
+}
+
+.asset-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+
+.asset-option:hover {
+  background-color: var(--cor-fundo-hover);
+}
+
+.asset-option.selected {
+  background-color: var(--cor-fundo-claro);
+  color: var(--cor-primaria);
+}
+
+.asset-option-bullet {
+  font-size: 1.2rem;
+  color: var(--cor-texto-suave);
+}
+
+.asset-option-bullet.all {
+  color: var(--cor-primaria);
+}
+
+.asset-option.selected .asset-option-bullet {
+  color: var(--cor-primaria);
+}
+
+.asset-option-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.asset-option-count {
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+  background: var(--cor-fundo);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.asset-option.selected .asset-option-count {
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--cor-primaria);
 }
