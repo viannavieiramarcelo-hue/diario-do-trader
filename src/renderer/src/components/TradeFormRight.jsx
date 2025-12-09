@@ -8,7 +8,6 @@ export default function TradeFormRight({
   handleChange,
   handleFile,
   uploadProgress,
-  validationError,
   isSaving,
   editData,
   onClose
@@ -18,7 +17,6 @@ export default function TradeFormRight({
       {/* Sticky Header */}
       <header className="right-panel-header">
         <div className="modal-title">Diário de Trade</div>
-        {validationError && <div className="validation-error-box">{validationError}</div>}
 
         <div className="action-group">
           <button type="button" className="btn-cancel" onClick={onClose}>
@@ -101,7 +99,6 @@ TradeFormRight.propTypes = {
     imagem: PropTypes.number,
     video: PropTypes.number
   }).isRequired,
-  validationError: PropTypes.string,
   isSaving: PropTypes.bool.isRequired,
   editData: PropTypes.object,
   onClose: PropTypes.func.isRequired

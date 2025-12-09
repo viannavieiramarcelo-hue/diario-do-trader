@@ -28,7 +28,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   const [form, setForm] = useState(DEFAULT_TRADE_VALUES)
   const [isSaving, setIsSaving] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
-  const [validationError, setValidationError] = useState('')
   const [uploadProgress, setUploadProgress] = useState({ imagem: 0, video: 0 })
 
   useEffect(() => {
@@ -71,9 +70,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   const handleChange = (e) => {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
-
-    // Limpa erro de validação quando usuário começar a digitar
-    if (validationError) setValidationError('')
   }
 
   const handleAssetBlur = (e) => {
@@ -142,10 +138,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-
-    // Backend possui validação completa e robusta
-    // Não precisamos duplicar validação aqui
-    setValidationError('') // Limpa erros anteriores
     setIsSaving(true)
     try {
       const payload = {
@@ -180,18 +172,18 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
           }
         }, 1500)
       } else {
-        const errorMsg = res.errors
-          ? `${res.message || 'Falha ao salvar'}: ${JSON.stringify(res.errors)}`
-          : res.message || 'Falha ao salvar'
-        setValidationError(errorMsg)
-        toast.error(errorMsg)
+        // Exibe mensagem amigável via Toast apenas
+        if (res.errors && typeof res.errors === 'object') {
+          const errorMessages = Object.values(res.errors)
+          errorMessages.forEach((msg) => toast.warning(msg, 5000))
+        } else {
+          toast.error(res.message || 'Falha ao salvar o trade')
+        }
         setIsSaving(false)
       }
     } catch (error) {
       logger.error('Erro ao salvar:', error)
-      const msg = error.message || 'Erro desconhecido ao salvar'
-      setValidationError(msg)
-      toast.error(msg)
+      toast.error('Erro ao salvar o trade. Tente novamente.')
       setIsSaving(false)
     }
   }
@@ -234,7 +226,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     handleChange={handleChange}
                     handleFile={handleFile}
                     uploadProgress={uploadProgress}
-                    validationError={validationError}
+
                     isSaving={isSaving}
                     editData={editData}
                     onClose={onClose}

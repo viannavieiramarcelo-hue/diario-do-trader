@@ -100,8 +100,11 @@ function StatsSetups({ stats }) {
                                         </div>
 
                                         <div className="setup-footer">
-                                            <span className={`setup-sqn-label ${sqnClass}`}>
-                                                SQN: {setup.sqn || '0.00'} - {setup.sqnClassification?.toUpperCase() || 'N/A'}
+                                            <span className="setup-sqn-value">
+                                                SQN: {setup.sqn || '0.00'}
+                                            </span>
+                                            <span className={`setup-sqn-badge ${sqnClass}`}>
+                                                {setup.sqnClassification?.toUpperCase() || 'N/A'}
                                             </span>
                                         </div>
                                     </>
