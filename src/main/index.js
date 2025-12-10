@@ -52,12 +52,22 @@ function createWindow() {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
       contextIsolation: true,
-      webSecurity: true
+      webSecurity: true,
+      devTools: true // Enable DevTools in production
     }
   })
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
+  })
+
+  // Log renderer errors
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+    logger.error(`Failed to load: ${errorCode} - ${errorDescription}`)
+  })
+
+  mainWindow.webContents.on('render-process-gone', (event, details) => {
+    logger.error('Render process gone:', details)
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {

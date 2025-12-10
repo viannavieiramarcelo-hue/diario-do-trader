@@ -2,6 +2,7 @@
  * Módulo de Banco de Dados
  *
  * Gerencia conexão SQLite e sistema de migrations.
+ * Usa bancos de dados separados para desenvolvimento e produção.
  *
  * @module database
  */
@@ -15,8 +16,17 @@ import logger from './logger.js'
 
 const verboseSqlite3 = sqlite3.verbose()
 
+// Detecta o ambiente (development vs production)
+const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+
+// Nome do banco de dados baseado no ambiente
+const dbName = isDev ? 'diario_dev.db' : 'diario.db'
+
 // Caminho do banco de dados
-const dbPath = path.join(app.getPath('userData'), 'diario.db')
+const dbPath = path.join(app.getPath('userData'), dbName)
+
+logger.info(`Ambiente: ${isDev ? 'DESENVOLVIMENTO' : 'PRODUÇÃO'}`)
+logger.info(`Banco de dados: ${dbPath}`)
 
 // Conecta ao banco de dados
 const db = new verboseSqlite3.Database(dbPath, async (err) => {

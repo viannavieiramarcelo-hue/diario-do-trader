@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import Sidebar from './components/Sidebar'
 import { ToastProvider } from './components/Toast'
@@ -13,6 +13,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'))
  * Componente raiz da aplicação Diário do Trader
  *
  * Gerencia o roteamento entre páginas e layout global com sidebar.
+ * Usa HashRouter para compatibilidade com Electron empacotado.
  *
  * @component
  * @returns {JSX.Element} Interface principal do aplicativo
@@ -20,7 +21,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 function App() {
   return (
     <ToastProvider>
-      <BrowserRouter>
+      <HashRouter>
         <div className="app-layout">
           <Sidebar />
           <main className="main-content">
@@ -40,7 +41,7 @@ function App() {
             </Suspense>
           </main>
         </div>
-      </BrowserRouter>
+      </HashRouter>
     </ToastProvider>
   )
 }

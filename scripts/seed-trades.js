@@ -16,11 +16,11 @@ import fs from 'fs'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
-// Caminho para o banco de dados
+// Caminho para o banco de dados (DESENVOLVIMENTO)
 const appName = 'diario-do-trader'
 const userDataPath = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming')
 const dbDir = path.join(userDataPath, appName)
-const dbPath = path.join(dbDir, 'diario.db')
+const dbPath = path.join(dbDir, 'diario_dev.db') // Banco de desenvolvimento
 
 // Criar diretório se não existir
 if (!fs.existsSync(dbDir)) {

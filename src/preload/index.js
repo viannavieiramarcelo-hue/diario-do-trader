@@ -13,13 +13,27 @@ const api = {
   runGarbageCollector: () => ipcRenderer.invoke('run-garbage-collector'),
   getMediaStats: () => ipcRenderer.invoke('get-media-stats'),
 
-  // Sistema de Backup (NOVO)
+  // Sistema de Backup
   backup: {
     create: () => ipcRenderer.invoke('backup-create'),
     list: () => ipcRenderer.invoke('backup-list'),
     restore: (backupPath) => ipcRenderer.invoke('backup-restore', backupPath),
     verify: (backupPath) => ipcRenderer.invoke('backup-verify', backupPath),
     stats: () => ipcRenderer.invoke('backup-stats')
+  },
+
+  // Sistema Fiscal (DARF)
+  fiscal: {
+    getAll: () => ipcRenderer.invoke('darf-get-all'),
+    get: (monthKey, tipo) => ipcRenderer.invoke('darf-get', { monthKey, tipo }),
+    getByYear: (year) => ipcRenderer.invoke('darf-get-by-year', year),
+    getPending: () => ipcRenderer.invoke('darf-get-pending'),
+    save: (paymentData) => ipcRenderer.invoke('darf-save', paymentData),
+    markPaid: (monthKey, tipo, valorPago, dataPagamento) =>
+      ipcRenderer.invoke('darf-mark-paid', { monthKey, tipo, valorPago, dataPagamento }),
+    updateOverdue: () => ipcRenderer.invoke('darf-update-overdue'),
+    delete: (monthKey, tipo) => ipcRenderer.invoke('darf-delete', { monthKey, tipo }),
+    summary: (year) => ipcRenderer.invoke('darf-summary', year)
   },
 
   // Logger

@@ -11,7 +11,7 @@ export default defineConfig(({ command, mode }) => ({
         command === 'build'
           ? {
               compress: {
-                drop_console: true,
+                drop_console: false, // Keep console for debugging
                 drop_debugger: true
               }
             }

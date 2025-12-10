@@ -3,6 +3,7 @@
  *
  * Responsável por salvar, carregar e gerenciar arquivos de mídia
  * (imagens e vídeos) no filesystem ao invés do banco de dados.
+ * Usa diretórios separados para desenvolvimento e produção.
  */
 
 import { app } from 'electron'
@@ -18,9 +19,15 @@ import {
 } from './utils/fileValidation.js'
 
 /**
- * Diretórios de armazenamento
+ * Detecta o ambiente (development vs production)
  */
-const MEDIA_BASE_DIR = path.join(app.getPath('userData'), 'media')
+const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+
+/**
+ * Diretórios de armazenamento (separados por ambiente)
+ */
+const MEDIA_FOLDER = isDev ? 'media_dev' : 'media'
+const MEDIA_BASE_DIR = path.join(app.getPath('userData'), MEDIA_FOLDER)
 const IMAGES_DIR = path.join(MEDIA_BASE_DIR, 'images')
 const VIDEOS_DIR = path.join(MEDIA_BASE_DIR, 'videos')
 const TRASH_DIR = path.join(MEDIA_BASE_DIR, '.trash') // Para garbage collection

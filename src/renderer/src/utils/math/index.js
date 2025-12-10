@@ -60,3 +60,29 @@ export {
   calculateAverageEfficiency,
   calculateAllStatsExtended
 } from './advanced'
+
+// Fiscal calculations (DARF, taxes)
+export {
+  // Day Trade
+  isDayTrade,
+  groupTradesByMonth,
+  calculateMonthlyResult,
+  calculateDarfForMonth,
+  calculateLastBusinessDay,
+  calculateDarfDueDate,
+  calculateDarfDueDateWithHolidays,
+  processFiscalHistory,
+  calculateFiscalSummary,
+  // Swing Trade
+  isSwingTrade,
+  groupTradesByMonthAndType,
+  calculateSwingMonthlyResult,
+  calculateSwingDarfForMonth,
+  processConsolidatedFiscalHistory,
+  calculateConsolidatedSummary,
+  // Constants
+  DAY_TRADE_TAX_RATE,
+  SWING_TRADE_TAX_RATE,
+  SWING_TRADE_EXEMPTION_LIMIT
+} from './fiscal'
+

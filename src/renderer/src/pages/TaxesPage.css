@@ -1,0 +1,594 @@
+/* ========================================
+   TAXES PAGE - Fiscal Control Bento Layout
+   ======================================== */
+
+/* Main Container */
+.taxes-page-container {
+    height: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--cor-fundo);
+    gap: 20px;
+}
+
+.taxes-page-container .app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.taxes-page-container .app-header h1 {
+    margin: 0;
+}
+
+/* Content Area */
+.taxes-content {
+    flex: 1;
+    padding-right: 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Top Cards Row - 3 cards */
+.taxes-top-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* Tax Card Base */
+.tax-card {
+    background-color: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.tax-card:hover {
+    border-color: var(--cor-texto-suave);
+    transform: translateY(-2px);
+}
+
+/* Card Title */
+.tax-card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tax-card-title .icon {
+    font-size: 1rem;
+}
+
+/* Card Value */
+.tax-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--cor-texto);
+    line-height: 1.2;
+}
+
+.tax-card-value.pending {
+    color: var(--cor-warning);
+}
+
+.tax-card-value.loss {
+    color: var(--cor-danger);
+}
+
+.tax-card-value.paid {
+    color: var(--cor-success);
+}
+
+/* Card Description */
+.tax-card-description {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+    line-height: 1.4;
+}
+
+/* Card Sub Info */
+.tax-card-sub {
+    font-size: 0.75rem;
+    color: var(--cor-texto-terciario);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tax-card-sub .highlight {
+    color: var(--cor-texto);
+    font-weight: 600;
+}
+
+/* Progress Bar for Prejuízo Card */
+.tax-progress-container {
+    margin-top: 8px;
+}
+
+.tax-progress-bar {
+    height: 8px;
+    background: var(--cor-fundo);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.tax-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cor-danger), #f87171);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.tax-progress-label {
+    font-size: 0.65rem;
+    color: var(--cor-texto-suave);
+    margin-top: 4px;
+    text-align: right;
+}
+
+/* Status Anual Card - Stats Row */
+.tax-stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.tax-stats-row:last-child {
+    border-bottom: none;
+}
+
+.tax-stats-label {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+}
+
+.tax-stats-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.tax-stats-value.positive {
+    color: var(--cor-success);
+}
+
+.tax-stats-value.saved {
+    color: var(--cor-primaria);
+}
+
+/* ========================================
+   HISTORY TABLE CARD
+   ======================================== */
+
+.taxes-table-card {
+    background-color: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px;
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.taxes-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.taxes-table-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Year Filter */
+.year-filter {
+    display: flex;
+    gap: 4px;
+    background-color: var(--cor-fundo);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--cor-borda);
+}
+
+.year-filter-btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background: none;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.year-filter-btn:hover {
+    color: var(--cor-texto);
+}
+
+.year-filter-btn.active {
+    background-color: var(--cor-fundo-claro);
+    color: var(--cor-texto);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Table Styles */
+.taxes-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.taxes-table th {
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--cor-texto-terciario);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.taxes-table td {
+    padding: 16px 8px;
+    font-size: 0.85rem;
+    color: var(--cor-texto);
+    border-bottom: 1px solid var(--cor-borda);
+    vertical-align: middle;
+}
+
+.taxes-table tr:last-child td {
+    border-bottom: none;
+}
+
+.taxes-table tr:hover td {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* Table Cell Styles */
+.table-month {
+    font-weight: 600;
+}
+
+.table-valor {
+    font-weight: 600;
+    font-family: 'Roboto Mono', monospace;
+}
+
+.table-vencimento {
+    color: var(--cor-texto-suave);
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.pendente {
+    background-color: var(--cor-warning-bg);
+    color: var(--cor-warning);
+    border: 1px solid var(--cor-warning-border);
+}
+
+.status-badge.pago {
+    background-color: var(--cor-success-bg);
+    color: var(--cor-success);
+    border: 1px solid var(--cor-success-border);
+}
+
+.status-badge.atrasado {
+    background-color: var(--cor-danger-bg);
+    color: var(--cor-danger);
+    border: 1px solid var(--cor-danger-border);
+}
+
+.status-badge.isento {
+    background-color: var(--cor-primaria-bg);
+    color: var(--cor-primaria);
+    border: 1px solid var(--cor-primaria-border);
+}
+
+/* Action Button */
+.action-btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cor-primaria);
+    background: transparent;
+    border: 1px solid var(--cor-primaria);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background-color: var(--cor-primaria);
+    color: white;
+}
+
+.action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Empty State */
+.taxes-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.taxes-empty-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.taxes-empty-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--cor-texto);
+    margin-bottom: 8px;
+}
+
+.taxes-empty-description {
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+    max-width: 400px;
+}
+
+/* ========================================
+   PAYMENT MODAL
+   ======================================== */
+
+.payment-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.payment-modal {
+    background: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.payment-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.payment-modal-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.payment-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--cor-texto-suave);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.payment-modal-close:hover {
+    color: var(--cor-texto);
+}
+
+.payment-modal-info {
+    background: var(--cor-fundo);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+.payment-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+}
+
+.payment-info-label {
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+}
+
+.payment-info-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.payment-form-group {
+    margin-bottom: 16px;
+}
+
+.payment-form-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 6px;
+}
+
+.payment-form-input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    transition: border-color 0.2s;
+}
+
+.payment-form-input:focus {
+    outline: none;
+    border-color: var(--cor-primaria);
+}
+
+.payment-modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.payment-btn-cancel {
+    flex: 1;
+    padding: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+    background: transparent;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.payment-btn-cancel:hover {
+    background: var(--cor-fundo);
+}
+
+.payment-btn-confirm {
+    flex: 1;
+    padding: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    background: var(--cor-success);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.payment-btn-confirm:hover {
+    opacity: 0.9;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 1200px) {
+    .taxes-top-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .taxes-top-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .taxes-table {
+        font-size: 0.75rem;
+    }
+
+    .taxes-table th,
+    .taxes-table td {
+        padding: 12px 4px;
+    }
+
+    .action-btn {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+}
+
+/* ========================================
+   SKELETON LOADING
+   ======================================== */
+
+.taxes-skeleton-card {
+    background-color: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: 16px;
+    padding: 20px;
+    animation: pulse 1.5s infinite;
+}
+
+.taxes-skeleton-title {
+    height: 14px;
+    width: 40%;
+    background: var(--cor-fundo);
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.taxes-skeleton-value {
+    height: 32px;
+    width: 60%;
+    background: var(--cor-fundo);
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.taxes-skeleton-sub {
+    height: 12px;
+    width: 80%;
+    background: var(--cor-fundo);
+    border-radius: 4px;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}

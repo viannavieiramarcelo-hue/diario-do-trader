@@ -8,6 +8,7 @@
 import { registerTradeHandlers } from './trades.js'
 import { registerMediaHandlers } from './media.js'
 import { registerBackupHandlers } from './backup.js'
+import { registerFiscalHandlers } from './fiscal.js'
 
 /**
  * Registers all IPC handlers
@@ -17,7 +18,8 @@ export function registerAllHandlers() {
   registerTradeHandlers()
   registerMediaHandlers()
   registerBackupHandlers()
+  registerFiscalHandlers()
 }
 
 // Re-export individual registrations for selective use
-export { registerTradeHandlers, registerMediaHandlers, registerBackupHandlers }
+export { registerTradeHandlers, registerMediaHandlers, registerBackupHandlers, registerFiscalHandlers }
