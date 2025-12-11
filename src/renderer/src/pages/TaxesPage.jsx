@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useFiscalData } from '../hooks/useFiscalData'
 import { formatCurrency } from '../utils/math'
+import { RotateCcw } from '../components/Icons'
 import './TaxesPage.css'
 
 /**
@@ -14,6 +15,37 @@ function TaxesPage() {
   const [darfPayments, setDarfPayments] = useState([])
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [paymentModal, setPaymentModal] = useState({ open: false, data: null })
+
+  // Confirmation modal state
+  const [confirmModal, setConfirmModal] = useState({
+    open: false,
+    title: '',
+    message: '',
+    type: 'info',
+    confirmText: 'Confirmar',
+    cancelText: 'Cancelar',
+    onConfirm: null,
+    showCancel: true
+  })
+
+  // Helper to show confirmation
+  const showConfirmation = (config) => {
+    return new Promise((resolve) => {
+      setConfirmModal({
+        open: true,
+        title: config.title || 'Confirmar',
+        message: config.message || '',
+        type: config.type || 'warning',
+        confirmText: config.confirmText || 'Confirmar',
+        cancelText: config.cancelText || 'Cancelar',
+        showCancel: config.showCancel !== false,
+        onConfirm: () => {
+          setConfirmModal(prev => ({ ...prev, open: false }))
+          resolve(true)
+        }
+      })
+    })
+  }
 
   // Fetch trades on mount
   useEffect(() => {
@@ -196,6 +228,41 @@ function TaxesPage() {
     }
   }
 
+  // Handle undo payment
+  const handleUndoPayment = async (month) => {
+    const confirmed = await showConfirmation({
+      title: 'Desfazer Pagamento?',
+      message: `Deseja cancelar a baixa do pagamento de ${formatMonthName(month.monthKey)}? O status voltará para PENDENTE.`,
+      type: 'warning',
+      confirmText: 'Sim, desfazer',
+      cancelText: 'Cancelar'
+    })
+
+    if (!confirmed) return
+
+    try {
+      const res = await window.api.fiscal.save({
+        monthKey: month.monthKey,
+        tipo: 'DAY_TRADE',
+        valorEsperado: month.darfAPagar,
+        valorPago: null,
+        dataVencimento: formatDate(month.vencimentoDarf),
+        dataPagamento: null,
+        status: 'PENDENTE'
+      })
+
+      if (res.success) {
+        // Refresh payments
+        const updated = await window.api.fiscal.getByYear(selectedYear)
+        if (updated.success) {
+          setDarfPayments(updated.data || [])
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao desfazer pagamento:', error)
+    }
+  }
+
   return (
     <div className="taxes-page-container">
       <header className="app-header">
@@ -366,6 +433,18 @@ function TaxesPage() {
                                     Pagar
                                   </button>
                                 )}
+
+                                {isPaid && (
+                                  <button
+                                    className="btn-outline-primary small"
+                                    style={{ borderColor: 'var(--tax-glass-border)', color: '#94a3b8' }}
+                                    title="Desfazer pagamento"
+                                    onClick={() => handleUndoPayment(month)}
+                                  >
+                                    <RotateCcw width={14} height={14} style={{ marginRight: '6px' }} />
+                                    Desfazer
+                                  </button>
+                                )}
                               </td>
                             </tr>
                           )
@@ -396,6 +475,36 @@ function TaxesPage() {
           onClose={() => setPaymentModal({ open: false, data: null })}
           onSubmit={handleSubmitPayment}
         />
+      )}
+
+      {/* Confirmation Modal */}
+      {confirmModal.open && (
+        <div className="confirm-modal-overlay">
+          <div className={`confirm-modal ${confirmModal.type}`}>
+            <div className="confirm-modal-header">
+              <h3>{confirmModal.title}</h3>
+            </div>
+            <div className="confirm-modal-body">
+              <p style={{ whiteSpace: 'pre-line' }}>{confirmModal.message}</p>
+            </div>
+            <div className="confirm-modal-actions">
+              {confirmModal.showCancel && (
+                <button
+                  className="btn-modal-cancel"
+                  onClick={() => setConfirmModal(prev => ({ ...prev, open: false }))}
+                >
+                  {confirmModal.cancelText}
+                </button>
+              )}
+              <button
+                className={`btn-modal-confirm ${confirmModal.type}`}
+                onClick={confirmModal.onConfirm}
+              >
+                {confirmModal.confirmText}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

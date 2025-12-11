@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react'
+import PropTypes from 'prop-types'
 import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
 import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
+import { Star } from './Icons'
 
 const getImageUrl = (path) => {
   if (!path) return null
@@ -45,8 +47,8 @@ const getImageUrl = (path) => {
  *
  * @returns {JSX.Element} Card visual do trade
  */
-function TradeCard({ trade }) {
-  const { ativo, setup, datetime_entrada, tipo_operacao, path_imagem } = trade
+function TradeCard({ trade, onToggleFavorite }) {
+  const { id, ativo, setup, datetime_entrada, tipo_operacao, path_imagem, is_favorite } = trade
 
   // Memoizamos o cálculo para evitar recálculo em re-renders de lista
   const { pontos, liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
@@ -68,6 +70,20 @@ function TradeCard({ trade }) {
           <span>SEM IMAGEM</span>
         )}
       </div>
+
+      <button
+        className={`btn-favorite ${is_favorite ? 'active' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggleFavorite(id, !is_favorite)
+        }}
+        title={is_favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+      >
+        <Star width={22} height={22} fill={is_favorite ? "currentColor" : "none"} />
+      </button>
+
+
+
       <div className="card-content">
         <div className="card-row">
           <span className="card-ativo">{ativo}</span>
@@ -115,7 +131,8 @@ TradeCard.propTypes = {
    * Campos principais: ativo, setup, datetime_entrada, tipo_operacao,
    * preco_entrada, preco_saida, path_imagem
    */
-  trade: tradePropType.isRequired
+  trade: tradePropType.isRequired,
+  onToggleFavorite: PropTypes.func
 }
 
 // Otimização: Só re-renderiza se as props mudarem profundamente

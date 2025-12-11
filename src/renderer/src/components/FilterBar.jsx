@@ -9,6 +9,7 @@ const FilterBar = ({ onFilterChange, availableAssets = [] }) => {
     dateRange: 'all',
     dateStart: '',
     dateEnd: '',
+    onlyFavorites: false,
     isDateDropdownOpen: false,
     isAssetDropdownOpen: false
   })
@@ -54,7 +55,8 @@ const FilterBar = ({ onFilterChange, availableAssets = [] }) => {
         range: filters.dateRange,
         start: filters.dateStart,
         end: filters.dateEnd
-      }
+      },
+      onlyFavorites: filters.onlyFavorites
     })
   }, [
     filters.selectedAsset,
@@ -62,6 +64,7 @@ const FilterBar = ({ onFilterChange, availableAssets = [] }) => {
     filters.dateRange,
     filters.dateStart,
     filters.dateEnd,
+    filters.onlyFavorites,
     onFilterChange
   ])
 
@@ -186,6 +189,26 @@ const FilterBar = ({ onFilterChange, availableAssets = [] }) => {
           onClick={() => handleTabClick('open')}
         >
           Abertos
+        </button>
+
+        <button
+          className={`tab-btn icon-only ${filters.onlyFavorites ? 'active' : ''}`}
+          onClick={() => setFilters(prev => ({ ...prev, onlyFavorites: !prev.onlyFavorites }))}
+          title="Ver Apenas Favoritos"
+          style={{ marginLeft: '8px' }}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill={filters.onlyFavorites ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
         </button>
       </div>
 

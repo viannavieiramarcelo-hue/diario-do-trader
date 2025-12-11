@@ -7,6 +7,50 @@
         transform 0.15s,
         border-color var(--transition-default);
     cursor: pointer;
+    position: relative;
+}
+
+.btn-favorite {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: transparent !important;
+    border: none;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.4);
+    /* Mais apagadinha/discreta */
+    transition: all 0.2s ease;
+    z-index: 20;
+    opacity: 1;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+    /* Sombra forte para contraste */
+}
+
+.btn-favorite:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #fbbf24;
+    /* Gold on hover */
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8));
+}
+
+.btn-favorite.active {
+    color: #fbbf24;
+    /* Gold active */
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
+    transform: scale(1);
+    background: transparent !important;
+}
+
+.btn-favorite.active:hover {
+    transform: scale(1.1);
 }
 
 .trade-card:hover {
@@ -23,6 +67,7 @@
     color: var(--cor-texto-secundario);
     font-size: 0.9rem;
     font-style: italic;
+
 }
 
 .card-image img {

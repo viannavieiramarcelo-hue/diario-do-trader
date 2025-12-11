@@ -38,7 +38,8 @@ function DiaryPage() {
       range: 'all',
       start: null,
       end: null
-    }
+    },
+    onlyFavorites: false
   })
 
   // Callback para atualizar filtros
@@ -48,7 +49,13 @@ function DiaryPage() {
 
   // Computar lista filtrada de trades
   const filteredTrades = useMemo(() => {
-    return trades.filter((trade) => applyAllFilters(trade, filters))
+    let result = trades.filter((trade) => applyAllFilters(trade, filters))
+
+    if (filters.onlyFavorites) {
+      result = result.filter(t => t.is_favorite)
+    }
+
+    return result
   }, [trades, filters])
 
   // Calcular lista de ativos disponíveis com contagem
@@ -158,6 +165,20 @@ function DiaryPage() {
     [onSaved, toast]
   )
 
+  const handleToggleFavorite = useCallback(async (id, isFavorite) => {
+    try {
+      const res = await window.api.toggleFavorite(id, isFavorite)
+      if (res.success) {
+        setTrades(prev => prev.map(t =>
+          t.id === id ? { ...t, is_favorite: isFavorite } : t
+        ))
+      }
+    } catch (err) {
+      console.error('Erro ao favoritar trade:', err)
+      toast.error('Erro ao atualizar favorito')
+    }
+  }, [toast])
+
   return (
     <div className="app-container">
       <header className="app-header">
@@ -207,7 +228,7 @@ function DiaryPage() {
         <div className="trade-list">
           {filteredTrades.map((trade) => (
             <div key={trade.id} onClick={() => openDetails(trade)}>
-              <TradeCard trade={trade} />
+              <TradeCard trade={trade} onToggleFavorite={handleToggleFavorite} />
             </div>
           ))}
         </div>

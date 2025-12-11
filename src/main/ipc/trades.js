@@ -260,4 +260,18 @@ export function registerTradeHandlers() {
       })()
     )
   })
+  // ========================================================================
+  // Toggle Favorite
+  // ========================================================================
+  ipcMain.handle('trade-toggle-favorite', async (_, { id, isFavorite }) => {
+    return ipcResponse(
+      (async () => {
+        const validation = validateTradeId(id)
+        if (!validation.valid) throw { message: validation.error }
+
+        await dbRun('UPDATE trades SET is_favorite = ? WHERE id = ?', [isFavorite ? 1 : 0, id])
+        return { data: { id, isFavorite } }
+      })()
+    )
+  })
 }

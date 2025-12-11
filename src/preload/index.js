@@ -8,6 +8,7 @@ const api = {
   updateTrade: (tradeData) => ipcRenderer.invoke('update-trade', tradeData),
   getTrades: () => ipcRenderer.invoke('get-trades'),
   deleteTrade: (tradeId) => ipcRenderer.invoke('delete-trade', tradeId),
+  toggleFavorite: (id, isFavorite) => ipcRenderer.invoke('trade-toggle-favorite', { id, isFavorite }),
 
   // Utilitários de Mídia
   runGarbageCollector: () => ipcRenderer.invoke('run-garbage-collector'),
