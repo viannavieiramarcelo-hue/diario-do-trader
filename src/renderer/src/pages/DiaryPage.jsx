@@ -132,6 +132,15 @@ function DiaryPage() {
     setActiveModal('detail')
   }, [fetchTrades])
 
+  const handleCloseForm = useCallback(() => {
+    if (isEditingFromDetail) {
+      setIsEditingFromDetail(false)
+      setActiveModal('detail')
+    } else {
+      closeAll()
+    }
+  }, [isEditingFromDetail, closeAll])
+
   const handleDelete = useCallback(
     async (id) => {
       try {
@@ -208,7 +217,7 @@ function DiaryPage() {
         <Suspense fallback={<ModalLoader />}>
           <TradeModal
             isOpen={true}
-            onClose={closeAll}
+            onClose={handleCloseForm}
             onTradeSaved={isEditingFromDetail ? onEditSaved : onSaved}
             editData={selectedTrade}
           />

@@ -1,76 +1,51 @@
 /**
- * Script de Seed para Popular o Banco de Dados com Trades Sintéticos
- *
- * Gera 500 trades realistas seguindo regras de negócio específicas.
- * Ativos: WDOFUT, WINFUT, PETR4
- * Inclui: Preço Entrada, Saída, Alvo e Stop
+ * Script para Popular o Banco de Dados com Trades Sintéticos
+ * 
+ * Gera 500 trades e insere diretamente no banco SQLite via IPC
+ * 
+ * Uso: npm run dev (rodar o app) e executar este script via console
+ * OU: Importar o JSON gerado pelo generate-trades.js
+ * 
+ * Este arquivo exporta a função para uso no ambiente Electron
  */
 
-import sqlite3 from 'sqlite3'
-import path from 'path'
-import { fileURLToPath } from 'url'
-import { dirname } from 'path'
-import os from 'os'
-import fs from 'fs'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-// Caminho para o banco de dados (DESENVOLVIMENTO)
-const appName = 'diario-do-trader'
-const userDataPath = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming')
-const dbDir = path.join(userDataPath, appName)
-const dbPath = path.join(dbDir, 'diario_dev.db') // Banco de desenvolvimento
-
-// Criar diretório se não existir
-if (!fs.existsSync(dbDir)) {
-  fs.mkdirSync(dbDir, { recursive: true })
-}
-
-console.log(`📦 Conectando ao banco: ${dbPath}`)
-
-const db = new sqlite3.Database(dbPath)
-
-// Configurações
-const TOTAL_TRADES = 500
-
-// Definições dos Ativos conforme especificado
-const ATIVOS = {
+// Configuração dos Ativos
+const ASSETS = {
   WDOFUT: {
-    nome: 'WDOFUT',
     tipo: 'Futuro',
-    minPreco: 5000,
-    maxPreco: 5500,
+    priceMin: 5000,
+    priceMax: 5500,
     step: 0.5,
-    valorTick: 10,
-    custoPorContrato: 2.38,
-    minQtd: 1,
-    maxQtd: 5,
-    maxPontos: 25 // Limite de lucro/prejuízo em pontos
+    tickValue: 10.0,
+    costPerContract: 2.38,
+    qtyMin: 1,
+    qtyMax: 5,
+    maxPnLPoints: 25,
+    isDayTrade: true
   },
   WINFUT: {
-    nome: 'WINFUT',
     tipo: 'Futuro',
-    minPreco: 100000,
-    maxPreco: 140000,
+    priceMin: 100000,
+    priceMax: 140000,
     step: 5,
-    valorTick: 0.20,
-    custoPorContrato: 1.50,
-    minQtd: 1,
-    maxQtd: 10,
-    maxPontos: 1500 // Limite de lucro/prejuízo em pontos
+    tickValue: 0.20,
+    costPerContract: 1.50,
+    qtyMin: 1,
+    qtyMax: 10,
+    maxPnLPoints: 1500,
+    isDayTrade: true
   },
   PETR4: {
-    nome: 'PETR4',
     tipo: 'Ação',
-    minPreco: 20.00,
-    maxPreco: 35.00,
+    priceMin: 20.0,
+    priceMax: 35.0,
     step: 0.01,
-    valorTick: 1.00,
-    custoPorAcao: 0.05, // R$ 5,00 por lote de 100
-    minQtd: 1,
-    maxQtd: 100,
-    maxResultado: 1000 // Limite de lucro/prejuízo em R$
+    tickValue: 1.0,
+    costPerUnit: 0.05,
+    qtyMin: 1,
+    qtyMax: 100,
+    maxPnLReais: 1000,
+    isDayTrade: false
   }
 }
 
@@ -85,18 +60,23 @@ const SETUPS = [
 
 const TIPOS_OPERACAO = ['Compra', 'Venda']
 
-// Helpers
-const random = (min, max) => Math.random() * (max - min) + min
-const randomInt = (min, max) => Math.floor(random(min, max + 1))
-const randomChoice = (arr) => arr[randomInt(0, arr.length - 1)]
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min
+}
 
-// Arredonda para o step mais próximo
-const roundToStep = (value, step) => {
+function randomFloat(min, max) {
+  return Math.random() * (max - min) + min
+}
+
+function roundToStep(value, step) {
   return Math.round(value / step) * step
 }
 
-// Formata data no formato YYYY-MM-DD HH:MM:SS
-const formatDateTime = (date) => {
+function randomElement(arr) {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
+
+function formatDateTime(date) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
@@ -106,14 +86,12 @@ const formatDateTime = (date) => {
   return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
 }
 
-// Gera data aleatória no ano atual (2025)
-const gerarDataAleatoria = () => {
-  const year = 2025
-  const month = randomInt(1, 11) // Janeiro a Novembro
-  const day = randomInt(1, 28) // Evita problemas com meses curtos
+function generateRandomDateIn2025() {
+  const start = new Date(2025, 0, 2)
+  const end = new Date(2025, 11, 9)
+  const randomTime = start.getTime() + Math.random() * (end.getTime() - start.getTime())
+  const date = new Date(randomTime)
   
-  // Verificar se é dia útil (não domingo = 0, não sábado = 6)
-  let date = new Date(year, month - 1, day)
   while (date.getDay() === 0 || date.getDay() === 6) {
     date.setDate(date.getDate() + 1)
   }
@@ -121,286 +99,175 @@ const gerarDataAleatoria = () => {
   return date
 }
 
-// Gera horários de entrada e saída válidos
-const gerarHorarios = (baseDate) => {
-  // Hora entrada: 09:00 a 16:00
-  const horaEntrada = randomInt(9, 16)
-  const minutoEntrada = randomInt(0, 59)
-  
-  const entrada = new Date(baseDate)
-  entrada.setHours(horaEntrada, minutoEntrada, randomInt(0, 59))
-  
-  // Hora saída: 1 a 180 minutos após entrada
-  const minutosApos = randomInt(1, 180)
-  const saida = new Date(entrada)
-  saida.setMinutes(saida.getMinutes() + minutosApos)
-  
-  // Restrição: Saída não pode ultrapassar 17:30
-  const limiteSaida = new Date(baseDate)
-  limiteSaida.setHours(17, 30, 0)
-  
-  if (saida > limiteSaida) {
-    saida.setHours(17, 30, 0)
-  }
-  
-  return { entrada, saida }
+function generateEntryTime(baseDate) {
+  const entry = new Date(baseDate)
+  entry.setHours(randomInt(9, 16), randomInt(0, 59), randomInt(0, 59), 0)
+  return entry
 }
 
-// Gera um trade realista conforme as regras
-const gerarTrade = () => {
-  // Escolhe ativo aleatoriamente
-  const ativoKeys = Object.keys(ATIVOS)
-  const ativoKey = randomChoice(ativoKeys)
-  const ativo = ATIVOS[ativoKey]
-
-  const tipoOperacao = randomChoice(TIPOS_OPERACAO)
-  const setup = randomChoice(SETUPS)
-
-  // Quantidade
-  const qtdContratos = randomInt(ativo.minQtd, ativo.maxQtd)
-
-  // Preço de entrada (arredondado para o step)
-  const precoEntradaRaw = random(ativo.minPreco, ativo.maxPreco)
-  const precoEntrada = roundToStep(precoEntradaRaw, ativo.step)
-
-  // Calcular variação máxima em pontos
-  let maxVariacao
-  if (ativo.nome === 'PETR4') {
-    // Para PETR4, maxResultado é em R$, precisamos converter para pontos
-    maxVariacao = ativo.maxResultado / (ativo.valorTick * qtdContratos)
-  } else {
-    maxVariacao = ativo.maxPontos
-  }
-
-  // Gera risco/retorno entre 1:1 e 1:10
-  const riskRewardRatio = random(1, 10)
+function generateExitTimeDayTrade(entryTime) {
+  const exit = new Date(entryTime)
+  exit.setMinutes(exit.getMinutes() + randomInt(1, 180))
   
-  // Define o risco (stop) em pontos - entre 10% e 50% do max
-  const riskPontos = roundToStep(random(maxVariacao * 0.1, maxVariacao * 0.5), ativo.step)
+  const maxExit = new Date(exit)
+  maxExit.setHours(17, 30, 0, 0)
   
-  // Define o alvo baseado no R:R
-  const rewardPontos = roundToStep(riskPontos * riskRewardRatio, ativo.step)
-
-  // Calcula preços de Stop e Alvo baseado na direção
-  let precoStop, precoAlvo
-  if (tipoOperacao === 'Compra') {
-    // Compra: Stop abaixo da entrada, Alvo acima
-    precoStop = roundToStep(precoEntrada - riskPontos, ativo.step)
-    precoAlvo = roundToStep(precoEntrada + rewardPontos, ativo.step)
-  } else {
-    // Venda: Stop acima da entrada, Alvo abaixo
-    precoStop = roundToStep(precoEntrada + riskPontos, ativo.step)
-    precoAlvo = roundToStep(precoEntrada - rewardPontos, ativo.step)
+  if (exit > maxExit) {
+    exit.setHours(17, randomInt(0, 30), randomInt(0, 59), 0)
   }
-
-  // Gera variação real do trade (pode ser win ou loss)
-  // Variação limitada pelo max permitido
-  const variacaoReal = roundToStep(random(-maxVariacao, maxVariacao), ativo.step)
   
-  // Preço de saída baseado na operação
-  let precoSaida
-  if (tipoOperacao === 'Compra') {
-    precoSaida = precoEntrada + variacaoReal
-  } else {
-    precoSaida = precoEntrada - variacaoReal
+  return exit
+}
+
+function generateExitTimeSwingTrade(entryTime) {
+  const exit = new Date(entryTime)
+  exit.setDate(exit.getDate() + randomInt(1, 60))
+  
+  while (exit.getDay() === 0 || exit.getDay() === 6) {
+    exit.setDate(exit.getDate() + 1)
   }
+  
+  exit.setHours(randomInt(9, 17), randomInt(0, 59), randomInt(0, 59), 0)
+  if (exit.getHours() === 17) exit.setMinutes(randomInt(0, 30))
+  
+  return exit
+}
 
-  // Garantir que preço de saída está dentro do range válido
-  precoSaida = Math.max(ativo.minPreco * 0.9, Math.min(ativo.maxPreco * 1.1, precoSaida))
-  precoSaida = roundToStep(precoSaida, ativo.step)
-
-  // Garantir que stop e alvo estão em ranges válidos
-  precoStop = Math.max(ativo.minPreco * 0.85, Math.min(ativo.maxPreco * 1.15, precoStop))
-  precoAlvo = Math.max(ativo.minPreco * 0.85, Math.min(ativo.maxPreco * 1.15, precoAlvo))
-  precoStop = roundToStep(precoStop, ativo.step)
-  precoAlvo = roundToStep(precoAlvo, ativo.step)
-
-  // Datas e horários
-  const baseDate = gerarDataAleatoria()
-  const { entrada, saida } = gerarHorarios(baseDate)
-
-  // Custos
+function generateTrade(index, trendBias) {
+  const assetName = randomElement(Object.keys(ASSETS))
+  const asset = ASSETS[assetName]
+  const tipo = randomElement(TIPOS_OPERACAO)
+  const setup = randomElement(SETUPS)
+  const quantidade = randomInt(asset.qtyMin, asset.qtyMax)
+  const entryPrice = roundToStep(randomFloat(asset.priceMin, asset.priceMax), asset.step)
+  
+  let maxMove
+  if (assetName === 'PETR4') {
+    maxMove = asset.maxPnLReais / quantidade
+  } else {
+    maxMove = asset.maxPnLPoints
+  }
+  
+  const winProbability = 0.5 + (trendBias * 0.25)
+  const isWin = Math.random() < winProbability
+  const moveDirection = isWin ? 1 : -1
+  const moveSize = roundToStep(randomFloat(asset.step, maxMove), asset.step)
+  
+  let exitPrice
+  if (tipo === 'Compra') {
+    exitPrice = entryPrice + (moveDirection * moveSize)
+  } else {
+    exitPrice = entryPrice - (moveDirection * moveSize)
+  }
+  
+  exitPrice = Math.max(asset.priceMin, Math.min(asset.priceMax, exitPrice))
+  exitPrice = roundToStep(exitPrice, asset.step)
+  
   let custoOperacional
-  if (ativo.nome === 'PETR4') {
-    custoOperacional = ativo.custoPorAcao * qtdContratos
+  if (assetName === 'PETR4') {
+    custoOperacional = quantidade * asset.costPerUnit
   } else {
-    custoOperacional = ativo.custoPorContrato * qtdContratos
+    custoOperacional = quantidade * asset.costPerContract
   }
-
-  // Calcular resultado bruto para IRRF
-  const pontos = tipoOperacao === 'Compra'
-    ? precoSaida - precoEntrada
-    : precoEntrada - precoSaida
-  const bruto = pontos * ativo.valorTick * qtdContratos
-  const irrf = bruto > 0 ? bruto * 0.01 : 0
-
-  // Tempos gráficos comuns
-  const temposGraficos = ['1m', '2m', '5m', '15m', '30m', '1h']
-
+  custoOperacional = Math.round(custoOperacional * 100) / 100
+  
+  let irrfDescontado = 0
+  const priceDiff = tipo === 'Compra' ? (exitPrice - entryPrice) : (entryPrice - exitPrice)
+  const grossResult = priceDiff * asset.tickValue * quantidade / asset.step
+  
+  if (asset.isDayTrade && grossResult > 0) {
+    irrfDescontado = Math.round(grossResult * 0.01 * 100) / 100
+  }
+  
+  const baseDate = generateRandomDateIn2025()
+  const entryTime = generateEntryTime(baseDate)
+  const exitTime = asset.isDayTrade ? generateExitTimeDayTrade(entryTime) : generateExitTimeSwingTrade(entryTime)
+  
   return {
-    ativo: ativo.nome,
-    tipo_ativo: ativo.tipo,
-    valor_tick: ativo.valorTick,
-    qtd_contratos: qtdContratos,
-    tipo_operacao: tipoOperacao,
-    tempo_grafico: randomChoice(temposGraficos),
-    datetime_entrada: formatDateTime(entrada),
-    datetime_saida: formatDateTime(saida),
-    preco_entrada: precoEntrada.toFixed(2),
-    preco_saida: precoSaida.toFixed(2),
-    preco_alvo: precoAlvo.toFixed(2),
-    preco_stop: precoStop.toFixed(2),
-    custo_operacional: custoOperacional.toFixed(2),
-    irrf_descontado: irrf.toFixed(2),
-    setup: setup
+    ativo: assetName,
+    tipo: tipo,
+    quantidade: quantidade,
+    preco_entrada: entryPrice,
+    preco_saida: exitPrice,
+    datetime_entrada: formatDateTime(entryTime),
+    datetime_saida: formatDateTime(exitTime),
+    custo_operacional: custoOperacional,
+    irrf_descontado: irrfDescontado,
+    setup: setup,
+    notas: `Trade sintético #${index + 1}`,
+    screenshot_path: null
   }
 }
 
-// Cria a tabela se não existir
-const criarTabela = () => {
-  return new Promise((resolve, reject) => {
-    db.run(`
-      CREATE TABLE IF NOT EXISTS trades (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        categoria TEXT,
-        ativo TEXT NOT NULL,
-        tipo_ativo TEXT,
-        valor_tick REAL NOT NULL,
-        qtd_contratos REAL NOT NULL,
-        tipo_operacao TEXT NOT NULL,
-        tipo_ordem TEXT,
-        tempo_grafico TEXT,
-        datetime_entrada TEXT NOT NULL,
-        datetime_saida TEXT,
-        preco_entrada REAL NOT NULL,
-        preco_saida REAL,
-        preco_alvo REAL,
-        preco_stop REAL,
-        custo_operacional REAL,
-        irrf_descontado REAL,
-        path_imagem TEXT,
-        path_video TEXT,
-        setup TEXT,
-        contexto TEXT,
-        execucao TEXT,
-        aprendizado TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `, (err) => {
-      if (err) reject(err)
-      else {
-        console.log('✅ Tabela trades criada/verificada.')
-        resolve()
-      }
-    })
-  })
-}
-
-// Insert trades no banco
-const inserirTrades = async () => {
-  console.log(`\n🎲 Gerando ${TOTAL_TRADES} trades aleatórios...\n`)
-
-  return new Promise((resolve, reject) => {
-    db.serialize(() => {
-      const stmt = db.prepare(`
-        INSERT INTO trades (
-          ativo, tipo_ativo, valor_tick, qtd_contratos, tipo_operacao,
-          tempo_grafico, datetime_entrada, datetime_saida,
-          preco_entrada, preco_saida, preco_alvo, preco_stop,
-          custo_operacional, irrf_descontado, setup
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-
-      let insertados = 0
-      const estatisticas = {
-        WDOFUT: 0,
-        WINFUT: 0,
-        PETR4: 0,
-        wins: 0,
-        losses: 0
-      }
-
-      for (let i = 0; i < TOTAL_TRADES; i++) {
-        const trade = gerarTrade()
-
-        // Estatísticas
-        estatisticas[trade.ativo]++
-        const pontos = trade.tipo_operacao === 'Compra'
-          ? parseFloat(trade.preco_saida) - parseFloat(trade.preco_entrada)
-          : parseFloat(trade.preco_entrada) - parseFloat(trade.preco_saida)
-        if (pontos > 0) estatisticas.wins++
-        else if (pontos < 0) estatisticas.losses++
-
-        stmt.run(
-          trade.ativo,
-          trade.tipo_ativo,
-          trade.valor_tick,
-          trade.qtd_contratos,
-          trade.tipo_operacao,
-          trade.tempo_grafico,
-          trade.datetime_entrada,
-          trade.datetime_saida,
-          trade.preco_entrada,
-          trade.preco_saida,
-          trade.preco_alvo,
-          trade.preco_stop,
-          trade.custo_operacional,
-          trade.irrf_descontado,
-          trade.setup,
-          (err) => {
-            if (err) {
-              console.error(`❌ Erro ao inserir trade ${i + 1}:`, err.message)
-            } else {
-              insertados++
-
-              // Progress bar
-              if (insertados % 50 === 0 || insertados === TOTAL_TRADES) {
-                const percent = ((insertados / TOTAL_TRADES) * 100).toFixed(1)
-                const bar =
-                  '█'.repeat(Math.floor(insertados / 10)) +
-                  '░'.repeat(50 - Math.floor(insertados / 10))
-                process.stdout.write(`\r[${bar}] ${percent}% (${insertados}/${TOTAL_TRADES})`)
-              }
-            }
-          }
-        )
-      }
-
-      stmt.finalize((err) => {
-        if (err) reject(err)
-        else {
-          console.log(`\n\n✅ ${insertados} trades inseridos com sucesso!\n`)
-          resolve({ total: insertados, estatisticas })
-        }
-      })
-    })
-  })
-}
-
-// Executa o seed
-criarTabela()
-  .then(() => inserirTrades())
-  .then(({ total, estatisticas }) => {
-    const winRate = ((estatisticas.wins / total) * 100).toFixed(1)
+function generateAllTrades(count = 500) {
+  const trades = []
+  const periodsCount = 10
+  const tradesPerPeriod = Math.floor(count / periodsCount)
+  
+  for (let period = 0; period < periodsCount; period++) {
+    let trendBias
+    if (period % 3 === 0) {
+      trendBias = randomFloat(0.2, 0.6)
+    } else if (period % 3 === 1) {
+      trendBias = randomFloat(-0.6, -0.2)
+    } else {
+      trendBias = randomFloat(-0.2, 0.2)
+    }
     
-    console.log(`📊 Estatísticas do Seed:`)
-    console.log(`   • Total de trades: ${total}`)
-    console.log(`   • Win Rate: ${winRate}%`)
-    console.log(`   • WDOFUT: ${estatisticas.WDOFUT} trades`)
-    console.log(`   • WINFUT: ${estatisticas.WINFUT} trades`)
-    console.log(`   • PETR4: ${estatisticas.PETR4} trades`)
-    console.log(`   • Período: 2025`)
-    console.log(`   • Setups: Pullback na EMA, H1, H2, L1, L2, Inside Bar`)
-    console.log(`   • Inclui: Preço Alvo e Preço Stop (R:R 1:1 a 1:10)\n`)
+    const startIdx = period * tradesPerPeriod
+    const endIdx = period === periodsCount - 1 ? count : startIdx + tradesPerPeriod
+    
+    for (let i = startIdx; i < endIdx; i++) {
+      trades.push(generateTrade(i, trendBias))
+    }
+  }
+  
+  trades.sort((a, b) => new Date(a.datetime_entrada) - new Date(b.datetime_entrada))
+  return trades
+}
 
-    db.close(() => {
-      console.log('🔒 Banco de dados fechado.\n')
-      process.exit(0)
-    })
-  })
-  .catch((err) => {
-    console.error('\n❌ Erro durante o seed:', err)
-    db.close()
-    process.exit(1)
-  })
+/**
+ * Executa a inserção de trades via window.api
+ * Para ser chamado no console do DevTools do Electron
+ */
+async function seedDatabase() {
+  if (typeof window === 'undefined' || !window.api) {
+    console.error('Este script deve ser executado no DevTools do Electron')
+    return
+  }
+  
+  console.log('🚀 Gerando 500 trades sintéticos...')
+  const trades = generateAllTrades(500)
+  
+  console.log('📝 Inserindo trades no banco de dados...')
+  let success = 0
+  let errors = 0
+  
+  for (let i = 0; i < trades.length; i++) {
+    try {
+      await window.api.addTrade(trades[i])
+      success++
+      if ((i + 1) % 50 === 0) {
+        console.log(`✅ ${i + 1}/${trades.length} trades inseridos...`)
+      }
+    } catch (err) {
+      errors++
+      console.error(`❌ Erro no trade ${i + 1}:`, err)
+    }
+  }
+  
+  console.log(`\n🎉 Concluído! ${success} trades inseridos, ${errors} erros.`)
+  console.log('📊 Recarregue a página para ver os novos dados.')
+}
+
+// Expor para uso global no console
+if (typeof window !== 'undefined') {
+  window.seedDatabase = seedDatabase
+  window.generateAllTrades = generateAllTrades
+  console.log('💡 Execute window.seedDatabase() para popular o banco com 500 trades')
+}
+
+// Para uso com Node.js (exportar JSON)
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { generateAllTrades, seedDatabase }
+}

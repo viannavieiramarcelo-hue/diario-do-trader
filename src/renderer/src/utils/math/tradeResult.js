@@ -7,6 +7,23 @@ import { toSafeNumber, roundFloat } from './core'
 
 /**
  * Calcula o resultado financeiro de um trade.
+ *
+ * @param {Object} trade - Objeto do trade
+ * @returns {{
+ *   pontos: number,
+ *   bruto: number,
+ *   liquido: number,
+ *   liquidoFiscal: number,
+ *   isFechado: boolean
+ * }}
+ *
+ * Propriedades de resultado:
+ * - `liquido`: Resultado após custos e IRRF (para exibição contábil)
+ * - `liquidoFiscal`: Resultado após custos, SEM deduzir IRRF (para cálculo DARF)
+ *
+ * Nota: IRRF é recolhimento antecipado de imposto, não é custo operacional.
+ * A DARF deve ser calculada sobre o lucro operacional (sem deduzir IRRF),
+ * e então o IRRF é subtraído do imposto devido.
  */
 export const calculateTradeResult = (trade) => {
   const {
@@ -20,25 +37,33 @@ export const calculateTradeResult = (trade) => {
   } = trade
 
   // Se não saiu, não tem resultado fechado
-  if (!preco_saida) return { pontos: 0, bruto: 0, liquido: 0, isFechado: false }
+  if (!preco_saida) return { pontos: 0, bruto: 0, liquido: 0, liquidoFiscal: 0, isFechado: false }
 
   const pEntrada = toSafeNumber(preco_entrada)
   const pSaida = toSafeNumber(preco_saida)
   const qtd = toSafeNumber(qtd_contratos)
   const tickVal = toSafeNumber(valor_tick)
-  const custos = toSafeNumber(custo_operacional) + toSafeNumber(irrf_descontado)
+  const custoOp = toSafeNumber(custo_operacional)
+  const irrf = toSafeNumber(irrf_descontado)
 
   const multiplier = tipo_operacao === 'Compra' ? 1 : -1
 
   // Cálculo seguro
   const pontos = roundFloat((pSaida - pEntrada) * multiplier)
   const bruto = roundFloat(pontos * tickVal * qtd)
-  const liquido = roundFloat(bruto - custos)
+
+  // Líquido contábil: inclui IRRF como dedução (para exibição no Diário)
+  const liquido = roundFloat(bruto - custoOp - irrf)
+
+  // Líquido fiscal: apenas custos operacionais (para cálculo DARF)
+  // IRRF é deduzido diretamente do imposto devido, não da base de cálculo
+  const liquidoFiscal = roundFloat(bruto - custoOp)
 
   return {
     pontos,
     bruto,
     liquido,
+    liquidoFiscal,
     isFechado: true
   }
 }

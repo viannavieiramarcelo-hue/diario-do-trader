@@ -175,6 +175,8 @@
     font-weight: 700;
     color: var(--cor-texto);
     line-height: 1.2;
+    font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+    font-feature-settings: "tnum";
 }
 
 .bento-card-sub {
@@ -539,6 +541,7 @@
 .directional-compact-result {
     font-size: 0.75rem;
     font-weight: 700;
+    font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
 }
 
 .directional-compact-result.positive {
@@ -649,6 +652,7 @@
     font-size: 0.65rem;
     font-weight: 600;
     color: var(--cor-texto);
+    font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
 }
 
 .directional-stat-row .stat-value.positive {

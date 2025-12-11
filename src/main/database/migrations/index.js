@@ -10,6 +10,7 @@
 import migration001 from './001_initial_schema.js'
 import migration002 from './002_add_indexes.js'
 import migration003 from './003_add_constraints.js'
+import migration004 from './004_darf_payments.js'
 
 /**
  * Array de migrations ordenadas por versão
@@ -17,6 +18,6 @@ import migration003 from './003_add_constraints.js'
  * IMPORTANTE: Nunca modifique migrations já aplicadas!
  * Para fazer alterações, crie uma nova migration.
  */
-export const migrations = [migration001, migration002, migration003]
+export const migrations = [migration001, migration002, migration003, migration004]
 
 export default migrations

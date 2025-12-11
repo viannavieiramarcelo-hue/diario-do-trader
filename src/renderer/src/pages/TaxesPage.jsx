@@ -12,7 +12,7 @@ function TaxesPage() {
   const [trades, setTrades] = useState([])
   const [isLoadingTrades, setIsLoadingTrades] = useState(true)
   const [darfPayments, setDarfPayments] = useState([])
-  const [selectedYear] = useState(new Date().getFullYear())
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [paymentModal, setPaymentModal] = useState({ open: false, data: null })
 
   // Fetch trades on mount
@@ -57,8 +57,15 @@ function TaxesPage() {
 
   const isLoading = isLoadingTrades || isFiscalLoading
 
-  // Available years - current year only
+  // Available years for selector
   const currentYear = new Date().getFullYear()
+  const availableYears = useMemo(() => {
+    const years = []
+    for (let y = currentYear; y >= currentYear - 5; y--) {
+      years.push(y)
+    }
+    return years
+  }, [currentYear])
 
   // Find next pending DARF
   const nextPendingDarf = useMemo(() => {
@@ -89,22 +96,25 @@ function TaxesPage() {
     if (!fiscalHistory) return { paid: 0, saved: 0 }
 
     let totalPaid = 0
-    let totalSaved = 0
+    let theoreticalTax = 0
 
+    // Sum actual payments made
     darfPayments.forEach((payment) => {
       if (payment.status === 'PAGO') {
         totalPaid += payment.valor_pago || 0
       }
     })
 
-    // Calculate saved from loss compensation
+    // Calculate theoretical tax (as if there were no accumulated losses to compensate)
     fiscalHistory.forEach((month) => {
-      if (month.prejuizoAnterior > 0 && month.lucroLiquido > 0) {
-        const compensated = Math.min(month.prejuizoAnterior, month.lucroLiquido)
-        // Saved = compensated * tax rate (20%)
-        totalSaved += compensated * 0.2
+      if (month.lucroLiquido > 0) {
+        // Theoretical tax = full profit * tax rate (without loss compensation)
+        theoreticalTax += month.lucroLiquido * 0.2
       }
     })
+
+    // Savings = theoretical tax - actual paid
+    const totalSaved = Math.max(0, theoreticalTax - totalPaid)
 
     return { paid: totalPaid, saved: totalSaved }
   }, [fiscalHistory, darfPayments])
@@ -190,6 +200,20 @@ function TaxesPage() {
     <div className="taxes-page-container">
       <header className="app-header">
         <h1>Controle Fiscal</h1>
+        <div className="year-selector">
+          <label htmlFor="year-select">Ano:</label>
+          <select
+            id="year-select"
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+          >
+            {availableYears.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </div>
       </header>
 
       <div className="taxes-content">
@@ -200,67 +224,80 @@ function TaxesPage() {
             {/* Top Cards Row */}
             <div className="taxes-top-cards">
               {/* Card 1: Próximo Vencimento */}
-              <div className="tax-card">
-                <span className="tax-card-title">
-                  Próximo Vencimento
-                </span>
+              <div className={`tax-card deadline-card ${nextPendingDarf ? 'has-pending' : ''}`}>
+                <div className="deadline-header">
+                  <span className="tax-card-title">Próximo Vencimento</span>
+                  {nextPendingDarf && (
+                    <span className="deadline-urgency-badge">Pendente</span>
+                  )}
+                </div>
                 {nextPendingDarf ? (
-                  <>
-                    <span className="tax-card-value pending">
-                      {formatCurrency(nextPendingDarf.darfAPagar)}
-                    </span>
-                    <span className="tax-card-description">
-                      Referente a {formatMonthName(nextPendingDarf.monthKey)}
-                    </span>
-                    <span className="tax-card-sub">
-                      Vence em{' '}
-                      <span className="highlight">{formatDate(nextPendingDarf.vencimentoDarf)}</span>
-                    </span>
-                  </>
+                  <div className="deadline-content">
+                    <div className="deadline-value-row">
+                      <span className="deadline-value">{formatCurrency(nextPendingDarf.darfAPagar)}</span>
+                    </div>
+                    <div className="deadline-details">
+                      <div className="deadline-detail-item">
+                        <span className="deadline-detail-label">Competência</span>
+                        <span className="deadline-detail-value">{formatMonthName(nextPendingDarf.monthKey)}</span>
+                      </div>
+                      <div className="deadline-detail-item">
+                        <span className="deadline-detail-label">Vencimento</span>
+                        <span className="deadline-detail-value highlight">{formatDate(nextPendingDarf.vencimentoDarf)}</span>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
-                  <>
-                    <span className="tax-card-value">R$ 0,00</span>
-                    <span className="tax-card-description">Nenhum DARF pendente</span>
-                  </>
+                  <div className="deadline-content empty">
+                    <div className="deadline-empty-icon">✓</div>
+                    <span className="deadline-empty-text">Nenhum pagamento pendente</span>
+                    <span className="deadline-empty-subtext">Você está em dia!</span>
+                  </div>
                 )}
               </div>
 
               {/* Card 2: Prejuízo a Compensar */}
-              <div className="tax-card">
-                <span className="tax-card-title">
-                  Prejuízo a Compensar
-                </span>
-                <span className="tax-card-value loss">{formatCurrency(accumulatedLoss)}</span>
-                <span className="tax-card-description">
-                  Saldo disponível para abater lucros futuros
-                </span>
-                <div className="tax-progress-container">
-                  <div className="tax-progress-bar">
+              <div className={`tax-card loss-card-v2 ${accumulatedLoss < 0 ? 'has-credit' : 'no-credit'}`}>
+                <div className="loss-header">
+                  <span className="tax-card-title">Prejuízo Acumulado</span>
+                  {accumulatedLoss < 0 && (
+                    <span className="loss-credit-badge">Crédito Ativo</span>
+                  )}
+                </div>
+                <div className="loss-content">
+                  <span className="loss-value">{formatCurrency(Math.abs(accumulatedLoss))}</span>
+                  <span className="loss-subtitle">
+                    {accumulatedLoss < 0 ? 'disponível para compensação' : 'sem crédito fiscal'}
+                  </span>
+                </div>
+                <div className="loss-footer">
+                  <div className="loss-indicator">
                     <div
-                      className="tax-progress-fill"
-                      style={{ width: `${Math.min((accumulatedLoss / 10000) * 100, 100)}%` }}
+                      className="loss-indicator-fill"
+                      style={{ width: `${Math.min((Math.abs(accumulatedLoss) / 50000) * 100, 100)}%` }}
                     ></div>
                   </div>
-                  <span className="tax-progress-label">
-                    {accumulatedLoss > 0 ? 'Prejuízo acumulado' : 'Sem prejuízo a compensar'}
+                  <span className="loss-indicator-label">
+                    {accumulatedLoss < 0 ? 'Escudo fiscal ativo' : 'Nenhum prejuízo acumulado'}
                   </span>
                 </div>
               </div>
 
               {/* Card 3: Status Anual */}
-              <div className="tax-card">
-                <span className="tax-card-title">
-                  Status Anual
-                </span>
-                <div className="tax-stats-row">
-                  <span className="tax-stats-label">Total Pago</span>
-                  <span className="tax-stats-value positive">
-                    {formatCurrency(yearlyStats.paid)}
+              <div className="tax-card annual-card">
+                <div className="annual-header">
+                  <span className="tax-card-title">Impostos Pagos</span>
+                  <span className="annual-year-badge">{selectedYear}</span>
+                </div>
+                <div className="annual-value-container">
+                  <span className="annual-value">{formatCurrency(yearlyStats.paid)}</span>
+                  <span className="annual-subtitle">
+                    {darfPayments.filter(p => p.status === 'PAGO').length} pagamentos realizados
                   </span>
                 </div>
-                <div className="tax-stats-row">
-                  <span className="tax-stats-label">Economizado (Prejuízo)</span>
-                  <span className="tax-stats-value saved">{formatCurrency(yearlyStats.saved)}</span>
+                <div className="annual-footer">
+                  <div className="annual-status-dot"></div>
+                  <span>Controle em dia</span>
                 </div>
               </div>
             </div>
@@ -268,77 +305,83 @@ function TaxesPage() {
             {/* History Table Card */}
             <div className="taxes-table-card">
               <div className="taxes-table-header">
-                <span className="taxes-table-title">Histórico de DARF</span>
+                <span className="taxes-table-title">Histórico de Competências</span>
+                <span className="taxes-table-count">
+                  {fiscalHistory?.filter((m) => m.darfAPagar > 0 || m.lucroLiquido !== 0).length || 0} registros
+                </span>
               </div>
 
-              {fiscalHistory && fiscalHistory.length > 0 ? (
-                <table className="taxes-table">
-                  <thead>
-                    <tr>
-                      <th>Competência</th>
-                      <th>Valor DARF</th>
-                      <th>Vencimento</th>
-                      <th>Status</th>
-                      <th>Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {fiscalHistory
-                      .filter((month) => month.darfAPagar > 0 || month.lucroLiquido !== 0)
-                      .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
-                      .map((month) => {
-                        const status = getPaymentStatus(month.monthKey)
-                        const isPaid = status === 'PAGO'
-                        const isExempt = month.darfAPagar === 0 && month.lucroLiquido > 0
+              <div className="taxes-table-wrapper">
+                {fiscalHistory && fiscalHistory.length > 0 ? (
+                  <table className="taxes-table">
+                    <thead>
+                      <tr>
+                        <th>Competência</th>
+                        <th>Valor DARF</th>
+                        <th>Vencimento</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fiscalHistory
+                        .filter((month) => month.darfAPagar > 0 || month.lucroLiquido !== 0)
+                        .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
+                        .map((month) => {
+                          const status = getPaymentStatus(month.monthKey)
+                          const isPaid = status === 'PAGO'
+                          const isExempt = month.darfAPagar === 0 && month.lucroLiquido > 0
+                          const isPending = status === 'PENDENTE' && month.darfAPagar > 0
 
-                        return (
-                          <tr key={month.monthKey}>
-                            <td className="table-month">{formatMonthName(month.monthKey)}</td>
-                            <td className="table-valor">
-                              {month.darfAPagar > 0 ? formatCurrency(month.darfAPagar) : '-'}
-                            </td>
-                            <td className="table-vencimento">
-                              {month.darfAPagar > 0 ? formatDate(month.vencimentoDarf) : '-'}
-                            </td>
-                            <td>
-                              {isExempt ? (
-                                <span className="status-badge isento">Isento</span>
-                              ) : month.lucroLiquido < 0 ? (
-                                <span className="status-badge pendente">Prejuízo</span>
-                              ) : (
-                                <span className={`status-badge ${status.toLowerCase()}`}>
-                                  {status === 'PENDENTE'
-                                    ? 'Pendente'
-                                    : status === 'PAGO'
-                                      ? 'Pago'
-                                      : 'Atrasado'}
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              {month.darfAPagar > 0 && !isPaid && (
-                                <button
-                                  className="action-btn"
-                                  onClick={() => handleRegisterPayment(month)}
-                                >
-                                  Informar Pagamento
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        )
-                      })}
-                  </tbody>
-                </table>
-              ) : (
-                <div className="taxes-empty-state">
-                  <span className="taxes-empty-icon">📋</span>
-                  <h3 className="taxes-empty-title">Nenhum registro fiscal</h3>
-                  <p className="taxes-empty-description">
-                    Os dados fiscais serão exibidos aqui assim que houver trades fechados.
-                  </p>
-                </div>
-              )}
+                          return (
+                            <tr key={month.monthKey} className={isPending ? 'pending-row' : ''}>
+                              <td className="table-month">{formatMonthName(month.monthKey)}</td>
+                              <td className="table-valor">
+                                {month.darfAPagar > 0 ? formatCurrency(month.darfAPagar) : '-'}
+                              </td>
+                              <td className="table-vencimento">
+                                {month.darfAPagar > 0 ? formatDate(month.vencimentoDarf) : '-'}
+                              </td>
+                              <td>
+                                {isExempt ? (
+                                  <span className="status-badge isento">Isento</span>
+                                ) : month.lucroLiquido < 0 ? (
+                                  <span className="status-badge acumulado">Acumulado</span>
+                                ) : (
+                                  <span className={`status-badge ${status.toLowerCase()}`}>
+                                    {status === 'PENDENTE'
+                                      ? 'Pendente'
+                                      : status === 'PAGO'
+                                        ? 'Pago'
+                                        : 'Atrasado'}
+                                  </span>
+                                )}
+                              </td>
+                              <td>
+                                {month.darfAPagar > 0 && !isPaid && (
+                                  <button
+                                    className="btn-outline-primary small"
+                                    onClick={() => handleRegisterPayment(month)}
+                                  >
+                                    Pagar
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="taxes-empty-state">
+                    <span className="taxes-empty-icon">📂</span>
+                    <h3 className="taxes-empty-title">Sem registros fiscais</h3>
+                    <p className="taxes-empty-description">
+                      Suas operações aparecerão aqui.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </>
         )}
@@ -361,6 +404,9 @@ function TaxesPage() {
 /**
  * Payment Modal Component
  */
+/**
+ * Payment Modal Component
+ */
 function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) {
   const [valorPago, setValorPago] = useState(data?.valorEsperado?.toString() || '')
   const [dataPagamento, setDataPagamento] = useState(new Date().toISOString().split('T')[0])
@@ -371,59 +417,85 @@ function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) 
   }
 
   return (
-    <div className="payment-modal-overlay" onClick={onClose}>
-      <div className="payment-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="payment-modal-header">
-          <span className="payment-modal-title">Registrar Pagamento</span>
-          <button className="payment-modal-close" onClick={onClose}>
-            ×
-          </button>
-        </div>
-
-        <div className="payment-modal-info">
-          <div className="payment-info-row">
-            <span className="payment-info-label">Competência</span>
-            <span className="payment-info-value">{formatMonthName(data.monthKey)}</span>
-          </div>
-          <div className="payment-info-row">
-            <span className="payment-info-label">Valor Esperado</span>
-            <span className="payment-info-value">{formatCurrency(data.valorEsperado)}</span>
-          </div>
-          <div className="payment-info-row">
-            <span className="payment-info-label">Vencimento</span>
-            <span className="payment-info-value">{formatDate(data.vencimento)}</span>
-          </div>
+    <div className="settings-modal-overlay" onClick={onClose}>
+      <div className="settings-modal info" style={{ width: '400px' }} onClick={(e) => e.stopPropagation()}>
+        <div className="settings-modal-header">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="modal-icon info"
+          >
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          <h3>Registrar Pagamento</h3>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="payment-form-group">
-            <label className="payment-form-label">Valor Pago (R$)</label>
-            <input
-              type="number"
-              step="0.01"
-              className="payment-form-input"
-              value={valorPago}
-              onChange={(e) => setValorPago(e.target.value)}
-              required
-            />
+          <div className="settings-modal-body">
+            <div className="payment-info-summary" style={{ marginBottom: '20px', background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Competência</span>
+                <span style={{ color: '#f8fafc', fontWeight: '500' }}>{formatMonthName(data.monthKey)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Valor Esperado</span>
+                <span style={{ color: '#10b981', fontWeight: '600' }}>{formatCurrency(data.valorEsperado)}</span>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.85rem', marginBottom: '6px' }}>Valor Pago (R$)</label>
+              <input
+                type="number"
+                step="0.01"
+                style={{
+                  width: '100%',
+                  background: 'rgba(0,0,0,0.2)',
+                  border: '1px solid var(--tax-glass-border)',
+                  color: '#fff',
+                  padding: '10px',
+                  borderRadius: '6px',
+                  outline: 'none'
+                }}
+                value={valorPago}
+                onChange={(e) => setValorPago(e.target.value)}
+                required
+                autoFocus
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.85rem', marginBottom: '6px' }}>Data do Pagamento</label>
+              <input
+                type="date"
+                style={{
+                  width: '100%',
+                  background: 'rgba(0,0,0,0.2)',
+                  border: '1px solid var(--tax-glass-border)',
+                  color: '#fff',
+                  padding: '10px',
+                  borderRadius: '6px',
+                  outline: 'none'
+                }}
+                value={dataPagamento}
+                onChange={(e) => setDataPagamento(e.target.value)}
+                required
+              />
+            </div>
           </div>
 
-          <div className="payment-form-group">
-            <label className="payment-form-label">Data do Pagamento</label>
-            <input
-              type="date"
-              className="payment-form-input"
-              value={dataPagamento}
-              onChange={(e) => setDataPagamento(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="payment-modal-actions">
-            <button type="button" className="payment-btn-cancel" onClick={onClose}>
+          <div className="settings-modal-actions">
+            <button type="button" className="btn-modal-cancel" onClick={onClose}>
               Cancelar
             </button>
-            <button type="submit" className="payment-btn-confirm">
+            <button type="submit" className="btn-modal-confirm success">
               Confirmar Pagamento
             </button>
           </div>

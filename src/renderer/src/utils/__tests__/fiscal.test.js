@@ -193,10 +193,10 @@ describe('calculateMonthlyResult()', () => {
 
     const result = calculateMonthlyResult(trades)
 
-    // Trade 1: (110-100)*10*1 - 5 - 10 = 100 - 15 = 85
-    // Trade 2: (190-200)*5*1 - 5 - 0 = -50 - 5 = -55
-    // Total: 85 - 55 = 30
-    expect(result.lucroLiquido).toBe(30)
+    // Trade 1: liquidoFiscal = (110-100)*10*1 - 5 = 100 - 5 = 95 (sem IRRF)
+    // Trade 2: liquidoFiscal = (190-200)*5*1 - 5 = -50 - 5 = -55
+    // Total: 95 - 55 = 40
+    expect(result.lucroLiquido).toBe(40)
     expect(result.irrfRetido).toBe(10)
     expect(result.tradesCount).toBe(2)
   })
@@ -267,11 +267,12 @@ describe('processFiscalHistory()', () => {
 
     expect(history).toHaveLength(3)
 
-    // Month 1: R$ 5000 profit, R$ 50 IRRF, DARF R$ 950
+    // Month 1: lucroLiquido = bruto - custo = 5050 - 0 = 5050, R$ 50 IRRF
+    // baseTributavel = 5050, imposto = 1010, DARF = 1010 - 50 = 960
     expect(history[0].monthKey).toBe('2024-01')
-    expect(history[0].lucroLiquido).toBe(5000)
+    expect(history[0].lucroLiquido).toBe(5050)
     expect(history[0].irrfRetido).toBe(50)
-    expect(history[0].darfAPagar).toBe(950)
+    expect(history[0].darfAPagar).toBe(960)
     expect(history[0].prejuizoAcumulado).toBe(0)
 
     // Month 2: R$ 3200 loss, no DARF, accumulate R$ 3200
@@ -280,13 +281,14 @@ describe('processFiscalHistory()', () => {
     expect(history[1].darfAPagar).toBe(0)
     expect(history[1].prejuizoAcumulado).toBe(3200)
 
-    // Month 3: R$ 4000 profit, compensate R$ 3200, DARF R$ 120
+    // Month 3: lucroLiquido = 4040 - 0 = 4040, compensar 3200, base = 840
+    // imposto = 168, DARF = 168 - 40 = 128
     expect(history[2].monthKey).toBe('2024-03')
-    expect(history[2].lucroLiquido).toBe(4000)
+    expect(history[2].lucroLiquido).toBe(4040)
     expect(history[2].irrfRetido).toBe(40)
     expect(history[2].prejuizoAnterior).toBe(3200)
-    expect(history[2].baseTributavel).toBe(800)
-    expect(history[2].darfAPagar).toBe(120)
+    expect(history[2].baseTributavel).toBe(840)
+    expect(history[2].darfAPagar).toBe(128)
     expect(history[2].prejuizoAcumulado).toBe(0)
   })
 
@@ -323,8 +325,8 @@ describe('processFiscalHistory()', () => {
     // Should only include the Day Trade
     expect(history).toHaveLength(1)
     expect(history[0].tradesCount).toBe(1)
-    // liquido = bruto - irrf = 1000 - 10 = 990
-    expect(history[0].lucroLiquido).toBe(990)
+    // liquidoFiscal = bruto - custo = 1000 - 0 = 1000 (IRRF não deduzido da base)
+    expect(history[0].lucroLiquido).toBe(1000)
   })
 })
 
@@ -533,9 +535,9 @@ describe('processConsolidatedFiscalHistory()', () => {
 
     expect(history).toHaveLength(1)
 
-    // Day Trade
-    expect(history[0].dayTrade.lucroLiquido).toBe(990) // 1000 - 10 IRRF
-    expect(history[0].dayTrade.darfAPagar).toBe(188) // 20% of 990 - 10 = 198 - 10 = 188
+    // Day Trade: liquidoFiscal = 1000 - 0 = 1000, imposto = 200, DARF = 200 - 10 = 190
+    expect(history[0].dayTrade.lucroLiquido).toBe(1000)
+    expect(history[0].dayTrade.darfAPagar).toBe(190)
 
     // Swing Trade (exempt)
     expect(history[0].swingTrade.lucroLiquido).toBe(500) // (150-100)*10*1 = 500
@@ -543,7 +545,7 @@ describe('processConsolidatedFiscalHistory()', () => {
     expect(history[0].swingTrade.darfAPagar).toBe(0)
 
     // Total
-    expect(history[0].totalDarfAPagar).toBe(188)
+    expect(history[0].totalDarfAPagar).toBe(190)
   })
 
   it('should keep separate loss accumulation for each type', () => {
@@ -595,9 +597,10 @@ describe('processConsolidatedFiscalHistory()', () => {
     expect(history[0].swingTrade.prejuizoAcumulado).toBe(500)
 
     // February: Day Trade profit compensates Day Trade loss only
-    expect(history[1].dayTrade.lucroLiquido).toBe(1485) // 1500 - 15
+    // liquidoFiscal = 1500 - 0 = 1500, compensar 1000, base = 500
+    expect(history[1].dayTrade.lucroLiquido).toBe(1500)
     expect(history[1].dayTrade.prejuizoAnterior).toBe(1000)
-    expect(history[1].dayTrade.baseTributavel).toBe(485) // 1485 - 1000
+    expect(history[1].dayTrade.baseTributavel).toBe(500)
     expect(history[1].dayTrade.prejuizoAcumulado).toBe(0)
 
     // Swing Trade loss should remain unchanged

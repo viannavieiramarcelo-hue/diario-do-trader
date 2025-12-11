@@ -161,19 +161,19 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
               <>
                 {showDeleteConfirm && (
                   <div className="confirm-modal-overlay">
-                    <div className="confirm-modal-content">
-                      <div className="confirm-modal-icon">
-                        <Icons.Trash />
+                    <div className="confirm-modal danger">
+                      <div className="confirm-modal-header">
+                        <Icons.Trash className="modal-icon danger" />
+                        <h3>Excluir Registro?</h3>
                       </div>
-                      <h3 className="confirm-modal-title">Excluir Registro?</h3>
-                      <p className="confirm-modal-description">
-                        Esta ação é permanente e não pode ser desfeita.
-                      </p>
+                      <div className="confirm-modal-body">
+                        <p>Esta ação é permanente e não pode ser desfeita.</p>
+                      </div>
                       <div className="confirm-modal-actions">
-                        <button onClick={cancelDelete} className="confirm-modal-cancel">
+                        <button onClick={cancelDelete} className="btn-modal-cancel">
                           Cancelar
                         </button>
-                        <button onClick={confirmDelete} className="confirm-modal-confirm">
+                        <button onClick={confirmDelete} className="btn-modal-confirm danger">
                           Confirmar Exclusão
                         </button>
                       </div>

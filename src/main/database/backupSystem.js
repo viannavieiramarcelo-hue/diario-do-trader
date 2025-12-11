@@ -1,42 +1,56 @@
 /**
- * Sistema de Backup Automático
+ * Sistema de Backup Automático Aprimorado
  *
- * Gerencia backups do banco de dados SQLite com:
- * - Backups periódicos automáticos
+ * Gerencia backups do banco de dados SQLite e mídias com:
+ * - Backups periódicos automáticos (8h) com mídias
+ * - Local de backup customizável pelo usuário
  * - Rotação de backups antigos
- * - Backup sob demanda
- * - Restauração de backups
- * - Verificação de integridade
+ * - Exportação completa para ZIP
+ * - Importação de backup ZIP
+ * - Limpeza de base de dados
  *
  * @module database/backupSystem
  */
 
 import fs from 'fs/promises'
-import fsSync from 'fs' // Keep fsSync for synchronous operations
+import fsSync from 'fs'
 import path from 'path'
-import { app } from 'electron'
-import db, { closeDatabase } from '../database.js'
+import { app, dialog } from 'electron'
+import db, { closeDatabase, reopenDatabase, dbPath as APP_DB_PATH } from '../database.js'
 import logger from '../logger.js'
+import { PATHS } from '../mediaManager.js'
+import { getPreference, setPreference } from './userPreferences.js'
 
 /**
  * Configurações do sistema de backup
  */
 const BACKUP_CONFIG = {
-  // Diretório de backups
-  backupDir: path.join(app.getPath('userData'), 'backups'),
-
   // Máximo de backups a manter (rotação)
   maxBackups: 10,
 
-  // Intervalo de backup automático (em milissegundos)
-  // 24 horas = 24 * 60 * 60 * 1000
-  autoBackupInterval: 24 * 60 * 60 * 1000,
+  // Intervalo de backup automático (8 horas)
+  autoBackupInterval: 8 * 60 * 60 * 1000,
 
   // Prefixo dos arquivos de backup
   backupPrefix: 'diario_backup_',
 
-  // Extensão dos arquivos
-  backupExtension: '.db'
+  // Extensão dos arquivos de banco
+  backupExtension: '.db',
+
+  // Getter para diretório padrão (chamado apenas em runtime)
+  get defaultBackupDir() {
+    return path.join(app.getPath('userData'), 'backups')
+  }
+}
+
+/**
+ * Obtém o diretório de backup (customizado ou padrão)
+ *
+ * @returns {Promise<string>} Caminho do diretório de backup
+ */
+export async function getBackupDirectory() {
+  const customDir = await getPreference('backup_location')
+  return customDir || BACKUP_CONFIG.defaultBackupDir
 }
 
 /**
@@ -46,14 +60,30 @@ const BACKUP_CONFIG = {
  */
 export async function initializeBackupSystem() {
   try {
-    if (!fsSync.existsSync(BACKUP_CONFIG.backupDir)) {
-      fsSync.mkdirSync(BACKUP_CONFIG.backupDir, { recursive: true })
+    const backupDir = await getBackupDirectory()
+    if (!fsSync.existsSync(backupDir)) {
+      fsSync.mkdirSync(backupDir, { recursive: true })
     }
-    logger.info('✓ Sistema de backup inicializado:', { backupDir: BACKUP_CONFIG.backupDir })
+    logger.info('✓ Sistema de backup inicializado:', { backupDir })
   } catch (error) {
     logger.error('❌ Erro ao inicializar sistema de backup:', error)
     throw error
   }
+}
+
+/**
+ * Gera timestamp formatado para nomes de arquivo
+ *
+ * @returns {string} Timestamp (ex: 20251211_143000)
+ */
+function generateTimestamp() {
+  const now = new Date()
+  return now
+    .toISOString()
+    .replace(/:/g, '')
+    .replace(/\..+/, '')
+    .replace('T', '_')
+    .slice(0, 15)
 }
 
 /**
@@ -62,36 +92,56 @@ export async function initializeBackupSystem() {
  * @returns {string} Nome do arquivo (ex: diario_backup_20251118_161530.db)
  */
 function generateBackupFilename() {
-  const now = new Date()
-  const timestamp = now
-    .toISOString()
-    .replace(/:/g, '')
-    .replace(/\..+/, '')
-    .replace('T', '_')
-    .slice(0, 15) // YYYYMMDD_HHMMSS
-
-  return `${BACKUP_CONFIG.backupPrefix}${timestamp}${BACKUP_CONFIG.backupExtension}`
+  return `${BACKUP_CONFIG.backupPrefix}${generateTimestamp()}${BACKUP_CONFIG.backupExtension}`
 }
 
 /**
- * Cria backup do banco de dados
+ * Copia diretório recursivamente
  *
- * @param {object} options - Opções do backup
- * @param {boolean} [options.compress=false] - Se deve comprimir o backup
+ * @param {string} src - Diretório de origem
+ * @param {string} dest - Diretório de destino
+ * @returns {Promise<void>}
+ */
+async function copyDirectory(src, dest) {
+  await fs.mkdir(dest, { recursive: true })
+
+  const entries = await fs.readdir(src, { withFileTypes: true })
+
+  for (const entry of entries) {
+    const srcPath = path.join(src, entry.name)
+    const destPath = path.join(dest, entry.name)
+
+    if (entry.isDirectory()) {
+      // Ignora pasta .trash
+      if (entry.name === '.trash') continue
+      await copyDirectory(srcPath, destPath)
+    } else {
+      await fs.copyFile(srcPath, destPath)
+    }
+  }
+}
+
+/**
+ * Cria backup simples do banco de dados (legacy)
+ *
  * @returns {Promise<{success: boolean, path?: string, size?: number, error?: string}>}
  */
 export async function createBackup() {
   const startTime = Date.now()
 
   try {
-    // Gera nome do arquivo
+    const backupDir = await getBackupDirectory()
+
+    // Garante que diretório existe
+    if (!fsSync.existsSync(backupDir)) {
+      fsSync.mkdirSync(backupDir, { recursive: true })
+    }
+
     const filename = generateBackupFilename()
-    const backupPath = path.join(BACKUP_CONFIG.backupDir, filename)
+    const backupPath = path.join(backupDir, filename)
 
-    // Caminho do banco atual
-    const dbPath = path.join(app.getPath('userData'), 'diario.db')
+    const dbPath = APP_DB_PATH
 
-    // Verifica se banco existe
     try {
       await fs.access(dbPath)
     } catch {
@@ -101,24 +151,25 @@ export async function createBackup() {
       }
     }
 
-    // Cria backup usando comando VACUUM INTO (mais seguro)
+    // Delete existing file first to avoid SQLITE_ERROR
+    try {
+      await fs.unlink(backupPath)
+    } catch {
+      // Ignore if file doesn't exist
+    }
+
     await new Promise((resolve, reject) => {
       db.run(`VACUUM INTO '${backupPath.replace(/'/g, "''")}'`, (err) => {
-        if (err) {
-          reject(err)
-        } else {
-          resolve()
-        }
+        if (err) reject(err)
+        else resolve()
       })
     })
 
-    // Obtém tamanho do arquivo
     const stats = await fs.stat(backupPath)
     const executionTime = Date.now() - startTime
 
     logger.info(`✓ Backup criado: ${filename} (${formatBytes(stats.size)}) em ${executionTime}ms`)
 
-    // Rotaciona backups antigos
     await rotateBackups()
 
     return {
@@ -126,7 +177,7 @@ export async function createBackup() {
       path: backupPath,
       size: stats.size,
       executionTime,
-      filename // Added filename to the return object as per user's edit
+      filename
     }
   } catch (error) {
     logger.error('❌ Erro ao criar backup:', error)
@@ -138,36 +189,181 @@ export async function createBackup() {
 }
 
 /**
+ * Cria backup completo com banco de dados e mídias em formato ZIP
+ * Implementa backup inteligente: pula se não houver mudanças desde o último
+ *
+ * @param {boolean} forceBackup - Força criação mesmo sem mudanças
+ * @returns {Promise<{success: boolean, path?: string, skipped?: boolean, error?: string}>}
+ */
+export async function createFullBackup(forceBackup = false) {
+  const startTime = Date.now()
+
+  try {
+    // Backup Inteligente: verifica se houve mudanças
+    const { getDatabaseStateHash } = await import('../database.js')
+    const currentHash = await getDatabaseStateHash()
+    const lastHash = await getPreference('last_backup_hash')
+
+    if (!forceBackup && currentHash && lastHash && currentHash === lastHash) {
+      logger.info('⏭️ Backup ignorado: sem alterações desde o último backup')
+      return { 
+        success: true, 
+        skipped: true, 
+        reason: 'no_changes' 
+      }
+    }
+
+    const backupDir = await getBackupDirectory()
+
+    // Garante que diretório existe
+    if (!fsSync.existsSync(backupDir)) {
+      fsSync.mkdirSync(backupDir, { recursive: true })
+    }
+
+    const timestamp = generateTimestamp()
+    const filename = `${BACKUP_CONFIG.backupPrefix}full_${timestamp}.zip`
+    const zipPath = path.join(backupDir, filename)
+
+    // Importa archiver para criar ZIP
+    const archiver = (await import('archiver')).default
+
+    // Cria arquivo ZIP
+    await new Promise((resolve, reject) => {
+      const output = fsSync.createWriteStream(zipPath)
+      const archive = archiver('zip', { zlib: { level: 6 } })
+
+      output.on('close', resolve)
+      archive.on('error', reject)
+      archive.pipe(output)
+
+      // 1. Copia do banco de dados para temp e adiciona ao ZIP
+      const tempDbPath = path.join(app.getPath('temp'), `diario_backup_${Date.now()}.db`)
+      
+      // Cria backup do DB em temp usando VACUUM INTO
+      const dbBackupPromise = new Promise((res, rej) => {
+        db.run(`VACUUM INTO '${tempDbPath.replace(/'/g, "''")}'`, (err) => {
+          if (err) rej(err)
+          else res()
+        })
+      })
+
+      dbBackupPromise.then(() => {
+        // Adiciona banco ao ZIP
+        archive.file(tempDbPath, { name: 'diario.db' })
+
+        // 2. Adiciona pasta de mídias
+        const mediaDir = PATHS.MEDIA_BASE_DIR
+        if (fsSync.existsSync(mediaDir)) {
+          archive.directory(mediaDir, 'media', (entry) => {
+            // Ignora pasta .trash
+            return entry.name.includes('.trash') ? false : entry
+          })
+        }
+
+        // 3. Adiciona manifest
+        const manifest = {
+          version: app.getVersion(),
+          created: new Date().toISOString(),
+          type: 'auto',
+          platform: process.platform
+        }
+        archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' })
+
+        // Finaliza
+        archive.finalize()
+
+        // Limpa temp após finalizar
+        output.on('close', () => {
+          fs.unlink(tempDbPath).catch(() => {})
+        })
+      }).catch(reject)
+    })
+
+    // Atualizar timestamp do último backup
+    await setPreference('last_backup_time', Date.now())
+    
+    // Salvar hash de estado para backup inteligente
+    if (currentHash) {
+      await setPreference('last_backup_hash', currentHash)
+    }
+
+    const stats = await fs.stat(zipPath)
+    const executionTime = Date.now() - startTime
+    logger.info(`✓ Backup ZIP criado: ${filename} (${formatBytes(stats.size)}) em ${executionTime}ms`)
+
+    // Rotacionar backups antigos
+    await rotateFullBackups()
+
+    return {
+      success: true,
+      path: zipPath,
+      size: stats.size,
+      executionTime,
+      filename
+    }
+  } catch (error) {
+    logger.error('❌ Erro ao criar backup completo:', error)
+    return {
+      success: false,
+      error: error.message
+    }
+  }
+}
+
+/**
  * Lista todos os backups disponíveis
  *
- * @returns {Promise<Array<{filename: string, path: string, size: number, created: Date}>>}
+ * @returns {Promise<Array<{filename: string, path: string, size: number, created: Date, type: string}>>}
  */
 export async function listBackups() {
   try {
-    const files = await fs.readdir(BACKUP_CONFIG.backupDir)
+    const backupDir = await getBackupDirectory()
 
+    if (!fsSync.existsSync(backupDir)) {
+      return []
+    }
+
+    const entries = await fs.readdir(backupDir, { withFileTypes: true })
     const backups = []
 
-    for (const file of files) {
-      if (
-        file.startsWith(BACKUP_CONFIG.backupPrefix) &&
-        file.endsWith(BACKUP_CONFIG.backupExtension)
-      ) {
-        const filePath = path.join(BACKUP_CONFIG.backupDir, file)
-        const stats = await fs.stat(filePath)
+    for (const entry of entries) {
+      if (!entry.name.startsWith(BACKUP_CONFIG.backupPrefix)) continue
 
+      const fullPath = path.join(backupDir, entry.name)
+      const stats = await fs.stat(fullPath)
+
+      if (entry.isDirectory()) {
+        // Backup completo antigo (pasta) - legacy support
         backups.push({
-          filename: file,
-          path: filePath,
+          filename: entry.name,
+          path: fullPath,
+          size: await getDirectorySize(fullPath),
+          created: stats.birthtime,
+          type: 'full',
+          isLegacy: true
+        })
+      } else if (entry.name.endsWith('.zip')) {
+        // Backup completo (ZIP) - novo formato
+        backups.push({
+          filename: entry.name,
+          path: fullPath,
           size: stats.size,
-          created: stats.birthtime
+          created: stats.birthtime,
+          type: 'full'
+        })
+      } else if (entry.name.endsWith(BACKUP_CONFIG.backupExtension)) {
+        // Backup simples (.db)
+        backups.push({
+          filename: entry.name,
+          path: fullPath,
+          size: stats.size,
+          created: stats.birthtime,
+          type: 'simple'
         })
       }
     }
 
-    // Ordena por data (mais recente primeiro)
     backups.sort((a, b) => b.created - a.created)
-
     return backups
   } catch (error) {
     logger.error('Erro ao listar backups:', error)
@@ -176,21 +372,63 @@ export async function listBackups() {
 }
 
 /**
- * Rotaciona backups antigos (mantém apenas maxBackups mais recentes)
+ * Calcula tamanho total de um diretório
+ *
+ * @param {string} dirPath - Caminho do diretório
+ * @returns {Promise<number>} Tamanho em bytes
+ */
+async function getDirectorySize(dirPath) {
+  let totalSize = 0
+
+  try {
+    const entries = await fs.readdir(dirPath, { withFileTypes: true })
+
+    for (const entry of entries) {
+      const fullPath = path.join(dirPath, entry.name)
+
+      if (entry.isDirectory()) {
+        totalSize += await getDirectorySize(fullPath)
+      } else {
+        const stats = await fs.stat(fullPath)
+        totalSize += stats.size
+      }
+    }
+  } catch {
+    // Ignora erros
+  }
+
+  return totalSize
+}
+
+/**
+ * Remove diretório recursivamente
+ *
+ * @param {string} dirPath - Caminho do diretório
+ * @returns {Promise<void>}
+ */
+async function removeDirectory(dirPath) {
+  try {
+    await fs.rm(dirPath, { recursive: true, force: true })
+  } catch (error) {
+    logger.error(`Erro ao remover diretório ${dirPath}:`, error)
+  }
+}
+
+/**
+ * Rotaciona backups simples (.db) antigos
  *
  * @returns {Promise<{deleted: number}>}
  */
 export async function rotateBackups() {
   try {
-    const backups = await listBackups()
+    const allBackups = await listBackups()
+    const simpleBackups = allBackups.filter((b) => b.type === 'simple')
 
-    if (backups.length <= BACKUP_CONFIG.maxBackups) {
+    if (simpleBackups.length <= BACKUP_CONFIG.maxBackups) {
       return { deleted: 0 }
     }
 
-    // Mantém apenas os N mais recentes
-    const toDelete = backups.slice(BACKUP_CONFIG.maxBackups)
-
+    const toDelete = simpleBackups.slice(BACKUP_CONFIG.maxBackups)
     let deleted = 0
 
     for (const backup of toDelete) {
@@ -211,16 +449,53 @@ export async function rotateBackups() {
 }
 
 /**
- * Restaura backup
+ * Rotaciona backups completos (ZIP e pastas legadas) antigos
  *
- * ATENÇÃO: Esta operação substitui o banco atual!
+ * @returns {Promise<{deleted: number}>}
+ */
+async function rotateFullBackups() {
+  try {
+    const allBackups = await listBackups()
+    const fullBackups = allBackups.filter((b) => b.type === 'full')
+
+    if (fullBackups.length <= BACKUP_CONFIG.maxBackups) {
+      return { deleted: 0 }
+    }
+
+    const toDelete = fullBackups.slice(BACKUP_CONFIG.maxBackups)
+    let deleted = 0
+
+    for (const backup of toDelete) {
+      try {
+        if (backup.isLegacy) {
+          // Legacy folder backup
+          await removeDirectory(backup.path)
+        } else {
+          // ZIP file backup
+          await fs.unlink(backup.path)
+        }
+        logger.info(`🗑️ Backup completo antigo removido: ${backup.filename}`)
+        deleted++
+      } catch (error) {
+        logger.error(`Erro ao deletar backup ${backup.filename}:`, error)
+      }
+    }
+
+    return { deleted }
+  } catch (error) {
+    logger.error('Erro ao rotacionar backups completos:', error)
+    return { deleted: 0 }
+  }
+}
+
+/**
+ * Restaura backup
  *
  * @param {string} backupPath - Caminho do backup a restaurar
  * @returns {Promise<{success: boolean, error?: string}>}
  */
 export async function restoreBackup(backupPath) {
   try {
-    // Verifica se arquivo de backup existe
     try {
       await fs.access(backupPath)
     } catch {
@@ -230,33 +505,279 @@ export async function restoreBackup(backupPath) {
       }
     }
 
-    // Fecha conexão atual
     await closeDatabase()
 
-    const dbPath = path.join(app.getPath('userData'), 'diario.db')
+    const dbPath = APP_DB_PATH
 
-    // Cria backup do banco atual antes de sobrescrever
-    const safetyBackupResult = await createBackup('safety_before_restore') // Call createBackup for safety backup
+    // Cria backup de segurança
+    const safetyBackupResult = await createBackup()
     if (safetyBackupResult.success) {
       logger.info(`✓ Backup de segurança criado: ${path.basename(safetyBackupResult.path)}`)
-    } else {
-      logger.warn(
-        `⚠️ Não foi possível criar backup de segurança antes da restauração: ${safetyBackupResult.error}`
-      )
     }
 
-    // Substitui banco atual pelo backup
     await fs.copyFile(backupPath, dbPath)
 
+    // Reabre o banco de dados para uso imediato
+    reopenDatabase()
+
     logger.info(`✓ Backup restaurado com sucesso: ${path.basename(backupPath)}`)
-    logger.warn('⚠️ IMPORTANTE: Reinicie a aplicação para aplicar as mudanças')
 
     return {
       success: true,
-      message: 'Backup restaurado. Reinicie a aplicação.' // Added message as per user's edit
+      message: 'Backup restaurado. Reinicie a aplicação.'
     }
   } catch (error) {
     logger.error('❌ Erro ao restaurar backup:', error)
+    return {
+      success: false,
+      error: error.message
+    }
+  }
+}
+
+/**
+ * Exporta backup completo para arquivo ZIP
+ *
+ * @returns {Promise<{success: boolean, path?: string, canceled?: boolean, error?: string}>}
+ */
+export async function exportFullBackup() {
+  try {
+    const result = await dialog.showSaveDialog({
+      title: 'Exportar Backup Completo',
+      defaultPath: `diario_backup_${generateTimestamp()}.zip`,
+      filters: [{ name: 'Arquivo ZIP', extensions: ['zip'] }]
+    })
+
+    if (result.canceled) {
+      return { success: false, canceled: true }
+    }
+
+    const archiver = (await import('archiver')).default
+    const output = fsSync.createWriteStream(result.filePath)
+    const archive = archiver('zip', { zlib: { level: 9 } })
+
+    return new Promise((resolve) => {
+      output.on('close', () => {
+        logger.info(`✓ Backup exportado: ${result.filePath} (${formatBytes(archive.pointer())})`)
+        resolve({
+          success: true,
+          path: result.filePath,
+          size: archive.pointer()
+        })
+      })
+
+      archive.on('error', (err) => {
+        logger.error('❌ Erro ao exportar backup:', err)
+        resolve({
+          success: false,
+          error: err.message
+        })
+      })
+
+      archive.pipe(output)
+
+      // Adiciona banco de dados
+      const dbPath = APP_DB_PATH
+      archive.file(dbPath, { name: 'diario.db' })
+
+      // Adiciona pasta de mídias
+      const mediaDir = PATHS.MEDIA_BASE_DIR
+      if (fsSync.existsSync(mediaDir)) {
+        archive.directory(mediaDir, 'media', (entry) => {
+          // Ignora pasta .trash
+          return entry.name.includes('.trash') ? false : entry
+        })
+      }
+
+      // Adiciona manifest
+      const manifest = {
+        version: app.getVersion(),
+        created: new Date().toISOString(),
+        type: 'export',
+        platform: process.platform
+      }
+      archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' })
+
+      archive.finalize()
+    })
+  } catch (error) {
+    logger.error('❌ Erro ao exportar backup:', error)
+    return {
+      success: false,
+      error: error.message
+    }
+  }
+}
+
+/**
+ * Importa backup completo de arquivo ZIP
+ *
+ * @returns {Promise<{success: boolean, canceled?: boolean, error?: string}>}
+ */
+export async function importFullBackup() {
+  try {
+    const result = await dialog.showOpenDialog({
+      title: 'Importar Backup',
+      filters: [{ name: 'Arquivo ZIP', extensions: ['zip'] }],
+      properties: ['openFile']
+    })
+
+    if (result.canceled || result.filePaths.length === 0) {
+      return { success: false, canceled: true }
+    }
+
+    const zipPath = result.filePaths[0]
+    const extractZip = (await import('extract-zip')).default
+
+    // Pasta temporária para extração
+    const tempDir = path.join(app.getPath('temp'), `backup_import_${Date.now()}`)
+
+    await extractZip(zipPath, { dir: tempDir })
+
+    // Detecta estrutura (raiz ou subpasta)
+    let sourceDir = tempDir
+    const manifestPath = path.join(sourceDir, 'manifest.json')
+
+    try {
+      await fs.access(manifestPath)
+    } catch {
+      // Manifest não encontrado na raiz, verifica se há uma subpasta única
+      const files = await fs.readdir(tempDir)
+      const visibleFiles = files.filter((f) => !f.startsWith('.') && f !== '__MACOSX')
+
+      if (visibleFiles.length === 1) {
+        const subPath = path.join(tempDir, visibleFiles[0])
+        const stat = await fs.stat(subPath)
+        if (stat.isDirectory()) {
+          sourceDir = subPath
+          try {
+            await fs.access(path.join(sourceDir, 'manifest.json'))
+          } catch {
+            await removeDirectory(tempDir)
+            return {
+              success: false,
+              error: 'Arquivo de backup inválido: manifest.json não encontrado na subpasta'
+            }
+          }
+        } else {
+          await removeDirectory(tempDir)
+          return {
+            success: false,
+            error: 'Arquivo de backup inválido: manifest.json não encontrado'
+          }
+        }
+      } else {
+        await removeDirectory(tempDir)
+        return {
+          success: false,
+          error: 'Arquivo de backup inválido: manifest.json não encontrado'
+        }
+      }
+    }
+
+    // Cria backup de segurança
+    const safetyBackupResult = await createFullBackup()
+    if (safetyBackupResult.success) {
+      logger.info(`✓ Backup de segurança criado antes da importação`)
+    }
+
+    // Fecha conexão do banco
+    await closeDatabase()
+
+    // Substitui banco de dados
+    const dbPath = APP_DB_PATH
+    const importDbPath = path.join(sourceDir, 'diario.db')
+
+    try {
+      await fs.access(importDbPath)
+      await fs.copyFile(importDbPath, dbPath)
+    } catch {
+      await removeDirectory(tempDir)
+      return {
+        success: false,
+        error: 'Arquivo de backup inválido: diario.db não encontrado'
+      }
+    }
+
+    // Substitui pasta de mídias
+    const importMediaPath = path.join(sourceDir, 'media')
+    try {
+      await fs.access(importMediaPath)
+      // Remove mídia atual e copia a do backup
+      await removeDirectory(PATHS.MEDIA_BASE_DIR)
+      await copyDirectory(importMediaPath, PATHS.MEDIA_BASE_DIR)
+    } catch {
+      // Sem mídia no backup, mantém a existente
+      logger.info('Backup não contém mídias')
+    }
+
+    // Limpa pasta temporária
+    await removeDirectory(tempDir)
+
+    // Reabre o banco de dados para uso imediato
+    reopenDatabase()
+
+    logger.info(`✓ Backup importado com sucesso: ${path.basename(zipPath)}`)
+
+    return {
+      success: true,
+      message: 'Backup importado. Reinicie a aplicação.'
+    }
+  } catch (error) {
+    logger.error('❌ Erro ao importar backup:', error)
+    return {
+      success: false,
+      error: error.message
+    }
+  }
+}
+
+/**
+ * Limpa a base de dados (remove todos os registros)
+ *
+ * @returns {Promise<{success: boolean, error?: string}>}
+ */
+export async function clearDatabase() {
+  try {
+    // Cria backup de segurança antes de limpar
+    const safetyBackupResult = await createFullBackup()
+    if (safetyBackupResult.success) {
+      logger.info(`✓ Backup de segurança criado antes da limpeza`)
+    }
+
+    // Limpa tabela de trades
+    await new Promise((resolve, reject) => {
+      db.run('DELETE FROM trades', (err) => {
+        if (err) reject(err)
+        else resolve()
+      })
+    })
+
+    // Limpa tabela de pagamentos DARF
+    await new Promise((resolve, reject) => {
+      db.run('DELETE FROM darf_payments', (err) => {
+        if (err) reject(err)
+        else resolve()
+      })
+    })
+
+    // Compacta banco
+    await new Promise((resolve, reject) => {
+      db.run('VACUUM', (err) => {
+        if (err) reject(err)
+        else resolve()
+      })
+    })
+
+    logger.info('✓ Base de dados limpa com sucesso')
+
+    return {
+      success: true,
+      message: 'Base de dados limpa. O backup foi criado automaticamente.',
+      backupPath: safetyBackupResult.path || null
+    }
+  } catch (error) {
+    logger.error('❌ Erro ao limpar base de dados:', error)
     return {
       success: false,
       error: error.message
@@ -272,22 +793,15 @@ export async function restoreBackup(backupPath) {
  */
 export async function verifyBackupIntegrity(backupPath) {
   try {
-    // Verifica se arquivo existe
     await fs.access(backupPath)
 
-    // Tenta abrir o backup como SQLite
     const sqlite3 = await import('sqlite3')
-    const testDb = new sqlite3.default.Database(
-      backupPath,
-      sqlite3.default.OPEN_READONLY,
-      (err) => {
-        if (err) {
-          throw new Error('Arquivo não é um banco SQLite válido')
-        }
+    const testDb = new sqlite3.default.Database(backupPath, sqlite3.default.OPEN_READONLY, (err) => {
+      if (err) {
+        throw new Error('Arquivo não é um banco SQLite válido')
       }
-    )
+    })
 
-    // Executa query de teste
     await new Promise((resolve, reject) => {
       testDb.get('PRAGMA integrity_check', (err, row) => {
         testDb.close()
@@ -354,12 +868,11 @@ export async function getBackupStats() {
  * @returns {NodeJS.Timeout} Referência do timer
  */
 export function scheduleAutoBackup() {
-  logger.info(
-    `📅 Backup automático agendado (a cada ${BACKUP_CONFIG.autoBackupInterval / (60 * 60 * 1000)}h)`
-  )
+  const hours = BACKUP_CONFIG.autoBackupInterval / (60 * 60 * 1000)
+  logger.info(`📅 Backup automático agendado (a cada ${hours}h)`)
 
-  // Executa primeiro backup imediatamente
-  createBackup().then((result) => {
+  // Executa primeiro backup completo imediatamente
+  createFullBackup().then((result) => {
     if (result.success) {
       logger.info('✓ Backup inicial automático criado')
     }
@@ -368,7 +881,7 @@ export function scheduleAutoBackup() {
   // Agenda backups periódicos
   const timer = setInterval(async () => {
     logger.info('⏰ Executando backup automático agendado...')
-    const result = await createBackup()
+    const result = await createFullBackup()
     if (result.success) {
       logger.info('✓ Backup automático concluído')
     } else {

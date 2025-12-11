@@ -91,7 +91,9 @@ export function groupTradesByMonth(trades, dayTradeOnly = true) {
 // ============================================================================
 
 /**
- * Calculates monthly net result and IRRF withheld
+ * Calculates monthly net result and IRRF withheld for fiscal purposes.
+ * Uses `liquidoFiscal` (without IRRF deduction) to avoid double-counting.
+ *
  * @param {Array} trades - Trades for a single month
  * @returns {{ lucroLiquido: number, irrfRetido: number, tradesCount: number }}
  */
@@ -102,7 +104,9 @@ export function calculateMonthlyResult(trades) {
   trades.forEach((trade) => {
     const result = calculateTradeResult(trade)
     if (result.isFechado) {
-      lucroLiquido += result.liquido
+      // Usa liquidoFiscal (sem IRRF) para base de cálculo DARF
+      // IRRF será deduzido do imposto devido, não da base tributável
+      lucroLiquido += result.liquidoFiscal
       irrfRetido += parseFloat(trade.irrf_descontado) || 0
     }
   })
@@ -408,7 +412,9 @@ export function groupTradesByMonthAndType(trades) {
 }
 
 /**
- * Calculates Swing Trade monthly result including sales volume for exemption check
+ * Calculates Swing Trade monthly result including sales volume for exemption check.
+ * Uses `liquidoFiscal` (without IRRF deduction) to avoid double-counting.
+ *
  * @param {Array} trades - Swing Trades for a single month
  * @returns {{
  *   lucroLiquido: number,
@@ -425,7 +431,8 @@ export function calculateSwingMonthlyResult(trades) {
   trades.forEach((trade) => {
     const result = calculateTradeResult(trade)
     if (result.isFechado) {
-      lucroLiquido += result.liquido
+      // Usa liquidoFiscal (sem IRRF) para base de cálculo DARF
+      lucroLiquido += result.liquidoFiscal
       irrfRetido += parseFloat(trade.irrf_descontado) || 0
 
       // Calculate sales volume for exemption

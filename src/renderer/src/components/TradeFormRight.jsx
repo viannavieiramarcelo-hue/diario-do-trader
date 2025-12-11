@@ -23,11 +23,11 @@ export default function TradeFormRight({
             <Icons.X size={16} />
             Cancelar
           </button>
-          <button type="submit" className="btn-save" disabled={isSaving}>
+          <button type="submit" className="btn-outline-primary" disabled={isSaving}>
             <span>
               {isSaving ? 'Salvando...' : editData ? 'Salvar Alterações' : 'Registrar Trade'}
             </span>
-            <Icons.ArrowRight size={16} className="btn-save-arrow" />
+            <Icons.ArrowRight size={16} />
           </button>
         </div>
       </header>

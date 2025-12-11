@@ -22,6 +22,7 @@ import {
 } from './mediaManager.js'
 import { runMigration, needsMigration } from './mediaMigration.js'
 import { initializeBackupSystem, scheduleAutoBackup } from './database/backupSystem.js'
+import { initializePreferencesTable } from './database/userPreferences.js'
 import { registerAllHandlers } from './ipc/index.js'
 import fs from 'fs'
 
@@ -106,10 +107,17 @@ app.whenReady().then(async () => {
     logger.error('Erro durante migração de mídia:', error)
   }
 
+  // Inicializa sistema de preferências do usuário
+  try {
+    await initializePreferencesTable()
+  } catch (error) {
+    logger.error('Erro ao inicializar sistema de preferências:', error)
+  }
+
   // Inicializa sistema de backup
   try {
     await initializeBackupSystem()
-    // Agenda backups automáticos (24h)
+    // Agenda backups automáticos (8h)
     scheduleAutoBackup()
   } catch (error) {
     logger.error('Erro ao inicializar sistema de backup:', error)

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { processFiscalHistory, calculateFiscalSummary } from '../utils/math/fiscal'
 
 /**
@@ -6,17 +6,20 @@ import { processFiscalHistory, calculateFiscalSummary } from '../utils/math/fisc
  * Follows the same pattern as useStatsData.js
  *
  * @param {Array} trades - Array of all trades
- * @param {Object} [yearFilter] - Optional year filter { year: number }
+ * @param {number} [year] - Optional year filter (just the year number)
  * @returns {{
  *   fiscalHistory: Array,
  *   fiscalSummary: Object,
  *   isLoading: boolean
  * }}
  */
-export function useFiscalData(trades = [], yearFilter = null) {
+export function useFiscalData(trades = [], year = null) {
   const [fiscalHistory, setFiscalHistory] = useState([])
   const [fiscalSummary, setFiscalSummary] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
+
+  // Memoize the year to prevent object recreation on each render
+  const stableYear = useMemo(() => year, [year])
 
   useEffect(() => {
     setIsLoading(true)
@@ -25,8 +28,8 @@ export function useFiscalData(trades = [], yearFilter = null) {
     let history = processFiscalHistory(trades)
 
     // Apply year filter if provided
-    if (yearFilter?.year) {
-      history = history.filter((month) => month.year === yearFilter.year)
+    if (stableYear) {
+      history = history.filter((month) => month.year === stableYear)
     }
 
     // Calculate summary
@@ -35,7 +38,7 @@ export function useFiscalData(trades = [], yearFilter = null) {
     setFiscalHistory(history)
     setFiscalSummary(summary)
     setIsLoading(false)
-  }, [trades, yearFilter?.year])
+  }, [trades, stableYear])
 
   return { fiscalHistory, fiscalSummary, isLoading }
 }

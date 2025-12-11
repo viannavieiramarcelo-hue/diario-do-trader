@@ -36,6 +36,37 @@ const api = {
     summary: (year) => ipcRenderer.invoke('darf-summary', year)
   },
 
+  // Sistema de Configurações
+  settings: {
+    // Preferências
+    get: (key) => ipcRenderer.invoke('settings-get', key),
+    set: (key, value) => ipcRenderer.invoke('settings-set', { key, value }),
+    getAll: () => ipcRenderer.invoke('settings-get-all'),
+    reset: () => ipcRenderer.invoke('settings-reset'),
+
+    // Pasta de Backup
+    selectBackupFolder: () => ipcRenderer.invoke('settings-select-backup-folder'),
+    confirmBackupFolder: (newPath) => ipcRenderer.invoke('settings-confirm-backup-folder', newPath),
+    migrateBackups: (oldPath, newPath, action) => 
+      ipcRenderer.invoke('settings-migrate-backups', { oldPath, newPath, action }),
+    getBackupFolder: () => ipcRenderer.invoke('settings-get-backup-folder'),
+
+    // Exportar / Importar
+    exportFull: () => ipcRenderer.invoke('backup-export-full'),
+    importFull: () => ipcRenderer.invoke('backup-import-full'),
+
+    // Gerenciamento de Dados
+    clearDatabase: () => ipcRenderer.invoke('database-clear'),
+    createFullBackup: () => ipcRenderer.invoke('backup-create-full'),
+    listAllBackups: () => ipcRenderer.invoke('backup-list-all'),
+    getBackupStats: () => ipcRenderer.invoke('backup-get-stats')
+  },
+
+  // App Control
+  app: {
+    restart: () => ipcRenderer.invoke('app-restart')
+  },
+
   // Logger
   log: (level, message, meta = {}) => ipcRenderer.send('log', { level, message, meta })
 }
