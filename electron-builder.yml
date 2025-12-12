@@ -1,5 +1,5 @@
-appId: com.electron.app
-productName: diario-do-trader
+appId: com.diariotrader.app
+productName: Diário do Trader
 directories:
   buildResources: build
 files:
@@ -35,11 +35,12 @@ linux:
     - AppImage
     - snap
     - deb
-  maintainer: electronjs.org
+  maintainer: Marcelo Vianna Vieira
   category: Utility
 appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: true
 publish:
-  provider: generic
-  url: https://example.com/auto-updates
+  provider: github
+  owner: viannavieiramarcelo
+  repo: diario-do-trader

@@ -43,7 +43,12 @@ export default function MediaUploader({ form, handleFile, uploadProgress }) {
 
         <label htmlFor="path_video" className="media-drop-btn">
           {form.path_video ? (
-            <video src={getPreview(form.path_video)} className="media-preview-cover" controls />
+            <video
+              src={getPreview(form.path_video)}
+              className="media-preview-cover"
+              muted
+              style={{ pointerEvents: 'none' }}
+            />
           ) : (
             <>
               <Icons.Video size={24} />

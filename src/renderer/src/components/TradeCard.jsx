@@ -1,59 +1,35 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
 import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
 import { Star } from './Icons'
 
-const getImageUrl = (path) => {
-  if (!path) return null
-  if (path.startsWith('data:')) return path
-  const normalized = path.replace(/\\/g, '/')
-  return `local-media://${normalized}`
-}
-
 /**
  * Card compacto para exibição de trade na lista principal
  *
  * Componente otimizado com React.memo para evitar re-renders desnecessários
- * em listas grandes. Calcula resultado financeiro usando useMemo para performance.
+ * em listas grandes. Usa lazy loading para carregar imagens somente quando
+ * o card entra no viewport, evitando OOM com muitos trades.
  *
  * @component
  * @param {object} props - Propriedades do componente
  * @param {object} props.trade - Objeto contendo dados completos do trade
- *
- * @example
- * // Renderizar card de um trade:
- * <TradeCard
- *   trade={{
- *     id: 1,
- *     ativo: 'WDOZ24',
- *     setup: 'Rompimento',
- *     datetime_entrada: '2025-11-18 09:30:00',
- *     tipo_operacao: OP_BUY,
- *     preco_entrada: 131500,
- *     preco_saida: 131550,
- *     path_imagem: '/path/to/screenshot.png'
- *   }}
- * />
- *
- * @example
- * // Uso em lista (padrão do App.jsx):
- * {trades.map((trade) => (
- *   <div key={trade.id} onClick={() => openDetails(trade)}>
- *     <TradeCard trade={trade} />
- *   </div>
- * ))}
+ * @param {function} props.onToggleFavorite - Callback para toggle de favorito
  *
  * @returns {JSX.Element} Card visual do trade
  */
 function TradeCard({ trade, onToggleFavorite }) {
-  const { id, ativo, setup, datetime_entrada, tipo_operacao, path_imagem, is_favorite } = trade
+  const { id, ativo, setup, datetime_entrada, tipo_operacao, has_image, is_favorite } = trade
+
+  // Estado para a imagem carregada sob demanda
+  const [imageSrc, setImageSrc] = useState(null)
+  const [imageLoading, setImageLoading] = useState(false)
+  const cardRef = useRef(null)
 
   // Memoizamos o cálculo para evitar recálculo em re-renders de lista
   const { pontos, liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
 
-  const imageSrc = getImageUrl(path_imagem)
   const status = isFechado ? 'FECHADO' : 'ABERTO'
   const resultadoTipo = liquido >= 0 ? 'LUCRO' : 'PREJUÍZO'
   const corValor = liquido >= 0 ? 'lucro' : 'prejuizo'
@@ -61,11 +37,47 @@ function TradeCard({ trade, onToggleFavorite }) {
   // Formatação de pontos
   const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
 
+  // Lazy load image when card enters viewport
+  useEffect(() => {
+    if (!has_image || imageSrc || imageLoading) return
+
+    const observer = new IntersectionObserver(
+      async (entries) => {
+        const [entry] = entries
+        if (entry.isIntersecting) {
+          observer.disconnect()
+          setImageLoading(true)
+          try {
+            const result = await window.api.getTradeMedia(id, 'image')
+            if (result.success && result.data) {
+              setImageSrc(result.data)
+            }
+          } catch (error) {
+            console.error('Erro ao carregar imagem:', error)
+          } finally {
+            setImageLoading(false)
+          }
+        }
+      },
+      { rootMargin: '100px' } // Pre-load 100px before entering viewport
+    )
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [id, has_image, imageSrc, imageLoading])
+
   return (
-    <div className="trade-card">
+    <div className="trade-card" ref={cardRef}>
       <div className="card-image">
         {imageSrc ? (
           <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" />
+        ) : has_image ? (
+          <span className="loading-placeholder">
+            {imageLoading ? 'Carregando...' : ''}
+          </span>
         ) : (
           <span>SEM IMAGEM</span>
         )}
@@ -81,8 +93,6 @@ function TradeCard({ trade, onToggleFavorite }) {
       >
         <Star width={22} height={22} fill={is_favorite ? "currentColor" : "none"} />
       </button>
-
-
 
       <div className="card-content">
         <div className="card-row">
@@ -129,7 +139,7 @@ TradeCard.propTypes = {
   /**
    * Objeto trade completo contendo todos os dados da operação.
    * Campos principais: ativo, setup, datetime_entrada, tipo_operacao,
-   * preco_entrada, preco_saida, path_imagem
+   * has_image, has_video (flags indicando presença de mídia)
    */
   trade: tradePropType.isRequired,
   onToggleFavorite: PropTypes.func

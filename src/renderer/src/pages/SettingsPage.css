@@ -394,3 +394,32 @@
 .migration-path.new {
     border-left: 3px solid var(--cor-success);
 }
+
+.migration-question {
+    margin-top: 24px !important;
+    margin-bottom: 24px !important;
+    font-weight: 500;
+    color: var(--cor-texto) !important;
+}
+
+.migration-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.btn-outline-primary {
+    background: transparent;
+    border: 1px solid var(--cor-primaria);
+    color: var(--cor-primaria);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-outline-primary:hover {
+    background: var(--cor-primaria-bg);
+}

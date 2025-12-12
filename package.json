@@ -1,10 +1,10 @@
 {
   "name": "diario-do-trader",
   "version": "1.0.0",
-  "description": "An Electron application with React",
+  "description": "Diário do Trader - Registro e análise de operações de Day Trade e Swing Trade para a B3",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "Marcelo Vianna Vieira",
+  "homepage": "https://github.com/viannavieiramarcelo/diario-do-trader",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -25,12 +25,12 @@
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
-    "@electron-toolkit/utils": "^4.0.0",
+    "@electron-toolkit/utils": "^3.0.0",
     "archiver": "^7.0.1",
     "chart.js": "^4.5.1",
     "electron-updater": "^6.3.9",
     "extract-zip": "^2.0.1",
-    "file-type": "^21.1.1",
+    "file-type": "^16.5.4",
     "framer-motion": "^12.23.24",
     "lucide-react": "^0.555.0",
     "prop-types": "^15.8.1",
@@ -55,9 +55,9 @@
     "@testing-library/user-event": "^14.6.1",
     "@vitejs/plugin-react": "^5.0.3",
     "babel-jest": "^30.2.0",
-    "electron": "^38.1.2",
+    "electron": "^32.3.3",
     "electron-builder": "^25.1.8",
-    "electron-vite": "^4.0.1",
+    "electron-vite": "^2.3.0",
     "eslint": "^9.36.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
@@ -67,6 +67,6 @@
     "jest-environment-jsdom": "^30.2.0",
     "prettier": "^3.6.2",
     "terser": "^5.44.1",
-    "vite": "^7.1.6"
+    "vite": "^5.4.21"
   }
 }

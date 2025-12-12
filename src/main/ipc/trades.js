@@ -199,32 +199,52 @@ export function registerTradeHandlers() {
       (async () => {
         const rows = await dbAll('SELECT * FROM trades ORDER BY datetime_entrada DESC')
 
-        // Para cada trade, se o path não for Base64, carrega do filesystem
-        const tradesWithMedia = await Promise.all(
-          rows.map(async (trade) => {
-            const processedTrade = { ...trade }
+        // OTIMIZAÇÃO: Não carrega mídia aqui - retorna apenas flags
+        // A mídia é carregada sob demanda via 'get-trade-media'
+        const tradesWithFlags = rows.map((trade) => ({
+          ...trade,
+          // Flags para indicar se há mídia (sem carregar o conteúdo)
+          has_image: !!(trade.path_imagem && trade.path_imagem.length > 0),
+          has_video: !!(trade.path_video && trade.path_video.length > 0),
+          // Remove os paths para não expor caminhos internos
+          path_imagem: null,
+          path_video: null
+        }))
 
-            // Carrega imagem se for path de arquivo
-            if (trade.path_imagem && !trade.path_imagem.startsWith('data:')) {
-              const result = await loadMediaFile(trade.path_imagem)
-              if (result.success) {
-                processedTrade.path_imagem = result.data
-              }
-            }
+        return { data: tradesWithFlags }
+      })()
+    )
+  })
 
-            // Carrega vídeo se for path de arquivo
-            if (trade.path_video && !trade.path_video.startsWith('data:')) {
-              const result = await loadMediaFile(trade.path_video)
-              if (result.success) {
-                processedTrade.path_video = result.data
-              }
-            }
+  // ========================================================================
+  // Get Trade Media (Lazy Loading)
+  // ========================================================================
+  ipcMain.handle('get-trade-media', async (_, { tradeId, type }) => {
+    return ipcResponse(
+      (async () => {
+        if (!tradeId || !['image', 'video'].includes(type)) {
+          throw { message: 'Parâmetros inválidos' }
+        }
 
-            return processedTrade
-          })
-        )
+        const column = type === 'image' ? 'path_imagem' : 'path_video'
+        const trade = await dbGet(`SELECT ${column} FROM trades WHERE id = ?`, [tradeId])
 
-        return { data: tradesWithMedia }
+        if (!trade || !trade[column]) {
+          return { data: null }
+        }
+
+        // Se for Base64 legado, retorna diretamente
+        if (trade[column].startsWith('data:')) {
+          return { data: trade[column] }
+        }
+
+        // Carrega do filesystem
+        const result = await loadMediaFile(trade[column])
+        if (result.success) {
+          return { data: result.data }
+        }
+
+        return { data: null }
       })()
     )
   })

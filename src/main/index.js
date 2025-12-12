@@ -11,7 +11,7 @@
 
 import { app, shell, BrowserWindow, ipcMain, protocol, session } from 'electron'
 import { join } from 'path'
-import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+// Removed @electron-toolkit/utils - causes crash on import (evaluates app.isPackaged at module level)
 import icon from '../../resources/icon.png?asset'
 import { closeDatabase } from './database.js'
 import logger from './logger.js'
@@ -54,7 +54,7 @@ function createWindow() {
       sandbox: false,
       contextIsolation: true,
       webSecurity: true,
-      devTools: true // Enable DevTools in production
+      devTools: !app.isPackaged // Only enable DevTools in development
     }
   })
 
@@ -71,12 +71,23 @@ function createWindow() {
     logger.error('Render process gone:', details)
   })
 
+  // Security: Only allow http/https URLs to be opened externally
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    try {
+      const url = new URL(details.url)
+      // Only allow web URLs - block file://, javascript:, etc.
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        shell.openExternal(details.url)
+      } else {
+        logger.warn(`Blocked attempt to open non-web URL: ${url.protocol}`)
+      }
+    } catch (e) {
+      logger.warn(`Blocked attempt to open invalid URL: ${details.url}`)
+    }
     return { action: 'deny' }
   })
 
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+  if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
@@ -84,7 +95,10 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
-  electronApp.setAppUserModelId('com.diariotrader')
+  // Set app model ID for Windows (inline replacement for electronApp.setAppUserModelId)
+  if (process.platform === 'win32') {
+    app.setAppUserModelId(!app.isPackaged ? process.execPath : 'com.diariotrader.app')
+  }
 
   // ========================================================================
   // Inicialização de Sistemas
@@ -147,7 +161,20 @@ app.whenReady().then(async () => {
   })
 
   app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
+    // Inline replacement for optimizer.watchWindowShortcuts
+    // Only enable DevTools shortcuts in development
+    if (!app.isPackaged) {
+      window.webContents.on('before-input-event', (event, input) => {
+        if (input.control && input.shift && input.key.toLowerCase() === 'i') {
+          window.webContents.toggleDevTools()
+          event.preventDefault()
+        }
+        if (input.key === 'F12') {
+          window.webContents.toggleDevTools()
+          event.preventDefault()
+        }
+      })
+    }
   })
 
   // ========================================================================

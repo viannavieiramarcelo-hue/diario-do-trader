@@ -33,7 +33,8 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   useEffect(() => {
     if (isOpen) {
       if (editData) {
-        setForm({
+        // Set form with editData
+        const newForm = {
           ...DEFAULT_TRADE_VALUES,
           ...editData,
           tipo_operacao:
@@ -51,12 +52,40 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
           valor_tick: editData.valor_tick || '',
           qtd_contratos: editData.qtd_contratos || '',
           custo_operacional: editData.custo_operacional || '',
-          irrf_descontado: editData.irrf_descontado || ''
-        })
+          irrf_descontado: editData.irrf_descontado || '',
+          // Clear media fields - will be loaded async
+          path_imagem: null,
+          path_video: null
+        }
+        setForm(newForm)
+
+        // Load existing media asynchronously
+        const loadExistingMedia = async () => {
+          if (editData.has_image) {
+            try {
+              const result = await window.api.getTradeMedia(editData.id, 'image')
+              if (result.success && result.data) {
+                setForm(prev => ({ ...prev, path_imagem: result.data }))
+              }
+            } catch (error) {
+              console.error('Erro ao carregar imagem existente:', error)
+            }
+          }
+          if (editData.has_video) {
+            try {
+              const result = await window.api.getTradeMedia(editData.id, 'video')
+              if (result.success && result.data) {
+                setForm(prev => ({ ...prev, path_video: result.data }))
+              }
+            } catch (error) {
+              console.error('Erro ao carregar vídeo existente:', error)
+            }
+          }
+        }
+        loadExistingMedia()
       } else {
         setForm({
           ...DEFAULT_TRADE_VALUES,
-          ...editData, // Keep this to ensure any passed defaults are respected if needed, though usually editData is null here
           datetime_entrada: getCurrentDateTimeISO(),
           tipo_ativo: 'Futuro',
           tipo_operacao: OP_BUY

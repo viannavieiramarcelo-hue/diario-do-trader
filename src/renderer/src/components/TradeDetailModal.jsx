@@ -27,18 +27,45 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
+  // Load media when modal opens
   useEffect(() => {
     if (!isOpen || !trade) {
       setMediaList([])
       return
     }
-    const items = []
-    const imgSrc = getMediaUrl(trade.path_imagem)
-    if (imgSrc) items.push({ type: 'image', src: imgSrc })
-    const vidSrc = getMediaUrl(trade.path_video)
-    if (vidSrc) items.push({ type: 'video', src: vidSrc })
-    setMediaList(items)
-    setMediaIndex(0)
+
+    const loadMedia = async () => {
+      const items = []
+
+      // Load image if trade has one
+      if (trade.has_image) {
+        try {
+          const result = await window.api.getTradeMedia(trade.id, 'image')
+          if (result.success && result.data) {
+            items.push({ type: 'image', src: result.data })
+          }
+        } catch (error) {
+          console.error('Erro ao carregar imagem:', error)
+        }
+      }
+
+      // Load video if trade has one
+      if (trade.has_video) {
+        try {
+          const result = await window.api.getTradeMedia(trade.id, 'video')
+          if (result.success && result.data) {
+            items.push({ type: 'video', src: result.data })
+          }
+        } catch (error) {
+          console.error('Erro ao carregar vídeo:', error)
+        }
+      }
+
+      setMediaList(items)
+      setMediaIndex(0)
+    }
+
+    loadMedia()
   }, [isOpen, trade])
 
   // Navegação por teclado (Setas + Esc)
@@ -160,16 +187,16 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
             ) : trade ? (
               <>
                 {showDeleteConfirm && (
-                  <div className="confirm-modal-overlay">
-                    <div className="confirm-modal danger">
-                      <div className="confirm-modal-header">
+                  <div className="settings-modal-overlay" onClick={cancelDelete}>
+                    <div className="settings-modal danger" onClick={(e) => e.stopPropagation()}>
+                      <div className="settings-modal-header">
                         <Icons.Trash className="modal-icon danger" />
                         <h3>Excluir Registro?</h3>
                       </div>
-                      <div className="confirm-modal-body">
+                      <div className="settings-modal-body">
                         <p>Esta ação é permanente e não pode ser desfeita.</p>
                       </div>
-                      <div className="confirm-modal-actions">
+                      <div className="settings-modal-actions">
                         <button onClick={cancelDelete} className="btn-modal-cancel">
                           Cancelar
                         </button>

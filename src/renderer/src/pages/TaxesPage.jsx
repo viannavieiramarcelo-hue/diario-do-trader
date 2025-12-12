@@ -81,10 +81,10 @@ function TaxesPage() {
     fetchPayments()
   }, [selectedYear])
 
-  // Process fiscal data
+  // Process fiscal data (consolidated: Day Trade + Swing Trade)
   const { fiscalHistory, fiscalSummary, isLoading: isFiscalLoading } = useFiscalData(
     trades,
-    selectedYear
+    { year: selectedYear }
   )
 
   const isLoading = isLoadingTrades || isFiscalLoading
@@ -600,7 +600,7 @@ function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) 
             </div>
           </div>
 
-          <div className="settings-modal-actions">
+          <div className="settings-modal-actions payment-modal-actions">
             <button type="button" className="btn-modal-cancel" onClick={onClose}>
               Cancelar
             </button>

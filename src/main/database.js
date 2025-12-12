@@ -3,6 +3,9 @@
  *
  * Gerencia conexão SQLite e sistema de migrations.
  * Usa bancos de dados separados para desenvolvimento e produção.
+ * 
+ * REFACTORED: Uses lazy initialization to avoid calling app.getPath() 
+ * at module load time (which crashes on Electron 38 + Node 22)
  *
  * @module database
  */
@@ -16,53 +19,82 @@ import logger from './logger.js'
 
 const verboseSqlite3 = sqlite3.verbose()
 
-// Detecta o ambiente (development vs production)
-const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+// Lazy-initialized values (set on first access/connect)
+let _dbPath = null
+let _isDev = null
 
-// Nome do banco de dados baseado no ambiente
-const dbName = isDev ? 'diario_dev.db' : 'diario.db'
+// Getter for dbPath - only evaluates when called (after app is ready)
+function getDbPath() {
+  if (_dbPath === null) {
+    const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+    const dbName = isDev ? 'diario_dev.db' : 'diario.db'
+    _dbPath = path.join(app.getPath('userData'), dbName)
+    _isDev = isDev
+  }
+  return _dbPath
+}
 
-// Caminho do banco de dados
-export const dbPath = path.join(app.getPath('userData'), dbName)
-
-logger.info(`Ambiente: ${isDev ? 'DESENVOLVIMENTO' : 'PRODUÇÃO'}`)
-logger.info(`Banco de dados: ${dbPath}`)
+// Export for external use (backward compatibility)
+export const dbPath = new Proxy({}, {
+  get: (target, prop) => {
+    // When dbPath is accessed as a string (e.g., in template literals), 
+    // we return the actual path
+    const realPath = getDbPath()
+    if (prop === Symbol.toPrimitive || prop === 'toString' || prop === 'valueOf') {
+      return () => realPath
+    }
+    return realPath[prop]
+  },
+  // Make it behave like a string
+  [Symbol.toPrimitive]: () => getDbPath()
+})
 
 // Instância interna do banco de dados (mutável)
 let dbInstance = null
+let isConnecting = false
 
 // Função para estabelecer conexão
 const connect = () => {
-    dbInstance = new verboseSqlite3.Database(dbPath, async (err) => {
-      if (err) {
-        logger.error('Erro ao abrir o banco de dados:', err.message)
-      } else {
-        // Habilita foreign keys (importante para integridade)
-        dbInstance.run('PRAGMA foreign_keys = ON')
+  if (isConnecting || dbInstance) return
+  isConnecting = true
+  
+  const realDbPath = getDbPath()
+  logger.info(`Ambiente: ${_isDev ? 'DESENVOLVIMENTO' : 'PRODUÇÃO'}`)
+  logger.info(`Banco de dados: ${realDbPath}`)
+  
+  dbInstance = new verboseSqlite3.Database(realDbPath, async (err) => {
+    isConnecting = false
+    if (err) {
+      logger.error('Erro ao abrir o banco de dados:', err.message)
+    } else {
+      // Habilita foreign keys (importante para integridade)
+      dbInstance.run('PRAGMA foreign_keys = ON')
 
-        // Habilita WAL mode para melhor performance em concorrência
-        dbInstance.run('PRAGMA journal_mode = WAL')
+      // Habilita WAL mode para melhor performance em concorrência
+      dbInstance.run('PRAGMA journal_mode = WAL')
 
-        try {
-          // Aplica migrations pendentes
-          await applyMigrations(migrations)
-        } catch (error) {
-          logger.error('Erro no sistema de migrations:', error)
-        }
+      try {
+        // Aplica migrations pendentes
+        await applyMigrations(migrations)
+      } catch (error) {
+        logger.error('Erro no sistema de migrations:', error)
       }
-    })
+    }
+  })
 }
 
-// Inicializa a primeira conexão
-connect()
-
 // Proxy para permitir troca dinâmica da instância sem quebrar referências
+// Also handles lazy initialization
 const db = new Proxy({}, {
   get: (target, prop) => {
+    // Lazy connect on first access
+    if (!dbInstance && !isConnecting) {
+      connect()
+    }
     if (!dbInstance) {
-       // Se tentar acessar fechado, tenta reconectar ou erro.
-       // Para backup, esperado que esteja fechado em momentos específicos.
-       return undefined 
+      // Se tentar acessar fechado, tenta reconectar ou erro.
+      // Para backup, esperado que esteja fechado em momentos específicos.
+      return undefined 
     }
     const value = dbInstance[prop]
     return typeof value === 'function' ? value.bind(dbInstance) : value
@@ -75,6 +107,14 @@ const db = new Proxy({}, {
  * @type {sqlite3.Database}
  */
 export default db
+
+/**
+ * Initialize database connection explicitly
+ * Call this from app.whenReady() to ensure app is ready
+ */
+export function initializeDatabase() {
+  connect()
+}
 
 /**
  * Fecha conexão com o banco de dados e limpa instância

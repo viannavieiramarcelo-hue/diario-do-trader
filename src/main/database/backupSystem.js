@@ -140,7 +140,8 @@ export async function createBackup() {
     const filename = generateBackupFilename()
     const backupPath = path.join(backupDir, filename)
 
-    const dbPath = APP_DB_PATH
+    // Note: APP_DB_PATH is a Proxy, need to convert to primitive string
+    const dbPath = String(APP_DB_PATH)
 
     try {
       await fs.access(dbPath)
@@ -507,7 +508,8 @@ export async function restoreBackup(backupPath) {
 
     await closeDatabase()
 
-    const dbPath = APP_DB_PATH
+    // Note: APP_DB_PATH is a Proxy, need to convert to primitive string
+    const dbPath = String(APP_DB_PATH)
 
     // Cria backup de segurança
     const safetyBackupResult = await createBackup()
@@ -577,7 +579,8 @@ export async function exportFullBackup() {
       archive.pipe(output)
 
       // Adiciona banco de dados
-      const dbPath = APP_DB_PATH
+      // Note: APP_DB_PATH is a Proxy, need to convert to primitive string
+      const dbPath = String(APP_DB_PATH)
       archive.file(dbPath, { name: 'diario.db' })
 
       // Adiciona pasta de mídias
@@ -685,17 +688,60 @@ export async function importFullBackup() {
     await closeDatabase()
 
     // Substitui banco de dados
-    const dbPath = APP_DB_PATH
-    const importDbPath = path.join(sourceDir, 'diario.db')
+    // Note: APP_DB_PATH is a Proxy, need to convert to primitive string
+    const dbPath = String(APP_DB_PATH)
+    let importDbPath = path.join(sourceDir, 'diario.db')
+
+    // Log contents for debugging
+    try {
+      const sourceDirContents = await fs.readdir(sourceDir)
+      logger.info(`Conteúdo do sourceDir (${sourceDir}): ${sourceDirContents.join(', ')}`)
+    } catch (e) {
+      logger.warn(`Não foi possível listar sourceDir: ${e.message}`)
+    }
 
     try {
       await fs.access(importDbPath)
-      await fs.copyFile(importDbPath, dbPath)
     } catch {
+      // Tenta procurar em outras localizações comuns
+      const alternativePaths = [
+        path.join(tempDir, 'diario.db'),
+        path.join(sourceDir, 'database', 'diario.db'),
+        path.join(tempDir, 'database', 'diario.db')
+      ]
+
+      let found = false
+      for (const altPath of alternativePaths) {
+        try {
+          await fs.access(altPath)
+          importDbPath = altPath
+          found = true
+          logger.info(`diario.db encontrado em: ${altPath}`)
+          break
+        } catch {
+          // Continua procurando
+        }
+      }
+
+      if (!found) {
+        logger.error(`diario.db não encontrado em nenhuma localização. sourceDir: ${sourceDir}`)
+        await removeDirectory(tempDir)
+        return {
+          success: false,
+          error: 'Arquivo de backup inválido: diario.db não encontrado. Verifique se o arquivo ZIP contém diario.db na raiz.'
+        }
+      }
+    }
+
+    try {
+      await fs.copyFile(importDbPath, dbPath)
+      logger.info(`✓ diario.db copiado de ${importDbPath}`)
+    } catch (copyError) {
+      logger.error(`Erro ao copiar diario.db: ${copyError.message}`)
       await removeDirectory(tempDir)
       return {
         success: false,
-        error: 'Arquivo de backup inválido: diario.db não encontrado'
+        error: `Erro ao copiar banco de dados: ${copyError.message}`
       }
     }
 

@@ -23,8 +23,8 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.4);
-    /* Mais apagadinha/discreta */
+    color: #93c5fd;
+    /* Azul suave */
     transition: all 0.2s ease;
     z-index: 20;
     opacity: 1;
