@@ -1,21 +1,15 @@
 /**
  * Math utilities - Central re-export
- * 
+ *
  * This module re-exports all math utilities from the modular structure.
  * Import from this file to get all utilities in one place.
- * 
+ *
  * Example:
  *   import { calculateWinRate, formatCurrency } from '../utils/math'
  */
 
 // Core utilities
-export {
-  toSafeNumber,
-  roundFloat,
-  formatCurrency,
-  GAUGE_MAX_VALUE,
-  MAX_SAMPLE_SIZE
-} from './core'
+export { toSafeNumber, roundFloat, formatCurrency, GAUGE_MAX_VALUE, MAX_SAMPLE_SIZE } from './core'
 
 // Trade result calculations
 export {
@@ -35,17 +29,10 @@ export {
 } from './statistics'
 
 // Equity curves
-export {
-  calculateEquityCurve,
-  calculateEquityCurveInR
-} from './equity'
+export { calculateEquityCurve, calculateEquityCurveInR } from './equity'
 
 // Streak analysis
-export {
-  calculateExpectedStreak,
-  calculateStreaks,
-  calculateCalmarRatio
-} from './streaks'
+export { calculateExpectedStreak, calculateStreaks, calculateCalmarRatio } from './streaks'
 
 // Advanced metrics
 export {
@@ -58,6 +45,7 @@ export {
   calculateRiskOfRuin,
   calculateDirectionalStats,
   calculateAverageEfficiency,
+  calculatePlanAdherence,
   calculateAllStatsExtended
 } from './advanced'
 
@@ -85,4 +73,3 @@ export {
   SWING_TRADE_TAX_RATE,
   SWING_TRADE_EXEMPTION_LIMIT
 } from './fiscal'
-

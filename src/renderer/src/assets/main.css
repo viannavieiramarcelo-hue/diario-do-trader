@@ -1,4 +1,4 @@
-﻿@import '../tokens/index.css';
+@import '../tokens/index.css';
 
 /* ===============================
    CSS Reset & Base Styles
@@ -526,6 +526,126 @@ button.btn-secondary:active {
 
 .border-red:focus-within {
   border-color: var(--cor-danger);
+}
+
+/* Risk fields empty state - subtle yellow dashed border */
+.input-box.risk-empty:not(:focus-within) {
+  border-style: dashed;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.risk-warning-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: var(--cor-warning-bg);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--cor-warning);
+}
+
+.risk-warning-hint svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 1px;
+}
+
+/* Plan adherence toggle */
+.plan-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.plan-toggle-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+.plan-toggle-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.plan-toggle-btn {
+  padding: 5px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda);
+  background-color: transparent;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.plan-toggle-btn:hover {
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+}
+
+.plan-toggle-btn.sim.active {
+  background-color: var(--cor-success-bg);
+  border-color: var(--cor-success);
+  color: var(--cor-success);
+}
+
+.plan-toggle-btn.nao.active {
+  background-color: var(--cor-danger-bg);
+  border-color: var(--cor-danger);
+  color: var(--cor-danger);
+}
+
+/* Star Rating */
+.star-rating-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.star-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--cor-texto-suave);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star-btn:hover {
+  transform: scale(1.1);
+  color: var(--cor-warning);
+}
+
+.star-btn.active {
+  color: var(--cor-warning);
+}
+
+.star-btn.active svg {
+  fill: var(--cor-warning);
+}
+
+.star-rating-text {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
 }
 
 /* --- RIGHT PANEL: DIÁRIO --- */

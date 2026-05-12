@@ -5,6 +5,9 @@
 
 import { ipcMain } from 'electron'
 import { ipcResponse, dbRun, dbGet, dbAll } from '../utils/dbHelpers.js'
+import { PATHS } from '../mediaManager.js'
+import { join } from 'path'
+import { spawn } from 'child_process'
 import { validateTrade, validateTradeId } from '../validation/tradeValidator.js'
 import { saveMediaFile, loadMediaFile, markFileForDeletion } from '../mediaManager.js'
 
@@ -52,8 +55,9 @@ export function registerTradeHandlers() {
             categoria, ativo, tipo_ativo, setup, tipo_operacao, tipo_ordem, tempo_grafico,
             preco_entrada, preco_saida, preco_stop, preco_alvo, qtd_contratos, valor_tick,
             custo_operacional, irrf_descontado, datetime_entrada, datetime_saida,
-            path_imagem, path_video, contexto, execucao, aprendizado
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            path_imagem, path_video, contexto, execucao, aprendizado, seguiu_plano,
+            estado_emocional, nota_execucao, contexto_mercado
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
 
         const params = [
@@ -78,7 +82,11 @@ export function registerTradeHandlers() {
           processedData.path_video,
           processedData.contexto,
           processedData.execucao,
-          processedData.aprendizado
+          processedData.aprendizado,
+          processedData.seguiu_plano ?? null,
+          processedData.estado_emocional ?? null,
+          processedData.nota_execucao ?? null,
+          processedData.contexto_mercado ?? null
         ]
 
         const result = await dbRun(sql, params)
@@ -155,7 +163,7 @@ export function registerTradeHandlers() {
             tipo_ordem=?, tempo_grafico=?, preco_entrada=?, preco_saida=?, preco_stop=?,
             preco_alvo=?, qtd_contratos=?, valor_tick=?, custo_operacional=?, irrf_descontado=?,
             datetime_entrada=?, datetime_saida=?, path_imagem=?, path_video=?,
-            contexto=?, execucao=?, aprendizado=?
+            contexto=?, execucao=?, aprendizado=?, seguiu_plano=?, estado_emocional=?, nota_execucao=?, contexto_mercado=?
           WHERE id = ?
         `
 
@@ -182,6 +190,10 @@ export function registerTradeHandlers() {
           processedData.contexto,
           processedData.execucao,
           processedData.aprendizado,
+          processedData.seguiu_plano ?? null,
+          processedData.estado_emocional ?? null,
+          processedData.nota_execucao ?? null,
+          processedData.contexto_mercado ?? null,
           tradeData.id
         ]
 
@@ -291,6 +303,52 @@ export function registerTradeHandlers() {
 
         await dbRun('UPDATE trades SET is_favorite = ? WHERE id = ?', [isFavorite ? 1 : 0, id])
         return { data: { id, isFavorite } }
+      })()
+    )
+  })
+
+  // ========================================================================
+  // Open Image in External Editor (Paint)
+  // ========================================================================
+  ipcMain.handle('open-image-in-editor', async (_, tradeId) => {
+    return ipcResponse(
+      (async () => {
+        const validation = validateTradeId(tradeId)
+        if (!validation.valid) throw { message: validation.error }
+
+        const trade = await dbGet('SELECT path_imagem FROM trades WHERE id = ?', [tradeId])
+
+        if (!trade || !trade.path_imagem) {
+          throw { message: 'Trade não possui imagem' }
+        }
+
+        // Se for Base64 legado, não podemos abrir no editor externo
+        if (trade.path_imagem.startsWith('data:')) {
+          throw { message: 'Imagens em formato legado não suportam edição externa' }
+        }
+
+        // Monta o caminho completo do arquivo
+        const fullPath = join(PATHS.MEDIA_BASE_DIR, trade.path_imagem)
+
+        // Abre o Paint e aguarda o fechamento para permitir refresh automático
+        return new Promise((resolve, reject) => {
+          try {
+            const paintProcess = spawn('mspaint', [fullPath], {
+              stdio: 'ignore'
+            })
+
+            paintProcess.on('close', () => {
+              // Paint fechou - retorna sucesso para que o renderer recarregue a imagem
+              resolve({ data: { opened: true, closed: true } })
+            })
+
+            paintProcess.on('error', (error) => {
+              reject({ message: `Erro ao abrir Paint: ${error.message}` })
+            })
+          } catch (error) {
+            reject({ message: `Erro ao abrir Paint: ${error.message}` })
+          }
+        })
       })()
     )
   })

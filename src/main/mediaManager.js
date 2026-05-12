@@ -4,7 +4,7 @@
  * Responsável por salvar, carregar e gerenciar arquivos de mídia
  * (imagens e vídeos) no filesystem ao invés do banco de dados.
  * Usa diretórios separados para desenvolvimento e produção.
- * 
+ *
  * REFACTORED: Uses lazy initialization to avoid calling app.getPath()
  * at module load time (which crashes on Electron 38 + Node 22)
  */
@@ -31,7 +31,7 @@ function getPaths() {
     const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
     const MEDIA_FOLDER = isDev ? 'media_dev' : 'media'
     const MEDIA_BASE_DIR = path.join(app.getPath('userData'), MEDIA_FOLDER)
-    
+
     _cachedPaths = {
       MEDIA_BASE_DIR,
       IMAGES_DIR: path.join(MEDIA_BASE_DIR, 'images'),
@@ -46,12 +46,15 @@ function getPaths() {
  * Export paths as a proxy for backward compatibility
  * Paths are only resolved when accessed (after app is ready)
  */
-export const PATHS = new Proxy({}, {
-  get: (target, prop) => {
-    const paths = getPaths()
-    return paths[prop]
+export const PATHS = new Proxy(
+  {},
+  {
+    get: (target, prop) => {
+      const paths = getPaths()
+      return paths[prop]
+    }
   }
-})
+)
 
 /**
  * Inicializa estrutura de pastas
@@ -81,7 +84,7 @@ export async function initializeMediaDirectories() {
 export async function saveMediaFile(base64Data, type) {
   try {
     const { IMAGES_DIR, VIDEOS_DIR, MEDIA_BASE_DIR } = getPaths()
-    
+
     // Remove prefixo data: se existir
     const base64Clean = base64Data.replace(/^data:[^;]+;base64,/, '')
 
@@ -264,7 +267,7 @@ export async function runGarbageCollector() {
 export async function getMediaStats() {
   try {
     const { IMAGES_DIR, VIDEOS_DIR, TRASH_DIR, MEDIA_BASE_DIR } = getPaths()
-    
+
     const countFiles = async (dir) => {
       try {
         const files = await fs.readdir(dir)

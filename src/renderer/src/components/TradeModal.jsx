@@ -65,7 +65,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
             try {
               const result = await window.api.getTradeMedia(editData.id, 'image')
               if (result.success && result.data) {
-                setForm(prev => ({ ...prev, path_imagem: result.data }))
+                setForm((prev) => ({ ...prev, path_imagem: result.data }))
               }
             } catch (error) {
               console.error('Erro ao carregar imagem existente:', error)
@@ -75,7 +75,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
             try {
               const result = await window.api.getTradeMedia(editData.id, 'video')
               if (result.success && result.data) {
-                setForm(prev => ({ ...prev, path_video: result.data }))
+                setForm((prev) => ({ ...prev, path_video: result.data }))
               }
             } catch (error) {
               console.error('Erro ao carregar vídeo existente:', error)
@@ -255,7 +255,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                     handleChange={handleChange}
                     handleFile={handleFile}
                     uploadProgress={uploadProgress}
-
                     isSaving={isSaving}
                     editData={editData}
                     onClose={onClose}
@@ -286,6 +285,8 @@ TradeModal.propTypes = {
     valor_tick: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     qtd_contratos: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     custo_operacional: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    irrf_descontado: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
+    irrf_descontado: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    has_image: PropTypes.oneOfType([PropTypes.bool, PropTypes.number]),
+    has_video: PropTypes.oneOfType([PropTypes.bool, PropTypes.number])
   })
 }

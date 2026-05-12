@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
 
@@ -14,18 +14,49 @@ import { useTradeMetrics } from '../hooks/useTradeMetrics'
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
 
-const getMediaUrl = (path) => {
-  if (!path) return null
-  if (path.startsWith('data:')) return path
-  return `local-media://${path.replace(/\\/g, '/')}`
-}
-
 function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading }) {
   const [mediaIndex, setMediaIndex] = useState(0)
   const [mediaList, setMediaList] = useState([])
   const [activeTab, setActiveTab] = useState('narrativa')
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
+  // Função para carregar mídia - useCallback para poder chamar novamente
+  const loadMedia = useCallback(async () => {
+    if (!trade) {
+      setMediaList([])
+      return
+    }
+
+    const items = []
+
+    // Load image if trade has one
+    if (trade.has_image) {
+      try {
+        const result = await window.api.getTradeMedia(trade.id, 'image')
+        if (result.success && result.data) {
+          items.push({ type: 'image', src: result.data })
+        }
+      } catch (error) {
+        console.error('Erro ao carregar imagem:', error)
+      }
+    }
+
+    // Load video if trade has one
+    if (trade.has_video) {
+      try {
+        const result = await window.api.getTradeMedia(trade.id, 'video')
+        if (result.success && result.data) {
+          items.push({ type: 'video', src: result.data })
+        }
+      } catch (error) {
+        console.error('Erro ao carregar vídeo:', error)
+      }
+    }
+
+    setMediaList(items)
+    setMediaIndex(0)
+  }, [trade])
 
   // Load media when modal opens
   useEffect(() => {
@@ -34,39 +65,8 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
       return
     }
 
-    const loadMedia = async () => {
-      const items = []
-
-      // Load image if trade has one
-      if (trade.has_image) {
-        try {
-          const result = await window.api.getTradeMedia(trade.id, 'image')
-          if (result.success && result.data) {
-            items.push({ type: 'image', src: result.data })
-          }
-        } catch (error) {
-          console.error('Erro ao carregar imagem:', error)
-        }
-      }
-
-      // Load video if trade has one
-      if (trade.has_video) {
-        try {
-          const result = await window.api.getTradeMedia(trade.id, 'video')
-          if (result.success && result.data) {
-            items.push({ type: 'video', src: result.data })
-          }
-        } catch (error) {
-          console.error('Erro ao carregar vídeo:', error)
-        }
-      }
-
-      setMediaList(items)
-      setMediaIndex(0)
-    }
-
     loadMedia()
-  }, [isOpen, trade])
+  }, [isOpen, trade, loadMedia])
 
   // Navegação por teclado (Setas + Esc)
   useEffect(() => {
@@ -214,6 +214,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                   mediaIndex={mediaIndex}
                   setMediaIndex={setMediaIndex}
                   trade={trade}
+                  onMediaRefresh={loadMedia}
                 />
 
                 {/* --- COLUNA DIREITA: Conteúdo --- */}

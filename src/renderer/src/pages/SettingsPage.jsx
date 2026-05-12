@@ -1,14 +1,24 @@
-import React, { useState, useEffect } from 'react'
-import { ShieldCheck, FolderOpen, Clock, Download, RefreshCw, Trash2, AlertTriangle } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import {
+  ShieldCheck,
+  FolderOpen,
+  Download,
+  RefreshCw,
+  Trash2,
+  AlertTriangle,
+  DollarSign
+} from 'lucide-react'
 import './SettingsPage.css'
 
 function SettingsPage() {
   const [settings, setSettings] = useState({
     backup_location: '',
     backup_interval_hours: 8,
-    last_backup_time: null
+    last_backup_time: null,
+    account_capital: 0
   })
-  const [nextBackupCountdown, setNextBackupCountdown] = useState('--:--:--')
+  const [capitalInput, setCapitalInput] = useState('')
+  const [capitalSaved, setCapitalSaved] = useState(false)
   const [isActionLoading, setIsActionLoading] = useState(false)
 
   // Migration modal state
@@ -55,7 +65,7 @@ function SettingsPage() {
         cancelText: config.cancelText || 'Cancelar',
         showCancel: config.showCancel !== false,
         onConfirm: () => {
-          setConfirmModal(prev => ({ ...prev, open: false }))
+          setConfirmModal((prev) => ({ ...prev, open: false }))
           resolve(true)
         }
       })
@@ -63,7 +73,7 @@ function SettingsPage() {
   }
 
   const closeConfirmModal = () => {
-    setConfirmModal(prev => ({ ...prev, open: false }))
+    setConfirmModal((prev) => ({ ...prev, open: false }))
   }
 
   // Carregar configurações ao montar
@@ -98,7 +108,8 @@ function SettingsPage() {
 
     const confirmed = await showConfirmation({
       title: 'Importar Backup',
-      message: 'ATENÇÃO: Importar um backup substituirá TODOS os dados atuais. Esta ação não pode ser desfeita.\n\nDeseja continuar?',
+      message:
+        'ATENÇÃO: Importar um backup substituirá TODOS os dados atuais. Esta ação não pode ser desfeita.\n\nDeseja continuar?',
       type: 'warning',
       confirmText: 'Importar',
       cancelText: 'Cancelar'
@@ -110,7 +121,11 @@ function SettingsPage() {
     try {
       const result = await window.api.settings.importFull()
       if (result.success) {
-        showNotification('Sucesso', 'Backup importado com sucesso! O aplicativo será recarregado.', 'success')
+        showNotification(
+          'Sucesso',
+          'Backup importado com sucesso! O aplicativo será recarregado.',
+          'success'
+        )
         setTimeout(() => window.location.reload(), 1500)
       } else if (result.canceled) {
         // Usuário cancelou seleção
@@ -130,7 +145,8 @@ function SettingsPage() {
 
     const confirmed1 = await showConfirmation({
       title: 'Limpar Banco de Dados',
-      message: 'PERIGO: Você está prestes a APAGAR TODOS OS REGISTROS do banco de dados.\n\nUm backup de segurança será criado automaticamente.',
+      message:
+        'PERIGO: Você está prestes a APAGAR TODOS OS REGISTROS do banco de dados.\n\nUm backup de segurança será criado automaticamente.',
       type: 'danger',
       confirmText: 'Continuar',
       cancelText: 'Cancelar'
@@ -152,7 +168,11 @@ function SettingsPage() {
     try {
       const result = await window.api.settings.clearDatabase()
       if (result.success) {
-        showNotification('Banco Limpo', `Banco de dados limpo com sucesso!\n\nBackup salvo em:\n${result.backupPath}`, 'success')
+        showNotification(
+          'Banco Limpo',
+          `Banco de dados limpo com sucesso!\n\nBackup salvo em:\n${result.backupPath}`,
+          'success'
+        )
         setTimeout(() => window.location.reload(), 2000)
       } else {
         showNotification('Erro', 'Erro ao limpar banco de dados: ' + result.error, 'error')
@@ -165,7 +185,6 @@ function SettingsPage() {
     }
   }
 
-
   const loadSettings = async () => {
     try {
       const prefs = await window.api.settings.getAll()
@@ -175,41 +194,32 @@ function SettingsPage() {
         prefs.backup_location = res.data
       }
       setSettings(prefs)
+      // Inicializa o input de capital com o valor salvo
+      const capital = prefs.account_capital || 0
+      setCapitalInput(capital > 0 ? capital.toString() : '')
     } catch (error) {
       console.error('Erro ao carregar configurações:', error)
     }
   }
 
-  // Timer para próximo backup
-  useEffect(() => {
-    if (!settings.last_backup_time) return
-
-    const calculateTimeLeft = () => {
-      const last = new Date(settings.last_backup_time).getTime()
-      const intervalMs = settings.backup_interval_hours * 60 * 60 * 1000
-      const next = last + intervalMs
-      const now = new Date().getTime()
-      const diff = next - now
-
-      if (diff <= 0) {
-        return 'Aguardando backup...'
-      }
-
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000)
-
-      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+  const handleCapitalSave = async () => {
+    const value = parseFloat(capitalInput) || 0
+    if (value < 0) return
+    try {
+      await window.api.settings.set('account_capital', value)
+      setSettings((prev) => ({ ...prev, account_capital: value }))
+      setCapitalSaved(true)
+      setTimeout(() => setCapitalSaved(false), 2000)
+    } catch (error) {
+      console.error('Erro ao salvar capital:', error)
     }
+  }
 
-    const timer = setInterval(() => {
-      setNextBackupCountdown(calculateTimeLeft())
-    }, 1000)
-
-    setNextBackupCountdown(calculateTimeLeft())
-
-    return () => clearInterval(timer)
-  }, [settings.last_backup_time, settings.backup_interval_hours])
+  const handleCapitalKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleCapitalSave()
+    }
+  }
 
   const handleSelectBackupFolder = async () => {
     try {
@@ -249,13 +259,14 @@ function SettingsPage() {
       await window.api.settings.confirmBackupFolder(newPath)
 
       // Update local state
-      setSettings(prev => ({ ...prev, backup_location: newPath }))
+      setSettings((prev) => ({ ...prev, backup_location: newPath }))
 
       // Close modal
       setMigrationModal({ open: false, oldPath: '', newPath: '' })
 
       // Show success message
-      const actionMsg = action === 'move' ? 'movidos' : action === 'delete' ? 'excluídos' : 'mantidos'
+      const actionMsg =
+        action === 'move' ? 'movidos' : action === 'delete' ? 'excluídos' : 'mantidos'
       alert(`Pasta alterada com sucesso!\nBackups antigos: ${actionMsg}`)
     } catch (error) {
       console.error('Erro na migração:', error)
@@ -272,6 +283,78 @@ function SettingsPage() {
       </header>
 
       <div className="settings-content-centered">
+        {/* SEÇÃO 1: CAPITAL DA CONTA */}
+        <section className="settings-section">
+          <div className="settings-section-header">
+            <DollarSign size={16} />
+            <span>Capital da Conta</span>
+          </div>
+
+          <div className="settings-card">
+            <div className="backup-header-row">
+              <div
+                className="icon-badge-box"
+                style={{ backgroundColor: 'var(--cor-primaria-bg)', color: 'var(--cor-primaria)' }}
+              >
+                <DollarSign size={24} />
+              </div>
+              <div className="backup-info-col">
+                <div className="backup-title-row">
+                  <h3>Capital Inicial</h3>
+                  {settings.account_capital > 0 && (
+                    <span
+                      className="badge-protected"
+                      style={{
+                        backgroundColor: 'var(--cor-primaria-bg)',
+                        color: 'var(--cor-primaria)',
+                        borderColor: 'var(--cor-primaria-border)'
+                      }}
+                    >
+                      Configurado
+                    </span>
+                  )}
+                </div>
+                <p className="backup-desc">
+                  Informe o capital total da sua conta de trading. Este valor é usado para calcular
+                  o<strong> drawdown percentual</strong>, <strong>risco por operação</strong> e
+                  <strong> projeções de crescimento</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div className="backup-config-row">
+              <div className="input-group-folder">
+                <label>
+                  <DollarSign size={12} /> VALOR DO CAPITAL (R$)
+                </label>
+                <div className="folder-input-wrapper">
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="Ex: 5000.00"
+                    value={capitalInput}
+                    onChange={(e) => setCapitalInput(e.target.value)}
+                    onKeyDown={handleCapitalKeyDown}
+                    onBlur={handleCapitalSave}
+                    style={{ fontFamily: 'inherit' }}
+                  />
+                  <button
+                    className={`btn-secundario small ${capitalSaved ? 'capital-saved' : ''}`}
+                    onClick={handleCapitalSave}
+                    style={
+                      capitalSaved
+                        ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
+                        : {}
+                    }
+                  >
+                    {capitalSaved ? '✓ Salvo' : 'Salvar'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* SEÇÃO 2: BACKUP E RESTAURAÇÃO */}
         <section className="settings-section">
@@ -305,18 +388,13 @@ function SettingsPage() {
                   <FolderOpen size={12} /> LOCAL DE SALVAMENTO AUTOMÁTICO
                 </label>
                 <div className="folder-input-wrapper">
-                  <input
-                    type="text"
-                    readOnly
-                    value={settings.backup_location || 'Carregando...'}
-                  />
+                  <input type="text" readOnly value={settings.backup_location || 'Carregando...'} />
                   <button className="btn-secundario small" onClick={handleSelectBackupFolder}>
                     Alterar Pasta
                   </button>
                 </div>
               </div>
             </div>
-
           </div>
         </section>
 
@@ -373,11 +451,14 @@ function SettingsPage() {
             </div>
           </div>
         </section>
-      </div >
+      </div>
 
       {/* Migration Modal */}
       {migrationModal.open && (
-        <div className="migration-modal-overlay" onClick={() => setMigrationModal({ open: false, oldPath: '', newPath: '' })}>
+        <div
+          className="migration-modal-overlay"
+          onClick={() => setMigrationModal({ open: false, oldPath: '', newPath: '' })}
+        >
           <div className="migration-modal" onClick={(e) => e.stopPropagation()}>
             <div className="migration-modal-header">
               <h3>Migrar Backups?</h3>
@@ -420,11 +501,20 @@ function SettingsPage() {
       {/* Confirmation Modal */}
       {confirmModal.open && (
         <div className="settings-modal-overlay" onClick={closeConfirmModal}>
-          <div className={`settings-modal ${confirmModal.type}`} onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`settings-modal ${confirmModal.type}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="settings-modal-header">
-              {confirmModal.type === 'danger' && <AlertTriangle size={24} className="modal-icon danger" />}
-              {confirmModal.type === 'warning' && <AlertTriangle size={24} className="modal-icon warning" />}
-              {confirmModal.type === 'info' && <ShieldCheck size={24} className="modal-icon info" />}
+              {confirmModal.type === 'danger' && (
+                <AlertTriangle size={24} className="modal-icon danger" />
+              )}
+              {confirmModal.type === 'warning' && (
+                <AlertTriangle size={24} className="modal-icon warning" />
+              )}
+              {confirmModal.type === 'info' && (
+                <ShieldCheck size={24} className="modal-icon info" />
+              )}
               <h3>{confirmModal.title}</h3>
             </div>
             <div className="settings-modal-body">
@@ -457,11 +547,21 @@ function SettingsPage() {
 
       {/* Notification Modal */}
       {notifyModal.open && (
-        <div className="settings-modal-overlay" onClick={() => setNotifyModal({ ...notifyModal, open: false })}>
-          <div className={`settings-modal ${notifyModal.type}`} onClick={(e) => e.stopPropagation()}>
+        <div
+          className="settings-modal-overlay"
+          onClick={() => setNotifyModal({ ...notifyModal, open: false })}
+        >
+          <div
+            className={`settings-modal ${notifyModal.type}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="settings-modal-header">
-              {notifyModal.type === 'success' && <ShieldCheck size={24} className="modal-icon success" />}
-              {notifyModal.type === 'error' && <AlertTriangle size={24} className="modal-icon error" />}
+              {notifyModal.type === 'success' && (
+                <ShieldCheck size={24} className="modal-icon success" />
+              )}
+              {notifyModal.type === 'error' && (
+                <AlertTriangle size={24} className="modal-icon error" />
+              )}
               <h3>{notifyModal.title}</h3>
             </div>
             <div className="settings-modal-body">

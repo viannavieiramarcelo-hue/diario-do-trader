@@ -61,7 +61,7 @@ export function useFiscalData(trades = [], options = {}) {
       // NEW: Detailed breakdown by type
       dayTrade: month.dayTrade,
       swingTrade: month.swingTrade,
-      
+
       // NEW: Convenience flags
       hasSwingTrade: month.swingTrade.tradesCount > 0,
       swingTradeIsento: month.swingTrade.isento,
@@ -78,7 +78,8 @@ export function useFiscalData(trades = [], options = {}) {
       totalPrejuizo: rawSummary.dayTrade.totalPrejuizo + rawSummary.swingTrade.totalPrejuizo,
       totalImpostoDevido: rawSummary.dayTrade.totalDarf + rawSummary.swingTrade.totalDarf,
       totalDarfAPagar: rawSummary.totalDarfAPagar,
-      prejuizoAcumuladoAtual: rawSummary.dayTrade.prejuizoAtual + rawSummary.swingTrade.prejuizoAtual,
+      prejuizoAcumuladoAtual:
+        rawSummary.dayTrade.prejuizoAtual + rawSummary.swingTrade.prejuizoAtual,
       mesesComDarf: compatibleHistory.filter((m) => m.darfAPagar > 0).length,
 
       // NEW: Detailed breakdown by type

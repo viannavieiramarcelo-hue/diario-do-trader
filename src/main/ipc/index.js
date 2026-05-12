@@ -1,6 +1,6 @@
 /**
  * IPC Handlers - Central Registration
- * 
+ *
  * Registers all IPC handlers from modular files.
  * Call registerAllHandlers() during app initialization.
  */

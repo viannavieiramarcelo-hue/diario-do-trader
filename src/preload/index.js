@@ -8,8 +8,10 @@ const api = {
   updateTrade: (tradeData) => ipcRenderer.invoke('update-trade', tradeData),
   getTrades: () => ipcRenderer.invoke('get-trades'),
   deleteTrade: (tradeId) => ipcRenderer.invoke('delete-trade', tradeId),
-  toggleFavorite: (id, isFavorite) => ipcRenderer.invoke('trade-toggle-favorite', { id, isFavorite }),
+  toggleFavorite: (id, isFavorite) =>
+    ipcRenderer.invoke('trade-toggle-favorite', { id, isFavorite }),
   getTradeMedia: (tradeId, type) => ipcRenderer.invoke('get-trade-media', { tradeId, type }),
+  openImageInEditor: (tradeId) => ipcRenderer.invoke('open-image-in-editor', tradeId),
 
   // Utilitários de Mídia
   runGarbageCollector: () => ipcRenderer.invoke('run-garbage-collector'),
@@ -49,7 +51,7 @@ const api = {
     // Pasta de Backup
     selectBackupFolder: () => ipcRenderer.invoke('settings-select-backup-folder'),
     confirmBackupFolder: (newPath) => ipcRenderer.invoke('settings-confirm-backup-folder', newPath),
-    migrateBackups: (oldPath, newPath, action) => 
+    migrateBackups: (oldPath, newPath, action) =>
       ipcRenderer.invoke('settings-migrate-backups', { oldPath, newPath, action }),
     getBackupFolder: () => ipcRenderer.invoke('settings-get-backup-folder'),
 

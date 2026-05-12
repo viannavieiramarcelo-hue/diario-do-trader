@@ -201,12 +201,13 @@ export const calculateCalmarRatio = (trades) => {
       (endDate.getMonth() - firstTradeDate.getMonth())
   )
 
-  // Retorno anualizado
+  // Retorno anualizado (R$)
   const annualizedReturn = (totalProfit / months) * 12
 
-  // Calcular Max Drawdown em porcentagem
+  // Calcular Max Drawdown em R$ (absoluto) e % (para exibição)
   let peak = 0
-  let maxDD = 0
+  let maxDDAbsolute = 0
+  let maxDDPercentage = 0
   let balance = 0
 
   closedTrades.forEach((trade) => {
@@ -214,15 +215,18 @@ export const calculateCalmarRatio = (trades) => {
     balance += result.liquido
     if (balance > peak) peak = balance
     if (peak > 0) {
-      const drawdown = ((peak - balance) / peak) * 100
-      if (drawdown > maxDD) maxDD = drawdown
+      const ddAbsolute = peak - balance
+      const ddPercentage = (ddAbsolute / peak) * 100
+      if (ddAbsolute > maxDDAbsolute) maxDDAbsolute = ddAbsolute
+      if (ddPercentage > maxDDPercentage) maxDDPercentage = ddPercentage
     }
   })
 
-  const maxDrawdownPercentage = roundFloat(maxDD, 2)
+  const maxDrawdownPercentage = roundFloat(maxDDPercentage, 2)
 
-  // Calmar Ratio (evita divisão por zero)
-  const calmarRatio = maxDrawdownPercentage > 0 ? roundFloat(annualizedReturn / maxDrawdownPercentage, 2) : 0
+  // Calmar Ratio = Retorno Anualizado (R$) / Max Drawdown (R$)
+  // Ambos na mesma unidade para resultado matematicamente correto
+  const calmarRatio = maxDDAbsolute > 0 ? roundFloat(annualizedReturn / maxDDAbsolute, 2) : 0
 
   // Classificação do Calmar Ratio
   let classification = 'Ruim'

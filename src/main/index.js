@@ -1,7 +1,7 @@
 // src/main/index.js
 /**
  * Main Electron Process Entry Point
- * 
+ *
  * This file has been refactored to use modular IPC handlers:
  * - ipc/trades.js    - Trade CRUD operations
  * - ipc/media.js     - Media utilities
@@ -12,14 +12,11 @@
 import { app, shell, BrowserWindow, ipcMain, protocol, session } from 'electron'
 import { join } from 'path'
 // Removed @electron-toolkit/utils - causes crash on import (evaluates app.isPackaged at module level)
-import icon from '../../resources/icon.png?asset'
+import iconPng from '../../resources/icon.png?asset'
+import iconIco from '../../resources/icon.ico?asset'
 import { closeDatabase } from './database.js'
 import logger from './logger.js'
-import {
-  initializeMediaDirectories,
-  runGarbageCollector,
-  PATHS
-} from './mediaManager.js'
+import { initializeMediaDirectories, runGarbageCollector, PATHS } from './mediaManager.js'
 import { runMigration, needsMigration } from './mediaMigration.js'
 import { initializeBackupSystem, scheduleAutoBackup } from './database/backupSystem.js'
 import { initializePreferencesTable } from './database/userPreferences.js'
@@ -42,15 +39,32 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 function createWindow() {
+  // Use .ico for Windows, .png for other platforms
+  const appIcon = process.platform === 'win32' ? iconIco : iconPng
+
   const mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#0f1115',
-    ...(process.platform === 'linux' ? { icon } : {}),
+    icon: appIcon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
+      // =======================================================================
+      // SECURITY NOTE (SEC-01): sandbox: false
+      // =======================================================================
+      // Sandbox is disabled because sqlite3 is a native Node.js module that
+      // requires direct filesystem access. This is an accepted trade-off.
+      //
+      // MITIGATIONS IN PLACE:
+      // 1. contextIsolation: true - Renderer cannot access Node.js directly
+      // 2. webSecurity: true - Same-origin policy enforced
+      // 3. CSP in index.html - Scripts restricted to 'self'
+      // 4. IPC validation - All handlers validate input via tradeValidator
+      // 5. will-navigate blocked - Prevents navigation to malicious URLs
+      // 6. setWindowOpenHandler - Only allows https: external links
+      // =======================================================================
       sandbox: false,
       contextIsolation: true,
       webSecurity: true,
@@ -71,6 +85,22 @@ function createWindow() {
     logger.error('Render process gone:', details)
   })
 
+  // ==========================================================================
+  // SECURITY: Prevent navigation to untrusted URLs (SEC-01 mitigation)
+  // ==========================================================================
+  mainWindow.webContents.on('will-navigate', (event, navigationUrl) => {
+    const parsedUrl = new URL(navigationUrl)
+    // Only allow navigation to our own app URL in development
+    const allowedOrigins = ['http://localhost', 'file://']
+
+    const isAllowed = allowedOrigins.some((origin) => navigationUrl.startsWith(origin))
+
+    if (!isAllowed) {
+      event.preventDefault()
+      logger.warn(`Blocked navigation to untrusted URL: ${parsedUrl.origin}`)
+    }
+  })
+
   // Security: Only allow http/https URLs to be opened externally
   mainWindow.webContents.setWindowOpenHandler((details) => {
     try {
@@ -81,7 +111,7 @@ function createWindow() {
       } else {
         logger.warn(`Blocked attempt to open non-web URL: ${url.protocol}`)
       }
-    } catch (e) {
+    } catch {
       logger.warn(`Blocked attempt to open invalid URL: ${details.url}`)
     }
     return { action: 'deny' }

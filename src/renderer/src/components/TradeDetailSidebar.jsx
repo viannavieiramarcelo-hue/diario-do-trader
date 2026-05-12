@@ -2,13 +2,21 @@ import PropTypes from 'prop-types'
 import MediaCarousel from './MediaCarousel'
 import { OP_BUY } from '../utils'
 
-export function TradeDetailSidebar({ mediaList, mediaIndex, setMediaIndex, trade }) {
+export function TradeDetailSidebar({
+  mediaList,
+  mediaIndex,
+  setMediaIndex,
+  trade,
+  onMediaRefresh
+}) {
   return (
     <div className="detail-hero">
       <MediaCarousel
         mediaList={mediaList}
         mediaIndex={mediaIndex}
         onMediaIndexChange={setMediaIndex}
+        tradeId={trade?.id}
+        onMediaRefresh={onMediaRefresh}
       />
 
       {/* Chips de Detalhes */}
@@ -33,9 +41,11 @@ TradeDetailSidebar.propTypes = {
   mediaIndex: PropTypes.number.isRequired,
   setMediaIndex: PropTypes.func.isRequired,
   trade: PropTypes.shape({
+    id: PropTypes.number,
     ativo: PropTypes.string,
     tipo_ativo: PropTypes.string,
     tipo_operacao: PropTypes.string,
     tempo_grafico: PropTypes.string
-  })
+  }),
+  onMediaRefresh: PropTypes.func
 }

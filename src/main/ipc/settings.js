@@ -13,7 +13,6 @@ import {
   getPreference,
   setPreference,
   getAllPreferences,
-  deletePreference,
   resetAllPreferences
 } from '../database/userPreferences.js'
 import {
@@ -31,16 +30,15 @@ import {
  */
 async function copyDirectoryRecursive(src, dest) {
   const fs = await import('fs/promises')
-  const fsSync = await import('fs')
   const path = await import('path')
-  
+
   await fs.default.mkdir(dest, { recursive: true })
   const entries = await fs.default.readdir(src, { withFileTypes: true })
-  
+
   for (const entry of entries) {
     const srcPath = path.default.join(src, entry.name)
     const destPath = path.default.join(dest, entry.name)
-    
+
     if (entry.isDirectory()) {
       await copyDirectoryRecursive(srcPath, destPath)
     } else {
@@ -117,7 +115,7 @@ export function registerSettingsHandlers() {
     try {
       // Get current path before changing
       const oldPath = await getBackupDirectory()
-      
+
       const result = await dialog.showOpenDialog({
         title: 'Escolher pasta para backups',
         properties: ['openDirectory', 'createDirectory'],
@@ -181,7 +179,7 @@ export function registerSettingsHandlers() {
       }
 
       const entries = await fs.default.readdir(oldPath, { withFileTypes: true })
-      const backups = entries.filter(e => e.name.startsWith('diario_backup_'))
+      const backups = entries.filter((e) => e.name.startsWith('diario_backup_'))
 
       let moved = 0
       let deleted = 0
@@ -195,7 +193,7 @@ export function registerSettingsHandlers() {
         for (const backup of backups) {
           const srcPath = path.default.join(oldPath, backup.name)
           const destPath = path.default.join(newPath, backup.name)
-          
+
           if (backup.isDirectory()) {
             await copyDirectoryRecursive(srcPath, destPath)
             await fs.default.rm(srcPath, { recursive: true, force: true })

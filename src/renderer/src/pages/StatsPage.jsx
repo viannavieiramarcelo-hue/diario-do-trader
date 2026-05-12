@@ -46,21 +46,27 @@ function StatsPage() {
   const tradesFilteredByAsset = useMemo(() => {
     if (!filters.search) return trades
     const searchLower = filters.search.toLowerCase()
-    return trades.filter((trade) =>
-      trade.ativo?.toLowerCase().includes(searchLower)
-    )
+    return trades.filter((trade) => trade.ativo?.toLowerCase().includes(searchLower))
   }, [trades, filters.search])
 
   // Memoize dateFilter para passar ao hook
-  const memoizedDateFilter = useMemo(() => filters.date, [filters.date.range, filters.date.start, filters.date.end])
+  const dateFilterKey = JSON.stringify(filters.date)
+  const memoizedDateFilter = useMemo(
+    () => filters.date,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dateFilterKey]
+  )
 
-  const { stats, isLoading: isStatsLoading } = useStatsData(tradesFilteredByAsset, memoizedDateFilter)
+  const { stats, isLoading: isStatsLoading } = useStatsData(
+    tradesFilteredByAsset,
+    memoizedDateFilter
+  )
   const isLoading = isLoadingTrades || isStatsLoading
 
   // Calcular lista de ativos disponíveis com contagem
   const availableAssets = useMemo(() => {
     const assetCounts = {}
-    trades.forEach(trade => {
+    trades.forEach((trade) => {
       if (trade.ativo) {
         assetCounts[trade.ativo] = (assetCounts[trade.ativo] || 0) + 1
       }
@@ -130,7 +136,6 @@ function StatsPage() {
 
               {/* Right Column: Large KPI + Matrix */}
               <div className="stats-right-col">
-
                 {/* Performance & Consistency Card V3 */}
                 <div className="bento-card perf-card-v3">
                   <div className="pc3-header">
@@ -149,10 +154,9 @@ function StatsPage() {
             {/* Estatísticas por Setup - Full Width */}
             <StatsSetups stats={stats} />
           </div>
-        ) : null
-        }
-      </div >
-    </div >
+        ) : null}
+      </div>
+    </div>
   )
 }
 

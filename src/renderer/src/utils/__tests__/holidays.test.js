@@ -171,7 +171,7 @@ describe('isBusinessDay()', () => {
 
 describe('getLastBusinessDayOfMonth()', () => {
   it('should handle month ending on weekday', () => {
-    // January 2024 ends on Wednesday 31st  
+    // January 2024 ends on Wednesday 31st
     const result = getLastBusinessDayOfMonth(2024, 1)
     expect(result.getDate()).toBe(31)
   })

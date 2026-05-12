@@ -4,7 +4,12 @@
  */
 
 import { toSafeNumber, roundFloat, MAX_SAMPLE_SIZE } from './core'
-import { calculateTradeResult, calculateRiskValue, calculateRMultiple, calculateEfficiencyIndex } from './tradeResult'
+import {
+  calculateTradeResult,
+  calculateRiskValue,
+  calculateRMultiple,
+  calculateEfficiencyIndex
+} from './tradeResult'
 import { calculateWinRate, calculateRiskReturnRatio } from './statistics'
 
 /**
@@ -30,7 +35,7 @@ export const calculateRiskIntegrity = (trades, tolerance = 1.1) => {
   // Ex: Se stop era -1R e saiu com -1.5R, violou.
   // Limite é -1.1 (tolerando 10% de slippage)
   const limit = -Math.abs(tolerance)
-  
+
   const violations = losingTrades.filter((t) => t.rMultiple.value < limit).length
   const respected = losingTrades.length - violations
 
@@ -58,13 +63,11 @@ export const calculateBreakevenR = (trades) => {
   const totalCosts = trades.reduce((sum, t) => {
     return sum + toSafeNumber(t.custo_operacional) + toSafeNumber(t.irrf_descontado)
   }, 0)
-  
+
   const avgCost = totalCosts / trades.length
 
   // 2. Calcular média financeira do valor de 1R
-  const riskValues = trades
-    .map((t) => calculateRiskValue(t))
-    .filter((r) => r > 0)
+  const riskValues = trades.map((t) => calculateRiskValue(t)).filter((r) => r > 0)
 
   if (riskValues.length === 0) return 0
 
@@ -91,7 +94,7 @@ export const calculateStatsBySetup = (trades) => {
     // Normaliza o nome do setup (minúsculas, sem espaços extras)
     // Se não tiver setup, usa "Sem Setup"
     const setupName = trade.setup ? trade.setup.trim() : 'Sem Setup'
-    
+
     if (!groups[setupName]) {
       groups[setupName] = []
     }
@@ -101,7 +104,7 @@ export const calculateStatsBySetup = (trades) => {
   // 2. Calcular estatísticas para cada grupo
   const stats = Object.keys(groups).map((setup) => {
     const groupTrades = groups[setup]
-    
+
     const winRate = calculateWinRate(groupTrades)
     const expectancy = calculateExpectancyInR(groupTrades)
     const sqn = calculateSQN(groupTrades)
@@ -133,15 +136,10 @@ export const calculateStatsBySetup = (trades) => {
 export const calculateReflectionIndex = (trades) => {
   const calculateTextLength = (trade) => {
     // Concatena campos de texto relevantes
-    const text = [
-      trade.narrativa,
-      trade.licoes,
-      trade.o_que_funcionou,
-      trade.o_que_melhorar
-    ]
+    const text = [trade.contexto, trade.execucao, trade.aprendizado]
       .filter(Boolean) // Remove null/undefined/empty
       .join(' ')
-    
+
     return text.length
   }
 
@@ -377,9 +375,7 @@ export const calculateDirectionalStats = (trades) => {
  * @returns {{value: number, tradesAnalisados: number, classification: string}}
  */
 export const calculateAverageEfficiency = (trades) => {
-  const validTrades = trades
-    .map((t) => calculateEfficiencyIndex(t))
-    .filter((iec) => iec.isValid)
+  const validTrades = trades.map((t) => calculateEfficiencyIndex(t)).filter((iec) => iec.isValid)
 
   if (validTrades.length === 0) {
     return { value: 0, tradesAnalisados: 0, classification: 'Sem Dados' }
@@ -401,13 +397,104 @@ export const calculateAverageEfficiency = (trades) => {
 }
 
 /**
+ * Calcula a Aderência ao Plano
+ * Mede com que frequência o trader segue seu próprio plano de trading,
+ * e compara a performance entre trades com e sem aderência.
+ *
+ * @param {Array} trades - Lista de trades
+ * @returns {{
+ *   percentage: number,        - % de trades onde seguiu o plano
+ *   followed: number,          - Qtd trades que seguiu o plano
+ *   notFollowed: number,       - Qtd trades que NÃO seguiu
+ *   totalWithData: number,     - Total de trades com dados preenchidos
+ *   totalWithoutData: number,  - Total de trades sem informação
+ *   winRateFollowed: number,   - Win rate quando seguiu o plano (%)
+ *   winRateNotFollowed: number,- Win rate quando NÃO seguiu (%)
+ *   avgResultFollowed: number, - Resultado médio R$ quando seguiu
+ *   avgResultNotFollowed: number, - Resultado médio R$ quando NÃO seguiu
+ *   hasData: boolean           - Se há dados suficientes para exibir
+ * }}
+ */
+export const calculatePlanAdherence = (trades) => {
+  // Filtra apenas trades fechados
+  const closedTrades = trades.filter((t) => {
+    const res = calculateTradeResult(t)
+    return res.isFechado
+  })
+
+  // Separa trades com dados de aderência preenchidos
+  const withData = closedTrades.filter(
+    (t) => t.seguiu_plano !== null && t.seguiu_plano !== undefined
+  )
+  const withoutData = closedTrades.length - withData.length
+
+  if (withData.length === 0) {
+    return {
+      percentage: 0,
+      followed: 0,
+      notFollowed: 0,
+      totalWithData: 0,
+      totalWithoutData: withoutData,
+      winRateFollowed: 0,
+      winRateNotFollowed: 0,
+      avgResultFollowed: 0,
+      avgResultNotFollowed: 0,
+      hasData: false
+    }
+  }
+
+  const followed = withData.filter((t) => t.seguiu_plano === 1)
+  const notFollowed = withData.filter((t) => t.seguiu_plano === 0)
+
+  // % aderência
+  const percentage = roundFloat((followed.length / withData.length) * 100, 1)
+
+  // Win rate de cada grupo
+  const calcGroupWinRate = (group) => {
+    if (group.length === 0) return 0
+    const wins = group.filter((t) => {
+      const res = calculateTradeResult(t)
+      return res.liquido > 0
+    }).length
+    return roundFloat((wins / group.length) * 100, 1)
+  }
+
+  // Resultado médio de cada grupo
+  const calcGroupAvgResult = (group) => {
+    if (group.length === 0) return 0
+    const total = group.reduce((sum, t) => {
+      const res = calculateTradeResult(t)
+      return sum + res.liquido
+    }, 0)
+    return roundFloat(total / group.length)
+  }
+
+  return {
+    percentage,
+    followed: followed.length,
+    notFollowed: notFollowed.length,
+    totalWithData: withData.length,
+    totalWithoutData: withoutData,
+    winRateFollowed: calcGroupWinRate(followed),
+    winRateNotFollowed: calcGroupWinRate(notFollowed),
+    avgResultFollowed: calcGroupAvgResult(followed),
+    avgResultNotFollowed: calcGroupAvgResult(notFollowed),
+    hasData: true
+  }
+}
+
+/**
  * Calcula todas as estatísticas incluindo as novas métricas essenciais
  * @param {Array} trades - Lista de trades
  * @returns {Object} Objeto com todas as estatísticas
  */
 export const calculateAllStatsExtended = (trades) => {
   // Import dynamically to avoid circular dependencies
-  const { calculateProfitFactor, calculateMaxDrawdown, calculateRiskReturnRatio } = require('./statistics')
+  const {
+    calculateProfitFactor,
+    calculateMaxDrawdown,
+    calculateRiskReturnRatio
+  } = require('./statistics')
 
   return {
     // Métricas Core
@@ -423,6 +510,7 @@ export const calculateAllStatsExtended = (trades) => {
     riskIntegrity: calculateRiskIntegrity(trades),
     efficiencyIndex: calculateAverageEfficiency(trades),
     breakevenR: calculateBreakevenR(trades),
+    planAdherence: calculatePlanAdherence(trades),
 
     // Análise Comportamental & Contexto
     reflectionIndex: calculateReflectionIndex(trades),

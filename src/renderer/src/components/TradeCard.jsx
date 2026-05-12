@@ -75,9 +75,7 @@ function TradeCard({ trade, onToggleFavorite }) {
         {imageSrc ? (
           <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" />
         ) : has_image ? (
-          <span className="loading-placeholder">
-            {imageLoading ? 'Carregando...' : ''}
-          </span>
+          <span className="loading-placeholder">{imageLoading ? 'Carregando...' : ''}</span>
         ) : (
           <span>SEM IMAGEM</span>
         )}
@@ -89,9 +87,9 @@ function TradeCard({ trade, onToggleFavorite }) {
           e.stopPropagation()
           onToggleFavorite(id, !is_favorite)
         }}
-        title={is_favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        title={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
       >
-        <Star width={22} height={22} fill={is_favorite ? "currentColor" : "none"} />
+        <Star width={22} height={22} fill={is_favorite ? 'currentColor' : 'none'} />
       </button>
 
       <div className="card-content">

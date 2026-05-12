@@ -25,13 +25,7 @@ function App() {
         <div className="app-layout">
           <Sidebar />
           <main className="main-content">
-            <Suspense
-              fallback={
-                <div className="suspense-fallback">
-                  Carregando...
-                </div>
-              }
-            >
+            <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
               <Routes>
                 <Route path="/" element={<DiaryPage />} />
                 <Route path="/stats" element={<StatsPage />} />

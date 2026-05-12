@@ -471,7 +471,12 @@ export function calculateSwingMonthlyResult(trades) {
  *   prejuizoRestante: number
  * }}
  */
-export function calculateSwingDarfForMonth(lucroLiquido, irrfRetido, prejuizoAnterior, vendasTotal) {
+export function calculateSwingDarfForMonth(
+  lucroLiquido,
+  irrfRetido,
+  prejuizoAnterior,
+  vendasTotal
+) {
   // Check exemption: sales <= R$ 20,000 AND profit > 0
   const isento = vendasTotal <= SWING_TRADE_EXEMPTION_LIMIT && lucroLiquido > 0
 
@@ -617,7 +622,13 @@ export function processConsolidatedFiscalHistory(trades) {
 export function calculateConsolidatedSummary(consolidatedHistory) {
   const summary = {
     dayTrade: { totalLucro: 0, totalPrejuizo: 0, totalDarf: 0, prejuizoAtual: 0 },
-    swingTrade: { totalLucro: 0, totalPrejuizo: 0, totalDarf: 0, prejuizoAtual: 0, mesesIsentos: 0 },
+    swingTrade: {
+      totalLucro: 0,
+      totalPrejuizo: 0,
+      totalDarf: 0,
+      prejuizoAtual: 0,
+      mesesIsentos: 0
+    },
     totalDarfAPagar: 0
   }
 

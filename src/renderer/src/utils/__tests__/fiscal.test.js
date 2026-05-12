@@ -10,14 +10,12 @@
 
 import {
   isDayTrade,
-  groupTradesByMonth,
   calculateMonthlyResult,
   calculateDarfForMonth,
   calculateLastBusinessDay,
   calculateDarfDueDate,
   processFiscalHistory,
-  calculateFiscalSummary,
-  DAY_TRADE_TAX_RATE
+  calculateFiscalSummary
 } from '../math/fiscal'
 
 // ==========================================================================
@@ -368,7 +366,6 @@ describe('calculateFiscalSummary()', () => {
 
 import {
   isSwingTrade,
-  calculateSwingMonthlyResult,
   calculateSwingDarfForMonth,
   groupTradesByMonthAndType,
   processConsolidatedFiscalHistory,

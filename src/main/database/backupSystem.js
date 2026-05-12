@@ -78,12 +78,7 @@ export async function initializeBackupSystem() {
  */
 function generateTimestamp() {
   const now = new Date()
-  return now
-    .toISOString()
-    .replace(/:/g, '')
-    .replace(/\..+/, '')
-    .replace('T', '_')
-    .slice(0, 15)
+  return now.toISOString().replace(/:/g, '').replace(/\..+/, '').replace('T', '_').slice(0, 15)
 }
 
 /**
@@ -190,6 +185,34 @@ export async function createBackup() {
 }
 
 /**
+ * Adiciona diretório recursivamente ao objeto JSZip
+ *
+ * @param {Object} zip - Instância JSZip
+ * @param {string} dirPath - Caminho do diretório
+ * @param {string} zipFolder - Pasta dentro do ZIP
+ * @param {Function} filter - Função de filtro (retorna false para ignorar)
+ * @returns {Promise<void>}
+ */
+async function addDirectoryToZip(zip, dirPath, zipFolder, filter = () => true) {
+  const entries = await fs.readdir(dirPath, { withFileTypes: true })
+
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name)
+    const zipPath = zipFolder ? `${zipFolder}/${entry.name}` : entry.name
+
+    // Aplica filtro
+    if (!filter(entry.name, fullPath)) continue
+
+    if (entry.isDirectory()) {
+      await addDirectoryToZip(zip, fullPath, zipPath, filter)
+    } else {
+      const content = await fs.readFile(fullPath)
+      zip.file(zipPath, content)
+    }
+  }
+}
+
+/**
  * Cria backup completo com banco de dados e mídias em formato ZIP
  * Implementa backup inteligente: pula se não houver mudanças desde o último
  *
@@ -207,10 +230,10 @@ export async function createFullBackup(forceBackup = false) {
 
     if (!forceBackup && currentHash && lastHash && currentHash === lastHash) {
       logger.info('⏭️ Backup ignorado: sem alterações desde o último backup')
-      return { 
-        success: true, 
-        skipped: true, 
-        reason: 'no_changes' 
+      return {
+        success: true,
+        skipped: true,
+        reason: 'no_changes'
       }
     }
 
@@ -225,64 +248,53 @@ export async function createFullBackup(forceBackup = false) {
     const filename = `${BACKUP_CONFIG.backupPrefix}full_${timestamp}.zip`
     const zipPath = path.join(backupDir, filename)
 
-    // Importa archiver para criar ZIP
-    const archiver = (await import('archiver')).default
+    // Importa jszip para criar ZIP
+    const JSZip = (await import('jszip')).default
+    const zip = new JSZip()
 
-    // Cria arquivo ZIP
+    // 1. Cria backup do banco de dados em temp
+    const tempDbPath = path.join(app.getPath('temp'), `diario_backup_${Date.now()}.db`)
+
     await new Promise((resolve, reject) => {
-      const output = fsSync.createWriteStream(zipPath)
-      const archive = archiver('zip', { zlib: { level: 6 } })
-
-      output.on('close', resolve)
-      archive.on('error', reject)
-      archive.pipe(output)
-
-      // 1. Copia do banco de dados para temp e adiciona ao ZIP
-      const tempDbPath = path.join(app.getPath('temp'), `diario_backup_${Date.now()}.db`)
-      
-      // Cria backup do DB em temp usando VACUUM INTO
-      const dbBackupPromise = new Promise((res, rej) => {
-        db.run(`VACUUM INTO '${tempDbPath.replace(/'/g, "''")}'`, (err) => {
-          if (err) rej(err)
-          else res()
-        })
+      db.run(`VACUUM INTO '${tempDbPath.replace(/'/g, "''")}'`, (err) => {
+        if (err) reject(err)
+        else resolve()
       })
-
-      dbBackupPromise.then(() => {
-        // Adiciona banco ao ZIP
-        archive.file(tempDbPath, { name: 'diario.db' })
-
-        // 2. Adiciona pasta de mídias
-        const mediaDir = PATHS.MEDIA_BASE_DIR
-        if (fsSync.existsSync(mediaDir)) {
-          archive.directory(mediaDir, 'media', (entry) => {
-            // Ignora pasta .trash
-            return entry.name.includes('.trash') ? false : entry
-          })
-        }
-
-        // 3. Adiciona manifest
-        const manifest = {
-          version: app.getVersion(),
-          created: new Date().toISOString(),
-          type: 'auto',
-          platform: process.platform
-        }
-        archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' })
-
-        // Finaliza
-        archive.finalize()
-
-        // Limpa temp após finalizar
-        output.on('close', () => {
-          fs.unlink(tempDbPath).catch(() => {})
-        })
-      }).catch(reject)
     })
+
+    // Adiciona banco ao ZIP
+    const dbContent = await fs.readFile(tempDbPath)
+    zip.file('diario.db', dbContent)
+
+    // Limpa arquivo temp
+    await fs.unlink(tempDbPath).catch(() => {})
+
+    // 2. Adiciona pasta de mídias
+    const mediaDir = PATHS.MEDIA_BASE_DIR
+    if (fsSync.existsSync(mediaDir)) {
+      await addDirectoryToZip(zip, mediaDir, 'media', (name) => !name.includes('.trash'))
+    }
+
+    // 3. Adiciona manifest
+    const manifest = {
+      version: app.getVersion(),
+      created: new Date().toISOString(),
+      type: 'auto',
+      platform: process.platform
+    }
+    zip.file('manifest.json', JSON.stringify(manifest, null, 2))
+
+    // Gera o ZIP e salva
+    const zipBuffer = await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    })
+    await fs.writeFile(zipPath, zipBuffer)
 
     // Atualizar timestamp do último backup
     await setPreference('last_backup_time', Date.now())
-    
+
     // Salvar hash de estado para backup inteligente
     if (currentHash) {
       await setPreference('last_backup_hash', currentHash)
@@ -290,7 +302,9 @@ export async function createFullBackup(forceBackup = false) {
 
     const stats = await fs.stat(zipPath)
     const executionTime = Date.now() - startTime
-    logger.info(`✓ Backup ZIP criado: ${filename} (${formatBytes(stats.size)}) em ${executionTime}ms`)
+    logger.info(
+      `✓ Backup ZIP criado: ${filename} (${formatBytes(stats.size)}) em ${executionTime}ms`
+    )
 
     // Rotacionar backups antigos
     await rotateFullBackups()
@@ -554,55 +568,47 @@ export async function exportFullBackup() {
       return { success: false, canceled: true }
     }
 
-    const archiver = (await import('archiver')).default
-    const output = fsSync.createWriteStream(result.filePath)
-    const archive = archiver('zip', { zlib: { level: 9 } })
+    // Importa jszip para criar ZIP
+    const JSZip = (await import('jszip')).default
+    const zip = new JSZip()
 
-    return new Promise((resolve) => {
-      output.on('close', () => {
-        logger.info(`✓ Backup exportado: ${result.filePath} (${formatBytes(archive.pointer())})`)
-        resolve({
-          success: true,
-          path: result.filePath,
-          size: archive.pointer()
-        })
-      })
+    // Adiciona banco de dados
+    // Note: APP_DB_PATH is a Proxy, need to convert to primitive string
+    const dbPath = String(APP_DB_PATH)
+    const dbContent = await fs.readFile(dbPath)
+    zip.file('diario.db', dbContent)
 
-      archive.on('error', (err) => {
-        logger.error('❌ Erro ao exportar backup:', err)
-        resolve({
-          success: false,
-          error: err.message
-        })
-      })
+    // Adiciona pasta de mídias
+    const mediaDir = PATHS.MEDIA_BASE_DIR
+    if (fsSync.existsSync(mediaDir)) {
+      await addDirectoryToZip(zip, mediaDir, 'media', (name) => !name.includes('.trash'))
+    }
 
-      archive.pipe(output)
+    // Adiciona manifest
+    const manifest = {
+      version: app.getVersion(),
+      created: new Date().toISOString(),
+      type: 'export',
+      platform: process.platform
+    }
+    zip.file('manifest.json', JSON.stringify(manifest, null, 2))
 
-      // Adiciona banco de dados
-      // Note: APP_DB_PATH is a Proxy, need to convert to primitive string
-      const dbPath = String(APP_DB_PATH)
-      archive.file(dbPath, { name: 'diario.db' })
-
-      // Adiciona pasta de mídias
-      const mediaDir = PATHS.MEDIA_BASE_DIR
-      if (fsSync.existsSync(mediaDir)) {
-        archive.directory(mediaDir, 'media', (entry) => {
-          // Ignora pasta .trash
-          return entry.name.includes('.trash') ? false : entry
-        })
-      }
-
-      // Adiciona manifest
-      const manifest = {
-        version: app.getVersion(),
-        created: new Date().toISOString(),
-        type: 'export',
-        platform: process.platform
-      }
-      archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' })
-
-      archive.finalize()
+    // Gera o ZIP e salva
+    const zipBuffer = await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 9 }
     })
+    await fs.writeFile(result.filePath, zipBuffer)
+
+    const stats = await fs.stat(result.filePath)
+    logger.info(`✓ Backup exportado: ${result.filePath} (${formatBytes(stats.size)})`)
+
+    return {
+      success: true,
+      path: result.filePath,
+      size: stats.size
+    }
   } catch (error) {
     logger.error('❌ Erro ao exportar backup:', error)
     return {
@@ -728,7 +734,8 @@ export async function importFullBackup() {
         await removeDirectory(tempDir)
         return {
           success: false,
-          error: 'Arquivo de backup inválido: diario.db não encontrado. Verifique se o arquivo ZIP contém diario.db na raiz.'
+          error:
+            'Arquivo de backup inválido: diario.db não encontrado. Verifique se o arquivo ZIP contém diario.db na raiz.'
         }
       }
     }
@@ -842,11 +849,15 @@ export async function verifyBackupIntegrity(backupPath) {
     await fs.access(backupPath)
 
     const sqlite3 = await import('sqlite3')
-    const testDb = new sqlite3.default.Database(backupPath, sqlite3.default.OPEN_READONLY, (err) => {
-      if (err) {
-        throw new Error('Arquivo não é um banco SQLite válido')
+    const testDb = new sqlite3.default.Database(
+      backupPath,
+      sqlite3.default.OPEN_READONLY,
+      (err) => {
+        if (err) {
+          throw new Error('Arquivo não é um banco SQLite válido')
+        }
       }
-    })
+    )
 
     await new Promise((resolve, reject) => {
       testDb.get('PRAGMA integrity_check', (err, row) => {

@@ -14,6 +14,7 @@ import {
   calculateRiskOfRuin,
   calculateReflectionIndex,
   calculateBreakevenR,
+  calculatePlanAdherence,
   calculateEquityCurve,
   calculateEquityCurveInR,
   calculateTradeResult,
@@ -149,6 +150,9 @@ export function useStatsData(trades = [], dateFilter) {
 
       // 17. Calmar Ratio (retorno anualizado / max drawdown)
       calmarRatio: calculateCalmarRatio(filteredTrades),
+
+      // 18. Plan Adherence (Aderência ao Plano)
+      planAdherence: calculatePlanAdherence(filteredTrades),
 
       // Extras
       equityCurve: calculateEquityCurve(filteredTrades, 0),

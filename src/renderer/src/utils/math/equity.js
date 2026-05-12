@@ -123,10 +123,10 @@ export const calculateEquityCurveInR = (trades) => {
 
   closedTrades.forEach((trade) => {
     const rMultiple = calculateRMultiple(trade)
-    
+
     // Se R-Multiple for inválido (ex: sem stop), consideramos 0 para a curva
     const rValue = rMultiple.isValid ? rMultiple.value : 0
-    
+
     accumulatedR += rValue
 
     // Formata label

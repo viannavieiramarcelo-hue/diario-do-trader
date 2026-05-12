@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import PropTypes from 'prop-types'
 import { useFiscalData } from '../hooks/useFiscalData'
 import { formatCurrency } from '../utils/math'
 import { RotateCcw } from '../components/Icons'
@@ -40,7 +41,7 @@ function TaxesPage() {
         cancelText: config.cancelText || 'Cancelar',
         showCancel: config.showCancel !== false,
         onConfirm: () => {
-          setConfirmModal(prev => ({ ...prev, open: false }))
+          setConfirmModal((prev) => ({ ...prev, open: false }))
           resolve(true)
         }
       })
@@ -82,10 +83,11 @@ function TaxesPage() {
   }, [selectedYear])
 
   // Process fiscal data (consolidated: Day Trade + Swing Trade)
-  const { fiscalHistory, fiscalSummary, isLoading: isFiscalLoading } = useFiscalData(
-    trades,
-    { year: selectedYear }
-  )
+  const {
+    fiscalHistory,
+    fiscalSummary,
+    isLoading: isFiscalLoading
+  } = useFiscalData(trades, { year: selectedYear })
 
   const isLoading = isLoadingTrades || isFiscalLoading
 
@@ -103,7 +105,6 @@ function TaxesPage() {
   const nextPendingDarf = useMemo(() => {
     if (!fiscalHistory || fiscalHistory.length === 0) return null
 
-    const now = new Date()
     const pending = fiscalHistory
       .filter((month) => month.darfAPagar > 0)
       .filter((month) => {
@@ -294,23 +295,27 @@ function TaxesPage() {
               <div className={`tax-card deadline-card ${nextPendingDarf ? 'has-pending' : ''}`}>
                 <div className="deadline-header">
                   <span className="tax-card-title">Próximo Vencimento</span>
-                  {nextPendingDarf && (
-                    <span className="deadline-urgency-badge">Pendente</span>
-                  )}
+                  {nextPendingDarf && <span className="deadline-urgency-badge">Pendente</span>}
                 </div>
                 {nextPendingDarf ? (
                   <div className="deadline-content">
                     <div className="deadline-value-row">
-                      <span className="deadline-value">{formatCurrency(nextPendingDarf.darfAPagar)}</span>
+                      <span className="deadline-value">
+                        {formatCurrency(nextPendingDarf.darfAPagar)}
+                      </span>
                     </div>
                     <div className="deadline-details">
                       <div className="deadline-detail-item">
                         <span className="deadline-detail-label">Competência</span>
-                        <span className="deadline-detail-value">{formatMonthName(nextPendingDarf.monthKey)}</span>
+                        <span className="deadline-detail-value">
+                          {formatMonthName(nextPendingDarf.monthKey)}
+                        </span>
                       </div>
                       <div className="deadline-detail-item">
                         <span className="deadline-detail-label">Vencimento</span>
-                        <span className="deadline-detail-value highlight">{formatDate(nextPendingDarf.vencimentoDarf)}</span>
+                        <span className="deadline-detail-value highlight">
+                          {formatDate(nextPendingDarf.vencimentoDarf)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -324,12 +329,12 @@ function TaxesPage() {
               </div>
 
               {/* Card 2: Prejuízo a Compensar */}
-              <div className={`tax-card loss-card-v2 ${accumulatedLoss < 0 ? 'has-credit' : 'no-credit'}`}>
+              <div
+                className={`tax-card loss-card-v2 ${accumulatedLoss < 0 ? 'has-credit' : 'no-credit'}`}
+              >
                 <div className="loss-header">
                   <span className="tax-card-title">Prejuízo Acumulado</span>
-                  {accumulatedLoss < 0 && (
-                    <span className="loss-credit-badge">Crédito Ativo</span>
-                  )}
+                  {accumulatedLoss < 0 && <span className="loss-credit-badge">Crédito Ativo</span>}
                 </div>
                 <div className="loss-content">
                   <span className="loss-value">{formatCurrency(Math.abs(accumulatedLoss))}</span>
@@ -341,7 +346,9 @@ function TaxesPage() {
                   <div className="loss-indicator">
                     <div
                       className="loss-indicator-fill"
-                      style={{ width: `${Math.min((Math.abs(accumulatedLoss) / 50000) * 100, 100)}%` }}
+                      style={{
+                        width: `${Math.min((Math.abs(accumulatedLoss) / 50000) * 100, 100)}%`
+                      }}
                     ></div>
                   </div>
                   <span className="loss-indicator-label">
@@ -359,7 +366,7 @@ function TaxesPage() {
                 <div className="annual-value-container">
                   <span className="annual-value">{formatCurrency(yearlyStats.paid)}</span>
                   <span className="annual-subtitle">
-                    {darfPayments.filter(p => p.status === 'PAGO').length} pagamentos realizados
+                    {darfPayments.filter((p) => p.status === 'PAGO').length} pagamentos realizados
                   </span>
                 </div>
                 <div className="annual-footer">
@@ -374,7 +381,9 @@ function TaxesPage() {
               <div className="taxes-table-header">
                 <span className="taxes-table-title">Histórico de Competências</span>
                 <span className="taxes-table-count">
-                  {fiscalHistory?.filter((m) => m.darfAPagar > 0 || m.lucroLiquido !== 0).length || 0} registros
+                  {fiscalHistory?.filter((m) => m.darfAPagar > 0 || m.lucroLiquido !== 0).length ||
+                    0}{' '}
+                  registros
                 </span>
               </div>
 
@@ -437,11 +446,18 @@ function TaxesPage() {
                                 {isPaid && (
                                   <button
                                     className="btn-outline-primary small"
-                                    style={{ borderColor: 'var(--tax-glass-border)', color: '#94a3b8' }}
+                                    style={{
+                                      borderColor: 'var(--tax-glass-border)',
+                                      color: '#94a3b8'
+                                    }}
                                     title="Desfazer pagamento"
                                     onClick={() => handleUndoPayment(month)}
                                   >
-                                    <RotateCcw width={14} height={14} style={{ marginRight: '6px' }} />
+                                    <RotateCcw
+                                      width={14}
+                                      height={14}
+                                      style={{ marginRight: '6px' }}
+                                    />
                                     Desfazer
                                   </button>
                                 )}
@@ -455,9 +471,7 @@ function TaxesPage() {
                   <div className="taxes-empty-state">
                     <span className="taxes-empty-icon">📂</span>
                     <h3 className="taxes-empty-title">Sem registros fiscais</h3>
-                    <p className="taxes-empty-description">
-                      Suas operações aparecerão aqui.
-                    </p>
+                    <p className="taxes-empty-description">Suas operações aparecerão aqui.</p>
                   </div>
                 )}
               </div>
@@ -471,7 +485,6 @@ function TaxesPage() {
         <PaymentModal
           data={paymentModal.data}
           formatMonthName={formatMonthName}
-          formatDate={formatDate}
           onClose={() => setPaymentModal({ open: false, data: null })}
           onSubmit={handleSubmitPayment}
         />
@@ -491,7 +504,7 @@ function TaxesPage() {
               {confirmModal.showCancel && (
                 <button
                   className="btn-modal-cancel"
-                  onClick={() => setConfirmModal(prev => ({ ...prev, open: false }))}
+                  onClick={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
                 >
                   {confirmModal.cancelText}
                 </button>
@@ -516,7 +529,7 @@ function TaxesPage() {
 /**
  * Payment Modal Component
  */
-function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) {
+function PaymentModal({ data, formatMonthName, onClose, onSubmit }) {
   const [valorPago, setValorPago] = useState(data?.valorEsperado?.toString() || '')
   const [dataPagamento, setDataPagamento] = useState(new Date().toISOString().split('T')[0])
 
@@ -527,7 +540,11 @@ function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) 
 
   return (
     <div className="settings-modal-overlay" onClick={onClose}>
-      <div className="settings-modal info" style={{ width: '400px' }} onClick={(e) => e.stopPropagation()}>
+      <div
+        className="settings-modal info"
+        style={{ width: '400px' }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="settings-modal-header">
           <svg
             width="24"
@@ -548,19 +565,42 @@ function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) 
 
         <form onSubmit={handleSubmit}>
           <div className="settings-modal-body">
-            <div className="payment-info-summary" style={{ marginBottom: '20px', background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div
+              className="payment-info-summary"
+              style={{
+                marginBottom: '20px',
+                background: 'rgba(255,255,255,0.05)',
+                padding: '12px',
+                borderRadius: '8px'
+              }}
+            >
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}
+              >
                 <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Competência</span>
-                <span style={{ color: '#f8fafc', fontWeight: '500' }}>{formatMonthName(data.monthKey)}</span>
+                <span style={{ color: '#f8fafc', fontWeight: '500' }}>
+                  {formatMonthName(data.monthKey)}
+                </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Valor Esperado</span>
-                <span style={{ color: '#10b981', fontWeight: '600' }}>{formatCurrency(data.valorEsperado)}</span>
+                <span style={{ color: '#10b981', fontWeight: '600' }}>
+                  {formatCurrency(data.valorEsperado)}
+                </span>
               </div>
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.85rem', marginBottom: '6px' }}>Valor Pago (R$)</label>
+              <label
+                style={{
+                  display: 'block',
+                  color: '#cbd5e1',
+                  fontSize: '0.85rem',
+                  marginBottom: '6px'
+                }}
+              >
+                Valor Pago (R$)
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -581,7 +621,16 @@ function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) 
             </div>
 
             <div>
-              <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.85rem', marginBottom: '6px' }}>Data do Pagamento</label>
+              <label
+                style={{
+                  display: 'block',
+                  color: '#cbd5e1',
+                  fontSize: '0.85rem',
+                  marginBottom: '6px'
+                }}
+              >
+                Data do Pagamento
+              </label>
               <input
                 type="date"
                 style={{
@@ -612,6 +661,16 @@ function PaymentModal({ data, formatMonthName, formatDate, onClose, onSubmit }) 
       </div>
     </div>
   )
+}
+
+PaymentModal.propTypes = {
+  data: PropTypes.shape({
+    monthKey: PropTypes.string,
+    valorEsperado: PropTypes.number
+  }),
+  formatMonthName: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onSubmit: PropTypes.func.isRequired
 }
 
 /**

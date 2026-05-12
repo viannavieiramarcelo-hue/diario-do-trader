@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import * as Icons from './Icons'
 
-import { ASSET_TYPES, OP_BUY, OP_SELL } from '../utils'
+import { ASSET_TYPES, CHART_TIMEFRAMES, EMOTIONAL_STATES, MARKET_CONTEXT_OPTIONS, OP_BUY, OP_SELL } from '../utils'
 
 export default function TradeFormLeft({ form, handleChange, handleAssetBlur, setForm }) {
   return (
@@ -62,13 +62,13 @@ export default function TradeFormLeft({ form, handleChange, handleAssetBlur, set
             </div>
             <div className="input-box">
               <label>Timeframe</label>
-              <input
-                name="tempo_grafico"
-                value={form.tempo_grafico}
-                onChange={handleChange}
-                placeholder="5m"
-                maxLength={8}
-              />
+              <select name="tempo_grafico" value={form.tempo_grafico} onChange={handleChange}>
+                {CHART_TIMEFRAMES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="input-box">
               <label>Valor/Ponto</label>
@@ -82,15 +82,28 @@ export default function TradeFormLeft({ form, handleChange, handleAssetBlur, set
               />
             </div>
           </div>
-          <div className="input-box border-blue">
-            <label>Setup / Estratégia</label>
-            <input
-              name="setup"
-              value={form.setup}
-              onChange={handleChange}
-              placeholder="Ex: Pullback na Média"
-              maxLength={80}
-            />
+          <div className="grid-2">
+            <div className="input-box border-blue">
+              <label>Setup / Estratégia</label>
+              <input
+                name="setup"
+                value={form.setup}
+                onChange={handleChange}
+                placeholder="Ex: Pullback na Média"
+                maxLength={80}
+              />
+            </div>
+            <div className="input-box">
+              <label>Contexto de Mercado</label>
+              <select name="contexto_mercado" value={form.contexto_mercado || ''} onChange={handleChange}>
+                <option value="">Não informado</option>
+                {MARKET_CONTEXT_OPTIONS.map((mc) => (
+                  <option key={mc.value} value={mc.value}>
+                    {mc.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -195,7 +208,7 @@ export default function TradeFormLeft({ form, handleChange, handleAssetBlur, set
             <Icons.AlertTriangle /> Risco
           </div>
           <div className="grid-2">
-            <div className="input-box border-red">
+            <div className={`input-box border-red ${!form.preco_stop ? 'risk-empty' : ''}`}>
               <label style={{ color: 'var(--cor-danger)' }}>Stop Loss</label>
               <input
                 type="number"
@@ -206,7 +219,7 @@ export default function TradeFormLeft({ form, handleChange, handleAssetBlur, set
                 placeholder="0.00"
               />
             </div>
-            <div className="input-box border-green">
+            <div className={`input-box border-green ${!form.preco_alvo ? 'risk-empty' : ''}`}>
               <label style={{ color: 'var(--cor-success)' }}>Take Profit</label>
               <input
                 type="number"
@@ -216,6 +229,98 @@ export default function TradeFormLeft({ form, handleChange, handleAssetBlur, set
                 onChange={handleChange}
                 placeholder="0.00"
               />
+            </div>
+          </div>
+          {(!form.preco_stop || !form.preco_alvo) && (
+            <div className="risk-warning-hint">
+              <Icons.AlertTriangle />
+              <span>
+                {!form.preco_stop && !form.preco_alvo
+                  ? 'Sem Stop e Alvo, as métricas R-Múltiplo, Expectância, SQN e Eficiência não serão calculadas.'
+                  : !form.preco_stop
+                    ? 'Sem Stop Loss, as métricas R-Múltiplo, Expectância e SQN não serão calculadas.'
+                    : 'Sem Take Profit, a Eficiência de Captura não será calculada.'}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 6. Disciplina & Estado Emocional */}
+        <div className="panel-section">
+          <div className="section-header">
+            <Icons.CheckCircle /> Disciplina
+          </div>
+          <div className="plan-toggle-row">
+            <span className="plan-toggle-label">Seguiu o plano?</span>
+            <div className="plan-toggle-buttons">
+              <button
+                type="button"
+                className={`plan-toggle-btn sim ${form.seguiu_plano === 1 ? 'active' : ''}`}
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    seguiu_plano: prev.seguiu_plano === 1 ? null : 1
+                  }))
+                }
+              >
+                Sim
+              </button>
+              <button
+                type="button"
+                className={`plan-toggle-btn nao ${form.seguiu_plano === 0 ? 'active' : ''}`}
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    seguiu_plano: prev.seguiu_plano === 0 ? null : 0
+                  }))
+                }
+              >
+                Não
+              </button>
+            </div>
+          </div>
+          <div className="input-box" style={{ marginTop: '8px' }}>
+            <label>Estado Emocional</label>
+            <select
+              name="estado_emocional"
+              value={form.estado_emocional || ''}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  estado_emocional: e.target.value || null
+                }))
+              }
+            >
+              <option value="">Não informado</option>
+              {EMOTIONAL_STATES.map((es) => (
+                <option key={es.value} value={es.value}>
+                  {es.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="input-box" style={{ marginTop: '8px' }}>
+            <label>Qualidade da Execução</label>
+            <div className="star-rating-container">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  className={`star-btn ${form.nota_execucao >= star ? 'active' : ''}`}
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      nota_execucao: prev.nota_execucao === star ? null : star
+                    }))
+                  }
+                  title={`${star} Estrela${star > 1 ? 's' : ''}`}
+                >
+                  <Icons.Star />
+                </button>
+              ))}
+              <span className="star-rating-text">
+                {form.nota_execucao ? `${form.nota_execucao} / 5` : 'Não avaliado'}
+              </span>
             </div>
           </div>
         </div>
@@ -240,7 +345,11 @@ TradeFormLeft.propTypes = {
     custo_operacional: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     irrf_descontado: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     preco_stop: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    preco_alvo: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
+    preco_alvo: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    seguiu_plano: PropTypes.oneOfType([PropTypes.number, PropTypes.object]),
+    estado_emocional: PropTypes.string,
+    nota_execucao: PropTypes.oneOfType([PropTypes.number, PropTypes.object]),
+    contexto_mercado: PropTypes.string
   }).isRequired,
   handleChange: PropTypes.func.isRequired,
   handleAssetBlur: PropTypes.func.isRequired,

@@ -1,6 +1,6 @@
 /**
  * Logger module with lazy initialization
- * 
+ *
  * Uses Proxy pattern to defer logger creation until app is ready
  * This avoids calling app.getPath() at module load time
  */
@@ -29,7 +29,7 @@ const consoleFormat = winston.format.combine(winston.format.colorize(), winston.
 
 function createLogger() {
   const logDir = getLogDir()
-  
+
   const logger = winston.createLogger({
     level: process.env.NODE_ENV === 'development' ? 'debug' : 'info',
     transports: [
@@ -63,15 +63,18 @@ function createLogger() {
 }
 
 // Proxy that lazily initializes the logger on first access
-const logger = new Proxy({}, {
-  get(_, prop) {
-    if (!loggerInstance) {
-      loggerInstance = createLogger()
+const logger = new Proxy(
+  {},
+  {
+    get(_, prop) {
+      if (!loggerInstance) {
+        loggerInstance = createLogger()
+      }
+      return typeof loggerInstance[prop] === 'function'
+        ? loggerInstance[prop].bind(loggerInstance)
+        : loggerInstance[prop]
     }
-    return typeof loggerInstance[prop] === 'function' 
-      ? loggerInstance[prop].bind(loggerInstance) 
-      : loggerInstance[prop]
   }
-})
+)
 
 export default logger

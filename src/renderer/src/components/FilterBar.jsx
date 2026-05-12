@@ -193,7 +193,7 @@ const FilterBar = ({ onFilterChange, availableAssets = [] }) => {
 
         <button
           className={`tab-btn icon-only ${filters.onlyFavorites ? 'active' : ''}`}
-          onClick={() => setFilters(prev => ({ ...prev, onlyFavorites: !prev.onlyFavorites }))}
+          onClick={() => setFilters((prev) => ({ ...prev, onlyFavorites: !prev.onlyFavorites }))}
           title="Ver Apenas Favoritos"
           style={{ marginLeft: '8px' }}
         >

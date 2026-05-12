@@ -167,6 +167,36 @@ const VALIDATION_RULES = {
     required: false,
     type: 'string',
     maxLength: 1000
+  },
+
+  seguiu_plano: {
+    required: false,
+    type: 'number',
+    min: 0,
+    max: 1,
+    integer: true
+  },
+
+  estado_emocional: {
+    required: false,
+    type: 'string',
+    enum: ['Calmo', 'Ansioso', 'Eufórico', 'Medo', 'Tilt'],
+    maxLength: 20
+  },
+
+  nota_execucao: {
+    required: false,
+    type: 'number',
+    min: 1,
+    max: 5,
+    integer: true
+  },
+
+  contexto_mercado: {
+    required: false,
+    type: 'string',
+    enum: ['Tendência Alta', 'Tendência Baixa', 'Lateral', 'Abertura'],
+    maxLength: 50
   }
 }
 
@@ -375,16 +405,7 @@ function validateBusinessLogic(trade) {
     }
   }
 
-  // Se tem preço de saída, validar lucro/prejuízo
-  if (trade.preco_saida && trade.preco_entrada) {
-    const entrada = parseFloat(trade.preco_entrada)
-    const saida = parseFloat(trade.preco_saida)
-
-    // Preços devem ser diferentes
-    if (entrada === saida) {
-      errors.preco_saida = 'Preço de saída deve ser diferente do preço de entrada'
-    }
-  }
+  // Nota: preço de entrada igual ao preço de saída é válido (trade breakeven / "zero a zero")
 
   // Validar stop e alvo
   if (trade.tipo_operacao === 'Compra') {

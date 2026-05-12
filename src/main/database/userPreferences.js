@@ -16,7 +16,8 @@ import logger from '../logger.js'
 const DEFAULT_PREFERENCES = {
   backup_location: null, // null = use default location
   backup_interval_hours: 8,
-  last_backup_time: null
+  last_backup_time: null,
+  account_capital: 0 // Capital da conta (R$), 0 = não configurado
 }
 
 /**

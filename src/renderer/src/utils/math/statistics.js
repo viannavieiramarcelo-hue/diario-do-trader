@@ -113,7 +113,11 @@ export const calculateMaxDrawdown = (trades) => {
       const result = calculateTradeResult(t)
       return result.isFechado
     })
-    .sort((a, b) => new Date(a.data_abertura) - new Date(b.data_abertura))
+    .sort((a, b) => {
+      const dateStrA = (a.datetime_entrada || '').replace(' ', 'T')
+      const dateStrB = (b.datetime_entrada || '').replace(' ', 'T')
+      return new Date(dateStrA) - new Date(dateStrB)
+    })
 
   if (closedTrades.length === 0) {
     return { percentage: 0, value: 0, peak: 0 }

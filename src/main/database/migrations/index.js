@@ -13,6 +13,10 @@ import migration003 from './003_add_constraints.js'
 import migration004 from './004_darf_payments.js'
 import migration005 from './005_add_favorite_column.js'
 import migration006 from './006_add_favorite_index.js'
+import migration007 from './007_add_seguiu_plano_column.js'
+import migration008 from './008_add_estado_emocional_column.js'
+import migration009 from './009_add_nota_execucao_column.js'
+import migration010 from './010_add_contexto_mercado_column.js'
 
 /**
  * Array de migrations ordenadas por versão
@@ -20,6 +24,17 @@ import migration006 from './006_add_favorite_index.js'
  * IMPORTANTE: Nunca modifique migrations já aplicadas!
  * Para fazer alterações, crie uma nova migration.
  */
-export const migrations = [migration001, migration002, migration003, migration004, migration005, migration006]
+export const migrations = [
+  migration001,
+  migration002,
+  migration003,
+  migration004,
+  migration005,
+  migration006,
+  migration007,
+  migration008,
+  migration009,
+  migration010
+]
 
 export default migrations

@@ -207,10 +207,10 @@ export function registerFiscalHandlers() {
   ipcMain.handle('darf-delete', async (_, { monthKey, tipo }) => {
     return ipcResponse(
       (async () => {
-        const result = await dbRun(
-          'DELETE FROM darf_payments WHERE month_key = ? AND tipo = ?',
-          [monthKey, tipo]
-        )
+        const result = await dbRun('DELETE FROM darf_payments WHERE month_key = ? AND tipo = ?', [
+          monthKey,
+          tipo
+        ])
 
         if (result.changes === 0) {
           throw { message: 'Registro DARF não encontrado' }

@@ -52,7 +52,7 @@ function DiaryPage() {
     let result = trades.filter((trade) => applyAllFilters(trade, filters))
 
     if (filters.onlyFavorites) {
-      result = result.filter(t => t.is_favorite)
+      result = result.filter((t) => t.is_favorite)
     }
 
     return result
@@ -61,7 +61,7 @@ function DiaryPage() {
   // Calcular lista de ativos disponíveis com contagem
   const availableAssets = useMemo(() => {
     const assetCounts = {}
-    trades.forEach(trade => {
+    trades.forEach((trade) => {
       if (trade.ativo) {
         assetCounts[trade.ativo] = (assetCounts[trade.ativo] || 0) + 1
       }
@@ -165,19 +165,22 @@ function DiaryPage() {
     [onSaved, toast]
   )
 
-  const handleToggleFavorite = useCallback(async (id, isFavorite) => {
-    try {
-      const res = await window.api.toggleFavorite(id, isFavorite)
-      if (res.success) {
-        setTrades(prev => prev.map(t =>
-          t.id === id ? { ...t, is_favorite: isFavorite } : t
-        ))
+  const handleToggleFavorite = useCallback(
+    async (id, isFavorite) => {
+      try {
+        const res = await window.api.toggleFavorite(id, isFavorite)
+        if (res.success) {
+          setTrades((prev) =>
+            prev.map((t) => (t.id === id ? { ...t, is_favorite: isFavorite } : t))
+          )
+        }
+      } catch (err) {
+        console.error('Erro ao favoritar trade:', err)
+        toast.error('Erro ao atualizar favorito')
       }
-    } catch (err) {
-      console.error('Erro ao favoritar trade:', err)
-      toast.error('Erro ao atualizar favorito')
-    }
-  }, [toast])
+    },
+    [toast]
+  )
 
   return (
     <div className="app-container">

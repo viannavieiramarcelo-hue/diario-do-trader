@@ -13,7 +13,14 @@ export default function TradeDetailHeader({
   return (
     <div className="journal-header">
       <div className="flex-col">
-        <h2 className="journal-title">{trade.setup || 'Setup não definido'}</h2>
+        <h2 className="journal-title">
+          {trade.setup || 'Setup não definido'}
+          {trade.contexto_mercado && (
+            <span style={{ fontSize: '0.6em', marginLeft: '10px', background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: '4px', verticalAlign: 'middle' }}>
+              {trade.contexto_mercado}
+            </span>
+          )}
+        </h2>
         <div className="header-tab-selector">
           <button
             className={`header-tab-btn ${activeTab === 'narrativa' ? 'active' : ''}`}
