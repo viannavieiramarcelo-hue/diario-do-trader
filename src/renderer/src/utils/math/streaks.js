@@ -160,7 +160,7 @@ export const calculateStreaks = (trades, currentWinRate = 50) => {
  *   classification: string
  * }}
  */
-export const calculateCalmarRatio = (trades) => {
+export const calculateCalmarRatio = (trades, initialCapital = 0) => {
   // Filtra trades fechados e ordena por data
   const closedTrades = trades
     .filter((t) => {
@@ -205,10 +205,10 @@ export const calculateCalmarRatio = (trades) => {
   const annualizedReturn = (totalProfit / months) * 12
 
   // Calcular Max Drawdown em R$ (absoluto) e % (para exibição)
-  let peak = 0
+  let peak = initialCapital
   let maxDDAbsolute = 0
   let maxDDPercentage = 0
-  let balance = 0
+  let balance = initialCapital
 
   closedTrades.forEach((trade) => {
     const result = calculateTradeResult(trade)

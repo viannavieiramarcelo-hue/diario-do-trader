@@ -8,7 +8,18 @@
  * @jest-environment node
  */
 
-import { toSafeNumber, roundFloat, calculateTradeResult, formatCurrency } from '../math'
+import {
+  toSafeNumber,
+  roundFloat,
+  calculateTradeResult,
+  formatCurrency,
+  calculateEquityCurveInR,
+  calculateRiskValue,
+  sumRiskBrlForDay,
+  calculateSharpeLikeR,
+  buildBehavioralInsights,
+  buildTimingInsights
+} from '../math'
 
 describe('math.js - Utilitários Financeiros', () => {
   // ==========================================================================
@@ -301,6 +312,55 @@ describe('math.js - Utilitários Financeiros', () => {
     })
   })
 
+  describe('calculateRiskValue()', () => {
+    it('deve usar |entrada−stop| × tick × quantidade', () => {
+      const trade = {
+        preco_entrada: 100000,
+        preco_stop: 99800,
+        valor_tick: 0.2,
+        qtd_contratos: 1,
+        tipo_operacao: 'Compra'
+      }
+      expect(calculateRiskValue(trade)).toBe(40)
+    })
+
+    it('deve retornar 0 sem stop', () => {
+      expect(calculateRiskValue({ preco_entrada: 100, valor_tick: 1, qtd_contratos: 1 })).toBe(0)
+    })
+  })
+
+  describe('sumRiskBrlForDay()', () => {
+    it('deve somar 1R do dia e excluir id em edição', () => {
+      const trades = [
+        {
+          id: 1,
+          datetime_entrada: '2026-05-10 10:00:00',
+          preco_entrada: 100,
+          preco_stop: 90,
+          valor_tick: 1,
+          qtd_contratos: 1
+        },
+        {
+          id: 2,
+          datetime_entrada: '2026-05-10 14:00:00',
+          preco_entrada: 100,
+          preco_stop: 80,
+          valor_tick: 1,
+          qtd_contratos: 1
+        },
+        {
+          id: 3,
+          datetime_entrada: '2026-05-11 10:00:00',
+          preco_entrada: 100,
+          preco_stop: 90,
+          valor_tick: 1,
+          qtd_contratos: 1
+        }
+      ]
+      expect(sumRiskBrlForDay(trades, '2026-05-10', 1)).toBe(20)
+    })
+  })
+
   // ==========================================================================
   // formatCurrency - Formatação de moeda
   // ==========================================================================
@@ -349,8 +409,115 @@ describe('math.js - Utilitários Financeiros', () => {
   })
 
   // ==========================================================================
+  // calculateEquityCurveInR - Curva acumulada e drawdown em R
+  // ==========================================================================
+
+  describe('calculateEquityCurveInR()', () => {
+    it('deve retornar estruturas vazias sem trades fechados', () => {
+      expect(calculateEquityCurveInR([])).toEqual({
+        labels: [],
+        data: [],
+        drawdownData: []
+      })
+    })
+
+    it('deve alinhar drawdownData ao pico acumulado em R', () => {
+      const base = {
+        qtd_contratos: 1,
+        valor_tick: 1,
+        tipo_operacao: 'Compra',
+        preco_stop: 90,
+        custo_operacional: 0,
+        irrf_descontado: 0
+      }
+      const t1 = {
+        ...base,
+        preco_entrada: 100,
+        preco_saida: 110,
+        datetime_entrada: '2025-01-01 10:00:00',
+        datetime_saida: '2025-01-01 11:00:00'
+      }
+      const t2 = {
+        ...base,
+        preco_entrada: 100,
+        preco_saida: 95,
+        datetime_entrada: '2025-01-02 10:00:00',
+        datetime_saida: '2025-01-02 11:00:00'
+      }
+      const curve = calculateEquityCurveInR([t2, t1])
+      expect(curve.data).toEqual([0, 1, 0.5])
+      expect(curve.drawdownData).toEqual([0, 0, -0.5])
+      expect(curve.labels).toHaveLength(3)
+    })
+  })
+
+  // ==========================================================================
   // Testes de Integração
   // ==========================================================================
+
+  describe('calculateSharpeLikeR()', () => {
+    const base = {
+      preco_entrada: 100,
+      preco_stop: 99,
+      qtd_contratos: 1,
+      valor_tick: 1,
+      tipo_operacao: 'Compra',
+      custo_operacional: 0,
+      irrf_descontado: 0
+    }
+
+    it('retorna inválido sem amostra suficiente', () => {
+      expect(calculateSharpeLikeR([]).invalidReason).toBe('insufficient_sample')
+      expect(calculateSharpeLikeR([{ ...base, preco_saida: 101 }]).invalidReason).toBe(
+        'insufficient_sample'
+      )
+    })
+
+    it('retorna inválido quando todos os R são iguais', () => {
+      const trades = [
+        { ...base, preco_saida: 101 },
+        { ...base, preco_saida: 101 },
+        { ...base, preco_saida: 101 }
+      ]
+      const r = calculateSharpeLikeR(trades)
+      expect(r.isValid).toBe(false)
+      expect(r.invalidReason).toBe('zero_variance')
+    })
+
+    it('calcula coeficiente para dois R distintos válidos', () => {
+      const trades = [{ ...base, preco_saida: 101 }, { ...base, preco_saida: 102 }]
+      const r = calculateSharpeLikeR(trades)
+      expect(r.isValid).toBe(true)
+      expect(r.n).toBe(2)
+      expect(r.value).toBe(2.12)
+    })
+  })
+
+  describe('buildBehavioralInsights() / buildTimingInsights()', () => {
+    it('destaca segmento com expectativa bem abaixo da média global', () => {
+      const stats = {
+        expectancyR: { value: 0.4 },
+        statsByContextoMercado: [
+          { name: 'Em tendência', totalTrades: 10, expectancy: -0.2, winRate: 40, result: -100 }
+        ],
+        statsByEstadoEmocional: [],
+        statsByNotaExecucao: []
+      }
+      const lines = buildBehavioralInsights(stats)
+      expect(lines.length).toBeGreaterThanOrEqual(1)
+      expect(lines[0].text).toContain('Em tendência')
+    })
+
+    it('destaca horário fraco vs benchmark', () => {
+      const stats = {
+        expectancyR: { value: 0.5 },
+        statsByHour: [{ name: '10h–11h', totalTrades: 8, expectancy: -0.1, winRate: 40, result: 0 }],
+        statsByDayOfWeek: []
+      }
+      const lines = buildTimingInsights(stats)
+      expect(lines.some((l) => l.text.includes('10h–11h'))).toBe(true)
+    })
+  })
 
   describe('Integração - Fluxo completo', () => {
     it('deve processar um trade completo do início ao fim', () => {

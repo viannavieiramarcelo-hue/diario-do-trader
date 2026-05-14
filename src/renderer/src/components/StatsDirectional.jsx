@@ -3,6 +3,119 @@ import { formatCurrency } from '../utils/math/index'
 import StatsStreaks from './StatsStreaks'
 import './StatsDirectional.css'
 
+const MIN_DIR_SAMPLE = 8
+
+const payoffStatus = (value) => {
+  if (!Number.isFinite(value) || value <= 0) return 'neutral'
+  if (value < 1) return 'negative'
+  if (value < 1.5) return 'neutral'
+  return 'positive'
+}
+
+const payoffTooltip = (value) =>
+  value < 1
+    ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Ineficiente. Você perde mais quando erra do que ganha quando acerta.'
+    : value >= 1.5
+      ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Relação saudável. Seu ganho cobre a perda com folga.'
+      : 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).'
+
+/**
+ * Banner de veredito direcional: aponta qual lado tem edge real
+ * comparando P&L absoluto e diferença mínima de 25%.
+ */
+function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) {
+  const lAbs = Math.abs(longResult || 0)
+  const sAbs = Math.abs(shortResult || 0)
+  const lOk = longCount >= MIN_DIR_SAMPLE
+  const sOk = shortCount >= MIN_DIR_SAMPLE
+
+  if (!lOk && !sOk) {
+    return (
+      <div className="pc3-verdict pc3-verdict--neutral" role="status">
+        <span className="pc3-verdict__tag">Amostra baixa</span>
+        <span className="pc3-verdict__text">
+          Precisa de pelo menos {MIN_DIR_SAMPLE} trades por lado para um diagnóstico confiável de
+          edge direcional.
+        </span>
+      </div>
+    )
+  }
+
+  const longPositive = longResult > 0
+  const shortPositive = shortResult > 0
+  const bothPositive = longPositive && shortPositive
+  const bothNegative = !longPositive && !shortPositive && (longResult < 0 || shortResult < 0)
+
+  // Caso 1: um lado positivo, outro negativo → edge claro
+  if (longPositive !== shortPositive && (longResult !== 0 || shortResult !== 0)) {
+    const winnerLabel = longPositive ? 'COMPRA' : 'VENDA'
+    const loserLabel = longPositive ? 'VENDA' : 'COMPRA'
+    const winnerVal = longPositive ? longResult : shortResult
+    const loserVal = longPositive ? shortResult : longResult
+    return (
+      <div className="pc3-verdict pc3-verdict--positive" role="status">
+        <span className="pc3-verdict__tag">Edge direcional</span>
+        <span className="pc3-verdict__text">
+          Seu edge real está em <strong>{winnerLabel}</strong> ({formatCurrency(winnerVal)}) vs{' '}
+          <strong>{loserLabel}</strong> ({formatCurrency(loserVal)}). Considere reduzir
+          agressividade no lado fraco enquanto investiga a causa.
+        </span>
+      </div>
+    )
+  }
+
+  // Caso 2: ambos positivos → veredito por dominância (>25%)
+  if (bothPositive && lAbs + sAbs > 0) {
+    const diff = Math.abs(lAbs - sAbs)
+    const dominance = diff / Math.max(lAbs, sAbs)
+    if (dominance >= 0.25) {
+      const dominant = lAbs > sAbs ? 'COMPRA' : 'VENDA'
+      const dominantVal = lAbs > sAbs ? longResult : shortResult
+      const otherVal = lAbs > sAbs ? shortResult : longResult
+      return (
+        <div className="pc3-verdict pc3-verdict--neutral" role="status">
+          <span className="pc3-verdict__tag">Dois lados positivos</span>
+          <span className="pc3-verdict__text">
+            <strong>{dominant}</strong> domina ({formatCurrency(dominantVal)} vs{' '}
+            {formatCurrency(otherVal)}). Sistema saudável — escala onde tem mais convicção.
+          </span>
+        </div>
+      )
+    }
+    return (
+      <div className="pc3-verdict pc3-verdict--neutral" role="status">
+        <span className="pc3-verdict__tag">Equilíbrio</span>
+        <span className="pc3-verdict__text">
+          Compra e Venda geram resultado parecido — bom sinal de robustez do sistema em ambos os
+          regimes.
+        </span>
+      </div>
+    )
+  }
+
+  // Caso 3: ambos negativos
+  if (bothNegative) {
+    return (
+      <div className="pc3-verdict pc3-verdict--negative" role="status">
+        <span className="pc3-verdict__tag">Ambos os lados negativos</span>
+        <span className="pc3-verdict__text">
+          Compra ({formatCurrency(longResult)}) e Venda ({formatCurrency(shortResult)}) estão no
+          vermelho. Pare de escalar, revise setups e tamanho antes de continuar.
+        </span>
+      </div>
+    )
+  }
+
+  return null
+}
+
+DirectionalVerdict.propTypes = {
+  longResult: PropTypes.number.isRequired,
+  shortResult: PropTypes.number.isRequired,
+  longCount: PropTypes.number.isRequired,
+  shortCount: PropTypes.number.isRequired
+}
+
 function StatsDirectional({ stats }) {
   if (!stats || !stats.directionalStats) return null
 
@@ -38,8 +151,18 @@ function StatsDirectional({ stats }) {
       : 0
   const shortPayoff = shortAvgLoss > 0 ? Math.abs(shortAvgWin / shortAvgLoss) : 0
 
+  const longPayoffStatus = payoffStatus(longPayoff)
+  const shortPayoffStatus = payoffStatus(shortPayoff)
+
   return (
     <>
+      <DirectionalVerdict
+        longResult={longStats.result || 0}
+        shortResult={shortStats.result || 0}
+        longCount={longStats.count || 0}
+        shortCount={shortStats.count || 0}
+      />
+
       {/* Directional Stats Grid */}
       <div className="pc3-dir-grid">
         {/* Long Block */}
@@ -63,17 +186,13 @@ function StatsDirectional({ stats }) {
           </div>
           <div className="pc3-metrics-row pc3-collapsible">
             <div
-              className="pc3-metric"
-              title={
-                longPayoff < 1.0
-                  ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Ineficiente. Você perde mais quando erra do que ganha quando acerta.'
-                  : longPayoff >= 1.5
-                    ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Relação saudável. Seu ganho cobre a perda com folga.'
-                    : 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).'
-              }
+              className={`pc3-metric pc3-metric--payoff pc3-metric--${longPayoffStatus}`}
+              title={payoffTooltip(longPayoff)}
             >
               <span className="pc3-m-label">Payoff</span>
-              <span className="pc3-m-value accent">{longPayoff.toFixed(2)}</span>
+              <span className={`pc3-m-value pc3-payoff-value pc3-payoff-value--${longPayoffStatus}`}>
+                {longPayoff.toFixed(2)}
+              </span>
             </div>
             <div className="pc3-metric">
               <span className="pc3-m-label">Taxa</span>
@@ -113,17 +232,15 @@ function StatsDirectional({ stats }) {
           </div>
           <div className="pc3-metrics-row pc3-collapsible">
             <div
-              className="pc3-metric"
-              title={
-                shortPayoff < 1.0
-                  ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Ineficiente. Você perde mais quando erra do que ganha quando acerta.'
-                  : shortPayoff >= 1.5
-                    ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Relação saudável. Seu ganho cobre a perda com folga.'
-                    : 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).'
-              }
+              className={`pc3-metric pc3-metric--payoff pc3-metric--${shortPayoffStatus}`}
+              title={payoffTooltip(shortPayoff)}
             >
               <span className="pc3-m-label">Payoff</span>
-              <span className="pc3-m-value accent">{shortPayoff.toFixed(2)}</span>
+              <span
+                className={`pc3-m-value pc3-payoff-value pc3-payoff-value--${shortPayoffStatus}`}
+              >
+                {shortPayoff.toFixed(2)}
+              </span>
             </div>
             <div className="pc3-metric">
               <span className="pc3-m-label">Taxa</span>

@@ -7,6 +7,7 @@ const api = {
   addTrade: (tradeData) => ipcRenderer.invoke('add-trade', tradeData),
   updateTrade: (tradeData) => ipcRenderer.invoke('update-trade', tradeData),
   getTrades: () => ipcRenderer.invoke('get-trades'),
+  getDistinctSetups: () => ipcRenderer.invoke('trades-get-distinct-setups'),
   deleteTrade: (tradeId) => ipcRenderer.invoke('delete-trade', tradeId),
   toggleFavorite: (id, isFavorite) =>
     ipcRenderer.invoke('trade-toggle-favorite', { id, isFavorite }),
@@ -69,6 +70,22 @@ const api = {
   // App Control
   app: {
     restart: () => ipcRenderer.invoke('app-restart')
+  },
+
+  // ATLAS (IA)
+  atlas: {
+    analyzeTrade: (narrativa) => ipcRenderer.invoke('atlas-analyze-trade', narrativa),
+    generateWeeklyReport: (statsPayload) =>
+      ipcRenderer.invoke('atlas-generate-weekly-report', statsPayload),
+    chat: (payload) => ipcRenderer.invoke('atlas-chat', payload)
+  },
+
+  // Importação de relatórios de corretoras
+  // Nome em plural ('imports') para evitar conflito com a palavra reservada 'import'
+  imports: {
+    selectCsv: () => ipcRenderer.invoke('import:select-csv'),
+    parseProfitCsv: (filePath) => ipcRenderer.invoke('import:parse-profit-csv', filePath),
+    bulkCreate: (trades) => ipcRenderer.invoke('import:bulk-create', trades)
   },
 
   // Logger

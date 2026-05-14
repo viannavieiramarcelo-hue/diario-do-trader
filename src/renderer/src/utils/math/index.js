@@ -16,7 +16,9 @@ export {
   calculateTradeResult,
   calculateRiskValue,
   calculateRMultiple,
-  calculateEfficiencyIndex
+  calculateEfficiencyIndex,
+  calculateFinancialExcursions,
+  sumRiskBrlForDay
 } from './tradeResult'
 
 // Basic statistics
@@ -46,8 +48,20 @@ export {
   calculateDirectionalStats,
   calculateAverageEfficiency,
   calculatePlanAdherence,
-  calculateAllStatsExtended
+  calculateAllStatsExtended,
+  calculateStatsByField,
+  calculateStatsByHour,
+  calculateStatsByDayOfWeek,
+  calculateStatsByDayHour,
+  calculateAverageExcursions,
+  calculateSharpeLikeR
 } from './advanced'
+
+// Insights (Performance)
+export { buildBehavioralInsights, buildTimingInsights } from './insights'
+
+// Next Actions (Performance — P2.1)
+export { buildNextActions } from './nextActions'
 
 // Fiscal calculations (DARF, taxes)
 export {

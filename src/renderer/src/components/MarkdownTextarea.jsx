@@ -1,9 +1,13 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import PropTypes from 'prop-types'
+import { Eye, Pencil } from 'lucide-react'
+import { parseMarkdown } from '../utils'
 import './MarkdownTextarea.css'
+import './MarkdownContent.css'
 
 const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
   const textareaRef = useRef(null)
+  const [isPreview, setIsPreview] = useState(false)
 
   /**
    * Insere formatação markdown no cursor
@@ -161,15 +165,18 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
     }
   }
 
+  const hasContent = typeof value === 'string' && value.trim().length > 0
+  const charCount = typeof value === 'string' ? value.length : 0
+
   return (
     <div className="markdown-textarea-container">
-      {/* Toolbar */}
       <div className="markdown-toolbar">
         <button
           type="button"
           className="toolbar-btn"
           onClick={() => insertMarkdown('**', '**')}
           title="Negrito (Ctrl+B)"
+          disabled={isPreview}
         >
           <strong>B</strong>
         </button>
@@ -179,6 +186,7 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
           className="toolbar-btn"
           onClick={() => insertMarkdown('*', '*')}
           title="Itálico (Ctrl+I)"
+          disabled={isPreview}
         >
           <em>I</em>
         </button>
@@ -190,6 +198,7 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
           className="toolbar-btn"
           onClick={() => insertListItem('-')}
           title="Lista (Ctrl+Shift+8)"
+          disabled={isPreview}
         >
           •
         </button>
@@ -199,22 +208,51 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
           className="toolbar-btn"
           onClick={() => insertListItem('1.')}
           title="Lista Numerada (Ctrl+Shift+7)"
+          disabled={isPreview}
         >
           1.
         </button>
+
+        <div className="markdown-toolbar-spacer" />
+
+        <span className="markdown-char-count" aria-hidden="true">
+          {charCount} {charCount === 1 ? 'caractere' : 'caracteres'}
+        </span>
+
+        <button
+          type="button"
+          className={`toolbar-btn toolbar-btn--toggle ${isPreview ? 'is-active' : ''}`}
+          onClick={() => setIsPreview((prev) => !prev)}
+          title={isPreview ? 'Voltar para edição' : 'Pré-visualizar'}
+          disabled={!hasContent && !isPreview}
+        >
+          {isPreview ? <Pencil size={14} /> : <Eye size={14} />}
+          <span className="toolbar-btn__label">{isPreview ? 'Editar' : 'Preview'}</span>
+        </button>
       </div>
 
-      {/* Textarea */}
-      <textarea
-        ref={textareaRef}
-        name={name}
-        value={value}
-        onChange={onChange}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        rows={rows}
-        className="markdown-textarea"
-      />
+      {isPreview ? (
+        <div
+          className="markdown-textarea markdown-textarea--preview markdown-content"
+          style={{ minHeight: `${Math.max(rows, 5) * 24}px` }}
+          dangerouslySetInnerHTML={{
+            __html: hasContent
+              ? parseMarkdown(value)
+              : '<p class="markdown-empty">Sem conteúdo.</p>'
+          }}
+        />
+      ) : (
+        <textarea
+          ref={textareaRef}
+          name={name}
+          value={value}
+          onChange={onChange}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          rows={rows}
+          className="markdown-textarea"
+        />
+      )}
     </div>
   )
 }

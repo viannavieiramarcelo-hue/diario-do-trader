@@ -1,28 +1,45 @@
 .sidebar {
-  width: 60px;
+  width: 76px;
   background-color: var(--cor-fundo-claro);
   border-right: 1px solid var(--cor-borda);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 0;
-  gap: 12px;
+  padding: 20px 0 16px;
+  gap: 8px;
   flex-shrink: 0;
   position: relative;
   z-index: 100;
 }
 
 .sidebar-item {
-  width: 44px;
-  height: 44px;
+  width: 100%;
+  max-width: 68px;
+  min-height: 52px;
+  padding: 6px 4px 8px;
+  box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   border-radius: 10px;
   color: var(--cor-texto-secundario);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
   text-decoration: none;
+}
+
+.sidebar-item:focus {
+  outline: none;
+}
+
+.sidebar-item:focus-visible {
+  outline: 2px solid var(--cor-acao);
+  outline-offset: 2px;
+  color: var(--cor-texto);
 }
 
 .sidebar-item:hover {
@@ -31,12 +48,41 @@
 }
 
 .sidebar-item.active {
-  background-color: var(--cor-primaria);
-  color: white;
+  background-color: var(--cor-acao);
+  color: #f8fafc;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+
+.sidebar-item.active .sidebar-label {
+  color: #f8fafc;
 }
 
 .sidebar-item.active:hover {
-  background-color: var(--cor-primaria-hover);
+  background-color: var(--cor-acao-hover);
+}
+
+.sidebar-item.active:focus-visible {
+  outline-color: var(--cor-acao-ring);
+}
+
+.sidebar-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: 0.01em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
 }
 
 .settings-item {

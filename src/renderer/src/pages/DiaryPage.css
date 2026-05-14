@@ -31,7 +31,62 @@
   justify-self: end;
   display: flex;
   align-items: center;
+  gap: 10px;
   flex-shrink: 0;
+}
+
+.diary-import-csv {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--cor-borda-light);
+  border-radius: 9999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--cor-texto);
+  background-color: transparent;
+  transition: all 150ms ease;
+}
+
+.diary-import-csv__icon {
+  flex-shrink: 0;
+  display: block;
+  color: var(--cor-primaria-light);
+}
+
+.diary-import-csv__label {
+  flex-shrink: 0;
+}
+
+.diary-import-csv:hover:not(:disabled) {
+  background-color: var(--cor-hover-overlay);
+  border-color: var(--cor-primaria);
+  color: var(--cor-texto-white);
+}
+
+.diary-import-csv:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.diary-import-csv:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.diary-import-csv:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
 @media (max-width: 1024px) {

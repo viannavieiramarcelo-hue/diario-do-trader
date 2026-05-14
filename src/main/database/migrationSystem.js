@@ -112,12 +112,50 @@ export async function isMigrationApplied(version) {
  * @param {object} migration - Objeto migration
  * @param {number} migration.version - Número da versão
  * @param {string} migration.name - Nome descritivo
- * @param {string} migration.up - SQL para aplicar
+ * @param {string} [migration.up] - SQL para aplicar (migrations legadas)
+ * @param {(sqliteDb: import('sqlite3').Database) => Promise<void>} [migration.upFn] - alternativa idempotente
  * @param {string} migration.down - SQL para reverter (opcional)
  * @returns {Promise<void>}
  */
 export async function runMigration(migration) {
   const startTime = Date.now()
+
+  if (typeof migration.upFn === 'function') {
+    return new Promise((resolve, reject) => {
+      db.serialize(() => {
+        db.run('BEGIN TRANSACTION', (beginErr) => {
+          if (beginErr) return reject(beginErr)
+
+          Promise.resolve(migration.upFn(db))
+            .then(() => {
+              const executionTime = Date.now() - startTime
+              const checksum = generateChecksum(`upFn:${migration.version}:${migration.name}`)
+              return recordMigration(migration.version, migration.name, checksum, executionTime)
+            })
+            .then(() => {
+              db.run('COMMIT', (commitErr) => {
+                if (commitErr) {
+                  db.run('ROLLBACK', () => reject(commitErr))
+                } else {
+                  resolve()
+                }
+              })
+            })
+            .catch((err) => {
+              db.run('ROLLBACK', () => {
+                reject(new Error(`Erro na migration ${migration.version}: ${err.message}`))
+              })
+            })
+        })
+      })
+    })
+  }
+
+  if (!migration.up || typeof migration.up !== 'string') {
+    return Promise.reject(
+      new Error(`Migration ${migration.version} sem 'up' (SQL) nem 'upFn' válidos`)
+    )
+  }
 
   return new Promise((resolve, reject) => {
     // Inicia transação
@@ -125,8 +163,8 @@ export async function runMigration(migration) {
       db.run('BEGIN TRANSACTION', (err) => {
         if (err) return reject(err)
 
-        // Executa SQL da migration
-        db.run(migration.up, (err) => {
+        // Executa SQL da migration (usamos exec para suportar múltiplos statements)
+        db.exec(migration.up, (err) => {
           if (err) {
             // Rollback em caso de erro
             db.run('ROLLBACK', () => {

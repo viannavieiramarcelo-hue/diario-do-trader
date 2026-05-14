@@ -27,6 +27,35 @@ export const SWING_TRADE_TAX_RATE = 0.15
 /** Swing Trade monthly exemption limit (R$ 20,000) - for future use */
 export const SWING_TRADE_EXEMPTION_LIMIT = 20000
 
+/** Day Trade IRRF rate (1%) withheld at source on net result */
+export const DAY_TRADE_IRRF_RATE = 0.01
+
+// ============================================================================
+// IRRF INFERENCE
+// ============================================================================
+
+/**
+ * Infere o IRRF de Day Trade conforme regra da Receita:
+ *   IRRF = 1% × max(0, resultado_bruto - custo_operacional)
+ *
+ * - Não há IRRF em prejuízo.
+ * - O custo operacional **entra na base de cálculo** (o IRRF incide sobre o
+ *   resultado líquido fiscal, não sobre o bruto).
+ * - Use esta função tanto na importação (custo geralmente 0) quanto no
+ *   formulário de edição (após o trader preencher o custo manualmente).
+ *
+ * @param {number} brutoFinanceiro - Resultado bruto em R$ (pontos × tick × qtd, com sinal)
+ * @param {number} [custoOperacional=0] - Corretagem + emolumentos em R$
+ * @returns {number} IRRF estimado em R$ (>=0, com 2 casas decimais)
+ */
+export function calculateDayTradeIrrf(brutoFinanceiro, custoOperacional = 0) {
+  const bruto = parseFloat(brutoFinanceiro) || 0
+  const custo = parseFloat(custoOperacional) || 0
+  const liquidoFiscal = bruto - custo
+  if (liquidoFiscal <= 0) return 0
+  return roundFloat(liquidoFiscal * DAY_TRADE_IRRF_RATE, 2)
+}
+
 // ============================================================================
 // TRADE CLASSIFICATION
 // ============================================================================

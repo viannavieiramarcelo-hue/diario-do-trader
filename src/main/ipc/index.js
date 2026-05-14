@@ -10,6 +10,8 @@ import { registerMediaHandlers } from './media.js'
 import { registerBackupHandlers } from './backup.js'
 import { registerFiscalHandlers } from './fiscal.js'
 import { registerSettingsHandlers } from './settings.js'
+import { registerAtlasHandlers } from './atlas.js'
+import { registerImportHandlers } from './import.js'
 
 /**
  * Registers all IPC handlers
@@ -21,6 +23,8 @@ export function registerAllHandlers() {
   registerBackupHandlers()
   registerFiscalHandlers()
   registerSettingsHandlers()
+  registerAtlasHandlers()
+  registerImportHandlers()
 }
 
 // Re-export individual registrations for selective use
@@ -29,5 +33,7 @@ export {
   registerMediaHandlers,
   registerBackupHandlers,
   registerFiscalHandlers,
-  registerSettingsHandlers
+  registerSettingsHandlers,
+  registerAtlasHandlers,
+  registerImportHandlers
 }

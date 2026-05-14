@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import Sidebar from './components/Sidebar'
 import { ToastProvider } from './components/Toast'
+import TradesProvider from './contexts/TradesProvider'
 
 import DiaryPage from './pages/DiaryPage'
 const StatsPage = lazy(() => import('./pages/StatsPage'))
@@ -22,19 +23,21 @@ function App() {
   return (
     <ToastProvider>
       <HashRouter>
-        <div className="app-layout">
-          <Sidebar />
-          <main className="main-content">
-            <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
-              <Routes>
-                <Route path="/" element={<DiaryPage />} />
-                <Route path="/stats" element={<StatsPage />} />
-                <Route path="/taxes" element={<TaxesPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-              </Routes>
-            </Suspense>
-          </main>
-        </div>
+        <TradesProvider>
+          <div className="app-layout">
+            <Sidebar />
+            <main className="main-content">
+              <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
+                <Routes>
+                  <Route path="/" element={<DiaryPage />} />
+                  <Route path="/stats" element={<StatsPage />} />
+                  <Route path="/taxes" element={<TaxesPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                </Routes>
+              </Suspense>
+            </main>
+          </div>
+        </TradesProvider>
       </HashRouter>
     </ToastProvider>
   )

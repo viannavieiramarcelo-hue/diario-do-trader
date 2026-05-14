@@ -3,6 +3,8 @@ import PropTypes from 'prop-types'
 import { useFiscalData } from '../hooks/useFiscalData'
 import { formatCurrency } from '../utils/math'
 import { RotateCcw } from '../components/Icons'
+import DataFetchError from '../components/DataFetchError'
+import { useTrades } from '../hooks/useTrades'
 import './TaxesPage.css'
 
 /**
@@ -11,8 +13,7 @@ import './TaxesPage.css'
  * Displays DARF payment status, accumulated losses, and payment history
  */
 function TaxesPage() {
-  const [trades, setTrades] = useState([])
-  const [isLoadingTrades, setIsLoadingTrades] = useState(true)
+  const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
   const [darfPayments, setDarfPayments] = useState([])
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [paymentModal, setPaymentModal] = useState({ open: false, data: null })
@@ -48,24 +49,6 @@ function TaxesPage() {
     })
   }
 
-  // Fetch trades on mount
-  useEffect(() => {
-    const fetchTrades = async () => {
-      try {
-        const res = await window.api.getTrades()
-        if (res.success) {
-          setTrades(res.data)
-        }
-      } catch (error) {
-        console.error('Erro ao buscar trades:', error)
-      } finally {
-        setIsLoadingTrades(false)
-      }
-    }
-
-    fetchTrades()
-  }, [])
-
   // Fetch DARF payments
   useEffect(() => {
     const fetchPayments = async () => {
@@ -89,7 +72,7 @@ function TaxesPage() {
     isLoading: isFiscalLoading
   } = useFiscalData(trades, { year: selectedYear })
 
-  const isLoading = isLoadingTrades || isFiscalLoading
+  const isLoading = (tradesLoading && !tradesError) || isFiscalLoading
 
   // Available years for selector
   const currentYear = new Date().getFullYear()
@@ -285,7 +268,13 @@ function TaxesPage() {
       </header>
 
       <div className="taxes-content">
-        {isLoading ? (
+        {tradesError && !tradesLoading ? (
+          <DataFetchError
+            title="Não foi possível carregar os dados fiscais"
+            message={tradesError}
+            onRetry={() => void refreshTrades({ notifyOnError: true, showLoading: true })}
+          />
+        ) : isLoading ? (
           <TaxesSkeleton />
         ) : (
           <>

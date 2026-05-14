@@ -98,6 +98,30 @@ function TradeMetricsTab({ trade, metrics }) {
         </div>
       </div>
 
+      {toSafeNumber(trade.risco_planejado_brl) > 0 && (
+        <div className="metrics-section">
+          <h3 className="section-title">Risco planejado (último save)</h3>
+          <div className="metrics-grid">
+            <div className="metric-card">
+              <span className="metric-card-label">1R registrado (R$)</span>
+              <span className="metric-card-value">{formatCurrency(toSafeNumber(trade.risco_planejado_brl))}</span>
+            </div>
+            <div className="metric-card">
+              <span className="metric-card-label">Pts até stop (registo)</span>
+              <span className="metric-card-value">
+                {toSafeNumber(trade.risco_pts_ate_stop) > 0
+                  ? `${toSafeNumber(trade.risco_pts_ate_stop)} pts`
+                  : '—'}
+              </span>
+            </div>
+          </div>
+          <p className="metrics-footnote">
+            Valores gravados na última alteração do trade. Métricas em R usam sempre o cálculo atual (entrada, stop,
+            tick e quantidade).
+          </p>
+        </div>
+      )}
+
       {/* SECTION: Métricas da Operação */}
       <div>
         <h3 className="section-title">Métricas da Operação</h3>
@@ -138,7 +162,9 @@ TradeMetricsTab.propTypes = {
     preco_alvo: PropTypes.number,
     preco_saida: PropTypes.number,
     preco_entrada: PropTypes.number,
-    preco_stop: PropTypes.number
+    preco_stop: PropTypes.number,
+    risco_planejado_brl: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    risco_pts_ate_stop: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
   }).isRequired,
   metrics: PropTypes.shape({
     liquido: PropTypes.number,

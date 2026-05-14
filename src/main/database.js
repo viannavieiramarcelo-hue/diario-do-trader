@@ -7,6 +7,11 @@
  * REFACTORED: Uses lazy initialization to avoid calling app.getPath()
  * at module load time (which crashes on Electron 38 + Node 22)
  *
+ * IMPORTANTE: use `await initializeDatabase()` no arranque do app antes de
+ * qualquer outro módulo que faça queries. O callback `async` do node-sqlite3
+ * não espera por Promises — operações enfileiradas podiam correr antes das
+ * migrations e gerar "no such column" (ex.: atlas_analysis).
+ *
  * @module database
  */
 
@@ -54,51 +59,75 @@ export const dbPath = new Proxy(
 
 // Instância interna do banco de dados (mutável)
 let dbInstance = null
-let isConnecting = false
+/** Promise única: abre ficheiro + aplica migrations até ao fim */
+let openAndMigratePromise = null
+let schemaReady = false
 
-// Função para estabelecer conexão
-const connect = () => {
-  if (isConnecting || dbInstance) return
-  isConnecting = true
-
+/**
+ * Abre SQLite, corre PRAGMAs e aplica migrations (callback síncrono + serialize;
+ * nunca usar callback `async` aqui — o driver não espera pela Promise).
+ */
+function openAndMigrate() {
   const realDbPath = getDbPath()
   logger.info(`Ambiente: ${_isDev ? 'DESENVOLVIMENTO' : 'PRODUÇÃO'}`)
   logger.info(`Banco de dados: ${realDbPath}`)
 
-  dbInstance = new verboseSqlite3.Database(realDbPath, async (err) => {
-    isConnecting = false
-    if (err) {
-      logger.error('Erro ao abrir o banco de dados:', err.message)
-    } else {
-      // Habilita foreign keys (importante para integridade)
-      dbInstance.run('PRAGMA foreign_keys = ON')
-
-      // Habilita WAL mode para melhor performance em concorrência
-      dbInstance.run('PRAGMA journal_mode = WAL')
-
-      try {
-        // Aplica migrations pendentes
-        await applyMigrations(migrations)
-      } catch (error) {
-        logger.error('Erro no sistema de migrations:', error)
+  return new Promise((resolve, reject) => {
+    dbInstance = new verboseSqlite3.Database(realDbPath, (openErr) => {
+      if (openErr) {
+        logger.error('Erro ao abrir o banco de dados:', openErr.message)
+        dbInstance = null
+        return reject(openErr)
       }
-    }
+
+      dbInstance.serialize(() => {
+        dbInstance.run('PRAGMA foreign_keys = ON')
+        dbInstance.run('PRAGMA journal_mode = WAL', (pragmaErr) => {
+          if (pragmaErr) {
+            logger.warn('PRAGMA journal_mode:', pragmaErr.message)
+          }
+
+          applyMigrations(migrations)
+            .then((result) => {
+              logger.info(`Migrations concluídas: ${JSON.stringify(result)}`)
+              schemaReady = true
+              resolve(result)
+            })
+            .catch((migrationErr) => {
+              logger.error('Erro no sistema de migrations:', migrationErr)
+              schemaReady = false
+              reject(migrationErr)
+            })
+        })
+      })
+    })
   })
 }
 
+/**
+ * Garante BD aberto e migrations aplicadas. Idempotente após sucesso.
+ * Usar no `app.whenReady()` antes de preferências/backup e nos helpers IPC.
+ */
+export async function initializeDatabase() {
+  if (schemaReady && dbInstance) {
+    return
+  }
+  if (!openAndMigratePromise) {
+    openAndMigratePromise = openAndMigrate().catch((err) => {
+      openAndMigratePromise = null
+      schemaReady = false
+      throw err
+    })
+  }
+  await openAndMigratePromise
+}
+
 // Proxy para permitir troca dinâmica da instância sem quebrar referências
-// Also handles lazy initialization
 const db = new Proxy(
   {},
   {
     get: (target, prop) => {
-      // Lazy connect on first access
-      if (!dbInstance && !isConnecting) {
-        connect()
-      }
       if (!dbInstance) {
-        // Se tentar acessar fechado, tenta reconectar ou erro.
-        // Para backup, esperado que esteja fechado em momentos específicos.
         return undefined
       }
       const value = dbInstance[prop]
@@ -115,12 +144,9 @@ const db = new Proxy(
 export default db
 
 /**
- * Initialize database connection explicitly
- * Call this from app.whenReady() to ensure app is ready
+ * Alias semântico — espera o mesmo que initializeDatabase()
  */
-export function initializeDatabase() {
-  connect()
-}
+export const whenDatabaseReady = initializeDatabase
 
 /**
  * Fecha conexão com o banco de dados e limpa instância
@@ -129,14 +155,20 @@ export function initializeDatabase() {
  */
 export function closeDatabase() {
   return new Promise((resolve, reject) => {
-    if (!dbInstance) return resolve()
+    if (!dbInstance) {
+      openAndMigratePromise = null
+      schemaReady = false
+      return resolve()
+    }
 
     dbInstance.close((err) => {
       if (err) {
         logger.error('Erro ao fechar banco de dados:', err)
         reject(err)
       } else {
-        dbInstance = null // Limpa referência
+        dbInstance = null
+        openAndMigratePromise = null
+        schemaReady = false
         resolve()
       }
     })
@@ -146,9 +178,10 @@ export function closeDatabase() {
 /**
  * Reabre a conexão com o banco de dados (útil após restauração de backup)
  */
-export function reopenDatabase() {
-  if (dbInstance) return // Já aberto
-  connect()
+export async function reopenDatabase() {
+  if (dbInstance) return
+  logger.info('Reabrindo banco de dados...')
+  await initializeDatabase()
   logger.info('Banco de dados reconectado com sucesso')
 }
 

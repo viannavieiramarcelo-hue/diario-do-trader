@@ -16,7 +16,16 @@ export default function TradeDetailHeader({
         <h2 className="journal-title">
           {trade.setup || 'Setup não definido'}
           {trade.contexto_mercado && (
-            <span style={{ fontSize: '0.6em', marginLeft: '10px', background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: '4px', verticalAlign: 'middle' }}>
+            <span
+              style={{
+                fontSize: '0.6em',
+                marginLeft: '10px',
+                background: 'rgba(255,255,255,0.1)',
+                padding: '2px 8px',
+                borderRadius: '4px',
+                verticalAlign: 'middle'
+              }}
+            >
               {trade.contexto_mercado}
             </span>
           )}

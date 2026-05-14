@@ -32,4 +32,7 @@
   --gap-md: 12px;
   --gap-lg: 20px;
   --gap-xl: 32px;
+
+  /* Layout Performance (bento) */
+  --bento-gap: 20px;
 }

@@ -50,6 +50,42 @@
   margin: 0 4px;
 }
 
+.markdown-toolbar-spacer {
+  flex: 1;
+}
+
+.markdown-char-count {
+  font-size: 0.7rem;
+  color: var(--cor-texto-suave);
+  letter-spacing: 0.02em;
+  padding-right: 4px;
+}
+
+.toolbar-btn--toggle {
+  width: auto;
+  padding: 0 10px;
+  gap: 6px;
+  color: var(--cor-texto-secundario);
+}
+
+.toolbar-btn--toggle .toolbar-btn__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.toolbar-btn--toggle.is-active {
+  background-color: var(--cor-acao-tinta-10);
+  color: var(--cor-acao-em-texto);
+  border-color: var(--cor-acao-borda);
+}
+
+.toolbar-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .markdown-textarea {
   width: 100%;
   background-color: var(--cor-fundo-claro);
@@ -69,4 +105,16 @@
   outline: none;
   border-color: var(--cor-texto-suave);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+}
+
+.markdown-textarea--preview {
+  cursor: default;
+  overflow-y: auto;
+  resize: none;
+  white-space: normal;
+}
+
+.markdown-textarea--preview .markdown-empty {
+  color: var(--cor-texto-suave);
+  font-style: italic;
 }

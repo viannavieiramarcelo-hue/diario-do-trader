@@ -1,10 +1,25 @@
 import PropTypes from 'prop-types'
 
-// Minimum trades required for accurate calculations
-const MIN_TRADES_REQUIRED = 50
+/**
+ * Threshold mínimo de amostra por indicador.
+ * Cada métrica tem complexidade estatística diferente: PF/Expectativa estabilizam cedo,
+ * Risco de Ruína precisa de mais trades para confiabilidade real.
+ */
+const MIN_TRADES_PER_INDICATOR = {
+  profitFactor: 20,
+  expectancy: 20,
+  breakeven: 10,
+  calmar: 30,
+  discipline: 15,
+  sqn: 30,
+  reflection: 15,
+  efficiency: 25,
+  riskOfRuin: 50
+}
 
 /**
- * Helper component for matrix card with "collecting data" state
+ * Card da matriz com estado "coletando dados" gradual.
+ * Mostra barra de progresso quando ainda não atingiu o sample mínimo do indicador.
  */
 function MatrixCard({
   title,
@@ -12,14 +27,18 @@ function MatrixCard({
   labelClass,
   labelText,
   gradient,
-  hasEnoughData,
   currentTrades,
+  requiredTrades,
   suffix = '',
   tooltip = ''
 }) {
-  const tooltipText = !hasEnoughData
-    ? `Necessário ${MIN_TRADES_REQUIRED} trades para cálculo preciso (Atual: ${currentTrades}/${MIN_TRADES_REQUIRED})`
-    : tooltip
+  const hasEnoughData = currentTrades >= requiredTrades
+  const progressPct = Math.min(100, Math.round((currentTrades / requiredTrades) * 100))
+  const missing = Math.max(0, requiredTrades - currentTrades)
+
+  const tooltipText = hasEnoughData
+    ? tooltip
+    : `Faltam ${missing} trade(s) para liberar este indicador com confiança estatística (atual ${currentTrades}/${requiredTrades}).`
 
   return (
     <div
@@ -40,10 +59,21 @@ function MatrixCard({
             <span className={`matrix-score-label ${labelClass}`}>{labelText}</span>
           </>
         ) : (
-          <>
-            <div className="bento-card-value collecting">--</div>
-            <span className="matrix-score-label collecting">Coletando Dados</span>
-          </>
+          <div className="matrix-card-pending">
+            <div className="matrix-card-pending__progress">
+              <div
+                className="matrix-card-pending__bar"
+                style={{ width: `${progressPct}%` }}
+                aria-hidden
+              />
+            </div>
+            <span className="matrix-card-pending__hint">
+              +{missing} trades
+              <span className="matrix-card-pending__hint-sub">
+                {currentTrades}/{requiredTrades}
+              </span>
+            </span>
+          </div>
         )}
       </div>
     </div>
@@ -56,8 +86,8 @@ MatrixCard.propTypes = {
   labelClass: PropTypes.string,
   labelText: PropTypes.string,
   gradient: PropTypes.string,
-  hasEnoughData: PropTypes.bool.isRequired,
   currentTrades: PropTypes.number.isRequired,
+  requiredTrades: PropTypes.number.isRequired,
   suffix: PropTypes.string,
   tooltip: PropTypes.string
 }
@@ -66,14 +96,17 @@ function StatsMatrix({ stats }) {
   if (!stats) return null
 
   const currentTrades = stats.totalTrades || 0
-  const hasEnoughData = currentTrades >= MIN_TRADES_REQUIRED
+  const unlockedCount = Object.values(MIN_TRADES_PER_INDICATOR).filter(
+    (req) => currentTrades >= req
+  ).length
+  const totalIndicators = Object.keys(MIN_TRADES_PER_INDICATOR).length
 
   // Calculate Net Expectancy variables
   const netExpectancy = stats.expectancyR.value - stats.breakevenR
   let expectancyGradient, expectancyLabelClass, expectancyLabelText
 
   if (netExpectancy >= 0.5) {
-    expectancyGradient = 'radial-gradient(circle at top right, #a855f7, transparent)'
+    expectancyGradient = 'radial-gradient(circle at top right, #4338ca, transparent)'
     expectancyLabelClass = 'exceptional'
     expectancyLabelText = 'Excepcional'
   } else if (netExpectancy >= 0.3) {
@@ -221,164 +254,176 @@ function StatsMatrix({ stats }) {
   const riskOfRuinStyle = getRiskOfRuinStyle(stats.riskOfRuin.percentage)
 
   return (
-    <div className="area-matrix">
-      {/* Row 1 */}
-      <MatrixCard
-        title="Fator de Lucro"
-        value={stats.profitFactor.value}
-        labelClass={profitFactorStyle.labelClass}
-        labelText={profitFactorStyle.labelText}
-        gradient={profitFactorStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          stats.profitFactor.value < 1
-            ? 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.\n\n💡 Dica: Sistema perdedor. Pare e revise.'
-            : stats.profitFactor.value > 1.5
-              ? 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.\n\n💡 Dica: Sistema saudável. Foco em aumentar o volume.'
-              : 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.'
-        }
-      />
+    <div className="area-matrix-wrapper">
+      <div
+        className="area-matrix-header"
+        title="Cada indicador tem amostra mínima própria: PF/Expectativa estabilizam cedo, Risco de Ruína precisa de mais trades para confiabilidade."
+      >
+        <span className="area-matrix-header__title">Matriz de Indicadores</span>
+        <span className="area-matrix-header__progress" aria-live="polite">
+          <strong>{unlockedCount}</strong>/{totalIndicators} disponíveis
+        </span>
+      </div>
 
-      <MatrixCard
-        title="Expectativa"
-        value={netExpectancy.toFixed(2)}
-        suffix="R"
-        labelClass={expectancyLabelClass}
-        labelText={expectancyLabelText}
-        gradient={expectancyGradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          netExpectancy < 0
-            ? "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema.\n\n💡 Dica: Você está pagando para operar. A casa sempre ganha neste ritmo."
-            : netExpectancy > 0.2
-              ? "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema.\n\n💡 Dica: Você tem uma vantagem estatística real."
-              : "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema."
-        }
-      />
+      <div className="area-matrix">
+        {/* Row 1 */}
+        <MatrixCard
+          title="Fator de Lucro"
+          value={stats.profitFactor.value}
+          labelClass={profitFactorStyle.labelClass}
+          labelText={profitFactorStyle.labelText}
+          gradient={profitFactorStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.profitFactor}
+          tooltip={
+            stats.profitFactor.value < 1
+              ? 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.\n\n💡 Dica: Sistema perdedor. Pare e revise.'
+              : stats.profitFactor.value > 1.5
+                ? 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.\n\n💡 Dica: Sistema saudável. Foco em aumentar o volume.'
+                : 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.'
+          }
+        />
 
-      <MatrixCard
-        title="Breakeven"
-        value={stats.breakevenR}
-        suffix="R"
-        labelClass={breakevenStyle.labelClass}
-        labelText={breakevenStyle.labelText}
-        gradient={breakevenStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          stats.breakevenR > 3
-            ? "O 'pedágio' do mercado. Quanto você começa perdendo em cada trade devido a taxas e slippage.\n\n💡 Dica: Seus custos estão comendo sua margem. Opere menos vezes ou busque movimentos maiores."
-            : "O 'pedágio' do mercado. Quanto você começa perdendo em cada trade devido a taxas e slippage."
-        }
-      />
+        <MatrixCard
+          title="Expectativa"
+          value={netExpectancy.toFixed(2)}
+          suffix="R"
+          labelClass={expectancyLabelClass}
+          labelText={expectancyLabelText}
+          gradient={expectancyGradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.expectancy}
+          tooltip={
+            netExpectancy < 0
+              ? "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema.\n\n💡 Dica: Você está pagando para operar. A casa sempre ganha neste ritmo."
+              : netExpectancy > 0.2
+                ? "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema.\n\n💡 Dica: Você tem uma vantagem estatística real."
+                : "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema."
+          }
+        />
 
-      {/* Row 2 */}
-      <MatrixCard
-        title="Calmar Ratio"
-        value={calmarValue}
-        labelClass={calmarStyle.labelClass}
-        labelText={calmarStyle.labelText}
-        gradient={calmarStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          calmarValue < 0.5
-            ? 'Retorno ajustado ao risco. Compara o quanto você ganha com o tamanho dos trancos (drawdown) que sofre.\n\n💡 Dica: O retorno não compensa o risco corrido. Estratégia muito estressante.'
-            : 'Retorno ajustado ao risco. Compara o quanto você ganha com o tamanho dos trancos (drawdown) que sofre.'
-        }
-      />
+        <MatrixCard
+          title="Breakeven"
+          value={stats.breakevenR}
+          suffix="R"
+          labelClass={breakevenStyle.labelClass}
+          labelText={breakevenStyle.labelText}
+          gradient={breakevenStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.breakeven}
+          tooltip={
+            stats.breakevenR > 3
+              ? "O 'pedágio' do mercado. Quanto você começa perdendo em cada trade devido a taxas e slippage.\n\n💡 Dica: Seus custos estão comendo sua margem. Opere menos vezes ou busque movimentos maiores."
+              : "O 'pedágio' do mercado. Quanto você começa perdendo em cada trade devido a taxas e slippage."
+          }
+        />
 
-      <MatrixCard
-        title={hasPlanData ? 'Ader. Plano' : 'Disciplina'}
-        value={disciplineValue}
-        suffix="%"
-        labelClass={disciplineStyle.labelClass}
-        labelText={disciplineStyle.labelText}
-        gradient={disciplineStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          hasPlanData
-            ? `Porcentagem de trades onde você seguiu seu plano de trading (${stats.planAdherence.followed}/${stats.planAdherence.totalWithData}).\n\n` +
-              `📊 Seguiu o plano: WR ${stats.planAdherence.winRateFollowed}%\n` +
-              `📊 Não seguiu: WR ${stats.planAdherence.winRateNotFollowed}%\n\n` +
-              (stats.planAdherence.percentage < 70
-                ? '💡 Dica: Você está desviando do plano com frequência. A consistência vem da disciplina.'
-                : '💡 Dica: Boa aderência! Continue seguindo seu plano.')
-            : stats.riskIntegrity.percentage < 90
-              ? 'Porcentagem de vezes que você respeitou o seu Stop Loss planejado.\n\n💡 Dica: Perigo. Você está movendo stops ou operando sem proteção. Corrija isso antes de qualquer outra coisa.'
-              : 'Porcentagem de vezes que você respeitou o seu Stop Loss planejado.'
-        }
-      />
+        {/* Row 2 */}
+        <MatrixCard
+          title="Calmar Ratio"
+          value={calmarValue}
+          labelClass={calmarStyle.labelClass}
+          labelText={calmarStyle.labelText}
+          gradient={calmarStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.calmar}
+          tooltip={
+            calmarValue < 0.5
+              ? 'Retorno ajustado ao risco. Compara o quanto você ganha com o tamanho dos trancos (drawdown) que sofre.\n\n💡 Dica: O retorno não compensa o risco corrido. Estratégia muito estressante.'
+              : 'Retorno ajustado ao risco. Compara o quanto você ganha com o tamanho dos trancos (drawdown) que sofre.'
+          }
+        />
 
-      <MatrixCard
-        title="SQN"
-        value={stats.sqn.value}
-        labelClass={sqnStyle.labelClass}
-        labelText={sqnStyle.labelText}
-        gradient={sqnStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          stats.sqn.value > 3.0
-            ? 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.\n\n💡 Dica: Excelente. Seu sistema é robusto e escalável.'
-            : stats.sqn.value < 1.6
-              ? 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.\n\n💡 Dica: Difícil de operar. Resultados provavelmente aleatórios.'
-              : 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.'
-        }
-      />
+        <MatrixCard
+          title={hasPlanData ? 'Ader. Plano' : 'Disciplina'}
+          value={disciplineValue}
+          suffix="%"
+          labelClass={disciplineStyle.labelClass}
+          labelText={disciplineStyle.labelText}
+          gradient={disciplineStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.discipline}
+          tooltip={
+            hasPlanData
+              ? `Porcentagem de trades onde você seguiu seu plano de trading (${stats.planAdherence.followed}/${stats.planAdherence.totalWithData}).\n\n` +
+                `📊 Seguiu o plano: WR ${stats.planAdherence.winRateFollowed}%\n` +
+                `📊 Não seguiu: WR ${stats.planAdherence.winRateNotFollowed}%\n\n` +
+                (stats.planAdherence.percentage < 70
+                  ? '💡 Dica: Você está desviando do plano com frequência. A consistência vem da disciplina.'
+                  : '💡 Dica: Boa aderência! Continue seguindo seu plano.')
+              : stats.riskIntegrity.percentage < 90
+                ? 'Porcentagem de vezes que você respeitou o seu Stop Loss planejado.\n\n💡 Dica: Perigo. Você está movendo stops ou operando sem proteção. Corrija isso antes de qualquer outra coisa.'
+                : 'Porcentagem de vezes que você respeitou o seu Stop Loss planejado.'
+          }
+        />
 
-      {/* Row 3 */}
-      <MatrixCard
-        title="Reflexão"
-        value={stats.reflectionIndex.ratio}
-        labelClass={reflectionStyle.labelClass}
-        labelText={reflectionStyle.labelText}
-        gradient={reflectionStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          stats.reflectionIndex.ratio < 0.5
-            ? 'Compara se você escreve tanto sobre suas perdas quanto escreve sobre seus ganhos.\n\n💡 Dica: Você está evitando a dor da perda. Force-se a escrever mais sobre seus trades perdedores.'
-            : 'Compara se você escreve tanto sobre suas perdas quanto escreve sobre seus ganhos.'
-        }
-      />
+        <MatrixCard
+          title="SQN"
+          value={stats.sqn.value}
+          labelClass={sqnStyle.labelClass}
+          labelText={sqnStyle.labelText}
+          gradient={sqnStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.sqn}
+          tooltip={
+            stats.sqn.value > 3.0
+              ? 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.\n\n💡 Dica: Excelente. Seu sistema é robusto e escalável.'
+              : stats.sqn.value < 1.6
+                ? 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.\n\n💡 Dica: Difícil de operar. Resultados provavelmente aleatórios.'
+                : 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.'
+          }
+        />
 
-      <MatrixCard
-        title="Eficiência"
-        value={stats.efficiencyIndex.value}
-        suffix="%"
-        labelClass={efficiencyStyle.labelClass}
-        labelText={efficiencyStyle.labelText}
-        gradient={efficiencyStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          stats.efficiencyIndex.value < 30
-            ? 'O quanto do movimento planejado você capturou.\n\n💡 Dica: Você está saindo cedo demais (alface) ou entrando muito tarde.'
-            : 'O quanto do movimento planejado você capturou.'
-        }
-      />
+        {/* Row 3 */}
+        <MatrixCard
+          title="Reflexão"
+          value={stats.reflectionIndex.ratio}
+          labelClass={reflectionStyle.labelClass}
+          labelText={reflectionStyle.labelText}
+          gradient={reflectionStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.reflection}
+          tooltip={
+            stats.reflectionIndex.ratio < 0.5
+              ? 'Compara se você escreve tanto sobre suas perdas quanto escreve sobre seus ganhos.\n\n💡 Dica: Você está evitando a dor da perda. Force-se a escrever mais sobre seus trades perdedores.'
+              : 'Compara se você escreve tanto sobre suas perdas quanto escreve sobre seus ganhos.'
+          }
+        />
 
-      <MatrixCard
-        title="Risco Ruína"
-        value={stats.riskOfRuin.percentage}
-        suffix="%"
-        labelClass={riskOfRuinStyle.labelClass}
-        labelText={riskOfRuinStyle.labelText}
-        gradient={riskOfRuinStyle.gradient}
-        hasEnoughData={hasEnoughData}
-        currentTrades={currentTrades}
-        tooltip={
-          stats.riskOfRuin.percentage >= 10
-            ? 'Probabilidade estatística de perder 50% do capital.\n\n💡 Dica: ALERTA VERMELHO. Pare de operar ou reduza a mão drasticamente.'
-            : stats.riskOfRuin.percentage < 1
-              ? 'Probabilidade estatística de perder 50% do capital.\n\n💡 Dica: Risco de quebra desprezível.'
-              : 'Probabilidade estatística de perder 50% do capital.'
-        }
-      />
+        <MatrixCard
+          title="Eficiência"
+          value={stats.efficiencyIndex.value}
+          suffix="%"
+          labelClass={efficiencyStyle.labelClass}
+          labelText={efficiencyStyle.labelText}
+          gradient={efficiencyStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.efficiency}
+          tooltip={
+            stats.efficiencyIndex.value < 30
+              ? 'O quanto do movimento planejado você capturou.\n\n💡 Dica: Você está saindo cedo demais (alface) ou entrando muito tarde.'
+              : 'O quanto do movimento planejado você capturou.'
+          }
+        />
+
+        <MatrixCard
+          title="Risco Ruína"
+          value={stats.riskOfRuin.percentage}
+          suffix="%"
+          labelClass={riskOfRuinStyle.labelClass}
+          labelText={riskOfRuinStyle.labelText}
+          gradient={riskOfRuinStyle.gradient}
+          currentTrades={currentTrades}
+          requiredTrades={MIN_TRADES_PER_INDICATOR.riskOfRuin}
+          tooltip={
+            stats.riskOfRuin.percentage >= 10
+              ? 'Probabilidade estatística de perder 50% do capital.\n\n💡 Dica: ALERTA VERMELHO. Pare de operar ou reduza a mão drasticamente.'
+              : stats.riskOfRuin.percentage < 1
+                ? 'Probabilidade estatística de perder 50% do capital.\n\n💡 Dica: Risco de quebra desprezível.'
+                : 'Probabilidade estatística de perder 50% do capital.'
+          }
+        />
+      </div>
     </div>
   )
 }

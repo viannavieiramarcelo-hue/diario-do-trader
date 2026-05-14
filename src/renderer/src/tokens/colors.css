@@ -26,12 +26,6 @@
   --ev-button-alt-hover-text: var(--ev-c-text-1);
   --ev-button-alt-hover-bg: var(--ev-c-gray-2);
 
-  /* Semantic Colors (from base.css) */
-  --color-background: var(--ev-c-black);
-  --color-background-soft: var(--ev-c-black-soft);
-  --color-background-mute: var(--ev-c-black-mute);
-  --color-text: var(--ev-c-text-1);
-
   /* Application Colors (from main.css) */
   --cor-fundo: #0f1115;
   --cor-fundo-claro: #181b20;
@@ -40,12 +34,12 @@
   --cor-borda: #2a2f38;
   --cor-borda-light: #3f3f46;
   --cor-texto: #e5e7eb;
-  --cor-texto-secundario: #9ca3af;
-  --cor-texto-suave: #6b7280;
-  --cor-texto-zinc: #a1a1aa;
+  --cor-texto-secundario: #a8b0bf; /* P1.8: subido de #9ca3af → ratio ~7.4:1 sobre #181b20 */
+  --cor-texto-suave: #888f9b; /* P1.8: subido de #6b7280 (3.8:1) → ~5.2:1 sobre #181b20 (AA) */
+  --cor-texto-zinc: #b0b3bb; /* P1.8: subido de #a1a1aa para reforçar legibilidade */
   --cor-texto-zinc-light: #d4d4d8;
   --cor-texto-white: #e4e4e7;
-  --cor-texto-muted: #52525b;
+  --cor-texto-muted: #6b7280; /* P1.8: subido de #52525b para casos de "muted" porém legível */
   --cor-hover-overlay: rgba(255, 255, 255, 0.05);
   --cor-modal-overlay: rgba(9, 9, 11, 0.85);
 
@@ -53,6 +47,24 @@
   --cor-primaria: #3b82f6;
   --cor-primaria-hover: #2563eb;
   --cor-primaria-light: #38bdf8;
+
+  /**
+   * Ação primária unificada (indigo profundo): CTAs + item ativo do menu.
+   * Tom mais escuro que #6366F1 para contraste forte no tema escuro.
+   */
+  --cor-acao: #4338ca;
+  --cor-acao-hover: #4f46e5;
+  --cor-acao-active: #3730a3;
+  --cor-acao-ring: #818cf8;
+  --cor-acao-sombra: rgba(55, 48, 163, 0.55);
+  --cor-acao-sombra-forte: rgba(55, 48, 163, 0.65);
+  --cor-acao-bg-suave: rgba(67, 56, 202, 0.2);
+  --cor-acao-borda: rgba(99, 102, 241, 0.4);
+  /* Texto / ícones em superfície escura sobre tinta indigo */
+  --cor-acao-em-texto: #a5b4fc;
+  --cor-acao-tinta-10: rgba(67, 56, 202, 0.1);
+  --cor-acao-tinta-15: rgba(67, 56, 202, 0.15);
+  --cor-acao-anel-fino: rgba(67, 56, 202, 0.22);
 
   /* Status Colors */
   --cor-danger: #ef4444;
@@ -101,11 +113,36 @@
   --cor-primaria-gradient: #60a5fa;
 
   /* Medal Colors (for rankings) */
-  --cor-gold: #FFD700;
-  --cor-gold-dark: #FFA500;
-  --cor-silver: #C0C0C0;
-  --cor-silver-light: #E8E8E8;
-  --cor-silver-dark: #A0A0A0;
-  --cor-bronze: #CD7F32;
-  --cor-bronze-dark: #8B4513;
+  --cor-gold: #ffd700;
+  --cor-gold-dark: #ffa500;
+  --cor-silver: #c0c0c0;
+  --cor-silver-light: #e8e8e8;
+  --cor-silver-dark: #a0a0a0;
+  --cor-bronze: #cd7f32;
+  --cor-bronze-dark: #8b4513;
+
+  /* Hierarquia de decisão (P&L → risco → consistência → contexto) */
+  --priority-pnl: var(--cor-success);
+  --priority-pnl-negative: var(--cor-danger);
+  --priority-risk: var(--cor-danger);
+  --priority-consistency: var(--cor-acao);
+  --priority-context: var(--cor-texto-secundario);
+
+  /**
+   * CTA ATLAS — contraste WCAG AA em texto ~14px (≥4.5:1).
+   * #0f1115 sobre #e5a914 ≈ 7.5:1 (verificado com ferramentas padrão).
+   */
+  --cta-atlas-bg: #e5a914;
+  --cta-atlas-fg: #0f1115;
+  --cta-atlas-hover-bg: #f0bc26;
+  --cta-atlas-active-bg: #d49a0f;
+  --cta-atlas-border: rgba(15, 17, 21, 0.22);
+  --cta-atlas-focus-ring: rgba(59, 130, 246, 0.45);
+  --cta-atlas-shadow: 0 2px 10px rgba(229, 169, 20, 0.35);
+
+  /* Alinhar tokens legados (electron-vite) à paleta do app */
+  --color-background: var(--cor-fundo);
+  --color-background-soft: var(--cor-fundo-claro);
+  --color-background-mute: var(--cor-fundo-hover);
+  --color-text: var(--cor-texto);
 }

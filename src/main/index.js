@@ -14,7 +14,7 @@ import { join } from 'path'
 // Removed @electron-toolkit/utils - causes crash on import (evaluates app.isPackaged at module level)
 import iconPng from '../../resources/icon.png?asset'
 import iconIco from '../../resources/icon.ico?asset'
-import { closeDatabase } from './database.js'
+import { closeDatabase, initializeDatabase } from './database.js'
 import logger from './logger.js'
 import { initializeMediaDirectories, runGarbageCollector, PATHS } from './mediaManager.js'
 import { runMigration, needsMigration } from './mediaMigration.js'
@@ -133,6 +133,13 @@ app.whenReady().then(async () => {
   // ========================================================================
   // Inicialização de Sistemas
   // ========================================================================
+
+  // Abre SQLite e aplica migrations antes de qualquer query (evita "no such column")
+  try {
+    await initializeDatabase()
+  } catch (error) {
+    logger.error('Falha crítica ao inicializar banco de dados / migrations:', error)
+  }
 
   // Inicializa diretórios de mídia
   try {

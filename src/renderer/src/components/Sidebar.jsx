@@ -2,31 +2,56 @@ import { NavLink } from 'react-router-dom'
 import * as Icons from './Icons'
 import './Sidebar.css'
 
+const NAV_ITEMS = [
+  {
+    to: '/',
+    end: true,
+    label: 'Diário',
+    title: 'Diário — registar e rever operações',
+    icon: Icons.Book
+  },
+  {
+    to: '/stats',
+    label: 'Performance',
+    title: 'Performance — métricas, curva e consistência',
+    icon: Icons.BarChart
+  },
+  {
+    to: '/taxes',
+    label: 'IRPF',
+    title: 'IRPF — DARF e controle fiscal',
+    icon: Icons.FileText
+  },
+  {
+    to: '/settings',
+    label: 'Ajustes',
+    title: 'Ajustes — backup, dados e preferências',
+    icon: Icons.Settings,
+    className: 'settings-item'
+  }
+]
+
 const Sidebar = () => {
   return (
-    <aside className="sidebar">
-      {/* Diário */}
-      <NavLink to="/" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-        <Icons.Book width="24" height="24" />
-      </NavLink>
-
-      {/* Estatísticas */}
-      <NavLink to="/stats" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-        <Icons.BarChart width="24" height="24" />
-      </NavLink>
-
-      {/* IRPF / Controle Fiscal */}
-      <NavLink to="/taxes" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-        <Icons.FileText width="24" height="24" />
-      </NavLink>
-
-      {/* Configurações */}
-      <NavLink
-        to="/settings"
-        className={({ isActive }) => `sidebar-item settings-item ${isActive ? 'active' : ''}`}
-      >
-        <Icons.Settings width="24" height="24" />
-      </NavLink>
+    <aside className="sidebar" aria-label="Navegação principal">
+      {NAV_ITEMS.map(({ to, end, label, title, icon: Icon, className = '' }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          title={title}
+          className={({ isActive }) =>
+            ['sidebar-item', isActive ? 'active' : null, className || null]
+              .filter(Boolean)
+              .join(' ')
+          }
+        >
+          <span className="sidebar-icon-wrap" aria-hidden="true">
+            <Icon width="22" height="22" />
+          </span>
+          <span className="sidebar-label">{label}</span>
+        </NavLink>
+      ))}
     </aside>
   )
 }

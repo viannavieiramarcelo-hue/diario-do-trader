@@ -10,6 +10,7 @@ import './DiaryPage.css'
 
 const TradeModal = lazy(() => import('../components/TradeModal'))
 const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
+const ImportProfitCsvModal = lazy(() => import('../components/ImportProfitCsvModal'))
 
 import TradeDetailLoader from '../components/TradeDetailLoader'
 function ModalLoader() {
@@ -29,6 +30,7 @@ function DiaryPage() {
   const [activeModal, setActiveModal] = useState(null)
   const [selectedTrade, setSelectedTrade] = useState(null)
   const [isEditingFromDetail, setIsEditingFromDetail] = useState(false)
+  const [isImportOpen, setIsImportOpen] = useState(false)
 
   // Estado de filtros
   const [filters, setFilters] = useState({
@@ -62,11 +64,11 @@ function DiaryPage() {
     () =>
       Boolean(
         filters.search ||
-          filters.status !== 'all' ||
-          filters.date.range !== 'all' ||
-          filters.date.start ||
-          filters.date.end ||
-          filters.onlyFavorites
+        filters.status !== 'all' ||
+        filters.date.range !== 'all' ||
+        filters.date.start ||
+        filters.date.end ||
+        filters.onlyFavorites
       ),
     [filters]
   )
@@ -119,10 +121,18 @@ function DiaryPage() {
     setIsEditingFromDetail(false)
   }, [])
 
-  const onSaved = useCallback(() => {
-    closeAll()
-    void refreshTrades({ notifyOnError: true, showLoading: false })
-  }, [closeAll, refreshTrades])
+  const onSaved = useCallback(
+    (opts) => {
+      // "Salvar e novo": apenas atualiza a lista mantendo o modal aberto
+      if (opts?.keepOpen) {
+        void refreshTrades({ notifyOnError: true, showLoading: false })
+        return
+      }
+      closeAll()
+      void refreshTrades({ notifyOnError: true, showLoading: false })
+    },
+    [closeAll, refreshTrades]
+  )
 
   const onEditSaved = useCallback(async () => {
     setIsEditingFromDetail(false)
@@ -217,6 +227,10 @@ function DiaryPage() {
       ? 'Diário indisponível — use Tentar novamente na área abaixo'
       : 'Abrir formulário de novo trade'
 
+  const handleImported = useCallback(() => {
+    void refreshTrades({ notifyOnError: true, showLoading: false })
+  }, [refreshTrades])
+
   return (
     <div className="app-container">
       <header className="app-header app-header--diary">
@@ -235,6 +249,32 @@ function DiaryPage() {
           />
         </div>
         <div className="diary-header-actions">
+          <button
+            type="button"
+            onClick={() => setIsImportOpen(true)}
+            className="diary-import-csv"
+            title="Importar trades de relatório CSV do Profit Pro"
+            disabled={isLoading}
+          >
+            <svg
+              className="diary-import-csv__icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="diary-import-csv__label">Importar Profit</span>
+          </button>
           <button
             type="button"
             onClick={openNewForm}
@@ -296,8 +336,8 @@ function DiaryPage() {
           <div className="empty-filtered-container">
             <p className="empty-state-title">Nenhum trade corresponde aos filtros</p>
             <p className="empty-state-body">
-              Ajuste o ativo no seletor, o período no calendário ou desative &quot;Somente favoritos&quot;
-              para voltar a ver a lista completa.
+              Ajuste o ativo no seletor, o período no calendário ou desative &quot;Somente
+              favoritos&quot; para voltar a ver a lista completa.
             </p>
           </div>
         )}
@@ -365,6 +405,16 @@ function DiaryPage() {
             trade={selectedTrade}
             onEdit={openEditForm}
             onDelete={handleDelete}
+          />
+        </Suspense>
+      )}
+
+      {isImportOpen && (
+        <Suspense fallback={<ModalLoader />}>
+          <ImportProfitCsvModal
+            isOpen={true}
+            onClose={() => setIsImportOpen(false)}
+            onImported={handleImported}
           />
         </Suspense>
       )}

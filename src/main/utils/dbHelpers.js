@@ -3,7 +3,7 @@
  * Promisified wrappers for SQLite operations
  */
 
-import db from '../database.js'
+import db, { initializeDatabase } from '../database.js'
 import logger from '../logger.js'
 
 /**
@@ -29,13 +29,15 @@ export const ipcResponse = (promise) => {
  * @param {Array} params - Parameters for the query
  * @returns {Promise<{lastID: number, changes: number}>}
  */
-export const dbRun = (sql, params) =>
-  new Promise((resolve, reject) => {
+export const dbRun = async (sql, params) => {
+  await initializeDatabase()
+  return new Promise((resolve, reject) => {
     db.run(sql, params, function (err) {
       if (err) reject(err)
       else resolve({ lastID: this.lastID, changes: this.changes })
     })
   })
+}
 
 /**
  * Fetches a single row
@@ -43,13 +45,15 @@ export const dbRun = (sql, params) =>
  * @param {Array} params - Parameters for the query
  * @returns {Promise<Object|undefined>}
  */
-export const dbGet = (sql, params) =>
-  new Promise((resolve, reject) => {
+export const dbGet = async (sql, params) => {
+  await initializeDatabase()
+  return new Promise((resolve, reject) => {
     db.get(sql, params, (err, row) => {
       if (err) reject(err)
       else resolve(row)
     })
   })
+}
 
 /**
  * Fetches all matching rows
@@ -57,10 +61,12 @@ export const dbGet = (sql, params) =>
  * @param {Array} params - Parameters for the query
  * @returns {Promise<Array>}
  */
-export const dbAll = (sql, params) =>
-  new Promise((resolve, reject) => {
+export const dbAll = async (sql, params) => {
+  await initializeDatabase()
+  return new Promise((resolve, reject) => {
     db.all(sql, params, (err, rows) => {
       if (err) reject(err)
       else resolve(rows)
     })
   })
+}

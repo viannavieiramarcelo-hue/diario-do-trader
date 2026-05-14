@@ -4,108 +4,206 @@
    ======================================== */
 
 .directional-stats-content {
-    display: flex;
-    gap: 32px;
-    align-items: stretch;
+  display: flex;
+  gap: 32px;
+  align-items: stretch;
 }
 
 .directional-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px;
-    background: var(--cor-fundo);
-    border-radius: 12px;
-    border: 1px solid var(--cor-borda);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--cor-fundo);
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda);
 }
 
 .directional-column.long {
-    border-left: 3px solid var(--cor-success);
+  border-left: 3px solid var(--cor-success);
 }
 
 .directional-column.short {
-    border-left: 3px solid var(--cor-danger);
+  border-left: 3px solid var(--cor-danger);
 }
 
 .directional-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
 .directional-label {
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .directional-label.long {
-    color: var(--cor-success);
+  color: var(--cor-success);
 }
 
 .directional-label.short {
-    color: var(--cor-danger);
+  color: var(--cor-danger);
 }
 
 .directional-percentage {
-    font-size: 1.5rem;
-    font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
 .directional-percentage.long {
-    color: var(--cor-success);
+  color: var(--cor-success);
 }
 
 .directional-percentage.short {
-    color: var(--cor-danger);
+  color: var(--cor-danger);
 }
 
 .directional-stats-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.8rem;
-    color: var(--cor-texto-suave);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
 }
 
 .directional-stats-row span:last-child {
-    font-weight: 600;
-    color: var(--cor-texto);
+  font-weight: 600;
+  color: var(--cor-texto);
 }
 
 .directional-result {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--cor-borda);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cor-borda);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .directional-result-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
 }
 
 .directional-result-value {
-    font-size: 1.1rem;
-    font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
 .directional-result-value.positive {
-    color: var(--cor-success);
+  color: var(--cor-success);
 }
 
 .directional-result-value.negative {
-    color: var(--cor-danger);
+  color: var(--cor-danger);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .directional-stats-content {
-        flex-direction: column;
-    }
+  .directional-stats-content {
+    flex-direction: column;
+  }
+}
+
+/* ========================================
+   Veredito direcional + cores no Payoff (P0.4)
+   ======================================== */
+
+.pc3-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--cor-fundo-subtil, var(--cor-fundo));
+  border: 1px solid var(--cor-borda);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.pc3-verdict__tag {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.pc3-verdict__text {
+  font-size: 0.82rem;
+  color: var(--cor-texto);
+  flex: 1;
+}
+
+.pc3-verdict__text strong {
+  font-weight: 700;
+}
+
+.pc3-verdict--positive {
+  background: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.pc3-verdict--positive .pc3-verdict__tag {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--cor-success);
+}
+
+.pc3-verdict--negative {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.pc3-verdict--negative .pc3-verdict__tag {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--cor-danger);
+}
+
+.pc3-verdict--neutral {
+  background: rgba(234, 179, 8, 0.06);
+  border-color: rgba(234, 179, 8, 0.2);
+}
+
+.pc3-verdict--neutral .pc3-verdict__tag {
+  background: rgba(234, 179, 8, 0.15);
+  color: var(--cor-warning);
+}
+
+/* Payoff colorido por threshold */
+.pc3-payoff-value--positive {
+  color: var(--cor-success) !important;
+}
+
+.pc3-payoff-value--negative {
+  color: var(--cor-danger) !important;
+}
+
+.pc3-payoff-value--neutral {
+  color: var(--cor-warning) !important;
+}
+
+.pc3-metric--payoff {
+  position: relative;
+}
+
+.pc3-metric--payoff.pc3-metric--positive {
+  box-shadow: inset 2px 0 0 var(--cor-success);
+}
+
+.pc3-metric--payoff.pc3-metric--negative {
+  box-shadow: inset 2px 0 0 var(--cor-danger);
+}
+
+.pc3-metric--payoff.pc3-metric--neutral {
+  box-shadow: inset 2px 0 0 var(--cor-warning);
 }

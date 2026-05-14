@@ -103,9 +103,22 @@ export const calculateProfitFactor = (trades) => {
 }
 
 /**
- * Calcula o Máximo Drawdown (maior queda do pico ao fundo)
+ * Calcula o Máximo Drawdown (maior queda do pico ao fundo) com metadados
+ * temporais úteis para revisão semanal.
+ *
+ * Campos retornados:
+ *  - percentage, value, peak: máximo drawdown clássico.
+ *  - peakDate: data (ISO date) do pico que originou o máximo DD.
+ *  - valleyDate: data do fundo (ponto de máxima queda).
+ *  - recoveryDate: data em que o saldo voltou ao peakValue (null se ainda em curso).
+ *  - recoveryDays: dias entre valley e recovery (null se ainda em DD).
+ *  - daysSinceValley: dias entre valley e o último trade (útil quando ainda em DD).
+ *  - currentDrawdown: valor absoluto do DD atual (saldo final vs último pico).
+ *  - currentDrawdownPct: % do DD atual sobre o último pico.
+ *  - inDrawdown: boolean — se ainda está em DD após o máximo registrado.
+ *
  * @param {Array} trades - Lista de trades
- * @returns {{percentage: number, value: number, peak: number}}
+ * @returns {Object}
  */
 export const calculateMaxDrawdown = (trades) => {
   const closedTrades = trades
@@ -120,33 +133,104 @@ export const calculateMaxDrawdown = (trades) => {
     })
 
   if (closedTrades.length === 0) {
-    return { percentage: 0, value: 0, peak: 0 }
+    return {
+      percentage: 0,
+      value: 0,
+      peak: 0,
+      peakDate: null,
+      valleyDate: null,
+      recoveryDate: null,
+      recoveryDays: null,
+      daysSinceValley: null,
+      currentDrawdown: 0,
+      currentDrawdownPct: 0,
+      inDrawdown: false
+    }
+  }
+
+  // Helper para obter a data canônica de um trade (preferimos saída pois é quando o P&L se realiza)
+  const tradeDate = (t) => {
+    const raw = (t.datetime_saida || t.datetime_entrada || '').replace(' ', 'T')
+    const d = new Date(raw)
+    return isNaN(d.getTime()) ? null : d
   }
 
   let balance = 0
   let peak = 0
+  let peakDate = null
   let maxDrawdown = 0
+  let maxDDPeakValue = 0
+  let maxDDPeakDate = null
+  let maxDDValleyDate = null
+  let maxDDValleyIndex = -1
 
-  closedTrades.forEach((t) => {
+  closedTrades.forEach((t, idx) => {
     const result = calculateTradeResult(t)
     balance += result.liquido
 
     if (balance > peak) {
       peak = balance
+      peakDate = tradeDate(t)
     }
 
     const drawdown = peak - balance
     if (drawdown > maxDrawdown) {
       maxDrawdown = drawdown
+      maxDDPeakValue = peak
+      maxDDPeakDate = peakDate
+      maxDDValleyDate = tradeDate(t)
+      maxDDValleyIndex = idx
     }
   })
 
+  // Procurar recuperação: primeiro trade após o vale onde balance >= maxDDPeakValue
+  let recoveryDate = null
+  if (maxDDValleyIndex >= 0 && maxDDPeakValue > 0) {
+    let runningBalance = 0
+    for (let i = 0; i < closedTrades.length; i++) {
+      const r = calculateTradeResult(closedTrades[i])
+      runningBalance += r.liquido
+      if (i > maxDDValleyIndex && runningBalance >= maxDDPeakValue) {
+        recoveryDate = tradeDate(closedTrades[i])
+        break
+      }
+    }
+  }
+
+  const msPerDay = 24 * 60 * 60 * 1000
+  const recoveryDays =
+    recoveryDate && maxDDValleyDate
+      ? Math.max(0, Math.round((recoveryDate - maxDDValleyDate) / msPerDay))
+      : null
+
+  // DD atual (vs último pico, não vs DD máximo)
+  const currentDrawdown = peak - balance
+  const currentDrawdownPct = peak > 0 ? roundFloat((currentDrawdown / peak) * 100, 1) : 0
+  const inDrawdown = currentDrawdown > 0
+
+  // Dias desde o vale até último trade (apenas se ainda em DD)
+  const lastTradeDate = tradeDate(closedTrades[closedTrades.length - 1])
+  const daysSinceValley =
+    inDrawdown && maxDDValleyDate && lastTradeDate
+      ? Math.max(0, Math.round((lastTradeDate - maxDDValleyDate) / msPerDay))
+      : null
+
   const percentage = peak > 0 ? roundFloat((maxDrawdown / peak) * 100, 1) : 0
+
+  const toIso = (d) => (d instanceof Date ? d.toISOString() : null)
 
   return {
     percentage,
     value: roundFloat(maxDrawdown),
-    peak: roundFloat(peak)
+    peak: roundFloat(maxDDPeakValue || peak),
+    peakDate: toIso(maxDDPeakDate),
+    valleyDate: toIso(maxDDValleyDate),
+    recoveryDate: toIso(recoveryDate),
+    recoveryDays,
+    daysSinceValley,
+    currentDrawdown: roundFloat(currentDrawdown),
+    currentDrawdownPct,
+    inDrawdown
   }
 }
 

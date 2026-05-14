@@ -5,835 +5,832 @@
 
 /* --- Variables & Tokens --- */
 :root {
-    --tax-glass-bg: rgba(22, 24, 28, 0.6);
-    --tax-glass-border: rgba(255, 255, 255, 0.08);
-    --tax-glass-shine: rgba(255, 255, 255, 0.03);
+  --tax-glass-bg: rgba(22, 24, 28, 0.6);
+  --tax-glass-border: rgba(255, 255, 255, 0.08);
+  --tax-glass-shine: rgba(255, 255, 255, 0.03);
 
-    --tax-accent-primary: #3b82f6;
-    /* Electric Blue */
-    --tax-accent-success: #10b981;
-    /* Emerald */
-    --tax-accent-warning: #f59e0b;
-    /* Amber */
-    --tax-accent-danger: #ef4444;
-    /* Red */
-    --tax-accent-shield: #8b5cf6;
-    /* Violet for Compensation */
+  --tax-accent-primary: #3b82f6;
+  /* Electric Blue */
+  --tax-accent-success: #10b981;
+  /* Emerald */
+  --tax-accent-warning: #f59e0b;
+  /* Amber */
+  --tax-accent-danger: #ef4444;
+  /* Red */
+  --tax-accent-shield: #8b5cf6;
+  /* Violet for Compensation */
 
-    --tax-font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
-    --tax-font-sans: 'Inter', system-ui, sans-serif;
+  --tax-font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
+  --tax-font-sans: 'Inter', system-ui, sans-serif;
 
-    --tax-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.2);
-    --tax-shadow-glow: 0 0 15px rgba(59, 130, 246, 0.15);
+  --tax-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.2);
+  --tax-shadow-glow: 0 0 15px rgba(59, 130, 246, 0.15);
 }
 
 /* --- Main Layout --- */
 /* --- Main Layout --- */
 .taxes-page-container {
-    height: 100%;
-    max-width: 1920px;
-    margin: 0 auto;
-    padding: 32px;
-    display: flex;
-    flex-direction: column;
-    background-color: var(--cor-fundo);
-    gap: 32px;
-    font-family: var(--tax-font-sans);
-    color: #e2e8f0;
+  height: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cor-fundo);
+  gap: 32px;
+  font-family: var(--tax-font-sans);
+  color: #e2e8f0;
 }
 
 .taxes-page-container .app-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
 /* Year Selector */
 .year-selector {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .year-selector label {
-    font-size: 0.85rem;
-    color: #94a3b8;
-    font-weight: 500;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  font-weight: 500;
 }
 
 .year-selector select {
-    background: var(--tax-glass-bg);
-    border: 1px solid var(--tax-glass-border);
-    border-radius: 8px;
-    padding: 8px 16px;
-    color: #f1f5f9;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
+  background: var(--tax-glass-bg);
+  border: 1px solid var(--tax-glass-border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  color: #f1f5f9;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .year-selector select:hover {
-    border-color: var(--tax-accent-primary);
+  border-color: var(--tax-accent-primary);
 }
 
 .year-selector select:focus {
-    outline: none;
-    border-color: var(--tax-accent-primary);
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  outline: none;
+  border-color: var(--tax-accent-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
 /* --- Content Grid --- */
 .taxes-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    overflow-y: auto;
-    padding-right: 8px;
-    /* Scrollbar breathing room */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  overflow-y: auto;
+  padding-right: 8px;
+  /* Scrollbar breathing room */
 }
 
 /* Scrollbar Polish */
 .taxes-content::-webkit-scrollbar {
-    width: 6px;
+  width: 6px;
 }
 
 .taxes-content::-webkit-scrollbar-track {
-    background: transparent;
+  background: transparent;
 }
 
 .taxes-content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
 }
 
 .taxes-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 /* --- Hero Section (Top Cards) --- */
 .taxes-top-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    min-height: 180px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  min-height: 180px;
 }
 
 /* Base Card Architecture */
 .tax-card {
-    position: relative;
-    background: var(--tax-glass-bg);
-    border: 1px solid var(--tax-glass-border);
-    border-radius: 20px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    backdrop-filter: blur(12px);
-    box-shadow: var(--tax-shadow-card);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
+  position: relative;
+  background: var(--tax-glass-bg);
+  border: 1px solid var(--tax-glass-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--tax-shadow-card);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
 .tax-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 
 /* Card Header */
 .tax-card-title {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #94a3b8;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 /* Typography for Values */
 .tax-card-value {
-    font-family: var(--tax-font-mono);
-    font-size: 2.25rem;
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    color: #f1f5f9;
-    margin: 4px 0;
-    font-feature-settings: "tnum";
+  font-family: var(--tax-font-mono);
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: #f1f5f9;
+  margin: 4px 0;
+  font-feature-settings: 'tnum';
 }
 
 /* Descriptions & Subtext */
 .tax-card-description {
-    font-size: 0.85rem;
-    color: #64748b;
-    margin-bottom: auto;
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: auto;
 }
 
 .tax-card-sub {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .tax-card-sub .highlight {
-    color: #e2e8f0;
-    font-weight: 600;
-    font-family: var(--tax-font-mono);
+  color: #e2e8f0;
+  font-weight: 600;
+  font-family: var(--tax-font-mono);
 }
 
 /* --- Specific Card Styles --- */
 
 /* ========== DEADLINE CARD (Próximo Vencimento) ========== */
 .tax-card.deadline-card {
-    background: rgba(245, 158, 11, 0.04);
-    border: 1px solid rgba(245, 158, 11, 0.15);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  background: rgba(245, 158, 11, 0.04);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .tax-card.deadline-card.has-pending {
-    border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(245, 158, 11, 0.3);
 }
 
 .deadline-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .deadline-urgency-badge {
-    background: var(--tax-accent-warning);
-    color: #78350f;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    animation: pulse-badge 2s ease-in-out infinite;
+  background: var(--tax-accent-warning);
+  color: #78350f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  animation: pulse-badge 2s ease-in-out infinite;
 }
 
 @keyframes pulse-badge {
+  0%,
+  100% {
+    opacity: 1;
+  }
 
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.7;
-    }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 .deadline-content {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    justify-content: center;
-    gap: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: center;
+  gap: 16px;
 }
 
 .deadline-content.empty {
-    align-items: center;
-    text-align: center;
-    gap: 8px;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
 }
 
 .deadline-empty-icon {
-    font-size: 2rem;
-    color: var(--tax-accent-success);
-    background: rgba(16, 185, 129, 0.1);
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  font-size: 2rem;
+  color: var(--tax-accent-success);
+  background: rgba(16, 185, 129, 0.1);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .deadline-empty-text {
-    font-size: 1rem;
-    color: #f1f5f9;
-    font-weight: 500;
+  font-size: 1rem;
+  color: #f1f5f9;
+  font-weight: 500;
 }
 
 .deadline-empty-subtext {
-    font-size: 0.85rem;
-    color: #64748b;
+  font-size: 0.85rem;
+  color: #64748b;
 }
 
 .deadline-value-row {
-    display: flex;
-    justify-content: center;
+  display: flex;
+  justify-content: center;
 }
 
 .deadline-value {
-    font-family: var(--tax-font-mono);
-    font-size: 2.25rem;
-    font-weight: 600;
-    color: var(--tax-accent-warning);
-    letter-spacing: -0.04em;
-    text-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+  font-family: var(--tax-font-mono);
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--tax-accent-warning);
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
 }
 
 .deadline-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .deadline-detail-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .deadline-detail-label {
-    font-size: 0.7rem;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .deadline-detail-value {
-    font-size: 0.95rem;
-    color: #e2e8f0;
-    font-weight: 500;
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  font-weight: 500;
 }
 
 .deadline-detail-value.highlight {
-    color: var(--tax-accent-warning);
-    font-weight: 600;
+  color: var(--tax-accent-warning);
+  font-weight: 600;
 }
 
 /* ========== LOSS CARD V2 (Prejuízo Acumulado) ========== */
 .tax-card.loss-card-v2 {
-    background: rgba(139, 92, 246, 0.04);
-    border: 1px solid rgba(139, 92, 246, 0.15);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  background: rgba(139, 92, 246, 0.04);
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .tax-card.loss-card-v2.has-credit {
-    border-color: rgba(139, 92, 246, 0.3);
+  border-color: rgba(139, 92, 246, 0.3);
 }
 
 .loss-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .loss-credit-badge {
-    background: var(--tax-accent-shield);
-    color: #1e1b4b;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  background: var(--tax-accent-shield);
+  color: #1e1b4b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .loss-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    gap: 8px;
-    padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  padding: 8px 0;
 }
 
 .loss-value {
-    font-family: var(--tax-font-mono);
-    font-size: 2.25rem;
-    font-weight: 600;
-    color: var(--tax-accent-shield);
-    letter-spacing: -0.04em;
-    text-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+  font-family: var(--tax-font-mono);
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--tax-accent-shield);
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
 }
 
 .tax-card.loss-card-v2.no-credit .loss-value {
-    color: #64748b;
-    text-shadow: none;
+  color: #64748b;
+  text-shadow: none;
 }
 
 .loss-subtitle {
-    font-size: 0.85rem;
-    color: #94a3b8;
+  font-size: 0.85rem;
+  color: #94a3b8;
 }
 
 .loss-footer {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .loss-indicator {
-    height: 4px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 10px;
-    overflow: hidden;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .loss-indicator-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--tax-accent-shield), #a78bfa);
-    border-radius: 10px;
-    transition: width 0.5s ease;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tax-accent-shield), #a78bfa);
+  border-radius: 10px;
+  transition: width 0.5s ease;
 }
 
 .tax-card.loss-card-v2.no-credit .loss-indicator-fill {
-    background: #475569;
+  background: #475569;
 }
 
 .loss-indicator-label {
-    font-size: 0.75rem;
-    color: #64748b;
+  font-size: 0.75rem;
+  color: #64748b;
 }
 
 /* Legacy card styles (keep for backwards compatibility) */
 
 /* 3. Annual Status (Balance) - Redesigned */
 .tax-card.status-card {
-    padding: 20px;
+  padding: 20px;
 }
 
 .status-comparison-container {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 8px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
 }
 
 .status-block {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    transition: background 0.2s;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: background 0.2s;
 }
 
 .status-block:hover {
-    background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .status-block.paid {
-    border-left: 3px solid var(--tax-accent-success);
+  border-left: 3px solid var(--tax-accent-success);
 }
 
 .status-block.saved {
-    border-left: 3px solid var(--tax-accent-primary);
+  border-left: 3px solid var(--tax-accent-primary);
 }
 
 .status-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #94a3b8;
-    margin-bottom: 4px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 4px;
 }
 
 .status-value {
-    font-family: var(--tax-font-mono);
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #f1f5f9;
-    letter-spacing: -0.03em;
+  font-family: var(--tax-font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: -0.03em;
 }
 
 .status-value.paid {
-    color: var(--tax-accent-success);
+  color: var(--tax-accent-success);
 }
 
 .status-value.saved {
-    color: var(--tax-accent-primary);
+  color: var(--tax-accent-primary);
 }
 
 /* VS Separator */
 .status-vs {
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #475569;
-    text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
 }
 
 /* Annual Card - Redesigned */
 .tax-card.annual-card {
-    background: rgba(16, 185, 129, 0.05);
-    border: 1px solid rgba(16, 185, 129, 0.2);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .annual-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .annual-year-badge {
-    background: var(--tax-accent-success);
-    color: #064e3b;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 0.05em;
+  background: var(--tax-accent-success);
+  color: #064e3b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
 }
 
 .annual-value-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    gap: 8px;
-    padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  padding: 12px 0;
 }
 
 .annual-value {
-    font-family: var(--tax-font-mono);
-    font-size: 2.5rem;
-    font-weight: 600;
-    color: var(--tax-accent-success);
-    letter-spacing: -0.04em;
-    text-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+  font-family: var(--tax-font-mono);
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--tax-accent-success);
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
 }
 
 .annual-subtitle {
-    font-size: 0.85rem;
-    color: #94a3b8;
+  font-size: 0.85rem;
+  color: #94a3b8;
 }
 
 .annual-footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 0.8rem;
-    color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+  color: #64748b;
 }
 
 .annual-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--tax-accent-success);
-    box-shadow: 0 0 8px var(--tax-accent-success);
-    animation: pulse-dot 2s ease-in-out infinite;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tax-accent-success);
+  box-shadow: 0 0 8px var(--tax-accent-success);
+  animation: pulse-dot 2s ease-in-out infinite;
 }
 
 @keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
 
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.5;
-    }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* --- Table Section (Transaction Stream) - Enhanced --- */
 .taxes-table-card {
-    background: rgba(59, 130, 246, 0.02);
-    border: 1px solid var(--tax-glass-border);
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    flex: 1;
-    min-height: 400px;
+  background: rgba(59, 130, 246, 0.02);
+  border: 1px solid var(--tax-glass-border);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  min-height: 400px;
 }
 
 .taxes-table-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(0, 0, 0, 0.25);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .taxes-table-title {
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
 }
 
 .taxes-table-count {
-    background: rgba(59, 130, 246, 0.15);
-    color: var(--tax-accent-primary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--tax-accent-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 /* Table Styling */
 .taxes-table-wrapper {
-    overflow: auto;
-    flex: 1;
+  overflow: auto;
+  flex: 1;
 }
 
 .taxes-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .taxes-table th {
-    text-align: left;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #64748b;
-    padding: 14px 24px;
-    background: rgba(0, 0, 0, 0.15);
-    position: sticky;
-    top: 0;
-    backdrop-filter: blur(12px);
-    z-index: 10;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  padding: 14px 24px;
+  background: rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  backdrop-filter: blur(12px);
+  z-index: 10;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .taxes-table th:first-child {
-    padding-left: 28px;
+  padding-left: 28px;
 }
 
 .taxes-table td {
-    padding: 18px 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    font-size: 0.9rem;
-    color: #cbd5e1;
-    transition: all 0.2s ease;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  transition: all 0.2s ease;
 }
 
 .taxes-table td:first-child {
-    padding-left: 28px;
-    position: relative;
+  padding-left: 28px;
+  position: relative;
 }
 
 .taxes-table tbody tr {
-    transition: transform 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .taxes-table tbody tr:hover {
-    background: rgba(59, 130, 246, 0.05);
+  background: rgba(59, 130, 246, 0.05);
 }
 
 .taxes-table tbody tr:hover td {
-    color: #fff;
+  color: #fff;
 }
 
 .taxes-table tbody tr:hover td:first-child::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 20%;
-    height: 60%;
-    width: 3px;
-    background: var(--tax-accent-primary);
-    border-radius: 0 3px 3px 0;
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  width: 3px;
+  background: var(--tax-accent-primary);
+  border-radius: 0 3px 3px 0;
 }
 
 /* Table Cell Specifics */
 .table-month {
-    font-weight: 500;
-    color: #f1f5f9;
+  font-weight: 500;
+  color: #f1f5f9;
 }
 
 .table-valor {
-    font-family: var(--tax-font-mono);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+  font-family: var(--tax-font-mono);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .table-vencimento {
-    color: #64748b;
-    font-size: 0.85rem;
+  color: #64748b;
+  font-size: 0.85rem;
 }
 
 /* Status Badges (Pills) */
 .status-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .status-badge.pendente {
-    background: rgba(245, 158, 11, 0.1);
-    color: var(--tax-accent-warning);
-    border: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--tax-accent-warning);
+  border: 1px solid rgba(245, 158, 11, 0.2);
 }
 
 .status-badge.pago {
-    background: rgba(16, 185, 129, 0.1);
-    color: var(--tax-accent-success);
-    border: 1px solid rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--tax-accent-success);
+  border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
 .status-badge.atrasado {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--tax-accent-danger);
-    border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--tax-accent-danger);
+  border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
 .status-badge.isento {
-    background: rgba(59, 130, 246, 0.1);
-    color: var(--tax-accent-primary);
-    border: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--tax-accent-primary);
+  border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 .status-badge.acumulado {
-    background: rgba(148, 163, 184, 0.1);
-    /* Slate-400 equivalent */
-    color: #94a3b8;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.1);
+  /* Slate-400 equivalent */
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
 /* Row Highlight for Pending Status */
 .taxes-table tr.pending-row td {
-    background: rgba(59, 130, 246, 0.05);
-    /* Subtle Blue Tint */
-    border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+  background: rgba(59, 130, 246, 0.05);
+  /* Subtle Blue Tint */
+  border-bottom: 1px solid rgba(59, 130, 246, 0.1);
 }
 
 .taxes-table tr.pending-row:hover td {
-    background: rgba(59, 130, 246, 0.08);
+  background: rgba(59, 130, 246, 0.08);
 }
 
 /* Action Button (Ghost Style) */
 .action-btn {
-    padding: 6px 16px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #fff;
-    background: var(--tax-accent-primary);
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+  padding: 6px 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--tax-accent-primary);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
 }
 
 .action-btn:hover {
-    background: #2563eb;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
 /* --- Empty States --- */
 .taxes-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 80px 20px;
-    text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
 }
 
 .taxes-empty-icon {
-    font-size: 3rem;
-    margin-bottom: 20px;
-    opacity: 0.2;
-    filter: grayscale(1);
+  font-size: 3rem;
+  margin-bottom: 20px;
+  opacity: 0.2;
+  filter: grayscale(1);
 }
 
 .taxes-empty-title {
-    font-size: 1.1rem;
-    color: #e2e8f0;
-    margin-bottom: 8px;
+  font-size: 1.1rem;
+  color: #e2e8f0;
+  margin-bottom: 8px;
 }
 
 .taxes-empty-description {
-    font-size: 0.9rem;
-    color: #64748b;
-    max-width: 320px;
+  font-size: 0.9rem;
+  color: #64748b;
+  max-width: 320px;
 }
 
 /* --- Animations --- */
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
+  from {
+    opacity: 0;
+  }
 
-
-    to {
-        opacity: 1;
-    }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Payment Modal Specifics */
 .payment-modal-actions {
-    justify-content: center !important;
+  justify-content: center !important;
 }
 
 @keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* --- Responsive --- */
 @media (max-width: 1200px) {
-    .taxes-top-cards {
-        grid-template-columns: 1fr 1fr;
-    }
+  .taxes-top-cards {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 768px) {
-    .taxes-top-cards {
-        grid-template-columns: 1fr;
-    }
+  .taxes-top-cards {
+    grid-template-columns: 1fr;
+  }
 
-    .taxes-page-container {
-        padding: 16px;
-    }
+  .taxes-page-container {
+    padding: 16px;
+  }
 
-    .tax-card-value {
-        font-size: 1.75rem;
-    }
+  .tax-card-value {
+    font-size: 1.75rem;
+  }
 }

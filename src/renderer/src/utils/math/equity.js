@@ -87,9 +87,11 @@ export const calculateEquityCurve = (trades, initialCapital = 0) => {
 }
 
 /**
- * Calcula a curva de equity em R (R-Multiple acumulado)
+ * Calcula a curva de equity em R (R-Multiple acumulado) e drawdown em R desde o pico da curva.
+ * Convenção de drawdown igual a {@link calculateEquityCurve}: valores negativos (queda vs pico).
+ *
  * @param {Array} trades - Lista de trades
- * @returns {{labels: Array, data: Array}}
+ * @returns {{labels: Array, data: Array, drawdownData: Array}}
  */
 export const calculateEquityCurveInR = (trades) => {
   const closedTrades = trades
@@ -108,18 +110,22 @@ export const calculateEquityCurveInR = (trades) => {
   if (closedTrades.length === 0) {
     return {
       labels: [],
-      data: []
+      data: [],
+      drawdownData: []
     }
   }
 
   const labels = []
   const data = []
+  const drawdownData = []
 
   let accumulatedR = 0
+  let peakR = 0
 
-  // Ponto inicial
+  // Ponto inicial (equity 0, sem drawdown vs pico 0)
   labels.push('Início')
   data.push(0)
+  drawdownData.push(0)
 
   closedTrades.forEach((trade) => {
     const rMultiple = calculateRMultiple(trade)
@@ -128,6 +134,15 @@ export const calculateEquityCurveInR = (trades) => {
     const rValue = rMultiple.isValid ? rMultiple.value : 0
 
     accumulatedR += rValue
+
+    if (accumulatedR > peakR) {
+      peakR = accumulatedR
+    }
+
+    const currentDrawdownR = peakR - accumulatedR
+    let ddR = roundFloat(-currentDrawdownR, 2)
+    if (Object.is(ddR, -0)) ddR = 0
+    drawdownData.push(ddR)
 
     // Formata label
     const dateStr = (trade.datetime_saida || trade.datetime_entrada || '').replace(' ', 'T')
@@ -146,6 +161,7 @@ export const calculateEquityCurveInR = (trades) => {
 
   return {
     labels,
-    data
+    data,
+    drawdownData
   }
 }

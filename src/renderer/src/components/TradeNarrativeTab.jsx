@@ -14,7 +14,7 @@ function TradeNarrativeTab({ trade }) {
   return (
     <div className="journal-scroll-area">
       <section>
-        <div className="journal-section-title" style={{ color: 'var(--cor-primaria)' }}>
+        <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
           <Icons.Target /> <span>O Cenário (Contexto)</span>
         </div>
         <div
@@ -26,7 +26,7 @@ function TradeNarrativeTab({ trade }) {
       </section>
 
       <section>
-        <div className="journal-section-title" style={{ color: '#a855f7' }}>
+        <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
           <Icons.Activity /> <span>A Ação (Execução)</span>
         </div>
         <div

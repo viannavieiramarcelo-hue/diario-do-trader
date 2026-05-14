@@ -1,0 +1,95 @@
+.emotion-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.emotion-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  min-width: 0; /* permite reduzir abaixo do conteúdo intrínseco em colunas estreitas */
+}
+
+.emotion-chip:hover:not(.is-active) {
+  background: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-light);
+  transform: translateY(-1px);
+}
+
+.emotion-chip__emoji {
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.emotion-chip__label {
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.emotion-chip:hover .emotion-chip__emoji {
+  transform: scale(1.1);
+}
+
+.emotion-chip.is-active {
+  background: var(--cor-acao-tinta-15);
+  border-color: var(--cor-acao-borda);
+  color: var(--cor-texto);
+  box-shadow: 0 0 0 2px var(--cor-acao-anel-fino);
+}
+
+.emotion-chip.is-active .emotion-chip__emoji {
+  transform: scale(1.15);
+}
+
+/* Tons semânticos por estado — calmo verde, tilt vermelho etc.
+   Usa data-state em vez de classe para suportar valores com acento (Eufórico). */
+.emotion-chip[data-state='Calmo'].is-active {
+  background: var(--cor-success-bg);
+  border-color: var(--cor-success-border);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.15);
+}
+
+.emotion-chip[data-state='Ansioso'].is-active,
+.emotion-chip[data-state='Medo'].is-active,
+.emotion-chip[data-state='Eufórico'].is-active {
+  background: var(--cor-warning-bg);
+  border-color: var(--cor-warning-border);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.15);
+}
+
+.emotion-chip[data-state='Tilt'].is-active {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+}
+
+@media (max-width: 720px) {
+  .emotion-chip {
+    padding: 6px 4px;
+  }
+  .emotion-chip__emoji {
+    font-size: 1.1rem;
+  }
+  .emotion-chip__label {
+    font-size: 0.65rem;
+  }
+}

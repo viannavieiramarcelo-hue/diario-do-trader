@@ -1,0 +1,147 @@
+.atlas-report-modal {
+  max-width: 800px;
+  width: 90%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.atlas-icon {
+  color: #ffaa00;
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 4px rgba(255, 170, 0, 0.4));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(255, 170, 0, 0.8));
+  }
+  100% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 4px rgba(255, 170, 0, 0.4));
+  }
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.atlas-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.atlas-loading-state .spinner {
+  color: #ffaa00;
+  margin-bottom: 16px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.report-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.report-header-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.rating-badge {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  background: var(--cor-borda);
+}
+
+.rating-badge[data-rating='good'] {
+  background: rgba(40, 167, 69, 0.2);
+  color: var(--cor-success);
+}
+
+.rating-badge[data-rating='warn'] {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+}
+
+.rating-badge[data-rating='bad'] {
+  background: rgba(220, 53, 69, 0.2);
+  color: var(--cor-danger);
+}
+
+.report-section {
+  background: var(--cor-fundo-secundario);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.report-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.executive-summary {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.report-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.strengths h4 {
+  color: var(--cor-success);
+}
+.weaknesses h4 {
+  color: var(--cor-danger);
+}
+
+.report-section ul,
+.report-section ol {
+  margin-left: 20px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.report-section li {
+  margin-bottom: 8px;
+}
+
+.action-plan h4 {
+  color: #ffaa00;
+}

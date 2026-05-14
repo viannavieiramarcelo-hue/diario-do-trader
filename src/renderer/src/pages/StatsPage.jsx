@@ -1,41 +1,58 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useStatsData } from '../hooks/useStatsData'
+import { logger } from '../utils'
+import { useTrades } from '../hooks/useTrades'
+import { calculateTradeResult, calculateMaxDrawdown, calculateWinRate } from '../utils/math/index'
 
 import EquityChart from '../components/EquityChart'
+import DataFetchError from '../components/DataFetchError'
 import StatsFilterBar from '../components/StatsFilterBar'
 import StatsKPICards from '../components/StatsKPICards'
 import StatsMatrix from '../components/StatsMatrix'
 import StatsDirectional from '../components/StatsDirectional'
 import StatsSetups from '../components/StatsSetups'
+import StatsExecution from '../components/StatsExecution'
+import StatsBehavioral from '../components/StatsBehavioral'
+import StatsTiming from '../components/StatsTiming'
+import StatsNextActions from '../components/StatsNextActions'
+import StatsReviewChip from '../components/StatsReviewChip'
+import HidableStatsSection from '../components/HidableStatsSection'
+import useStatsHiddenCards from '../hooks/useStatsHiddenCards'
+import StatsInstitutionalPanel from '../components/StatsInstitutionalPanel'
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
+import AtlasReportModal from '../components/AtlasReportModal'
+import AtlasChat from '../components/AtlasChat'
+import { Sparkles, CalendarRange, Check, X, BarChart3, GitCompare } from 'lucide-react'
 import './StatsPageBento.css'
 
 function StatsPage() {
-  const [trades, setTrades] = useState([])
-  const [isLoadingTrades, setIsLoadingTrades] = useState(true)
+  const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
+  const [initialCapital, setInitialCapital] = useState(0)
   const [chartMode, setChartMode] = useState('financial') // 'financial' | 'r'
+  const [compareToPrevious, setCompareToPrevious] = useState(false) // P2.2
+
+  // P2.3 — esconder cards individualmente, persistido em userPreferences
+  const { isHidden, hide, clearAll, hidden } = useStatsHiddenCards()
   const [filters, setFilters] = useState({
     search: '',
     date: { range: 'all', start: null, end: null }
   })
+  const [isAtlasModalOpen, setIsAtlasModalOpen] = useState(false)
 
-  // Fetch trades on mount
-  useEffect(() => {
-    const fetchTrades = async () => {
-      try {
-        const res = await window.api.getTrades()
-        if (res.success) {
-          setTrades(res.data)
-        }
-      } catch (error) {
-        console.error('Erro ao buscar trades:', error)
-      } finally {
-        setIsLoadingTrades(false)
+  const fetchInitialCapital = useCallback(async () => {
+    try {
+      const res = await window.api.settings.get('account_capital')
+      if (res && res.data != null) {
+        setInitialCapital(parseFloat(res.data) || 0)
       }
+    } catch (error) {
+      logger.warn('StatsPage: capital inicial indisponível', error)
     }
-
-    fetchTrades()
   }, [])
+
+  useEffect(() => {
+    void fetchInitialCapital()
+  }, [fetchInitialCapital])
 
   // Handler para mudanças no filtro
   const handleFilterChange = useCallback((newFilters) => {
@@ -57,11 +74,263 @@ function StatsPage() {
     [dateFilterKey]
   )
 
+  const statsWindowLabel = useMemo(() => {
+    const { range, start, end } = filters.date || {}
+    let base
+    switch (range) {
+      case 'today':
+        base = 'Janela: hoje (data de entrada).'
+        break
+      case 'week':
+        base = 'Janela: semana corrente (domingo até hoje, data de entrada).'
+        break
+      case 'month':
+        base = 'Janela: mês corrente (data de entrada).'
+        break
+      case 'custom':
+        if (start && end) base = `Janela: de ${start} até ${end} (data de entrada).`
+        else if (start) base = `Janela: a partir de ${start} (data de entrada).`
+        else if (end) base = `Janela: até ${end} (data de entrada).`
+        else
+          base =
+            'Janela: intervalo personalizado incompleto — todo o histórico no recorte de ativo.'
+        break
+      default:
+        base = 'Janela: todo o histórico (data de entrada, com filtros aplicados).'
+    }
+    const suffix =
+      filters.search && String(filters.search).trim()
+        ? ` Ativo filtrado: ${String(filters.search).trim()}.`
+        : ''
+    return base + suffix
+  }, [filters.date, filters.search])
+
+  // Label compacta para o chip persistente do header
+  const statsWindowShortLabel = useMemo(() => {
+    const { range, start, end } = filters.date || {}
+    const fmt = (iso) => {
+      if (!iso) return ''
+      const [y, m, d] = String(iso).split('-')
+      return d && m && y ? `${d}/${m}` : iso
+    }
+    switch (range) {
+      case 'today':
+        return 'Hoje'
+      case 'week':
+        return 'Esta semana'
+      case 'month':
+        return 'Este mês'
+      case 'custom':
+        if (start && end) return `${fmt(start)}–${fmt(end)}`
+        if (start) return `A partir de ${fmt(start)}`
+        if (end) return `Até ${fmt(end)}`
+        return 'Período custom'
+      default:
+        return 'Todo o histórico'
+    }
+  }, [filters.date])
+
+  const isFiltered =
+    (filters.date && filters.date.range && filters.date.range !== 'all') ||
+    Boolean(filters.search && String(filters.search).trim())
+
+  /**
+   * Deltas de P&L por janela rolante (Hoje / 7d / 30d) para o Hero KPI.
+   * Inclui também o período anterior do mesmo tamanho (para Δ%) e o
+   * P&L diário acumulado dos últimos 30 dias (para sparkline da strip).
+   *
+   * Independente do filtro de data ativo — sempre mostra contexto recente.
+   * Respeita o filtro de ativo porque usa tradesFilteredByAsset.
+   */
+  const periodDeltas = useMemo(() => {
+    const now = new Date()
+    const startOfToday = new Date(now)
+    startOfToday.setHours(0, 0, 0, 0)
+    const startOfTomorrow = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000)
+    const ms = (days) => days * 24 * 60 * 60 * 1000
+
+    // Janelas atuais (inclusivas até agora)
+    const start7d = new Date(startOfToday.getTime() - ms(6))
+    const start30d = new Date(startOfToday.getTime() - ms(29))
+
+    // Janelas anteriores (mesmo tamanho, imediatamente antes)
+    const startYesterday = new Date(startOfToday.getTime() - ms(1))
+    const startPrev7d = new Date(start7d.getTime() - ms(7))
+    const startPrev30d = new Date(start30d.getTime() - ms(30))
+
+    const buckets = {
+      today: { pnl: 0, trades: 0, prevPnl: 0, prevTrades: 0 },
+      d7: { pnl: 0, trades: 0, prevPnl: 0, prevTrades: 0 },
+      d30: { pnl: 0, trades: 0, prevPnl: 0, prevTrades: 0 }
+    }
+
+    // P&L diário dos últimos 30 dias para sparkline (index 0 = 29d atrás, 29 = hoje)
+    const dailyPnl = new Array(30).fill(0)
+
+    for (const trade of tradesFilteredByAsset) {
+      const dt = (trade.datetime_entrada || '').replace(' ', 'T')
+      if (!dt) continue
+      const tradeDate = new Date(dt)
+      if (isNaN(tradeDate.getTime())) continue
+      const res = calculateTradeResult(trade)
+      if (!res.isFechado) continue
+      const liquido = res.liquido
+
+      // Janelas atuais
+      if (tradeDate >= startOfToday && tradeDate < startOfTomorrow) {
+        buckets.today.pnl += liquido
+        buckets.today.trades += 1
+      }
+      if (tradeDate >= start7d) {
+        buckets.d7.pnl += liquido
+        buckets.d7.trades += 1
+      }
+      if (tradeDate >= start30d) {
+        buckets.d30.pnl += liquido
+        buckets.d30.trades += 1
+      }
+
+      // Período anterior (imediatamente antes da janela atual)
+      if (tradeDate >= startYesterday && tradeDate < startOfToday) {
+        buckets.today.prevPnl += liquido
+        buckets.today.prevTrades += 1
+      }
+      if (tradeDate >= startPrev7d && tradeDate < start7d) {
+        buckets.d7.prevPnl += liquido
+        buckets.d7.prevTrades += 1
+      }
+      if (tradeDate >= startPrev30d && tradeDate < start30d) {
+        buckets.d30.prevPnl += liquido
+        buckets.d30.prevTrades += 1
+      }
+
+      // Sparkline: bucket diário nos últimos 30 dias
+      const dayDiff = Math.floor((startOfToday.getTime() - tradeDate.getTime()) / ms(1))
+      if (dayDiff >= 0 && dayDiff < 30) {
+        const sparkIdx = 29 - dayDiff
+        dailyPnl[sparkIdx] += liquido
+      } else if (dayDiff < 0 && tradeDate < startOfTomorrow) {
+        // trade de hoje (dayDiff = -0 ou pequeno negativo): coloca em 29
+        dailyPnl[29] += liquido
+      }
+    }
+
+    // Acumula para sparkline (curva monotônica de equity dos 30 dias)
+    const sparkline = []
+    let running = 0
+    for (let i = 0; i < 30; i++) {
+      running += dailyPnl[i]
+      sparkline.push(running)
+    }
+
+    return { ...buckets, sparkline }
+  }, [tradesFilteredByAsset])
+
+  /**
+   * P2.2 — Comparativo "vs período anterior".
+   *
+   * Quando ativado e a janela atual é determinada (week/month/today/custom completo),
+   * calcula um sumário reduzido para o período do mesmo tamanho imediatamente
+   * anterior. Devolve `null` em "todo o histórico" ou quando o usuário desligou.
+   *
+   * Não substitui o `useStatsData` — produz apenas o que o `StatsKPICards` precisa
+   * para exibir deltas: netResult, totalTrades, winRate, maxDrawdown.percentage.
+   */
+  const previousStats = useMemo(() => {
+    if (!compareToPrevious) return null
+    if (!Array.isArray(tradesFilteredByAsset) || tradesFilteredByAsset.length === 0) return null
+
+    const range = filters.date?.range
+    const start = filters.date?.start
+    const end = filters.date?.end
+
+    // Resolve [from, to] da janela atual
+    const now = new Date()
+    let from = null
+    let to = null
+
+    if (range === 'today') {
+      from = new Date(now)
+      from.setHours(0, 0, 0, 0)
+      to = new Date(from.getTime() + 24 * 60 * 60 * 1000)
+    } else if (range === 'week') {
+      const today = new Date(now)
+      today.setHours(0, 0, 0, 0)
+      const dow = today.getDay()
+      from = new Date(today.getTime() - dow * 24 * 60 * 60 * 1000)
+      to = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+    } else if (range === 'month') {
+      from = new Date(now.getFullYear(), now.getMonth(), 1)
+      to = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+    } else if (range === 'custom' && start && end) {
+      from = new Date(`${start}T00:00:00`)
+      to = new Date(`${end}T23:59:59`)
+    } else {
+      // 'all' ou custom incompleto — sem comparativo
+      return null
+    }
+
+    if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return null
+
+    const duration = to.getTime() - from.getTime()
+    if (duration <= 0) return null
+
+    const prevFrom = new Date(from.getTime() - duration)
+    const prevTo = new Date(from.getTime())
+
+    const prevTrades = []
+    for (const trade of tradesFilteredByAsset) {
+      const dt = (trade.datetime_entrada || '').replace(' ', 'T')
+      if (!dt) continue
+      const d = new Date(dt)
+      if (Number.isNaN(d.getTime())) continue
+      if (d >= prevFrom && d < prevTo) {
+        prevTrades.push(trade)
+      }
+    }
+
+    if (prevTrades.length === 0) {
+      return {
+        totalTrades: 0,
+        netResult: 0,
+        winRate: { percentage: 0, wins: 0, losses: 0 },
+        maxDrawdown: { percentage: 0, value: 0 },
+        rangeLabel: `${prevFrom.toLocaleDateString('pt-BR')}–${prevTo.toLocaleDateString('pt-BR')}`,
+        isEmpty: true
+      }
+    }
+
+    let netResult = 0
+    for (const t of prevTrades) {
+      const r = calculateTradeResult(t)
+      if (r.isFechado) netResult += r.liquido
+    }
+
+    return {
+      totalTrades: prevTrades.length,
+      netResult,
+      winRate: calculateWinRate(prevTrades),
+      maxDrawdown: calculateMaxDrawdown(prevTrades),
+      rangeLabel: `${prevFrom.toLocaleDateString('pt-BR')}–${prevTo.toLocaleDateString('pt-BR')}`,
+      isEmpty: false
+    }
+  }, [compareToPrevious, filters.date, tradesFilteredByAsset])
+
+  const compareSupported = useMemo(() => {
+    const range = filters.date?.range
+    if (range === 'today' || range === 'week' || range === 'month') return true
+    if (range === 'custom' && filters.date?.start && filters.date?.end) return true
+    return false
+  }, [filters.date])
+
+  const tradesForStats = tradesError ? [] : tradesFilteredByAsset
+
   const { stats, isLoading: isStatsLoading } = useStatsData(
-    tradesFilteredByAsset,
-    memoizedDateFilter
+    tradesForStats,
+    memoizedDateFilter,
+    initialCapital
   )
-  const isLoading = isLoadingTrades || isStatsLoading
+  const isLoading = tradesLoading || isStatsLoading
 
   // Calcular lista de ativos disponíveis com contagem
   const availableAssets = useMemo(() => {
@@ -76,24 +345,154 @@ function StatsPage() {
       .sort((a, b) => b.count - a.count)
   }, [trades])
 
+  const hasPerformanceData = Boolean(stats && stats.totalTrades > 0)
+  const isEmptyPerformance = Boolean(stats && !tradesError && !isLoading && stats.totalTrades === 0)
+  const emptyBecauseNoTrades = trades.length === 0
+
   return (
     <div className="stats-page-container">
-      <header className="app-header">
-        <h1>Performance</h1>
-        <StatsFilterBar onFilterChange={handleFilterChange} availableAssets={availableAssets} />
+      <header className="app-header stats-page-header">
+        <div className="stats-page-header__lead">
+          <h1>Performance</h1>
+          {hasPerformanceData && (
+            <button
+              type="button"
+              className="btn-cta-atlas"
+              onClick={() => setIsAtlasModalOpen(true)}
+              title="Resumo inteligente com base nas suas métricas e operações registradas."
+            >
+              <Sparkles size={16} aria-hidden />
+              Gerar revisão ATLAS
+            </button>
+          )}
+        </div>
+        <div className="stats-page-header__filters">
+          {stats && (
+            <div
+              className={`stats-window-chip ${isFiltered ? 'stats-window-chip--filtered' : ''}`}
+              title={statsWindowLabel}
+              aria-label={statsWindowLabel}
+            >
+              <CalendarRange size={14} className="stats-window-chip__icon" aria-hidden />
+              <span className="stats-window-chip__label">{statsWindowShortLabel}</span>
+              {filters.search && String(filters.search).trim() ? (
+                <>
+                  <span className="stats-window-chip__sep" aria-hidden />
+                  <span className="stats-window-chip__label">
+                    {String(filters.search).trim()}
+                  </span>
+                </>
+              ) : null}
+              <span className="stats-window-chip__sep" aria-hidden />
+              <span className="stats-window-chip__count">
+                <strong>{stats.totalTrades}</strong> trades
+              </span>
+              {stats.winRate && stats.totalTrades > 0 ? (
+                <>
+                  <span className="stats-window-chip__sep" aria-hidden />
+                  <span className="stats-window-chip__wl" aria-label="ganhos e perdas">
+                    <span className="stats-window-chip__wl-wins">
+                      <Check size={11} aria-hidden /> {stats.winRate.wins}
+                    </span>
+                    <span className="stats-window-chip__wl-losses">
+                      <X size={11} aria-hidden /> {stats.winRate.losses}
+                    </span>
+                  </span>
+                </>
+              ) : null}
+            </div>
+          )}
+          {/* P2.4 — chip de estado de revisão (persiste em userPreferences) */}
+          {hasPerformanceData && <StatsReviewChip trades={trades} />}
+          {/* P2.3 — chip de cards ocultos, com restaurar individual e em lote */}
+          {hasPerformanceData && hidden.length > 0 && (
+            <div className="stats-restore-chip" title="Cards ocultados nesta página">
+              <span>
+                <span className="stats-restore-chip__count">{hidden.length}</span>{' '}
+                {hidden.length === 1 ? 'card oculto' : 'cards ocultos'}
+              </span>
+              <button
+                type="button"
+                className="stats-restore-chip__btn"
+                onClick={clearAll}
+                aria-label="Restaurar todos os cards ocultos"
+                title="Voltar a exibir todos os cards ocultos"
+              >
+                Restaurar
+              </button>
+            </div>
+          )}
+          {/* P2.2 — toggle "vs período anterior" (apenas com janela bem definida) */}
+          {hasPerformanceData && (
+            <button
+              type="button"
+              className={`stats-compare-toggle ${compareToPrevious ? 'stats-compare-toggle--on' : ''}`}
+              onClick={() => setCompareToPrevious((v) => !v)}
+              disabled={!compareSupported}
+              title={
+                compareSupported
+                  ? compareToPrevious
+                    ? `Comparando com o período anterior${previousStats?.rangeLabel ? ` (${previousStats.rangeLabel})` : ''}. Clique para desligar.`
+                    : 'Compara o recorte atual com o período do mesmo tamanho imediatamente anterior.'
+                  : 'Disponível apenas para janelas com início e fim definidos (hoje, semana, mês ou intervalo personalizado).'
+              }
+              aria-pressed={compareToPrevious}
+            >
+              <GitCompare size={13} aria-hidden />
+              vs anterior
+            </button>
+          )}
+          <StatsFilterBar onFilterChange={handleFilterChange} availableAssets={availableAssets} />
+        </div>
       </header>
 
       {/* Content Area */}
       <div className="stats-content">
-        {isLoading ? (
+        {tradesError ? (
+          <DataFetchError
+            title="Não foi possível carregar a performance"
+            message={tradesError}
+            onRetry={() => void refreshTrades({ notifyOnError: true, showLoading: true })}
+          />
+        ) : isLoading ? (
           <StatsPageSkeleton />
+        ) : isEmptyPerformance ? (
+          <div className="performance-empty" role="status">
+            <div className="performance-empty__icon" aria-hidden>
+              <BarChart3 size={42} strokeWidth={1.5} />
+            </div>
+            <h2 className="performance-empty__title">
+              {emptyBecauseNoTrades
+                ? 'Ainda não há operações para analisar'
+                : 'Nenhuma operação neste recorte'}
+            </h2>
+            <p className="performance-empty__body">
+              {emptyBecauseNoTrades ? (
+                <>
+                  Registre trades fechados no <strong>Diário</strong>: P&amp;L, risco (R) e
+                  consistência aparecem aqui automaticamente. Quanto mais histórico fechado, mais
+                  confiáveis ficam taxa de acerto, drawdown e a matriz de risco.
+                </>
+              ) : (
+                <>
+                  Os filtros de data ou a busca por ativo não encontraram operações neste período.
+                  Ajuste o intervalo no centro do cabeçalho ou limpe a busca para ver o desempenho
+                  completo.
+                </>
+              )}
+            </p>
+            <p className="performance-empty__hint">
+              Dica: métricas como expectativa em R e risco de ruína ganham sentido com dezenas de
+              trades fechados e custos preenchidos com fidelidade.
+            </p>
+          </div>
         ) : stats ? (
           <div className="bento-grid">
             {/* Top Section: Independent Columns */}
             <div className="stats-top-section">
               {/* Left Column: Small KPIs + Chart */}
               <div className="stats-left-col">
-                <StatsKPICards stats={stats} />
+                <StatsKPICards stats={stats} periodDeltas={periodDeltas} previousStats={previousStats} />
 
                 {/* Gráfico de Patrimônio */}
                 <div className="bento-card chart-area area-chart">
@@ -113,6 +512,12 @@ function StatsPage() {
                         MÚLTIPLOS (R)
                       </button>
                     </div>
+                    {chartMode === 'r' && (
+                      <p className="chart-r-dd-note">
+                        Linha cinza: drawdown em R desde o pico da curva acumulada (mesma ideia que
+                        em R$).
+                      </p>
+                    )}
                   </div>
                   <div className="chart-container-flex">
                     {chartMode === 'financial' ? (
@@ -126,7 +531,7 @@ function StatsPage() {
                       <EquityChart
                         labels={stats.equityCurveR.labels}
                         data={stats.equityCurveR.data}
-                        drawdownData={Array(stats.equityCurveR.data.length).fill(0)} // No drawdown data for R curve yet
+                        drawdownData={stats.equityCurveR.drawdownData}
                         datasetLabel="R Acumulado"
                       />
                     )}
@@ -152,10 +557,62 @@ function StatsPage() {
             </div>
 
             {/* Estatísticas por Setup - Full Width */}
-            <StatsSetups stats={stats} />
+            {!isHidden('setups') && (
+              <HidableStatsSection id="setups" label="Ranking de Setups" onHide={hide}>
+                <StatsSetups stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {/* Execução: MFE/MAE + razão + eficiência (P1.5) */}
+            {!isHidden('execution') && (
+              <HidableStatsSection id="execution" label="Execução (MFE/MAE)" onHide={hide}>
+                <StatsExecution stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {!isHidden('institutional') && (
+              <HidableStatsSection
+                id="institutional"
+                label="Métricas Institucionais"
+                onHide={hide}
+              >
+                <StatsInstitutionalPanel stats={stats} windowLabel={statsWindowLabel} />
+              </HidableStatsSection>
+            )}
+
+            {/* Estatísticas Comportamentais - Full Width (Flex) */}
+            {!isHidden('behavioral') && (
+              <HidableStatsSection id="behavioral" label="Comportamental" onHide={hide}>
+                <StatsBehavioral stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {/* Timing & Excursions - Full Width */}
+            {!isHidden('timing') && (
+              <HidableStatsSection id="timing" label="Heatmap Dia × Hora" onHide={hide}>
+                <StatsTiming stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {/* Próximas ações da semana — fechamento da página (P2.1) */}
+            {!isHidden('next-actions') && (
+              <HidableStatsSection id="next-actions" label="Próximas Ações" onHide={hide}>
+                <StatsNextActions stats={stats} />
+              </HidableStatsSection>
+            )}
           </div>
         ) : null}
       </div>
+
+      {hasPerformanceData && (
+        <AtlasReportModal
+          isOpen={isAtlasModalOpen}
+          onClose={() => setIsAtlasModalOpen(false)}
+          statsPayload={stats}
+        />
+      )}
+
+      {hasPerformanceData && <AtlasChat statsContext={stats} />}
     </div>
   )
 }

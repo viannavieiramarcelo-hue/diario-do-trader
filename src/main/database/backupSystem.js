@@ -16,7 +16,12 @@ import fs from 'fs/promises'
 import fsSync from 'fs'
 import path from 'path'
 import { app, dialog } from 'electron'
-import db, { closeDatabase, reopenDatabase, dbPath as APP_DB_PATH } from '../database.js'
+import db, {
+  closeDatabase,
+  reopenDatabase,
+  dbPath as APP_DB_PATH,
+  initializeDatabase
+} from '../database.js'
 import logger from '../logger.js'
 import { PATHS } from '../mediaManager.js'
 import { getPreference, setPreference } from './userPreferences.js'
@@ -125,6 +130,8 @@ export async function createBackup() {
   const startTime = Date.now()
 
   try {
+    await initializeDatabase()
+
     const backupDir = await getBackupDirectory()
 
     // Garante que diretório existe
@@ -534,7 +541,7 @@ export async function restoreBackup(backupPath) {
     await fs.copyFile(backupPath, dbPath)
 
     // Reabre o banco de dados para uso imediato
-    reopenDatabase()
+    await reopenDatabase()
 
     logger.info(`✓ Backup restaurado com sucesso: ${path.basename(backupPath)}`)
 
@@ -768,7 +775,7 @@ export async function importFullBackup() {
     await removeDirectory(tempDir)
 
     // Reabre o banco de dados para uso imediato
-    reopenDatabase()
+    await reopenDatabase()
 
     logger.info(`✓ Backup importado com sucesso: ${path.basename(zipPath)}`)
 
@@ -792,6 +799,8 @@ export async function importFullBackup() {
  */
 export async function clearDatabase() {
   try {
+    await initializeDatabase()
+
     // Cria backup de segurança antes de limpar
     const safetyBackupResult = await createFullBackup()
     if (safetyBackupResult.success) {

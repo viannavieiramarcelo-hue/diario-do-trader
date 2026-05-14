@@ -15,8 +15,47 @@ import {
   calculateLastBusinessDay,
   calculateDarfDueDate,
   processFiscalHistory,
-  calculateFiscalSummary
+  calculateFiscalSummary,
+  calculateDayTradeIrrf
 } from '../math/fiscal'
+
+// ==========================================================================
+// calculateDayTradeIrrf - IRRF inference for Day Trade
+// ==========================================================================
+
+describe('calculateDayTradeIrrf()', () => {
+  it('returns 1% of gross when no operational cost', () => {
+    expect(calculateDayTradeIrrf(200, 0)).toBe(2)
+  })
+
+  it('subtracts operational cost from the base before applying 1%', () => {
+    // bruto 200 - custo 5 = liquidoFiscal 195 → 1% = 1.95
+    expect(calculateDayTradeIrrf(200, 5)).toBe(1.95)
+  })
+
+  it('returns 0 for loss (no IRRF on negative result)', () => {
+    expect(calculateDayTradeIrrf(-150, 0)).toBe(0)
+    expect(calculateDayTradeIrrf(-150, 5)).toBe(0)
+  })
+
+  it('returns 0 when cost equals or exceeds gross profit', () => {
+    expect(calculateDayTradeIrrf(50, 50)).toBe(0)
+    expect(calculateDayTradeIrrf(50, 75)).toBe(0)
+  })
+
+  it('handles string inputs gracefully', () => {
+    expect(calculateDayTradeIrrf('200', '5')).toBe(1.95)
+  })
+
+  it('handles null / undefined as zero', () => {
+    expect(calculateDayTradeIrrf(null, null)).toBe(0)
+    expect(calculateDayTradeIrrf(undefined, undefined)).toBe(0)
+  })
+
+  it('defaults operational cost to zero when omitted', () => {
+    expect(calculateDayTradeIrrf(1000)).toBe(10)
+  })
+})
 
 // ==========================================================================
 // isDayTrade - Trade classification

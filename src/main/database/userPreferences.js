@@ -7,7 +7,7 @@
  * @module database/userPreferences
  */
 
-import db from '../database.js'
+import db, { initializeDatabase } from '../database.js'
 import logger from '../logger.js'
 
 /**
@@ -16,8 +16,14 @@ import logger from '../logger.js'
 const DEFAULT_PREFERENCES = {
   backup_location: null, // null = use default location
   backup_interval_hours: 8,
-  last_backup_time: null,
-  account_capital: 0 // Capital da conta (R$), 0 = não configurado
+  account_capital: 0, // Capital da conta (R$), 0 = não configurado
+  /** Máx. % do capital que a soma dos 1R do mesmo dia pode atingir (0 = desligado) */
+  daily_risk_limit_pct: 0,
+  gemini_api_key: '', // Chave da API do Gemini para o ATLAS
+  /** ISO timestamp do último "marcar revisado" na Página de Performance (P2.4) */
+  stats_last_reviewed_at: null,
+  /** Array de IDs de bento cards escondidos pelo usuário na Performance (P2.3) */
+  stats_hidden_cards: []
 }
 
 /**
@@ -26,6 +32,7 @@ const DEFAULT_PREFERENCES = {
  * @returns {Promise<void>}
  */
 export async function initializePreferencesTable() {
+  await initializeDatabase()
   return new Promise((resolve, reject) => {
     db.run(
       `
@@ -55,6 +62,7 @@ export async function initializePreferencesTable() {
  * @returns {Promise<any>} Preference value (parsed from JSON) or default value
  */
 export async function getPreference(key) {
+  await initializeDatabase()
   return new Promise((resolve, reject) => {
     db.get('SELECT value FROM user_preferences WHERE key = ?', [key], (err, row) => {
       if (err) {
@@ -85,6 +93,7 @@ export async function getPreference(key) {
  * @returns {Promise<void>}
  */
 export async function setPreference(key, value) {
+  await initializeDatabase()
   const jsonValue = JSON.stringify(value)
 
   return new Promise((resolve, reject) => {
@@ -116,6 +125,7 @@ export async function setPreference(key, value) {
  * @returns {Promise<Object>} All preferences merged with defaults
  */
 export async function getAllPreferences() {
+  await initializeDatabase()
   return new Promise((resolve, reject) => {
     db.all('SELECT key, value FROM user_preferences', [], (err, rows) => {
       if (err) {
@@ -150,6 +160,7 @@ export async function getAllPreferences() {
  * @returns {Promise<void>}
  */
 export async function deletePreference(key) {
+  await initializeDatabase()
   return new Promise((resolve, reject) => {
     db.run('DELETE FROM user_preferences WHERE key = ?', [key], (err) => {
       if (err) {
@@ -169,6 +180,7 @@ export async function deletePreference(key) {
  * @returns {Promise<void>}
  */
 export async function resetAllPreferences() {
+  await initializeDatabase()
   return new Promise((resolve, reject) => {
     db.run('DELETE FROM user_preferences', [], (err) => {
       if (err) {

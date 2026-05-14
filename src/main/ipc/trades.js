@@ -12,6 +12,35 @@ import { validateTrade, validateTradeId } from '../validation/tradeValidator.js'
 import { saveMediaFile, loadMediaFile, markFileForDeletion } from '../mediaManager.js'
 
 /**
+ * Snapshot de 1R (R$) e pontos até o stop, alinhado ao renderer (|Δpreço| × tick × qtd).
+ * @param {object} trade - Dados já sanitizados (números)
+ * @returns {{ risco_planejado_brl: number|null, risco_pts_ate_stop: number|null }}
+ */
+function computePlannedRiskSnapshot(trade) {
+  const pe = Number(trade.preco_entrada)
+  const rawStop = trade.preco_stop
+  const ps = rawStop === null || rawStop === undefined || rawStop === '' ? NaN : Number(rawStop)
+  const q = Number(trade.qtd_contratos)
+  const tick = Number(trade.valor_tick)
+
+  if (
+    !Number.isFinite(pe) ||
+    !Number.isFinite(ps) ||
+    ps <= 0 ||
+    !Number.isFinite(q) ||
+    q <= 0 ||
+    !Number.isFinite(tick) ||
+    tick <= 0
+  ) {
+    return { risco_planejado_brl: null, risco_pts_ate_stop: null }
+  }
+
+  const pts = Math.abs(pe - ps)
+  const brl = Math.round(pts * tick * q * 100) / 100
+  return { risco_planejado_brl: brl, risco_pts_ate_stop: pts }
+}
+
+/**
  * Registers all trade-related IPC handlers
  * Call this function during app initialization
  */
@@ -34,6 +63,9 @@ export function registerTradeHandlers() {
 
         // Usa dados sanitizados
         const processedData = { ...validation.sanitized }
+        const snap = computePlannedRiskSnapshot(processedData)
+        processedData.risco_planejado_brl = snap.risco_planejado_brl
+        processedData.risco_pts_ate_stop = snap.risco_pts_ate_stop
 
         // Processa mídia antes de salvar
         if (tradeData.path_imagem && tradeData.path_imagem.startsWith('data:')) {
@@ -56,8 +88,9 @@ export function registerTradeHandlers() {
             preco_entrada, preco_saida, preco_stop, preco_alvo, qtd_contratos, valor_tick,
             custo_operacional, irrf_descontado, datetime_entrada, datetime_saida,
             path_imagem, path_video, contexto, execucao, aprendizado, seguiu_plano,
-            estado_emocional, nota_execucao, contexto_mercado
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            estado_emocional, nota_execucao, contexto_mercado, narrativa_bruta, atlas_analysis, modelo_al_brooks, mfe, mae,
+            risco_planejado_brl, risco_pts_ate_stop
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `
 
         const params = [
@@ -86,7 +119,14 @@ export function registerTradeHandlers() {
           processedData.seguiu_plano ?? null,
           processedData.estado_emocional ?? null,
           processedData.nota_execucao ?? null,
-          processedData.contexto_mercado ?? null
+          processedData.contexto_mercado ?? null,
+          processedData.narrativa_bruta ?? null,
+          processedData.atlas_analysis ?? null,
+          processedData.modelo_al_brooks ?? null,
+          processedData.mfe ?? null,
+          processedData.mae ?? null,
+          processedData.risco_planejado_brl ?? null,
+          processedData.risco_pts_ate_stop ?? null
         ]
 
         const result = await dbRun(sql, params)
@@ -122,6 +162,9 @@ export function registerTradeHandlers() {
         ])
 
         const processedData = { ...validation.sanitized }
+        const snap = computePlannedRiskSnapshot(processedData)
+        processedData.risco_planejado_brl = snap.risco_planejado_brl
+        processedData.risco_pts_ate_stop = snap.risco_pts_ate_stop
 
         // Processa imagem
         if (tradeData.path_imagem && tradeData.path_imagem.startsWith('data:')) {
@@ -163,7 +206,9 @@ export function registerTradeHandlers() {
             tipo_ordem=?, tempo_grafico=?, preco_entrada=?, preco_saida=?, preco_stop=?,
             preco_alvo=?, qtd_contratos=?, valor_tick=?, custo_operacional=?, irrf_descontado=?,
             datetime_entrada=?, datetime_saida=?, path_imagem=?, path_video=?,
-            contexto=?, execucao=?, aprendizado=?, seguiu_plano=?, estado_emocional=?, nota_execucao=?, contexto_mercado=?
+            contexto=?, execucao=?, aprendizado=?, seguiu_plano=?, estado_emocional=?, nota_execucao=?, contexto_mercado=?,
+            narrativa_bruta=?, atlas_analysis=?, modelo_al_brooks=?, mfe=?, mae=?,
+            risco_planejado_brl=?, risco_pts_ate_stop=?
           WHERE id = ?
         `
 
@@ -194,6 +239,13 @@ export function registerTradeHandlers() {
           processedData.estado_emocional ?? null,
           processedData.nota_execucao ?? null,
           processedData.contexto_mercado ?? null,
+          processedData.narrativa_bruta ?? null,
+          processedData.atlas_analysis ?? null,
+          processedData.modelo_al_brooks ?? null,
+          processedData.mfe ?? null,
+          processedData.mae ?? null,
+          processedData.risco_planejado_brl ?? null,
+          processedData.risco_pts_ate_stop ?? null,
           tradeData.id
         ]
 
@@ -292,6 +344,28 @@ export function registerTradeHandlers() {
       })()
     )
   })
+  // ========================================================================
+  // Get Distinct Setups (para autocomplete)
+  // ========================================================================
+  // Devolve os setups mais usados pelo trader, ordenados por frequência,
+  // para alimentar o autocomplete do campo "Setup / Estratégia" e padronizar
+  // a taxonomia (evita "H2", "h2", "H 2" virarem buckets distintos nas stats).
+  ipcMain.handle('trades-get-distinct-setups', async () => {
+    return ipcResponse(
+      (async () => {
+        const rows = await dbAll(
+          `SELECT TRIM(setup) AS setup, COUNT(*) AS count
+           FROM trades
+           WHERE setup IS NOT NULL AND TRIM(setup) != ''
+           GROUP BY UPPER(TRIM(setup))
+           ORDER BY count DESC, setup ASC
+           LIMIT 50`
+        )
+        return { data: rows.map((r) => ({ value: r.setup, count: r.count })) }
+      })()
+    )
+  })
+
   // ========================================================================
   // Toggle Favorite
   // ========================================================================

@@ -6,7 +6,8 @@ import {
   RefreshCw,
   Trash2,
   AlertTriangle,
-  DollarSign
+  DollarSign,
+  Percent
 } from 'lucide-react'
 import './SettingsPage.css'
 
@@ -15,10 +16,15 @@ function SettingsPage() {
     backup_location: '',
     backup_interval_hours: 8,
     last_backup_time: null,
-    account_capital: 0
+    account_capital: 0,
+    daily_risk_limit_pct: 0
   })
   const [capitalInput, setCapitalInput] = useState('')
   const [capitalSaved, setCapitalSaved] = useState(false)
+  const [dailyLimitInput, setDailyLimitInput] = useState('')
+  const [dailyLimitSaved, setDailyLimitSaved] = useState(false)
+  const [apiKeyInput, setApiKeyInput] = useState('')
+  const [apiKeySaved, setApiKeySaved] = useState(false)
   const [isActionLoading, setIsActionLoading] = useState(false)
 
   // Migration modal state
@@ -194,9 +200,14 @@ function SettingsPage() {
         prefs.backup_location = res.data
       }
       setSettings(prefs)
-      // Inicializa o input de capital com o valor salvo
       const capital = prefs.account_capital || 0
       setCapitalInput(capital > 0 ? capital.toString() : '')
+
+      const dlim = prefs.daily_risk_limit_pct
+      setDailyLimitInput(dlim != null && dlim > 0 ? String(dlim) : '')
+
+      const apiKey = prefs.gemini_api_key || ''
+      setApiKeyInput(apiKey)
     } catch (error) {
       console.error('Erro ao carregar configurações:', error)
     }
@@ -218,6 +229,43 @@ function SettingsPage() {
   const handleCapitalKeyDown = (e) => {
     if (e.key === 'Enter') {
       handleCapitalSave()
+    }
+  }
+
+  const handleDailyLimitSave = async () => {
+    let v = parseFloat(dailyLimitInput)
+    if (Number.isNaN(v) || v < 0) v = 0
+    if (v > 100) v = 100
+    try {
+      await window.api.settings.set('daily_risk_limit_pct', v)
+      setSettings((prev) => ({ ...prev, daily_risk_limit_pct: v }))
+      setDailyLimitSaved(true)
+      setTimeout(() => setDailyLimitSaved(false), 2000)
+    } catch (error) {
+      console.error('Erro ao salvar limite diário:', error)
+    }
+  }
+
+  const handleDailyLimitKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleDailyLimitSave()
+    }
+  }
+
+  const handleApiKeySave = async () => {
+    try {
+      await window.api.settings.set('gemini_api_key', apiKeyInput.trim())
+      setSettings((prev) => ({ ...prev, gemini_api_key: apiKeyInput.trim() }))
+      setApiKeySaved(true)
+      setTimeout(() => setApiKeySaved(false), 2000)
+    } catch (error) {
+      console.error('Erro ao salvar API Key:', error)
+    }
+  }
+
+  const handleApiKeyKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleApiKeySave()
     }
   }
 
@@ -353,6 +401,43 @@ function SettingsPage() {
                 </div>
               </div>
             </div>
+
+            <div className="backup-config-row" style={{ marginTop: '16px' }}>
+              <div className="input-group-folder">
+                <label>
+                  <Percent size={12} /> Limite diário de risco (% do capital)
+                </label>
+                <p className="backup-desc" style={{ margin: '0 0 8px' }}>
+                  Soma dos riscos planejados (1R em R$) das operações com a <strong>mesma data de entrada</strong>.
+                  Use 0 para desligar o alerta no formulário de trade.
+                </p>
+                <div className="folder-input-wrapper">
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="100"
+                    placeholder="Ex: 2 ou 0"
+                    value={dailyLimitInput}
+                    onChange={(e) => setDailyLimitInput(e.target.value)}
+                    onKeyDown={handleDailyLimitKeyDown}
+                    onBlur={handleDailyLimitSave}
+                    style={{ fontFamily: 'inherit' }}
+                  />
+                  <button
+                    className={`btn-secundario small ${dailyLimitSaved ? 'capital-saved' : ''}`}
+                    onClick={handleDailyLimitSave}
+                    style={
+                      dailyLimitSaved
+                        ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
+                        : {}
+                    }
+                  >
+                    {dailyLimitSaved ? '✓ Salvo' : 'Salvar'}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -448,6 +533,82 @@ function SettingsPage() {
               <button className="btn-danger" onClick={handleClearDatabase}>
                 Limpar Tudo
               </button>
+            </div>
+          </div>
+        </section>
+
+        {/* SEÇÃO 1.5: MENTOR IA (ATLAS) */}
+        <section className="settings-section">
+          <div className="settings-section-header">
+            <span role="img" aria-label="brain">
+              🧠
+            </span>
+            <span>Inteligência Artificial (ATLAS)</span>
+          </div>
+
+          <div className="settings-card">
+            <div className="backup-header-row">
+              <div
+                className="icon-badge-box"
+                style={{
+                  backgroundColor: 'var(--cor-acao-tinta-10)',
+                  color: 'var(--cor-acao-em-texto)'
+                }}
+              >
+                <span role="img" aria-label="robot" style={{ fontSize: '24px' }}>
+                  🤖
+                </span>
+              </div>
+              <div className="backup-info-col">
+                <div className="backup-title-row">
+                  <h3>Gemini API Key</h3>
+                  {settings.gemini_api_key && (
+                    <span
+                      className="badge-protected"
+                      style={{
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        color: '#22c55e',
+                        borderColor: 'rgba(34, 197, 94, 0.2)'
+                      }}
+                    >
+                      Configurada
+                    </span>
+                  )}
+                </div>
+                <p className="backup-desc">
+                  Insira sua chave de API do Google Gemini. Esta chave fica salva apenas{' '}
+                  <strong>localmente</strong> no seu computador e é necessária para que o mentor
+                  ATLAS analise seus trades.
+                </p>
+              </div>
+            </div>
+
+            <div className="backup-config-row">
+              <div className="input-group-folder">
+                <label>CHAVE DA API (GEMINI)</label>
+                <div className="folder-input-wrapper">
+                  <input
+                    type="password"
+                    placeholder="AIzaSy..."
+                    value={apiKeyInput}
+                    onChange={(e) => setApiKeyInput(e.target.value)}
+                    onKeyDown={handleApiKeyKeyDown}
+                    onBlur={handleApiKeySave}
+                    style={{ fontFamily: 'monospace' }}
+                  />
+                  <button
+                    className={`btn-secundario small ${apiKeySaved ? 'capital-saved' : ''}`}
+                    onClick={handleApiKeySave}
+                    style={
+                      apiKeySaved
+                        ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
+                        : {}
+                    }
+                  >
+                    {apiKeySaved ? '✓ Salva' : 'Salvar'}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>

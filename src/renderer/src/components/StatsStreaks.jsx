@@ -1,8 +1,61 @@
 import PropTypes from 'prop-types'
 import './StatsStreaks.css'
 
+/**
+ * Microcopy dinâmica para a sequência atual.
+ * Retorna { text, tone } ou null para silenciar.
+ */
+function describeWinStreak(current, avg, max) {
+  if (current === 0) {
+    return { text: 'Sem sequência ativa', tone: 'muted' }
+  }
+  if (max > 0 && current >= max) {
+    return { text: `Igualou seu recorde (${max})`, tone: 'positive' }
+  }
+  if (avg > 0 && current > avg * 1.3) {
+    return { text: `Acima da sua média (~${avg})`, tone: 'positive' }
+  }
+  if (avg > 0 && current < avg * 0.7) {
+    return { text: `Abaixo da sua média (~${avg})`, tone: 'muted' }
+  }
+  return { text: 'Em linha com sua média', tone: 'muted' }
+}
+
+function describeLossStreak(current, avg, expectedMax) {
+  if (current === 0) return null
+  if (expectedMax > 0 && current >= expectedMax) {
+    return {
+      text: `⚠️ Atingiu o limite estatístico (${expectedMax}) — considere reduzir tamanho`,
+      tone: 'danger'
+    }
+  }
+  if (expectedMax > 0 && current >= expectedMax * 0.7) {
+    return {
+      text: `Próxima do limite esperado (${expectedMax})`,
+      tone: 'warning'
+    }
+  }
+  if (avg > 0 && current > avg * 1.3) {
+    return { text: `Acima da sua média (~${avg})`, tone: 'warning' }
+  }
+  return { text: 'Faz parte da matemática do sistema', tone: 'muted' }
+}
+
 function StatsStreaks({ stats }) {
   if (!stats?.streaks) return null
+
+  const currentWin =
+    stats.streaks?.currentStreak?.type === 'win' ? stats.streaks.currentStreak.length : 0
+  const currentLoss =
+    stats.streaks?.currentStreak?.type === 'loss' ? stats.streaks.currentStreak.length : 0
+
+  const avgWin = Number(stats.streaks?.avgWinStreak) || 0
+  const maxWin = Number(stats.streaks?.maxWinStreak) || 0
+  const avgLoss = Number(stats.streaks?.avgLossStreak) || 0
+  const expectedMaxLoss = Number(stats.streaks?.expectedMaxLossStreak) || 0
+
+  const winNote = describeWinStreak(currentWin, avgWin, maxWin)
+  const lossNote = describeLossStreak(currentLoss, avgLoss, expectedMaxLoss)
 
   return (
     <div className="pc3-streaks pc3-collapsible">
@@ -26,11 +79,7 @@ function StatsStreaks({ stats }) {
         </div>
         <div className="pc3-streak-stats">
           <div className="pc3-streak-stat">
-            <span className="pc3-ss-val positive">
-              {stats.streaks?.currentStreak?.type === 'win'
-                ? stats.streaks.currentStreak.length
-                : 0}
-            </span>
+            <span className="pc3-ss-val positive">{currentWin}</span>
             <span className="pc3-ss-lbl">Atual</span>
           </div>
           <div className="pc3-streak-stat">
@@ -42,6 +91,9 @@ function StatsStreaks({ stats }) {
             <span className="pc3-ss-lbl">Média</span>
           </div>
         </div>
+        {winNote && (
+          <span className={`pc3-streak-note pc3-streak-note--${winNote.tone}`}>{winNote.text}</span>
+        )}
       </div>
 
       <div className="pc3-streak-divider"></div>
@@ -66,11 +118,7 @@ function StatsStreaks({ stats }) {
         </div>
         <div className="pc3-streak-stats">
           <div className="pc3-streak-stat">
-            <span className="pc3-ss-val negative">
-              {stats.streaks?.currentStreak?.type === 'loss'
-                ? stats.streaks.currentStreak.length
-                : 0}
-            </span>
+            <span className="pc3-ss-val negative">{currentLoss}</span>
             <span className="pc3-ss-lbl">Atual</span>
           </div>
           <div className="pc3-streak-stat">
@@ -82,6 +130,11 @@ function StatsStreaks({ stats }) {
             <span className="pc3-ss-lbl">Média</span>
           </div>
         </div>
+        {lossNote && (
+          <span className={`pc3-streak-note pc3-streak-note--${lossNote.tone}`}>
+            {lossNote.text}
+          </span>
+        )}
       </div>
 
       <div className="pc3-streak-divider"></div>

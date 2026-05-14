@@ -309,4 +309,3 @@ import './StatsPage.css'
 - **Lazy Loading:** Use para todas as rotas secundárias em `App.jsx`.
 - **Imports Otimizados:** Use imports nomeados para ícones (`import * as Icons from './Icons'`) para permitir tree-shaking.
 - **Memoização:** Use `useMemo` e `useCallback` para operações custosas ou funções passadas como props.
-

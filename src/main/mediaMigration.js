@@ -5,7 +5,7 @@
  * na primeira execução após a atualização.
  */
 
-import db from './database.js'
+import db, { initializeDatabase } from './database.js'
 import logger from './logger.js'
 import { saveMediaFile } from './mediaManager.js'
 
@@ -90,6 +90,7 @@ async function migrateTrade(trade) {
  * @returns {Promise<{migrated: number, errors: number, skipped: number}>}
  */
 export async function runMigration() {
+  await initializeDatabase()
   logger.info('Iniciando migração de mídia Base64 para filesystem...')
 
   let migrated = 0
@@ -147,6 +148,7 @@ export async function runMigration() {
  * @returns {Promise<boolean>}
  */
 export async function needsMigration() {
+  await initializeDatabase()
   return new Promise((resolve) => {
     db.all('SELECT path_imagem, path_video FROM trades LIMIT 100', (err, trades) => {
       if (err || !trades) {

@@ -8,9 +8,15 @@ import {
   calculateTradeResult,
   calculateRiskValue,
   calculateRMultiple,
-  calculateEfficiencyIndex
+  calculateEfficiencyIndex,
+  calculateFinancialExcursions
 } from './tradeResult'
-import { calculateWinRate, calculateRiskReturnRatio } from './statistics'
+import {
+  calculateWinRate,
+  calculateRiskReturnRatio,
+  calculateProfitFactor,
+  calculateMaxDrawdown
+} from './statistics'
 
 /**
  * Calcula a Integridade de Risco (Stop Violation)
@@ -123,6 +129,61 @@ export const calculateStatsBySetup = (trades) => {
 
   // 3. Ordenar por Expectativa (do maior para o menor)
   return stats.sort((a, b) => b.expectancy - a.expectancy)
+}
+
+/**
+ * Calcula estatísticas agrupadas por um campo genérico
+ * Útil para contexto_mercado, estado_emocional, nota_execucao, etc.
+ *
+ * @param {Array} trades - Lista de trades
+ * @param {string} field - Nome do campo a agrupar
+ * @param {string} defaultValue - Valor padrão caso o campo esteja vazio
+ * @returns {Array} Array de objetos com estatísticas por grupo
+ */
+export const calculateStatsByField = (trades, field, defaultValue = 'Não Informado') => {
+  const groups = {}
+
+  trades.forEach((trade) => {
+    let fieldValue = trade[field]
+
+    // Tratamento especial para nota_execucao (número)
+    if (fieldValue !== null && fieldValue !== undefined && fieldValue !== '') {
+      fieldValue = String(fieldValue).trim()
+      if (field === 'nota_execucao') {
+        fieldValue = `${fieldValue} Estrela${fieldValue !== '1' ? 's' : ''}`
+      }
+    } else {
+      fieldValue = defaultValue
+    }
+
+    if (!groups[fieldValue]) {
+      groups[fieldValue] = []
+    }
+    groups[fieldValue].push(trade)
+  })
+
+  const stats = Object.keys(groups).map((groupName) => {
+    const groupTrades = groups[groupName]
+    const winRate = calculateWinRate(groupTrades)
+    const expectancy = calculateExpectancyInR(groupTrades)
+
+    let totalLiquido = 0
+    groupTrades.forEach((t) => {
+      const res = calculateTradeResult(t)
+      if (res.isFechado) totalLiquido += res.liquido
+    })
+
+    return {
+      name: groupName,
+      totalTrades: groupTrades.length,
+      winRate: winRate.percentage,
+      expectancy: expectancy.value,
+      result: roundFloat(totalLiquido)
+    }
+  })
+
+  // Ordenar por número de trades (decrescente)
+  return stats.sort((a, b) => b.totalTrades - a.totalTrades)
 }
 
 /**
@@ -265,6 +326,66 @@ export const calculateSQN = (trades) => {
     value: sqnValue,
     classification,
     tradesAnalisados: validTrades.length
+  }
+}
+
+/**
+ * Coeficiente tipo Sharpe sobre R-múltiplos válidos (recorte atual).
+ * Razão média amostral ÷ desvio padrão amostral (n−1). Não annualizado.
+ *
+ * @param {Array} trades
+ * @returns {{
+ *   value: number|null,
+ *   meanR: number|null,
+ *   stdR: number|null,
+ *   n: number,
+ *   isValid: boolean,
+ *   invalidReason: 'insufficient_sample'|'zero_variance'|null
+ * }}
+ */
+export const calculateSharpeLikeR = (trades) => {
+  const rValues = trades
+    .map((t) => calculateRMultiple(t))
+    .filter((r) => r.isValid && r.value != null)
+    .map((r) => r.value)
+
+  const n = rValues.length
+  if (n < 2) {
+    return {
+      value: null,
+      meanR: n === 1 ? roundFloat(rValues[0], 3) : null,
+      stdR: null,
+      n,
+      isValid: false,
+      invalidReason: 'insufficient_sample'
+    }
+  }
+
+  const mean = rValues.reduce((s, v) => s + v, 0) / n
+  const variance =
+    n > 1 ? rValues.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) : 0
+  const std = Math.sqrt(variance)
+
+  if (std < 1e-9) {
+    return {
+      value: null,
+      meanR: roundFloat(mean, 3),
+      stdR: 0,
+      n,
+      isValid: false,
+      invalidReason: 'zero_variance'
+    }
+  }
+
+  const sharpe = mean / std
+
+  return {
+    value: roundFloat(sharpe, 2),
+    meanR: roundFloat(mean, 3),
+    stdR: roundFloat(std, 3),
+    n,
+    isValid: true,
+    invalidReason: null
   }
 }
 
@@ -489,13 +610,6 @@ export const calculatePlanAdherence = (trades) => {
  * @returns {Object} Objeto com todas as estatísticas
  */
 export const calculateAllStatsExtended = (trades) => {
-  // Import dynamically to avoid circular dependencies
-  const {
-    calculateProfitFactor,
-    calculateMaxDrawdown,
-    calculateRiskReturnRatio
-  } = require('./statistics')
-
   return {
     // Métricas Core
     winRate: calculateWinRate(trades),
@@ -516,5 +630,257 @@ export const calculateAllStatsExtended = (trades) => {
     reflectionIndex: calculateReflectionIndex(trades),
     statsBySetup: calculateStatsBySetup(trades),
     directionalStats: calculateDirectionalStats(trades)
+  }
+}
+
+/**
+ * Calcula estatísticas agrupadas por hora do dia (baseado em datetime_entrada)
+ */
+export const calculateStatsByHour = (trades) => {
+  const groups = {}
+
+  trades.forEach((trade) => {
+    if (!trade.datetime_entrada) return
+
+    // Tenta extrair a hora (0-23)
+    try {
+      const date = new Date(trade.datetime_entrada)
+      if (isNaN(date.getTime())) return
+
+      // Formatar como "09:00 - 10:00"
+      const hour = date.getHours()
+      const hourLabel = `${hour.toString().padStart(2, '0')}:00`
+
+      if (!groups[hourLabel]) {
+        groups[hourLabel] = []
+      }
+      groups[hourLabel].push(trade)
+    } catch {
+      // Data inválida
+    }
+  })
+
+  const stats = Object.keys(groups).map((hourLabel) => {
+    const groupTrades = groups[hourLabel]
+    const winRate = calculateWinRate(groupTrades)
+    const expectancy = calculateExpectancyInR(groupTrades)
+
+    let totalLiquido = 0
+    groupTrades.forEach((t) => {
+      const res = calculateTradeResult(t)
+      if (res.isFechado) totalLiquido += res.liquido
+    })
+
+    return {
+      name: hourLabel,
+      totalTrades: groupTrades.length,
+      winRate: winRate.percentage,
+      expectancy: expectancy.value,
+      result: roundFloat(totalLiquido)
+    }
+  })
+
+  // Ordenar por ordem cronológica (00:00 até 23:00)
+  return stats.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/**
+ * Calcula estatísticas agrupadas por dia da semana (Segunda a Sexta)
+ */
+export const calculateStatsByDayOfWeek = (trades) => {
+  const groups = {
+    'Segunda-feira': [],
+    'Terça-feira': [],
+    'Quarta-feira': [],
+    'Quinta-feira': [],
+    'Sexta-feira': []
+  }
+
+  const dayNames = [
+    'Domingo',
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado'
+  ]
+
+  trades.forEach((trade) => {
+    if (!trade.datetime_entrada) return
+
+    try {
+      const date = new Date(trade.datetime_entrada)
+      if (isNaN(date.getTime())) return
+
+      const dayName = dayNames[date.getDay()]
+
+      // Apenas dias úteis para trading normal
+      if (groups[dayName] !== undefined) {
+        groups[dayName].push(trade)
+      }
+    } catch {
+      // Data inválida
+    }
+  })
+
+  const stats = Object.keys(groups)
+    .map((dayName) => {
+      const groupTrades = groups[dayName]
+
+      // Ignorar dias sem trades
+      if (groupTrades.length === 0) return null
+
+      const winRate = calculateWinRate(groupTrades)
+      const expectancy = calculateExpectancyInR(groupTrades)
+
+      let totalLiquido = 0
+      groupTrades.forEach((t) => {
+        const res = calculateTradeResult(t)
+        if (res.isFechado) totalLiquido += res.liquido
+      })
+
+      return {
+        name: dayName,
+        totalTrades: groupTrades.length,
+        winRate: winRate.percentage,
+        expectancy: expectancy.value,
+        result: roundFloat(totalLiquido)
+      }
+    })
+    .filter(Boolean)
+
+  return stats
+}
+
+/**
+ * Calcula a matriz dia × hora para o heatmap.
+ *
+ * Retorna:
+ *  - cells: matriz 5×N (dias úteis × horas presentes) com { totalTrades, expectancy, result, winRate }.
+ *  - hours: lista ordenada de horas presentes (ex.: ['09:00', '10:00', ...]).
+ *  - days: lista de dias úteis com algum trade.
+ *  - bounds: { minExpectancy, maxExpectancy } para normalizar a escala de cor.
+ */
+export const calculateStatsByDayHour = (trades) => {
+  const dayNames = [
+    'Domingo',
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado'
+  ]
+  const businessDays = [
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira'
+  ]
+
+  // Bucket: dia → hora → array de trades
+  const buckets = {}
+  for (const d of businessDays) buckets[d] = {}
+  const hoursPresent = new Set()
+
+  trades.forEach((trade) => {
+    if (!trade.datetime_entrada) return
+    try {
+      const date = new Date(trade.datetime_entrada)
+      if (isNaN(date.getTime())) return
+
+      const dayName = dayNames[date.getDay()]
+      if (!buckets[dayName]) return // ignora fins de semana
+
+      const hour = date.getHours()
+      const hourLabel = `${hour.toString().padStart(2, '0')}:00`
+
+      if (!buckets[dayName][hourLabel]) buckets[dayName][hourLabel] = []
+      buckets[dayName][hourLabel].push(trade)
+      hoursPresent.add(hourLabel)
+    } catch {
+      // data inválida
+    }
+  })
+
+  const hours = Array.from(hoursPresent).sort()
+  const days = businessDays.filter((d) => Object.keys(buckets[d]).length > 0)
+
+  let minExpectancy = Infinity
+  let maxExpectancy = -Infinity
+
+  const cells = days.map((day) =>
+    hours.map((hour) => {
+      const cellTrades = buckets[day][hour] || []
+      if (cellTrades.length === 0) {
+        return null
+      }
+      const winRate = calculateWinRate(cellTrades)
+      const expectancy = calculateExpectancyInR(cellTrades)
+      let totalLiquido = 0
+      cellTrades.forEach((t) => {
+        const res = calculateTradeResult(t)
+        if (res.isFechado) totalLiquido += res.liquido
+      })
+
+      const expValue = Number(expectancy.value) || 0
+      if (expValue < minExpectancy) minExpectancy = expValue
+      if (expValue > maxExpectancy) maxExpectancy = expValue
+
+      return {
+        totalTrades: cellTrades.length,
+        winRate: winRate.percentage,
+        expectancy: expValue,
+        result: roundFloat(totalLiquido)
+      }
+    })
+  )
+
+  // Se não houve nenhuma célula com dados, devolve bounds neutros
+  if (!Number.isFinite(minExpectancy)) {
+    minExpectancy = 0
+    maxExpectancy = 0
+  }
+
+  return {
+    days,
+    hours,
+    cells,
+    bounds: { minExpectancy, maxExpectancy }
+  }
+}
+
+/**
+ * Agrupa MFE e MAE para calcular médias financeiras
+ * @param {Array} trades
+ */
+export const calculateAverageExcursions = (trades) => {
+  const closedTrades = trades.filter((t) => calculateTradeResult(t).isFechado)
+
+  const mfeTrades = closedTrades.filter((t) => t.mfe > 0)
+  const maeTrades = closedTrades.filter((t) => t.mae > 0)
+
+  let totalMfeFinancial = 0
+  mfeTrades.forEach((t) => {
+    const { mfeFinancial } = calculateFinancialExcursions(t)
+    totalMfeFinancial += mfeFinancial
+  })
+
+  let totalMaeFinancial = 0
+  maeTrades.forEach((t) => {
+    const { maeFinancial } = calculateFinancialExcursions(t)
+    totalMaeFinancial += maeFinancial
+  })
+
+  const avgMfe = mfeTrades.length > 0 ? totalMfeFinancial / mfeTrades.length : 0
+  const avgMae = maeTrades.length > 0 ? totalMaeFinancial / maeTrades.length : 0
+
+  return {
+    avgMfe: roundFloat(avgMfe, 2),
+    avgMae: roundFloat(avgMae, 2),
+    mfeCount: mfeTrades.length,
+    maeCount: maeTrades.length
   }
 }

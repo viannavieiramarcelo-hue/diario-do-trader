@@ -40,7 +40,9 @@ export const DEFAULT_TRADE_VALUES = {
   seguiu_plano: null,
   estado_emocional: null,
   nota_execucao: null,
-  contexto_mercado: null
+  contexto_mercado: null,
+  mfe: '',
+  mae: ''
 }
 
 // ============================================================================

@@ -54,10 +54,9 @@ const VALIDATION_RULES = {
   qtd_contratos: {
     required: true,
     type: 'number',
-    min: 1,
+    min: 0.01,
     max: 99999,
-    integer: true,
-    message: 'Quantidade de contratos deve ser um número inteiro positivo'
+    message: 'Quantidade de contratos deve ser um número positivo'
   },
 
   // Números opcionais
@@ -141,19 +140,19 @@ const VALIDATION_RULES = {
   contexto: {
     required: false,
     type: 'string',
-    maxLength: 5000
+    maxLength: 15000
   },
 
   execucao: {
     required: false,
     type: 'string',
-    maxLength: 5000
+    maxLength: 15000
   },
 
   aprendizado: {
     required: false,
     type: 'string',
-    maxLength: 5000
+    maxLength: 15000
   },
 
   // Paths de mídia (sem limite para Base64)
@@ -197,6 +196,38 @@ const VALIDATION_RULES = {
     type: 'string',
     enum: ['Tendência Alta', 'Tendência Baixa', 'Lateral', 'Abertura'],
     maxLength: 50
+  },
+
+  narrativa_bruta: {
+    required: false,
+    type: 'string',
+    maxLength: 50000
+  },
+
+  atlas_analysis: {
+    required: false,
+    type: 'string',
+    maxLength: 50000
+  },
+
+  modelo_al_brooks: {
+    required: false,
+    type: 'string',
+    maxLength: 100
+  },
+
+  mfe: {
+    required: false,
+    type: 'number',
+    min: 0,
+    max: 999999.99
+  },
+
+  mae: {
+    required: false,
+    type: 'number',
+    min: 0,
+    max: 999999.99
   }
 }
 

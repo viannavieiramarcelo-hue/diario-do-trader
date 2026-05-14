@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types'
+import { Plus } from 'lucide-react'
 import * as Icons from './Icons'
 import MarkdownTextarea from './MarkdownTextarea'
 import MediaUploader from './MediaUploader'
@@ -10,7 +11,9 @@ export default function TradeFormRight({
   uploadProgress,
   isSaving,
   editData,
-  onClose
+  onClose,
+  onSubmitAndNew = null,
+  isSubmittingAndNew = false
 }) {
   return (
     <main className="modal-right-panel">
@@ -23,9 +26,25 @@ export default function TradeFormRight({
             <Icons.X size={16} />
             Cancelar
           </button>
+          {onSubmitAndNew && (
+            <button
+              type="button"
+              className="btn-secundario"
+              onClick={onSubmitAndNew}
+              disabled={isSaving}
+              title="Salva e abre um novo registro mantendo ativo, setup e timeframe"
+            >
+              <Plus size={16} />
+              <span>{isSubmittingAndNew && isSaving ? 'Salvando...' : 'Salvar e novo'}</span>
+            </button>
+          )}
           <button type="submit" className="btn-outline-primary" disabled={isSaving}>
             <span>
-              {isSaving ? 'Salvando...' : editData ? 'Salvar Alterações' : 'Registrar Trade'}
+              {isSaving && !isSubmittingAndNew
+                ? 'Salvando...'
+                : editData
+                  ? 'Salvar Alterações'
+                  : 'Registrar Trade'}
             </span>
             <Icons.ArrowRight size={16} />
           </button>
@@ -36,7 +55,7 @@ export default function TradeFormRight({
       <div className="right-panel-scroll custom-scrollbar">
         <div className="journal-max-width">
           {/* Contexto */}
-          <div className="journal-group">
+          <div className="journal-group" data-atlas-field="contexto">
             <div className="journal-label blue">
               <Icons.Target /> Contexto & Gatilho
             </div>
@@ -50,8 +69,8 @@ export default function TradeFormRight({
           </div>
 
           {/* Execução */}
-          <div className="journal-group">
-            <div className="journal-label purple" style={{ color: '#a855f7' }}>
+          <div className="journal-group" data-atlas-field="execucao">
+            <div className="journal-label purple">
               <Icons.Activity /> Execução & Sentimento
             </div>
             <MarkdownTextarea
@@ -64,7 +83,7 @@ export default function TradeFormRight({
           </div>
 
           {/* Aprendizado (Highlighted) */}
-          <div className="journal-group">
+          <div className="journal-group" data-atlas-field="aprendizado">
             <div className="journal-label amber">
               <Icons.AlertTriangle /> Lição Aprendida
             </div>
@@ -101,5 +120,7 @@ TradeFormRight.propTypes = {
   }).isRequired,
   isSaving: PropTypes.bool.isRequired,
   editData: PropTypes.object,
-  onClose: PropTypes.func.isRequired
+  onClose: PropTypes.func.isRequired,
+  onSubmitAndNew: PropTypes.func,
+  isSubmittingAndNew: PropTypes.bool
 }

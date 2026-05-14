@@ -19,7 +19,15 @@ import {
   calculateEquityCurveInR,
   calculateTradeResult,
   calculateStreaks,
-  calculateCalmarRatio
+  calculateCalmarRatio,
+  calculateStatsByField,
+  calculateStatsByHour,
+  calculateStatsByDayOfWeek,
+  calculateStatsByDayHour,
+  calculateAverageExcursions,
+  calculateSharpeLikeR,
+  buildBehavioralInsights,
+  buildTimingInsights
 } from '../utils/math/index'
 
 /**
@@ -30,7 +38,7 @@ import {
  * @param {Object} dateFilter - Filtro de data { range, start, end }
  * @returns {Object} Todas as métricas calculadas
  */
-export function useStatsData(trades = [], dateFilter) {
+export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
   const [stats, setStats] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -127,6 +135,11 @@ export function useStatsData(trades = [], dateFilter) {
       // 8. Stats by Setup
       statsBySetup: calculateStatsBySetup(filteredTrades),
 
+      // 8b. Behavioral Stats
+      statsByEstadoEmocional: calculateStatsByField(filteredTrades, 'estado_emocional'),
+      statsByNotaExecucao: calculateStatsByField(filteredTrades, 'nota_execucao'),
+      statsByContextoMercado: calculateStatsByField(filteredTrades, 'contexto_mercado'),
+
       // 9. Directional Stats
       directionalStats: calculateDirectionalStats(filteredTrades),
 
@@ -149,13 +162,21 @@ export function useStatsData(trades = [], dateFilter) {
       streaks: calculateStreaks(filteredTrades, calculateWinRate(filteredTrades).percentage),
 
       // 17. Calmar Ratio (retorno anualizado / max drawdown)
-      calmarRatio: calculateCalmarRatio(filteredTrades),
+      calmarRatio: calculateCalmarRatio(filteredTrades, initialCapital),
 
       // 18. Plan Adherence (Aderência ao Plano)
       planAdherence: calculatePlanAdherence(filteredTrades),
 
+      // 19. Timing Stats
+      statsByHour: calculateStatsByHour(filteredTrades),
+      statsByDayOfWeek: calculateStatsByDayOfWeek(filteredTrades),
+      statsByDayHour: calculateStatsByDayHour(filteredTrades),
+
+      // 20. Average Excursions (MFE/MAE)
+      averageExcursions: calculateAverageExcursions(filteredTrades),
+
       // Extras
-      equityCurve: calculateEquityCurve(filteredTrades, 0),
+      equityCurve: calculateEquityCurve(filteredTrades, initialCapital),
       equityCurveR: calculateEquityCurveInR(filteredTrades),
       netResult: filteredTrades.reduce((acc, trade) => {
         const res = calculateTradeResult(trade)
@@ -172,9 +193,13 @@ export function useStatsData(trades = [], dateFilter) {
       totalTrades: filteredTrades.length
     }
 
+    calculatedStats.institutionalR = calculateSharpeLikeR(filteredTrades)
+    calculatedStats.insightsBehavioral = buildBehavioralInsights(calculatedStats)
+    calculatedStats.insightsTiming = buildTimingInsights(calculatedStats)
+
     setStats(calculatedStats)
     setIsLoading(false)
-  }, [trades, dateFilter])
+  }, [trades, dateFilter, initialCapital])
 
   return { stats, isLoading }
 }

@@ -50,6 +50,8 @@ export const tradePropType = PropTypes.shape({
   preco_saida: PropTypes.number,
   preco_stop: PropTypes.number,
   preco_alvo: PropTypes.number,
+  risco_planejado_brl: PropTypes.number,
+  risco_pts_ate_stop: PropTypes.number,
   qtd_contratos: PropTypes.number,
   valor_tick: PropTypes.number,
   custo_operacional: PropTypes.number,
