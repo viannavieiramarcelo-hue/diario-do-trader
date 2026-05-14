@@ -31,17 +31,17 @@
 
 .stats-review-chip__btn {
   margin-left: 4px;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  /* H0.1: removida CAIXA-ALTA agressiva — botão de housekeeping deve sussurrar, não gritar */
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
   background: transparent;
   color: var(--cor-acao-em-texto);
   border: 1px solid var(--cor-acao-borda);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .stats-review-chip__btn:hover {

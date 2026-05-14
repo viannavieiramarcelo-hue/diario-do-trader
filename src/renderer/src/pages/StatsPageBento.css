@@ -16,14 +16,15 @@
   gap: 20px;
 }
 
-/* Stats Page Header - lead à esquerda, cluster de filtros à direita */
+/* Stats Page Header — context à esquerda (recorte ativo) + controls à direita
+   (status, configurações e CTA). Sem h1: o título "Performance" já é
+   comunicado pela sidebar e pelo título da janela do app — repetir aqui era
+   ruído puro que comia altura sem valor agregado. */
 .stats-page-container .app-header {
   position: relative;
   z-index: 100;
-}
-
-.stats-page-container .app-header h1 {
-  margin: 0;
+  gap: 10px 18px;
+  margin-bottom: 18px;
 }
 
 /* Stats Content Area */
@@ -1869,29 +1870,45 @@
 
 /* ========== Fase 3: layout Performance + CTA ATLAS + empty states ========== */
 
+/* Grid 3-col garante que a cápsula de filtros (center) fique no meio óptico
+   da viewport, independente do peso dos clusters laterais. As colunas
+   laterais usam 1fr para repartir o espaço residual e justify-self
+   ancora cada cluster na sua extremidade. */
 .stats-page-container .app-header.stats-page-header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   width: 100%;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
-.stats-page-header__lead {
+/* CONTEXT (esquerda) — heads-up intraday + chips do recorte ativo + toggle dependente. */
+.stats-page-header__context {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  flex-shrink: 0;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  min-width: 0;
+  justify-self: start;
 }
 
-/* Cluster: chip da janela aplicada + cápsula de filtros */
-.stats-page-header__filters {
+/* CENTER — engrenagem neutra (cápsula de filtros). */
+.stats-page-header__center {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  min-width: 0;
+}
+
+/* CONTROLS (direita) — status de revisão + cards ocultos + CTA primário. */
+.stats-page-header__controls {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
   justify-content: flex-end;
-  margin-left: auto;
+  justify-self: end;
+  min-width: 0;
 }
 
 /* Chip persistente da janela ativa (datas/ativo aplicados) */
@@ -1970,14 +1987,125 @@
   gap: 3px;
 }
 
+/* H1.1: chip da janela vira o trigger principal do range picker. Quando
+   renderizado como <button>, recebe affordance de hover/focus consistente
+   com o resto do design system, mas mantém a estética de pill discreta. */
+button.stats-window-chip,
+.stats-window-chip--button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.stats-window-chip:hover,
+.stats-window-chip--button:hover {
+  border-color: var(--cor-acao-borda);
+  background: color-mix(in srgb, var(--cor-acao) 6%, var(--cor-fundo-claro));
+}
+
+button.stats-window-chip:focus-visible,
+.stats-window-chip--button:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
+}
+
+/* H1.3: chip removível para o filtro de ativo. Vive ao lado do chip da
+   janela, com tom levemente "ação" para sinalizar que é um filtro
+   adicional removível (não confundir com o chip persistente da janela). */
+.stats-asset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--cor-acao-tinta-15);
+  color: var(--cor-acao-em-texto);
+  border: 1px solid var(--cor-acao-borda);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.stats-asset-chip__label {
+  letter-spacing: 0;
+}
+
+.stats-asset-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--cor-acao-em-texto);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.stats-asset-chip__remove:hover {
+  background: var(--cor-acao);
+  color: #ffffff;
+}
+
+.stats-asset-chip__remove:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 1px;
+}
+
+/* H0.4: dots semânticos no lugar de ícones Check/X — economiza ~10px de largura
+   por chip e remove ruído visual quando o trader já entendeu a convenção (verde=ganho). */
+.stats-window-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.stats-window-chip__dot--win {
+  background: var(--priority-pnl);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--priority-pnl) 25%, transparent);
+}
+
+.stats-window-chip__dot--loss {
+  background: var(--priority-risk);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--priority-risk) 25%, transparent);
+}
+
+/* H0.4: em telas largas o chip pode encolher um clique pra liberar espaço pro mini-KPI futuro. */
+@media (min-width: 1400px) {
+  .stats-window-chip {
+    padding: 5px 11px;
+    font-size: 0.74rem;
+  }
+  .stats-window-chip__count,
+  .stats-window-chip__wl {
+    font-size: 0.72rem;
+  }
+  .stats-window-chip__sep {
+    height: 12px;
+  }
+}
+
+/* Em telas estreitas, abandona o grid 3-col e empilha como flex column.
+   Cada cluster vira uma linha completa e justifica à esquerda. */
 @media (max-width: 1100px) {
   .stats-page-container .app-header.stats-page-header {
+    display: flex;
     flex-wrap: wrap;
   }
 
-  .stats-page-header__filters {
+  .stats-page-header__context,
+  .stats-page-header__center,
+  .stats-page-header__controls {
     width: 100%;
-    margin-left: 0;
+    justify-self: stretch;
     justify-content: flex-start;
   }
 }
@@ -1987,10 +2115,12 @@ button.btn-cta-atlas {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 10px 18px;
-  font-size: 0.9rem;
+  /* H1.4: CTA mais compacto — segue ainda como o elemento mais alto do header,
+     mas sem dominar verticalmente. */
+  padding: 7px 14px;
+  font-size: 0.85rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--cta-atlas-fg);
   background: var(--cta-atlas-bg);
   border: 1px solid var(--cta-atlas-border);

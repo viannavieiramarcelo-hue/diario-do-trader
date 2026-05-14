@@ -35,7 +35,9 @@ function StatsReviewChip({ trades }) {
         title:
           totalTrades > 0
             ? `Marque como revisada quando terminar a leitura da página para acompanhar quanto material novo entrou desde então.`
-            : 'Adicione operações no diário para começar.'
+            : 'Adicione operações no diário para começar.',
+        // H0.3: só pede ação quando há matéria-prima para revisar
+        showActionButton: totalTrades > 0
       }
     }
 
@@ -77,6 +79,9 @@ function StatsReviewChip({ trades }) {
     if (daysSince > 7) tone = 'warn'
     if (daysSince > 14 && newTrades > 5) tone = 'alert'
 
+    // H0.3: o botão só faz sentido quando há razão para revisar de novo
+    const showActionButton = daysSince > 7 || newTrades >= 3
+
     return {
       state: 'reviewed',
       label: `Revisado ${dayPart} · ${newPart}`,
@@ -87,7 +92,8 @@ function StatsReviewChip({ trades }) {
         minute: '2-digit'
       })}.\n${newTrades} trade(s) adicionado(s) desde então.`,
       tone,
-      newTrades
+      newTrades,
+      showActionButton
     }
   }, [lastReviewedAt, loaded, trades])
 
@@ -106,15 +112,17 @@ function StatsReviewChip({ trades }) {
         <RefreshCcw size={13} className="stats-review-chip__icon" aria-hidden />
       )}
       <span className="stats-review-chip__label">{summary.label}</span>
-      <button
-        type="button"
-        className="stats-review-chip__btn"
-        onClick={markAsReviewed}
-        aria-label="Marcar como revisada"
-        title="Marcar como revisada agora"
-      >
-        Marcar revisada
-      </button>
+      {summary.showActionButton && (
+        <button
+          type="button"
+          className="stats-review-chip__btn"
+          onClick={markAsReviewed}
+          aria-label="Marcar como revisada"
+          title="Marcar como revisada agora"
+        >
+          Marcar revisada
+        </button>
+      )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useStatsData } from '../hooks/useStatsData'
 import { logger } from '../utils'
 import { useTrades } from '../hooks/useTrades'
@@ -22,7 +22,8 @@ import StatsInstitutionalPanel from '../components/StatsInstitutionalPanel'
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
 import AtlasReportModal from '../components/AtlasReportModal'
 import AtlasChat from '../components/AtlasChat'
-import { Sparkles, CalendarRange, Check, X, BarChart3, GitCompare } from 'lucide-react'
+import HeaderTodayKpi from '../components/HeaderTodayKpi'
+import { Sparkles, CalendarRange, BarChart3, GitCompare, X as XIcon } from 'lucide-react'
 import './StatsPageBento.css'
 
 function StatsPage() {
@@ -33,6 +34,10 @@ function StatsPage() {
 
   // P2.3 — esconder cards individualmente, persistido em userPreferences
   const { isHidden, hide, clearAll, hidden } = useStatsHiddenCards()
+
+  // H1.1/H1.3 — ref para que os chips do header consigam abrir o range picker
+  // e limpar o filtro de ativo sem duplicar o estado dos filtros.
+  const filterBarRef = useRef(null)
   const [filters, setFilters] = useState({
     search: '',
     date: { range: 'all', start: null, end: null }
@@ -323,6 +328,14 @@ function StatsPage() {
     return false
   }, [filters.date])
 
+  // H0.2: ao perder suporte (ex.: usuário volta para "Todo o histórico"), garante
+  // que o estado interno acompanhe o sumiço visual do toggle.
+  useEffect(() => {
+    if (!compareSupported && compareToPrevious) {
+      setCompareToPrevious(false)
+    }
+  }, [compareSupported, compareToPrevious])
+
   const tradesForStats = tradesError ? [] : tradesFilteredByAsset
 
   const { stats, isLoading: isStatsLoading } = useStatsData(
@@ -352,37 +365,27 @@ function StatsPage() {
   return (
     <div className="stats-page-container">
       <header className="app-header stats-page-header">
-        <div className="stats-page-header__lead">
-          <h1>Performance</h1>
-          {hasPerformanceData && (
+        {/* CONTEXT (esquerda) — "o que estou vendo agora":
+            heads-up intraday → janela ativa → filtro de ativo → toggle de comparação.
+            Tudo que descreve o estado da query atual. */}
+        <div className="stats-page-header__context">
+          {trades.length > 0 && (
+            <HeaderTodayKpi
+              pnl={periodDeltas.today.pnl}
+              trades={periodDeltas.today.trades}
+              prevPnl={periodDeltas.today.prevPnl}
+            />
+          )}
+          {stats && (
             <button
               type="button"
-              className="btn-cta-atlas"
-              onClick={() => setIsAtlasModalOpen(true)}
-              title="Resumo inteligente com base nas suas métricas e operações registradas."
-            >
-              <Sparkles size={16} aria-hidden />
-              Gerar revisão ATLAS
-            </button>
-          )}
-        </div>
-        <div className="stats-page-header__filters">
-          {stats && (
-            <div
-              className={`stats-window-chip ${isFiltered ? 'stats-window-chip--filtered' : ''}`}
-              title={statsWindowLabel}
-              aria-label={statsWindowLabel}
+              className={`stats-window-chip stats-window-chip--button ${isFiltered ? 'stats-window-chip--filtered' : ''}`}
+              title={`${statsWindowLabel} Clique para alterar a janela.`}
+              aria-label={`${statsWindowLabel} Clique para alterar a janela.`}
+              onClick={() => filterBarRef.current?.openDatePicker()}
             >
               <CalendarRange size={14} className="stats-window-chip__icon" aria-hidden />
               <span className="stats-window-chip__label">{statsWindowShortLabel}</span>
-              {filters.search && String(filters.search).trim() ? (
-                <>
-                  <span className="stats-window-chip__sep" aria-hidden />
-                  <span className="stats-window-chip__label">
-                    {String(filters.search).trim()}
-                  </span>
-                </>
-              ) : null}
               <span className="stats-window-chip__sep" aria-hidden />
               <span className="stats-window-chip__count">
                 <strong>{stats.totalTrades}</strong> trades
@@ -390,21 +393,83 @@ function StatsPage() {
               {stats.winRate && stats.totalTrades > 0 ? (
                 <>
                   <span className="stats-window-chip__sep" aria-hidden />
-                  <span className="stats-window-chip__wl" aria-label="ganhos e perdas">
+                  <span
+                    className="stats-window-chip__wl"
+                    aria-label={`${stats.winRate.wins} ganhos e ${stats.winRate.losses} perdas`}
+                  >
                     <span className="stats-window-chip__wl-wins">
-                      <Check size={11} aria-hidden /> {stats.winRate.wins}
+                      <span
+                        className="stats-window-chip__dot stats-window-chip__dot--win"
+                        aria-hidden
+                      />
+                      {stats.winRate.wins}
                     </span>
                     <span className="stats-window-chip__wl-losses">
-                      <X size={11} aria-hidden /> {stats.winRate.losses}
+                      <span
+                        className="stats-window-chip__dot stats-window-chip__dot--loss"
+                        aria-hidden
+                      />
+                      {stats.winRate.losses}
                     </span>
                   </span>
                 </>
               ) : null}
-            </div>
+            </button>
           )}
-          {/* P2.4 — chip de estado de revisão (persiste em userPreferences) */}
+          {/* H1.3 — chip removível para o filtro de ativo (sai do chip da janela
+              para evitar ambiguidade entre "alterar período" e "limpar ativo"). */}
+          {filters.search && String(filters.search).trim() ? (
+            <span
+              className="stats-asset-chip"
+              title={`Filtrando por ${String(filters.search).trim()}. Clique no × para remover.`}
+            >
+              <span className="stats-asset-chip__label">{String(filters.search).trim()}</span>
+              <button
+                type="button"
+                className="stats-asset-chip__remove"
+                onClick={() => filterBarRef.current?.clearAsset()}
+                aria-label={`Remover filtro de ativo ${String(filters.search).trim()}`}
+              >
+                <XIcon size={12} aria-hidden />
+              </button>
+            </span>
+          ) : null}
+          {/* P2.2 — toggle "vs período anterior" gruda no chip da janela porque
+              é dependente dele (não faz sentido em "todo histórico"). */}
+          {hasPerformanceData && compareSupported && (
+            <button
+              type="button"
+              className={`stats-compare-toggle ${compareToPrevious ? 'stats-compare-toggle--on' : ''}`}
+              onClick={() => setCompareToPrevious((v) => !v)}
+              title={
+                compareToPrevious
+                  ? `Comparando com o período anterior${previousStats?.rangeLabel ? ` (${previousStats.rangeLabel})` : ''}. Clique para desligar.`
+                  : 'Compara o recorte atual com o período do mesmo tamanho imediatamente anterior.'
+              }
+              aria-pressed={compareToPrevious}
+            >
+              <GitCompare size={13} aria-hidden />
+              vs anterior
+            </button>
+          )}
+        </div>
+
+        {/* CENTER — engrenagem neutra: cápsula de filtros vive no meio do header
+            como ponto de equilíbrio entre o "estado" (esquerda) e o "agir/revisar"
+            (direita). Posição central reforça que mexer aqui afeta os dois lados. */}
+        <div className="stats-page-header__center">
+          <StatsFilterBar
+            ref={filterBarRef}
+            onFilterChange={handleFilterChange}
+            availableAssets={availableAssets}
+          />
+        </div>
+
+        {/* CONTROLS (direita) — "status e ação":
+            status de revisão → cards ocultos → CTA primário.
+            CTA na ponta direita segue convenção universal de ação principal. */}
+        <div className="stats-page-header__controls">
           {hasPerformanceData && <StatsReviewChip trades={trades} />}
-          {/* P2.3 — chip de cards ocultos, com restaurar individual e em lote */}
           {hasPerformanceData && hidden.length > 0 && (
             <div className="stats-restore-chip" title="Cards ocultados nesta página">
               <span>
@@ -422,27 +487,17 @@ function StatsPage() {
               </button>
             </div>
           )}
-          {/* P2.2 — toggle "vs período anterior" (apenas com janela bem definida) */}
           {hasPerformanceData && (
             <button
               type="button"
-              className={`stats-compare-toggle ${compareToPrevious ? 'stats-compare-toggle--on' : ''}`}
-              onClick={() => setCompareToPrevious((v) => !v)}
-              disabled={!compareSupported}
-              title={
-                compareSupported
-                  ? compareToPrevious
-                    ? `Comparando com o período anterior${previousStats?.rangeLabel ? ` (${previousStats.rangeLabel})` : ''}. Clique para desligar.`
-                    : 'Compara o recorte atual com o período do mesmo tamanho imediatamente anterior.'
-                  : 'Disponível apenas para janelas com início e fim definidos (hoje, semana, mês ou intervalo personalizado).'
-              }
-              aria-pressed={compareToPrevious}
+              className="btn-cta-atlas"
+              onClick={() => setIsAtlasModalOpen(true)}
+              title="Resumo inteligente com base nas suas métricas e operações registradas."
             >
-              <GitCompare size={13} aria-hidden />
-              vs anterior
+              <Sparkles size={16} aria-hidden />
+              Gerar revisão ATLAS
             </button>
           )}
-          <StatsFilterBar onFilterChange={handleFilterChange} availableAssets={availableAssets} />
         </div>
       </header>
 

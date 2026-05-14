@@ -1,14 +1,21 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import PropTypes from 'prop-types'
 import './FilterBar.css'
 
 /**
  * Barra de filtros para a página de Performance/Stats
- * Contém filtro por ativo (dropdown) e filtro de data
+ * Contém filtro por ativo (dropdown) e filtro de data.
+ *
+ * H1.1/H1.3: expõe `openDatePicker()` e `clearAsset()` via ref para que o chip
+ * persistente do header (StatsPage) possa atuar como trigger principal/secundário
+ * sem duplicar o estado dos filtros.
  *
  * @component
  */
-const StatsFilterBar = ({ onFilterChange, availableAssets = [] }) => {
+const StatsFilterBar = forwardRef(function StatsFilterBar(
+  { onFilterChange, availableAssets = [] },
+  ref
+) {
   const [filters, setFilters] = useState({
     selectedAsset: 'all',
     dateRange: 'all',
@@ -22,6 +29,28 @@ const StatsFilterBar = ({ onFilterChange, availableAssets = [] }) => {
   const dateButtonRef = useRef(null)
   const assetDropdownRef = useRef(null)
   const assetButtonRef = useRef(null)
+
+  // Imperative API para o chip persistente do header.
+  useImperativeHandle(
+    ref,
+    () => ({
+      openDatePicker: () => {
+        setFilters((prev) => ({
+          ...prev,
+          isDateDropdownOpen: true,
+          isAssetDropdownOpen: false
+        }))
+      },
+      clearAsset: () => {
+        setFilters((prev) => ({
+          ...prev,
+          selectedAsset: 'all',
+          isAssetDropdownOpen: false
+        }))
+      }
+    }),
+    []
+  )
 
   // Fechar dropdowns ao clicar fora
   useEffect(() => {
@@ -234,7 +263,7 @@ const StatsFilterBar = ({ onFilterChange, availableAssets = [] }) => {
       </div>
     </div>
   )
-}
+})
 
 StatsFilterBar.propTypes = {
   onFilterChange: PropTypes.func.isRequired,
