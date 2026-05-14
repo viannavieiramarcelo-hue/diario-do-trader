@@ -1,9 +1,11 @@
-import { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react'
+import { useState, useEffect, useCallback, useMemo, Suspense, lazy, Fragment } from 'react'
 import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
+import DataFetchError from '../components/DataFetchError'
 import { applyAllFilters, logger } from '../utils'
 import { useToast } from '../components/Toast'
+import { useTrades } from '../hooks/useTrades'
 import './DiaryPage.css'
 
 const TradeModal = lazy(() => import('../components/TradeModal'))
@@ -23,10 +25,8 @@ function ModalLoader() {
 
 function DiaryPage() {
   const toast = useToast()
+  const { trades, isLoading, error, refreshTrades, patchTrade } = useTrades()
   const [activeModal, setActiveModal] = useState(null)
-  const [trades, setTrades] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [selectedTrade, setSelectedTrade] = useState(null)
   const [isEditingFromDetail, setIsEditingFromDetail] = useState(false)
 
@@ -58,6 +58,19 @@ function DiaryPage() {
     return result
   }, [trades, filters])
 
+  const filtersActive = useMemo(
+    () =>
+      Boolean(
+        filters.search ||
+          filters.status !== 'all' ||
+          filters.date.range !== 'all' ||
+          filters.date.start ||
+          filters.date.end ||
+          filters.onlyFavorites
+      ),
+    [filters]
+  )
+
   // Calcular lista de ativos disponíveis com contagem
   const availableAssets = useMemo(() => {
     const assetCounts = {}
@@ -70,28 +83,6 @@ function DiaryPage() {
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
   }, [trades])
-
-  const fetchTrades = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      setError(null)
-      const res = await window.api.getTrades()
-      if (res.success) {
-        setTrades(res.data)
-      } else {
-        throw new Error(res.message)
-      }
-    } catch (err) {
-      logger.error('Erro ao buscar trades:', err)
-      toast.error('Erro ao carregar operações')
-    } finally {
-      setIsLoading(false)
-    }
-  }, [toast])
-
-  useEffect(() => {
-    fetchTrades()
-  }, [fetchTrades])
 
   // Sincroniza selectedTrade com trades atualizados após edição
   useEffect(() => {
@@ -130,14 +121,14 @@ function DiaryPage() {
 
   const onSaved = useCallback(() => {
     closeAll()
-    fetchTrades()
-  }, [closeAll, fetchTrades])
+    void refreshTrades({ notifyOnError: true, showLoading: false })
+  }, [closeAll, refreshTrades])
 
   const onEditSaved = useCallback(async () => {
     setIsEditingFromDetail(false)
-    await fetchTrades()
+    await refreshTrades({ notifyOnError: true, showLoading: false })
     setActiveModal('detail')
-  }, [fetchTrades])
+  }, [refreshTrades])
 
   const handleCloseForm = useCallback(() => {
     if (isEditingFromDetail) {
@@ -170,41 +161,109 @@ function DiaryPage() {
       try {
         const res = await window.api.toggleFavorite(id, isFavorite)
         if (res.success) {
-          setTrades((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, is_favorite: isFavorite } : t))
-          )
+          patchTrade(id, { is_favorite: isFavorite })
         }
       } catch (err) {
-        console.error('Erro ao favoritar trade:', err)
+        logger.error('Erro ao favoritar trade:', err)
         toast.error('Erro ao atualizar favorito')
       }
     },
-    [toast]
+    [patchTrade, toast]
   )
+
+  const formatHeaderDate = useCallback((isoString) => {
+    if (!isoString) return 'Data Desconhecida'
+    const date = new Date(isoString)
+    // Avoids timezone shift if date is saved weirdly, but since it's local time it's fine.
+    return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+  }, [])
+
+  /**
+   * Agrupa trades filtrados por data de entrada preservando a ordem original.
+   * Substitui o `lastDate` mutável durante render (anti-padrão) por uma estrutura
+   * imutável `[{ dateLabel, trades }]` que também alimenta o contador visível no
+   * separador.
+   */
+  const tradeGroups = useMemo(() => {
+    if (filteredTrades.length === 0) return []
+    const groups = []
+    let current = null
+    for (const trade of filteredTrades) {
+      const label = formatHeaderDate(trade.datetime_entrada)
+      if (!current || current.dateLabel !== label) {
+        current = { dateLabel: label, trades: [trade] }
+        groups.push(current)
+      } else {
+        current.trades.push(trade)
+      }
+    }
+    return groups
+  }, [filteredTrades, formatHeaderDate])
+
+  const diaryHeaderDateLine = useMemo(() => {
+    const raw = new Date().toLocaleDateString('pt-BR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    })
+    if (!raw) return ''
+    return raw.charAt(0).toLocaleUpperCase('pt-BR') + raw.slice(1).toLocaleLowerCase('pt-BR')
+  }, [])
+
+  const newTradeButtonTitle = isLoading
+    ? 'Carregando trades…'
+    : error
+      ? 'Diário indisponível — use Tentar novamente na área abaixo'
+      : 'Abrir formulário de novo trade'
 
   return (
     <div className="app-container">
-      <header className="app-header">
-        <h1>Diário do Trader</h1>
-        <FilterBar onFilterChange={handleFilterChange} availableAssets={availableAssets} />
-        <button onClick={openNewForm} className="btn-new-trade" title="Novo Trade">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      <header className="app-header app-header--diary">
+        <div className="diary-header-title-block">
+          <h1>Diário do Trader</h1>
+          <p className="diary-header-subtitle">{diaryHeaderDateLine}</p>
+        </div>
+        <div className="diary-header-center">
+          <FilterBar
+            onFilterChange={handleFilterChange}
+            availableAssets={availableAssets}
+            filteredCount={filteredTrades.length}
+            totalTradeCount={trades.length}
+            filtersActive={filtersActive}
+            loading={isLoading}
+          />
+        </div>
+        <div className="diary-header-actions">
+          <button
+            type="button"
+            onClick={openNewForm}
+            className="diary-new-trade"
+            title={newTradeButtonTitle}
+            disabled={isLoading}
           >
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-        </button>
+            <svg
+              className="diary-new-trade__icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="diary-new-trade__label">Novo Trade</span>
+          </button>
+        </div>
       </header>
 
-      <main>
+      <main className="diary-main">
         {isLoading && (
           <div className="trade-list">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -212,29 +271,79 @@ function DiaryPage() {
             ))}
           </div>
         )}
-        {error && <p className="error-msg error-message">{error}</p>}
+        {!isLoading && error && (
+          <DataFetchError
+            title="Não foi possível carregar o diário"
+            message={error}
+            onRetry={() => void refreshTrades({ notifyOnError: true, showLoading: true })}
+          />
+        )}
 
         {!isLoading && !error && trades.length === 0 && (
           <div className="empty-state-container">
-            <p>Nenhum registro encontrado.</p>
-            <p className="empty-state-subtext">Clique em &quot;Novo Trade&quot; para começar.</p>
+            <p className="empty-state-title">Comece pelo primeiro trade</p>
+            <p className="empty-state-body">
+              O diário é a fonte da verdade: ativo, direção, risco em R e resultado líquido
+              alimentam a Performance e o IRPF.
+            </p>
+            <p className="empty-state-subtext">
+              Use &quot;Novo Trade&quot; no canto superior para registrar.
+            </p>
           </div>
         )}
 
         {!isLoading && !error && trades.length > 0 && filteredTrades.length === 0 && (
           <div className="empty-filtered-container">
-            <p>Nenhum trade encontrado com os filtros aplicados.</p>
-            <p className="empty-state-subtext">Tente ajustar os filtros.</p>
+            <p className="empty-state-title">Nenhum trade corresponde aos filtros</p>
+            <p className="empty-state-body">
+              Ajuste o ativo no seletor, o período no calendário ou desative &quot;Somente favoritos&quot;
+              para voltar a ver a lista completa.
+            </p>
           </div>
         )}
 
-        <div className="trade-list">
-          {filteredTrades.map((trade) => (
-            <div key={trade.id} onClick={() => openDetails(trade)}>
-              <TradeCard trade={trade} onToggleFavorite={handleToggleFavorite} />
-            </div>
-          ))}
-        </div>
+        {!isLoading && !error && trades.length > 0 && filteredTrades.length > 0 && (
+          <div className="trade-list">
+            {tradeGroups.map((group) => {
+              const count = group.trades.length
+              const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
+              return (
+                <Fragment key={group.dateLabel}>
+                  <div className="date-separator" aria-label={`${group.dateLabel}, ${countLabel}`}>
+                    <span className="date-separator-icon" aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                    </span>
+                    <span className="date-separator-text">{group.dateLabel}</span>
+                    <span className="date-separator-count" aria-hidden="true">
+                      {countLabel}
+                    </span>
+                    <div className="date-separator-line" />
+                  </div>
+                  {group.trades.map((trade) => (
+                    <TradeCard
+                      key={trade.id}
+                      trade={trade}
+                      onOpen={openDetails}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
+                  ))}
+                </Fragment>
+              )
+            })}
+          </div>
+        )}
       </main>
 
       {activeModal === 'form' && (

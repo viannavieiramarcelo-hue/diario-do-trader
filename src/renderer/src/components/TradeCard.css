@@ -1,129 +1,303 @@
 .trade-card {
-    background-color: var(--cor-fundo-claro);
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--radius);
-    overflow: hidden;
-    transition:
-        transform 0.15s,
-        border-color var(--transition-default);
-    cursor: pointer;
-    position: relative;
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition:
+    transform 0.15s,
+    border-color var(--transition-default),
+    box-shadow var(--transition-default);
+  cursor: pointer;
+  position: relative;
+  /* Reset de defaults <button> aplicados a <article role="button">. */
+  appearance: none;
+  background-image: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  width: 100%;
 }
 
+/*
+ * Faixa lateral de resultado (glance value).
+ * - Verde   → gain
+ * - Vermelho→ loss
+ * - Âmbar   → aberto (risco vivo)
+ * Implementada via ::before para não interferir no fluxo do conteúdo
+ * e permanecer sob o foco/borda.
+ */
+.trade-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--cor-borda);
+  border-top-left-radius: var(--radius);
+  border-bottom-left-radius: var(--radius);
+  transition: background-color var(--transition-default);
+  z-index: 2;
+}
+
+.trade-card[data-result='gain']::before {
+  background-color: var(--cor-success);
+}
+
+.trade-card[data-result='loss']::before {
+  background-color: var(--cor-danger);
+}
+
+.trade-card[data-result='open']::before {
+  background-color: var(--cor-warning-amber);
+}
+
+.trade-card:focus {
+  outline: none;
+}
+
+.trade-card:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
+  border-color: var(--cor-acao-borda);
+  box-shadow: 0 0 0 1px var(--cor-acao-anel-fino);
+}
+
+/*
+ * Botão favoritar — pill discreta com fundo escuro + blur para contraste
+ * sobre o gráfico. Sem drop-shadow exagerado: usamos box-shadow curta para
+ * profundidade real e mudamos o background-tint no estado ativo (em vez de
+ * halo gold agressivo).
+ */
 .btn-favorite {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: transparent !important;
-    border: none;
-    padding: 0;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #93c5fd;
-    /* Azul suave */
-    transition: all 0.2s ease;
-    z-index: 20;
-    opacity: 1;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-    /* Sombra forte para contraste */
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--cor-texto-zinc-light);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+  z-index: 20;
 }
 
 .btn-favorite:hover {
-    background: transparent !important;
-    box-shadow: none !important;
-    color: #fbbf24;
-    /* Gold on hover */
-    transform: scale(1.15);
-    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8));
+  background: rgba(0, 0, 0, 0.65) !important;
+  color: #fbbf24;
+  transform: scale(1.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
 .btn-favorite.active {
-    color: #fbbf24;
-    /* Gold active */
-    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
-    transform: scale(1);
-    background: transparent !important;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.35);
+  transform: scale(1);
 }
 
 .btn-favorite.active:hover {
-    transform: scale(1.1);
+  background: rgba(251, 191, 36, 0.28) !important;
+  transform: scale(1.06);
+}
+
+.btn-favorite:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
 }
 
 .trade-card:hover {
-    border-color: var(--cor-texto-suave);
-    transform: translateY(-2px);
+  border-color: var(--cor-texto-suave);
+  transform: translateY(-2px);
 }
 
 .card-image {
-    background-color: #262a31;
-    height: 180px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--cor-texto-secundario);
-    font-size: 0.9rem;
-    font-style: italic;
+  position: relative;
+  background-color: #262a31;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9rem;
+  font-style: italic;
+}
 
+/*
+ * Badge de direção (COMPRA / VENDA) — inline no header do card,
+ * ao lado do ativo. Comunicação operacional discreta, sem competir
+ * com o sinal de resultado (faixa lateral + P&L colorido).
+ */
+.card-direcao-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.card-direcao-badge--compra {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.card-direcao-badge--venda {
+  color: #fdba74;
+  border-color: rgba(249, 115, 22, 0.32);
 }
 
 .card-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .card-content {
-    padding: 16px 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-block--identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
 }
 
 .card-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
-.card-row:last-child {
-    margin-bottom: 0;
+.card-row--setup {
+  align-items: flex-start;
+}
+
+.card-row--resultado {
+  align-items: center;
+  padding-top: 12px;
+  margin-top: 2px;
+  border-top: 1px solid var(--cor-borda);
 }
 
 .card-ativo {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--cor-texto);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  line-height: 1.25;
 }
 
 .card-setup {
-    font-size: 0.9rem;
-    color: var(--cor-texto-secundario);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  line-height: 1.35;
+  text-transform: lowercase;
+  display: inline-block;
+}
+
+.card-setup::first-letter {
+  text-transform: uppercase;
+}
+
+.card-setup-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Estabiliza alinhamento entre cards independentemente da presença do contexto. */
+  min-height: 44px;
+}
+
+.card-contexto {
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+  background-color: var(--cor-fundo-hover);
+  padding: 2px 6px;
+  border-radius: 4px;
+  align-self: flex-start;
+  font-weight: 500;
+}
+
+.card-timeframe {
+  font-size: 0.85em;
+  color: var(--cor-texto-secundario);
+  font-weight: 500;
+  margin-left: 6px;
 }
 
 .card-data {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--cor-texto-secundario);
-    padding-left: 12px;
-}
-
-.card-tags-inline {
-    display: flex;
-    gap: 6px;
-    justify-content: flex-end;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  letter-spacing: 0.01em;
 }
 
 .card-resultado-compacto {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.card-resultado-compacto span {
-    margin-left: 6px;
-    font-size: 0.85rem;
-    color: var(--cor-texto-secundario);
-    font-weight: 400;
+.card-resultado__moeda {
+  white-space: nowrap;
+}
+
+.card-resultado__pontos {
+  font-size: 0.82em;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.92;
+  white-space: nowrap;
+}
+
+.card-media-placeholder {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+  padding: 0 var(--space-3);
+}
+
+.card-resultado-em-andamento {
+  font-size: 0.9rem;
+  color: var(--cor-texto-secundario);
+  font-weight: 500;
 }

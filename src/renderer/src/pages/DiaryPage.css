@@ -1,54 +1,316 @@
 /* DiaryPage.css */
 
-.modal-loader-overlay {
-    display: flex;
+/* Header em 3 colunas: título | filtros centralizados | CTA */
+.app-header.app-header--diary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px 20px;
+  margin-bottom: var(--space-7);
+}
+
+.diary-header-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-self: start;
+  min-width: 0;
+}
+
+.diary-header-center {
+  grid-column: 2;
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.diary-header-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .app-header.app-header--diary {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .diary-header-title-block {
+    grid-column: 1;
+    justify-self: center;
+    text-align: center;
     align-items: center;
-    justify-content: center;
-    background-color: rgba(0, 0, 0, 0.7);
+  }
+
+  .diary-header-center {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .diary-header-actions {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+
+.app-header--diary h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.diary-header-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  letter-spacing: 0.01em;
+}
+
+/*
+ * CTA “Novo Trade” no header do diário.
+ * Classe dedicada (diary-new-trade): o main.css tinha .btn-new-trade como botão 42×42
+ * e quebrava qualquer outro uso do mesmo nome.
+ */
+.diary-new-trade {
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #fff;
+  background-color: var(--cor-acao);
+  /*
+   * Sombra dupla: 1px curta para profundidade real + halo indigo
+   * sutil para o sentimento de CTA. Mantém o botão "premium" sem
+   * o glow exagerado que existia (alpha 0.55 sobre 14px de blur).
+   */
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 4px 12px rgba(67, 56, 202, 0.25);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.diary-new-trade__icon {
+  flex-shrink: 0;
+  display: block;
+  color: inherit;
+}
+
+.diary-new-trade__label {
+  flex-shrink: 0;
+}
+
+.diary-new-trade:hover:not(:disabled) {
+  background-color: var(--cor-acao-hover);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(67, 56, 202, 0.35);
+}
+
+.diary-new-trade:active:not(:disabled) {
+  background-color: var(--cor-acao-active);
+  transform: scale(0.98);
+}
+
+.diary-new-trade:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 3px;
+}
+
+.diary-new-trade:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.modal-loader-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.7);
 }
 
 .modal-loader-content {
-    padding: 32px;
-    background: var(--cor-fundo-modal);
-    border-radius: var(--radius);
-    color: var(--cor-texto);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
+  padding: 32px;
+  background: var(--cor-fundo-modal);
+  border-radius: var(--radius);
+  color: var(--cor-texto);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
 .modal-loader-spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid var(--cor-borda);
-    border-top: 4px solid var(--cor-primaria);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--cor-borda);
+  border-top: 4px solid var(--cor-primaria);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
 }
 
 .modal-loader-text {
-    margin: 0;
-    font-size: 14px;
-    color: var(--cor-texto-secundario);
+  margin: 0;
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
 }
 
 .error-message {
-    color: var(--cor-danger);
+  color: var(--cor-danger);
 }
 
 .empty-state-container {
-    text-align: center;
-    color: var(--cor-cinza-medio);
-    margin-top: 40px;
+  text-align: center;
+  color: var(--cor-texto-secundario);
+  margin-top: 40px;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.empty-state-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  margin: 0 0 10px;
+}
+
+.empty-state-body {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0 0 8px;
+  color: var(--cor-texto-secundario);
 }
 
 .empty-state-subtext {
-    font-size: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
 }
 
 .empty-filtered-container {
-    text-align: center;
-    color: #666;
-    margin-top: 40px;
+  text-align: center;
+  color: var(--cor-texto-secundario);
+  margin-top: 40px;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-primary {
+  background-color: var(--cor-primaria);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: var(--cor-primaria-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+}
+
+/* Largura confortável do conteúdo do diário (grade + datas) */
+.diary-main {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+}
+
+.date-separator {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  margin: var(--space-6) 0 var(--space-2) 0;
+  gap: 10px;
+}
+
+/*
+ * O primeiro separador não deve duplicar o espaço já criado pelo
+ * margin-bottom do header. Garante ritmo vertical consistente.
+ */
+.trade-list > .date-separator:first-child {
+  margin-top: 0;
+}
+
+.date-separator-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--cor-texto-suave);
+  opacity: 0.85;
+}
+
+.date-separator-icon svg {
+  display: block;
+}
+
+.date-separator-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  letter-spacing: -0.01em;
+}
+
+/* Contador de trades do dia — discreto, só inventário. */
+.date-separator-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cor-texto-suave);
+  background-color: var(--cor-fundo-hover);
+  border: 1px solid var(--cor-borda);
+  padding: 1px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.date-separator-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--cor-borda);
 }

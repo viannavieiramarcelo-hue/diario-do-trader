@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react'
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import PropTypes from 'prop-types'
 import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
@@ -6,21 +6,38 @@ import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '..
 import { Star } from './Icons'
 
 /**
- * Card compacto para exibição de trade na lista principal
+ * Card compacto para exibição de trade na lista principal.
  *
- * Componente otimizado com React.memo para evitar re-renders desnecessários
- * em listas grandes. Usa lazy loading para carregar imagens somente quando
- * o card entra no viewport, evitando OOM com muitos trades.
+ * Acessibilidade:
+ *  - O card é um `<article role="button" tabIndex={0}>` — ativa-se via mouse,
+ *    Enter ou Space. O botão de favoritar dentro do card usa `stopPropagation`
+ *    para que não dispare a abertura dos detalhes.
+ *  - `aria-label` resume o trade em uma frase legível por leitor de tela
+ *    (ativo, direção, data, setup, resultado).
+ *
+ * Performance:
+ *  - `React.memo` evita re-renders desnecessários em listas grandes.
+ *  - `IntersectionObserver` carrega a imagem somente quando o card entra
+ *    no viewport, evitando OOM com históricos longos.
  *
  * @component
- * @param {object} props - Propriedades do componente
- * @param {object} props.trade - Objeto contendo dados completos do trade
- * @param {function} props.onToggleFavorite - Callback para toggle de favorito
- *
- * @returns {JSX.Element} Card visual do trade
+ * @param {object} props
+ * @param {object} props.trade - Dados completos do trade
+ * @param {function} props.onOpen - Callback para abrir os detalhes do trade
+ * @param {function} [props.onToggleFavorite] - Callback para alternar favorito
  */
-function TradeCard({ trade, onToggleFavorite }) {
-  const { id, ativo, setup, datetime_entrada, tipo_operacao, has_image, is_favorite } = trade
+function TradeCard({ trade, onOpen, onToggleFavorite }) {
+  const {
+    id,
+    ativo,
+    setup,
+    datetime_entrada,
+    tipo_operacao,
+    has_image,
+    is_favorite,
+    tempo_grafico,
+    contexto_mercado
+  } = trade
 
   // Estado para a imagem carregada sob demanda
   const [imageSrc, setImageSrc] = useState(null)
@@ -30,9 +47,15 @@ function TradeCard({ trade, onToggleFavorite }) {
   // Memoizamos o cálculo para evitar recálculo em re-renders de lista
   const { pontos, liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
 
-  const status = isFechado ? 'FECHADO' : 'ABERTO'
-  const resultadoTipo = liquido >= 0 ? 'LUCRO' : 'PREJUÍZO'
   const corValor = liquido >= 0 ? 'lucro' : 'prejuizo'
+
+  /**
+   * Sinal de resultado usado como hook do CSS para a faixa lateral.
+   * - gain  : trade fechado em lucro
+   * - loss  : trade fechado em prejuízo
+   * - open  : trade ainda em curso (risco vivo)
+   */
+  const resultSignal = !isFechado ? 'open' : liquido >= 0 ? 'gain' : 'loss'
 
   // Formatação de pontos
   const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
@@ -69,66 +92,123 @@ function TradeCard({ trade, onToggleFavorite }) {
     return () => observer.disconnect()
   }, [id, has_image, imageSrc, imageLoading])
 
+  const handleActivate = useCallback(() => {
+    if (typeof onOpen === 'function') onOpen(trade)
+  }, [onOpen, trade])
+
+  const handleKeyDown = useCallback(
+    (event) => {
+      if (event.defaultPrevented) return
+      // Ignora Enter/Space disparados a partir de filhos interativos (ex.: botão de favoritar).
+      if (event.target !== event.currentTarget) return
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+        event.preventDefault()
+        handleActivate()
+      }
+    },
+    [handleActivate]
+  )
+
+  const ariaLabel = useMemo(() => {
+    const direcao = tipo_operacao ? tipo_operacao.toLowerCase() : 'direção não informada'
+    const setupTxt = setup ? `setup ${setup}` : 'sem setup definido'
+    const dataTxt = datetime_entrada ? formatDateTime(datetime_entrada) : 'sem data'
+    const resultadoTxt = isFechado
+      ? `resultado ${liquido >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(liquido)}`
+      : 'trade em aberto'
+    const ativoTxt = `${ativo || 'ativo desconhecido'}${tempo_grafico ? ` ${tempo_grafico}` : ''}`
+    return `Trade ${ativoTxt}, ${direcao}, ${dataTxt}, ${setupTxt}, ${resultadoTxt}. Pressione Enter para abrir.`
+  }, [ativo, tempo_grafico, tipo_operacao, datetime_entrada, setup, isFechado, liquido])
+
   return (
-    <div className="trade-card" ref={cardRef}>
+    <article
+      className="trade-card"
+      data-result={resultSignal}
+      ref={cardRef}
+      role="button"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      onClick={handleActivate}
+      onKeyDown={handleKeyDown}
+    >
       <div className="card-image">
         {imageSrc ? (
           <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" />
         ) : has_image ? (
           <span className="loading-placeholder">{imageLoading ? 'Carregando...' : ''}</span>
         ) : (
-          <span>SEM IMAGEM</span>
+          <span className="card-media-placeholder">Sem imagem do gráfico</span>
         )}
       </div>
 
       <button
+        type="button"
         className={`btn-favorite ${is_favorite ? 'active' : ''}`}
         onClick={(e) => {
           e.stopPropagation()
-          onToggleFavorite(id, !is_favorite)
+          if (typeof onToggleFavorite === 'function') {
+            onToggleFavorite(id, !is_favorite)
+          }
         }}
+        onKeyDown={(e) => {
+          // Impede que Enter/Space no botão de favoritar abram os detalhes
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.stopPropagation()
+          }
+        }}
+        aria-pressed={Boolean(is_favorite)}
+        aria-label={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
         title={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
       >
         <Star width={22} height={22} fill={is_favorite ? 'currentColor' : 'none'} />
       </button>
 
       <div className="card-content">
-        <div className="card-row">
-          <span className="card-ativo">{ativo}</span>
-          <span className="card-data">{formatDateTime(datetime_entrada)}</span>
-        </div>
-        <div className="card-row">
-          <span className="card-setup">{setup || 'Sem Setup'}</span>
-          <div className="card-tags-inline">
-            {isFechado && (
-              <span className={`tag ${resultadoTipo === 'LUCRO' ? 'tag-lucro' : 'tag-prejuizo'}`}>
-                {resultadoTipo}
+        <div className="card-block card-block--identity">
+          <div className="card-identity-row">
+            <span className="card-ativo">
+              {ativo}
+              {tempo_grafico && <span className="card-timeframe">• {tempo_grafico}</span>}
+            </span>
+            {tipo_operacao && (
+              <span
+                className={`card-direcao-badge ${
+                  tipo_operacao === OP_BUY
+                    ? 'card-direcao-badge--compra'
+                    : 'card-direcao-badge--venda'
+                }`}
+                aria-hidden="true"
+              >
+                {tipo_operacao.toUpperCase()}
               </span>
             )}
-            <span className={`tag ${isFechado ? 'tag-fechado' : 'tag-aberto'}`}>{status}</span>
+          </div>
+          <span className="card-data">{formatDateTime(datetime_entrada)}</span>
+        </div>
+
+        <div className="card-row card-row--setup">
+          <div className="card-setup-container">
+            <span className="card-setup">{setup || 'Sem Setup'}</span>
+            {contexto_mercado && <span className="card-contexto">{contexto_mercado}</span>}
           </div>
         </div>
-        <div className="card-row">
+
+        <div className="card-row card-row--resultado">
           <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
             {isFechado ? (
               <>
-                {formatCurrency(liquido)}
-                <span>({pontosTxt})</span>
+                <span className="card-resultado__moeda">{formatCurrency(liquido)}</span>
+                <span className="card-resultado__pontos">({pontosTxt})</span>
               </>
             ) : (
-              <span style={{ fontSize: '0.9rem', color: 'var(--cor-texto-secundario)' }}>
-                Em andamento
+              <span className="card-resultado-em-andamento">
+                Em andamento — resultado após fechar
               </span>
             )}
           </div>
-          <div className="card-tags-inline">
-            <span className={`tag ${tipo_operacao === OP_BUY ? 'tag-compra' : 'tag-venda'}`}>
-              {tipo_operacao.toUpperCase()}
-            </span>
-          </div>
         </div>
       </div>
-    </div>
+    </article>
   )
 }
 
@@ -140,6 +220,11 @@ TradeCard.propTypes = {
    * has_image, has_video (flags indicando presença de mídia)
    */
   trade: tradePropType.isRequired,
+  /**
+   * Callback disparado ao ativar o card (clique do mouse, Enter ou Space).
+   * Recebe o objeto `trade` como argumento.
+   */
+  onOpen: PropTypes.func,
   onToggleFavorite: PropTypes.func
 }
 
