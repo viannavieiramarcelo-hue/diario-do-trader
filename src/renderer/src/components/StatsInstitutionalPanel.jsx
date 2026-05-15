@@ -106,6 +106,10 @@ function StatsInstitutionalPanel({ stats, windowLabel }) {
     sharpeFoot = 'Apenas 1 trade com R válido — agregue mais fechamentos para estimar o coeficiente.'
   }
 
+  const nRv = institutionalR?.n != null ? institutionalR.n : 0
+  const coefficientsDefaultOpen =
+    sharpeValid || nRv >= 8 || institutionalR?.meanR != null || institutionalR?.stdR != null
+
   return (
     <section
       className="bento-card stats-institutional-panel"
@@ -127,37 +131,49 @@ function StatsInstitutionalPanel({ stats, windowLabel }) {
         </p>
       </div>
 
-      <div className="stats-institutional-panel__grid">
-        <div className="stats-inst-sharpe-card" title={TOOLTIP_SHARPE}>
-          <span className="stats-inst-sharpe-card__label">Sharpe (R, não anual.)</span>
-          <span className="stats-inst-sharpe-card__value-row">
-            {sharpeDisplay}
-            {sharpeBadge && (
-              <span className={`stats-inst-badge stats-inst-badge--${sharpeBadge.tone}`}>
-                {sharpeBadge.label}
-              </span>
-            )}
+      <details
+        className="stats-institutional-panel__coef-details"
+        defaultOpen={coefficientsDefaultOpen}
+      >
+        <summary className="stats-institutional-panel__coef-summary">
+          Sharpe · SQN · dispersão da amostra
+          <span className="stats-institutional-panel__coef-summary-meta">
+            N (R válido) ={' '}
+            {institutionalR?.n != null ? institutionalR.n : expectancyR?.tradesAnalisados ?? '—'}
           </span>
-          <span className="stats-inst-sharpe-card__sub">{sharpeFoot}</span>
-        </div>
+        </summary>
+        <div className="stats-institutional-panel__grid">
+          <div className="stats-inst-sharpe-card" title={TOOLTIP_SHARPE}>
+            <span className="stats-inst-sharpe-card__label">Sharpe (R, não anual.)</span>
+            <span className="stats-inst-sharpe-card__value-row">
+              {sharpeDisplay}
+              {sharpeBadge && (
+                <span className={`stats-inst-badge stats-inst-badge--${sharpeBadge.tone}`}>
+                  {sharpeBadge.label}
+                </span>
+              )}
+            </span>
+            <span className="stats-inst-sharpe-card__sub">{sharpeFoot}</span>
+          </div>
 
-        <Metric label="SQN" value={sqn?.value != null ? sqn.value : '—'} title={TOOLTIP_SQN} badge={sqnBadge} />
-        <Metric
-          label="Média R"
-          value={institutionalR?.meanR != null ? `${institutionalR.meanR}R` : '—'}
-          title={TOOLTIP_MEAN_R}
-        />
-        <Metric
-          label="Desvio R (amostral)"
-          value={institutionalR?.stdR != null ? `${institutionalR.stdR}R` : '—'}
-          title={TOOLTIP_STD_R}
-        />
-        <Metric
-          label="N (R válido)"
-          value={institutionalR?.n != null ? institutionalR.n : expectancyR?.tradesAnalisados ?? '—'}
-          title={TOOLTIP_N}
-        />
-      </div>
+          <Metric label="SQN" value={sqn?.value != null ? sqn.value : '—'} title={TOOLTIP_SQN} badge={sqnBadge} />
+          <Metric
+            label="Média R"
+            value={institutionalR?.meanR != null ? `${institutionalR.meanR}R` : '—'}
+            title={TOOLTIP_MEAN_R}
+          />
+          <Metric
+            label="Desvio R (amostral)"
+            value={institutionalR?.stdR != null ? `${institutionalR.stdR}R` : '—'}
+            title={TOOLTIP_STD_R}
+          />
+          <Metric
+            label="N (R válido)"
+            value={institutionalR?.n != null ? institutionalR.n : expectancyR?.tradesAnalisados ?? '—'}
+            title={TOOLTIP_N}
+          />
+        </div>
+      </details>
 
       <details className="stats-institutional-panel__weekly">
         <summary className="stats-institutional-panel__weekly-label">

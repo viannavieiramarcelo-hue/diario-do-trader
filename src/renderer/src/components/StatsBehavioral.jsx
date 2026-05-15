@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
 import { Tag } from 'lucide-react'
@@ -9,6 +10,15 @@ const UNCATEGORIZED_ALERT_THRESHOLD = 0.3 // 30%
 /**
  * Soma trades sem categoria ("Não Informado") em um grupo.
  */
+function isOnlyUncategorizedDimension(data) {
+  return (
+    Array.isArray(data) &&
+    data.length === 1 &&
+    data[0]?.name === UNCATEGORIZED_LABEL &&
+    (data[0]?.totalTrades ?? 0) > 0
+  )
+}
+
 function countUncategorized(group) {
   if (!Array.isArray(group)) return 0
   const found = group.find((g) => g.name === UNCATEGORIZED_LABEL)
@@ -53,6 +63,63 @@ function StatsBehavioral({ stats }) {
   )
   const showCategorizeAlert = coverageReport.length > 0 && maxUncategorized > 0
 
+  const consolidateMirroredUncategorized = useMemo(() => {
+    if (
+      !stats.statsByContextoMercado ||
+      !stats.statsByEstadoEmocional ||
+      !stats.statsByNotaExecucao
+    )
+      return false
+    return (
+      isOnlyUncategorizedDimension(stats.statsByContextoMercado) &&
+      isOnlyUncategorizedDimension(stats.statsByEstadoEmocional) &&
+      isOnlyUncategorizedDimension(stats.statsByNotaExecucao)
+    )
+  }, [stats.statsByContextoMercado, stats.statsByEstadoEmocional, stats.statsByNotaExecucao])
+
+  const renderSegmentCard = (item, index) => {
+    const wrClass = item.winRate >= 55 ? 'high' : item.winRate >= 45 ? 'medium' : 'low'
+    return (
+      <div key={`${item.name}-${index}`} className="setup-card">
+        <div className="setup-card-header">
+          <div className="setup-rank-badge">{index + 1}</div>
+          <span className="setup-name" title={item.name}>
+            {item.name}
+          </span>
+          <span className="setup-trades-count">{item.totalTrades} trades</span>
+        </div>
+
+        <div className="setup-stats-grid">
+          <div className="setup-stat">
+            <span className="setup-stat-label">Tx. Acerto</span>
+            <span className="setup-stat-value">{item.winRate}%</span>
+            <div className="setup-winrate-bar">
+              <div className={`setup-winrate-fill ${wrClass}`} style={{ width: `${item.winRate}%` }} />
+            </div>
+          </div>
+          <div className="setup-stat">
+            <span className="setup-stat-label">Expectativa</span>
+            <span
+              className={`setup-stat-value ${item.expectancy >= 0 ? 'positive' : 'negative'}`}
+            >
+              {item.expectancy}R
+            </span>
+          </div>
+          <div className="setup-stat">
+            <span className="setup-stat-label">Resultado</span>
+            <span className={`setup-stat-value ${item.result >= 0 ? 'positive' : 'negative'}`}>
+              R$ {item.result}
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  /**
+   * Comparativo comportamental repetido não agrega quando todos os buckets são só
+   * "Não Informado"; mostrar um espelho do recorte e um CTA.
+   */
   const renderGroup = (title, data, icon) => {
     return (
       <div className="bento-card area-side-10 stats-behavioral-card">
@@ -63,54 +130,7 @@ function StatsBehavioral({ stats }) {
           <span className="bento-card-sub">{data?.length || 0} categorias</span>
         </div>
         {data && data.length > 0 ? (
-          <div className="setup-stats-content">
-            {data.map((item, index) => {
-              const wrClass = item.winRate >= 55 ? 'high' : item.winRate >= 45 ? 'medium' : 'low'
-
-              return (
-                <div key={item.name} className="setup-card">
-                  <div className="setup-card-header">
-                    <div className="setup-rank-badge">{index + 1}</div>
-                    <span className="setup-name" title={item.name}>
-                      {item.name}
-                    </span>
-                    <span className="setup-trades-count">{item.totalTrades} trades</span>
-                  </div>
-
-                  <div className="setup-stats-grid">
-                    <div className="setup-stat">
-                      <span className="setup-stat-label">Tx. Acerto</span>
-                      <span className="setup-stat-value">{item.winRate}%</span>
-                      <div className="setup-winrate-bar">
-                        <div
-                          className={`setup-winrate-fill ${wrClass}`}
-                          style={{ width: `${item.winRate}%` }}
-                        />
-                      </div>
-                    </div>
-                    <div className="setup-stat">
-                      <span className="setup-stat-label">Expectativa</span>
-                      <span
-                        className={`setup-stat-value ${
-                          item.expectancy >= 0 ? 'positive' : 'negative'
-                        }`}
-                      >
-                        {item.expectancy}R
-                      </span>
-                    </div>
-                    <div className="setup-stat">
-                      <span className="setup-stat-label">Resultado</span>
-                      <span
-                        className={`setup-stat-value ${item.result >= 0 ? 'positive' : 'negative'}`}
-                      >
-                        R$ {item.result}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+          <div className="setup-stats-content">{data.map((item, index) => renderSegmentCard(item, index))}</div>
         ) : (
           <div className="setup-empty-state">
             Preencha o campo correspondente nos trades (ex.: contexto de mercado ou humor) para ver
@@ -190,11 +210,35 @@ function StatsBehavioral({ stats }) {
           </ul>
         </div>
       )}
-      <div className="stats-behavioral-grid">
-        {renderGroup('Contexto de Mercado', stats.statsByContextoMercado, '📊')}
-        {renderGroup('Estado Emocional', stats.statsByEstadoEmocional, '🧠')}
-        {renderGroup('Nota de Execução', stats.statsByNotaExecucao, '⭐')}
-      </div>
+      {consolidateMirroredUncategorized ? (
+        <div className="stats-behavioral-grid stats-behavioral-grid--consolidated">
+          <div className="bento-card area-side-10 stats-behavioral-card stats-behavioral-consolidated">
+            <div className="bento-card-header">
+              <span className="bento-card-title">Contexto, emoção e execução</span>
+              <span className="bento-card-sub">Espelho do recorte · sem categorias</span>
+            </div>
+            <p className="stats-behavioral-consolidated__lead">
+              As três dimensões mostram apenas <strong>{UNCATEGORIZED_LABEL}</strong> — repetir o
+              mesmo card três vezes não ajuda na evolução. Use o panorama abaixo como referência do
+              recorte atual e enriqueça os trades no Diário.
+            </p>
+            <div className="setup-stats-content">
+              {renderSegmentCard(stats.statsByContextoMercado[0], 0)}
+            </div>
+            <div className="stats-behavioral-consolidated__footer">
+              <button type="button" className="stats-behavioral-consolidated__cta" onClick={handleNavigateToDiary}>
+                Enriquecer no Diário
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="stats-behavioral-grid">
+          {renderGroup('Contexto de Mercado', stats.statsByContextoMercado, '📊')}
+          {renderGroup('Estado Emocional', stats.statsByEstadoEmocional, '🧠')}
+          {renderGroup('Nota de Execução', stats.statsByNotaExecucao, '⭐')}
+        </div>
+      )}
     </>
   )
 }

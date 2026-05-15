@@ -16,8 +16,9 @@ import './StatsReviewChip.css'
  * Se nunca foi marcado, mostra estado "primeira revisão pendente".
  *
  * @param {Array} trades — Lista completa de trades carregados (não filtrada).
+ * @param {'chip'|'block'} layout — `chip` (legacy) ou `block` (faixa de revisão no header, Fase A).
  */
-function StatsReviewChip({ trades }) {
+function StatsReviewChip({ trades, layout = 'chip' }) {
   const { lastReviewedAt, markAsReviewed, loaded } = useStatsReview()
 
   const summary = useMemo(() => {
@@ -34,10 +35,12 @@ function StatsReviewChip({ trades }) {
         label: totalTrades > 0 ? 'Sem revisão registrada' : 'Sem trades para revisar',
         title:
           totalTrades > 0
-            ? `Marque como revisada quando terminar a leitura da página para acompanhar quanto material novo entrou desde então.`
+            ? `Marque como revisada ao concluir sua revisão semanal deste recorte para acompanhar novidades desde então.`
             : 'Adicione operações no diário para começar.',
         // H0.3: só pede ação quando há matéria-prima para revisar
-        showActionButton: totalTrades > 0
+        showActionButton: totalTrades > 0,
+        reviewCategory: totalTrades > 0 ? 'pendente' : 'na',
+        reviewCategoryLabel: totalTrades > 0 ? 'Pendente' : 'Não aplicável'
       }
     }
 
@@ -93,11 +96,45 @@ function StatsReviewChip({ trades }) {
       })}.\n${newTrades} trade(s) adicionado(s) desde então.`,
       tone,
       newTrades,
-      showActionButton
+      showActionButton,
+      reviewCategory: showActionButton ? 'pendente' : 'concluida',
+      reviewCategoryLabel: showActionButton ? 'Pendente' : 'Concluída'
     }
   }, [lastReviewedAt, loaded, trades])
 
   if (!loaded) return null
+
+  if (layout === 'block') {
+    return (
+      <div
+        className={`stats-review-block stats-review-block--${summary.state} ${
+          summary.tone ? `stats-review-block--${summary.tone}` : ''
+        }`}
+        title={summary.title}
+      >
+        <div className="stats-review-block__head">
+          <span className="stats-review-block__state-key">Estado</span>
+          <span
+            className={`stats-review-block__category stats-review-block__category--${summary.reviewCategory}`}
+          >
+            {summary.reviewCategoryLabel}
+          </span>
+        </div>
+        <p className="stats-review-block__detail">{summary.label}</p>
+        {summary.showActionButton ? (
+          <button
+            type="button"
+            className="stats-review-block__mark"
+            onClick={markAsReviewed}
+            aria-label="Marcar performance como revisada"
+            title="Registrar que você já revisou este recorte"
+          >
+            Marcar como revisada
+          </button>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     <div
@@ -117,10 +154,10 @@ function StatsReviewChip({ trades }) {
           type="button"
           className="stats-review-chip__btn"
           onClick={markAsReviewed}
-          aria-label="Marcar como revisada"
-          title="Marcar como revisada agora"
+          aria-label="Marcar performance como revisada"
+          title="Registrar que você já revisou este recorte"
         >
-          Marcar revisada
+          Marcar como revisada
         </button>
       )}
     </div>
@@ -128,7 +165,8 @@ function StatsReviewChip({ trades }) {
 }
 
 StatsReviewChip.propTypes = {
-  trades: PropTypes.array
+  trades: PropTypes.array,
+  layout: PropTypes.oneOf(['chip', 'block'])
 }
 
 export default StatsReviewChip

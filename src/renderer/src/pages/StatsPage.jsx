@@ -2,7 +2,12 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useStatsData } from '../hooks/useStatsData'
 import { logger } from '../utils'
 import { useTrades } from '../hooks/useTrades'
-import { calculateTradeResult, calculateMaxDrawdown, calculateWinRate } from '../utils/math/index'
+import {
+  calculateTradeResult,
+  calculateMaxDrawdown,
+  calculateWinRate,
+  buildNextActions
+} from '../utils/math/index'
 
 import EquityChart from '../components/EquityChart'
 import DataFetchError from '../components/DataFetchError'
@@ -362,6 +367,12 @@ function StatsPage() {
   const isEmptyPerformance = Boolean(stats && !tradesError && !isLoading && stats.totalTrades === 0)
   const emptyBecauseNoTrades = trades.length === 0
 
+  const hasNextActions = useMemo(() => {
+    if (!stats) return false
+    const actions = buildNextActions(stats, { topN: 3 })
+    return Array.isArray(actions) && actions.length > 0
+  }, [stats])
+
   return (
     <div className="stats-page-container">
       <header className="app-header stats-page-header">
@@ -465,11 +476,26 @@ function StatsPage() {
           />
         </div>
 
-        {/* CONTROLS (direita) — "status e ação":
-            status de revisão → cards ocultos → CTA primário.
-            CTA na ponta direita segue convenção universal de ação principal. */}
+        {/* CONTROLS (direita) — chip de revisão + ATLAS secundário + utilitário Restaurar */}
         <div className="stats-page-header__controls">
-          {hasPerformanceData && <StatsReviewChip trades={trades} />}
+          {hasPerformanceData && (
+            <div
+              className="stats-header-review-group"
+              role="region"
+              aria-label="Revisão da performance e ATLAS"
+            >
+              <StatsReviewChip trades={trades} />
+              <button
+                type="button"
+                className="btn-cta-atlas btn-cta-atlas--secondary"
+                onClick={() => setIsAtlasModalOpen(true)}
+                title="Resumo inteligente com base nas suas métricas e operações registradas."
+              >
+                <Sparkles size={14} aria-hidden />
+                Gerar revisão ATLAS
+              </button>
+            </div>
+          )}
           {hasPerformanceData && hidden.length > 0 && (
             <div className="stats-restore-chip" title="Cards ocultados nesta página">
               <span>
@@ -486,17 +512,6 @@ function StatsPage() {
                 Restaurar
               </button>
             </div>
-          )}
-          {hasPerformanceData && (
-            <button
-              type="button"
-              className="btn-cta-atlas"
-              onClick={() => setIsAtlasModalOpen(true)}
-              title="Resumo inteligente com base nas suas métricas e operações registradas."
-            >
-              <Sparkles size={16} aria-hidden />
-              Gerar revisão ATLAS
-            </button>
           )}
         </div>
       </header>
@@ -611,6 +626,13 @@ function StatsPage() {
               </div>
             </div>
 
+            {/* Próximas ações — logo após o “hero” para priorizar revisão sobre densidade */}
+            {!isHidden('next-actions') && hasNextActions && (
+              <HidableStatsSection id="next-actions" label="Próximas Ações" onHide={hide}>
+                <StatsNextActions stats={stats} />
+              </HidableStatsSection>
+            )}
+
             {/* Estatísticas por Setup - Full Width */}
             {!isHidden('setups') && (
               <HidableStatsSection id="setups" label="Ranking de Setups" onHide={hide}>
@@ -646,13 +668,6 @@ function StatsPage() {
             {!isHidden('timing') && (
               <HidableStatsSection id="timing" label="Heatmap Dia × Hora" onHide={hide}>
                 <StatsTiming stats={stats} />
-              </HidableStatsSection>
-            )}
-
-            {/* Próximas ações da semana — fechamento da página (P2.1) */}
-            {!isHidden('next-actions') && (
-              <HidableStatsSection id="next-actions" label="Próximas Ações" onHide={hide}>
-                <StatsNextActions stats={stats} />
               </HidableStatsSection>
             )}
           </div>

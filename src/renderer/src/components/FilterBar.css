@@ -19,6 +19,16 @@
   position: relative;
 }
 
+/* Performance header Fase A — só ativo na cápsula central; data abre pela coluna esquerda */
+.stats-filter-capsule--asset-only {
+  padding-right: 10px;
+}
+
+.stats-filter-capsule--asset-only .divider,
+.stats-filter-capsule--asset-only .date-filter-btn {
+  display: none;
+}
+
 .filter-capsule--filtered {
   border-color: var(--cor-acao-borda);
   box-shadow: 0 0 0 1px var(--cor-acao-anel-fino);

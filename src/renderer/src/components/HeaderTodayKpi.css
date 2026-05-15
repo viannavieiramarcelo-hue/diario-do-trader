@@ -1,8 +1,5 @@
-/* H1.2 — Mini-KPI persistente "Hoje" no header da Performance.
-   Posicionado como primeiro item do cluster `.stats-page-header__context`,
-   abrindo a leitura pela informação intraday mais relevante.
-   Visualmente: pill discreta, com tipografia tabular para acompanhar variações
-   sem causar reflow horizontal a cada novo trade. */
+/* H1.2 — Mini-KPI "Hoje" (ex.: outros fluxos). Na Performance, o heads-up do dia
+   foi fundido na legenda sob o comando de período (Fase A). */
 
 .header-today-kpi {
   display: inline-flex;

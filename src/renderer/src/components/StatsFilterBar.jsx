@@ -6,14 +6,22 @@ import './FilterBar.css'
  * Barra de filtros para a página de Performance/Stats
  * Contém filtro por ativo (dropdown) e filtro de data.
  *
- * H1.1/H1.3: expõe `openDatePicker()` e `clearAsset()` via ref para que o chip
+ * H1.1/H1.3: expõe `openDatePicker()`, `clearAsset()` e `expandPeriodToAll()` via ref para que o chip
  * persistente do header (StatsPage) possa atuar como trigger principal/secundário
  * sem duplicar o estado dos filtros.
  *
+ * @param {boolean} [assetOnly=false] — Quando true, oculta o acionador visual do
+ * filtro de data na cápsula (o calendário continua abrindo via `openDatePicker()` à esquerda).
+ * @param {(open: boolean) => void} [onDateDropdownOpenChange] — Sincroniza `aria-expanded`
+ * no botão de período do header (StatsPage).
+ *
  * @component
  */
+const STATS_DATE_RANGE_PANEL_ID = 'stats-date-range-panel'
+const STATS_ASSET_DROPDOWN_ID = 'stats-asset-dropdown-panel'
+
 const StatsFilterBar = forwardRef(function StatsFilterBar(
-  { onFilterChange, availableAssets = [] },
+  { onFilterChange, availableAssets = [], assetOnly = false, onDateDropdownOpenChange },
   ref
 ) {
   const [filters, setFilters] = useState({
@@ -47,6 +55,17 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
           selectedAsset: 'all',
           isAssetDropdownOpen: false
         }))
+      },
+      /** Volta o período para “todo o histórico” (Fase B — recorte vazio). */
+      expandPeriodToAll: () => {
+        setFilters((prev) => ({
+          ...prev,
+          dateRange: 'all',
+          dateStart: '',
+          dateEnd: '',
+          isDateDropdownOpen: false,
+          isAssetDropdownOpen: false
+        }))
       }
     }),
     []
@@ -56,13 +75,11 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
   useEffect(() => {
     const handleClickOutside = (event) => {
       // Fechar dropdown de data
-      if (
-        dateDropdownRef.current &&
-        !dateDropdownRef.current.contains(event.target) &&
-        dateButtonRef.current &&
-        !dateButtonRef.current.contains(event.target)
-      ) {
-        setFilters((prev) => ({ ...prev, isDateDropdownOpen: false }))
+      if (dateDropdownRef.current && !dateDropdownRef.current.contains(event.target)) {
+        const btn = dateButtonRef.current
+        if (!btn || !btn.contains(event.target)) {
+          setFilters((prev) => ({ ...prev, isDateDropdownOpen: false }))
+        }
       }
       // Fechar dropdown de ativo
       if (
@@ -91,6 +108,10 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
     })
   }, [filters.selectedAsset, filters.dateRange, filters.dateStart, filters.dateEnd, onFilterChange])
 
+  useEffect(() => {
+    onDateDropdownOpenChange?.(filters.isDateDropdownOpen)
+  }, [filters.isDateDropdownOpen, onDateDropdownOpenChange])
+
   const handleAssetSelect = (asset) => {
     setFilters((prev) => ({
       ...prev,
@@ -100,7 +121,13 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
   }
 
   const handleDatePresetClick = (preset) => {
-    setFilters((prev) => ({ ...prev, dateRange: preset, dateStart: '', dateEnd: '' }))
+    setFilters((prev) => ({
+      ...prev,
+      dateRange: preset,
+      dateStart: '',
+      dateEnd: '',
+      isDateDropdownOpen: false
+    }))
   }
 
   const handleCustomDateChange = () => {
@@ -115,14 +142,30 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
   const totalTrades = availableAssets.reduce((sum, a) => sum + a.count, 0)
 
   return (
-    <div className="filter-capsule stats-filter-capsule">
+    <div
+      className={`filter-capsule stats-filter-capsule ${assetOnly ? 'stats-filter-capsule--asset-only' : ''}`}
+    >
       {/* Dropdown de Ativo */}
       <div className="asset-filter-container">
         <button
           ref={assetButtonRef}
+          type="button"
+          id="stats-asset-filter-trigger"
           className={`asset-filter-btn ${isAssetFilterActive ? 'active' : ''}`}
+          aria-haspopup="dialog"
+          aria-expanded={filters.isAssetDropdownOpen}
+          aria-controls={STATS_ASSET_DROPDOWN_ID}
+          aria-label={
+            isAssetFilterActive
+              ? `Ativo selecionado: ${filters.selectedAsset}. Abrir lista para trocar.`
+              : 'Filtrar por ativo ou ver todos'
+          }
           onClick={() =>
-            setFilters((prev) => ({ ...prev, isAssetDropdownOpen: !prev.isAssetDropdownOpen }))
+            setFilters((prev) => ({
+              ...prev,
+              isAssetDropdownOpen: !prev.isAssetDropdownOpen,
+              isDateDropdownOpen: false
+            }))
           }
         >
           <svg
@@ -132,12 +175,13 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            aria-hidden
           >
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.35-4.35" />
           </svg>
           <span className="asset-filter-label">
-            {filters.selectedAsset === 'all' ? 'Filtrar Ativo' : filters.selectedAsset}
+            {filters.selectedAsset === 'all' ? 'Filtrar por ativo…' : filters.selectedAsset}
           </span>
           <svg
             className={`asset-filter-chevron ${filters.isAssetDropdownOpen ? 'open' : ''}`}
@@ -147,6 +191,7 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            aria-hidden
           >
             <polyline points="6 9 12 15 18 9" />
           </svg>
@@ -155,6 +200,9 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
         {/* Dropdown de Ativos */}
         <div
           ref={assetDropdownRef}
+          id={STATS_ASSET_DROPDOWN_ID}
+          role="group"
+          aria-label="Ativos disponíveis"
           className={`asset-dropdown ${filters.isAssetDropdownOpen ? 'show' : ''}`}
         >
           <div className="asset-dropdown-header">ATIVOS DISPONÍVEIS</div>
@@ -180,35 +228,52 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
         </div>
       </div>
 
-      <div className="divider" />
+      {!assetOnly && (
+        <>
+          <div className="divider" />
 
-      {/* Botão de Filtro de Data */}
-      <button
-        ref={dateButtonRef}
-        className={`date-filter-btn ${isDateFilterActive ? 'active' : ''}`}
-        onClick={() =>
-          setFilters((prev) => ({ ...prev, isDateDropdownOpen: !prev.isDateDropdownOpen }))
-        }
-        title="Filtrar por data"
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-      </button>
+          {/* Botão de Filtro de Data */}
+          <button
+            ref={dateButtonRef}
+            type="button"
+            className={`date-filter-btn ${isDateFilterActive ? 'active' : ''}`}
+            aria-haspopup="true"
+            aria-expanded={filters.isDateDropdownOpen}
+            aria-controls={STATS_DATE_RANGE_PANEL_ID}
+            aria-label="Filtrar estatísticas por data"
+            onClick={() =>
+              setFilters((prev) => ({
+                ...prev,
+                isDateDropdownOpen: !prev.isDateDropdownOpen,
+                isAssetDropdownOpen: false
+              }))
+            }
+            title="Filtrar por data"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </button>
+        </>
+      )}
 
-      {/* Dropdown de Data */}
+      {/* Dropdown de Data — permanece montado para openDatePicker() mesmo em assetOnly */}
       <div
         ref={dateDropdownRef}
+        id={STATS_DATE_RANGE_PANEL_ID}
+        role="region"
+        aria-label="Período de análise"
         className={`date-dropdown ${filters.isDateDropdownOpen ? 'show' : ''}`}
       >
         <button
@@ -267,6 +332,8 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
 
 StatsFilterBar.propTypes = {
   onFilterChange: PropTypes.func.isRequired,
+  onDateDropdownOpenChange: PropTypes.func,
+  assetOnly: PropTypes.bool,
   availableAssets: PropTypes.arrayOf(
     PropTypes.shape({
       name: PropTypes.string.isRequired,

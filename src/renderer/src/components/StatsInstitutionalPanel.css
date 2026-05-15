@@ -180,6 +180,62 @@
   border-color: var(--cor-danger-border);
 }
 
+/* Sharpe/SQN/recorte — área colapsável para aliviar estado “só traços”. */
+.stats-institutional-panel__coef-details {
+  margin-top: 8px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cor-fundo) 94%, transparent);
+}
+
+.stats-institutional-panel__coef-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  cursor: pointer;
+  list-style: none;
+}
+
+.stats-institutional-panel__coef-summary::-webkit-details-marker {
+  display: none;
+}
+
+.stats-institutional-panel__coef-summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.stats-institutional-panel__coef-details[open] .stats-institutional-panel__coef-summary::before {
+  transform: rotate(90deg);
+}
+
+.stats-institutional-panel__coef-summary-meta {
+  flex: 1 1 auto;
+  text-align: right;
+  min-width: max-content;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-institutional-panel__coef-details .stats-institutional-panel__grid {
+  padding: 0 12px 12px;
+  margin-top: 0;
+  border-top: 1px solid var(--cor-borda);
+  padding-top: 12px;
+}
+
 /* Bloco "Uso sugerido" — agora colapsável via <details> */
 .stats-institutional-panel__weekly {
   margin-top: 4px;

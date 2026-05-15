@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { Clock, CalendarDays, Grid3x3 } from 'lucide-react'
 
@@ -8,6 +8,18 @@ const DAY_SHORT = {
   'Quarta-feira': 'Qua',
   'Quinta-feira': 'Qui',
   'Sexta-feira': 'Sex'
+}
+
+function countHeatmapOccupiedCells(matrix) {
+  if (!matrix?.cells) return 0
+  let n = 0
+  for (const row of matrix.cells) {
+    if (!row) continue
+    for (const c of row) {
+      if (c && (c.totalTrades || 0) > 0) n += 1
+    }
+  }
+  return n
 }
 
 /**
@@ -129,6 +141,13 @@ export default function StatsTiming({ stats }) {
   const { statsByHour, statsByDayOfWeek, statsByDayHour } = stats
   const timingInsights = stats.insightsTiming
 
+  const heatmapOccupiedCells = useMemo(
+    () => countHeatmapOccupiedCells(statsByDayHour),
+    [statsByDayHour]
+  )
+  /** Recolhido por padrão se o mapa ainda está claro — abre só com várias células preenchidas. */
+  const heatmapDetailsOpenDefault = heatmapOccupiedCells >= 10
+
   const renderTable = (data, title, icon) => {
     if (!data || data.length === 0) {
       return (
@@ -222,15 +241,25 @@ export default function StatsTiming({ stats }) {
         </div>
       )}
       <div className="stats-timing-container">
-        {/* Heatmap Dia × Hora (P1.4) — visualização principal */}
-        <div className="bento-card heatmap-card">
-          <div className="bento-card-header">
-            <span className="bento-card-title">
-              <Grid3x3 size={16} /> Heatmap Dia × Hora
+        <details
+          className="stats-timing-heatmap-details bento-card heatmap-card"
+          defaultOpen={heatmapDetailsOpenDefault}
+        >
+          <summary className="stats-timing-heatmap-details__summary">
+            <span className="stats-timing-heatmap-details__title-row">
+              <Grid3x3 size={16} aria-hidden />
+              Heatmap Dia × Hora
             </span>
+            <span className="stats-timing-heatmap-details__hint">
+              {heatmapOccupiedCells > 0
+                ? `${heatmapOccupiedCells} segmento(s) com volume · abrir ou ocultar mapa`
+                : 'Expandir quando houver data e hora de entrada nos trades'}
+            </span>
+          </summary>
+          <div className="stats-timing-heatmap-details__body">
+            <HeatmapDayHour matrix={statsByDayHour} />
           </div>
-          <HeatmapDayHour matrix={statsByDayHour} />
-        </div>
+        </details>
 
         {/* Tabelas detalhadas em accordion (mantém a referência sem ruído visual) */}
         <details className="stats-timing-details">
