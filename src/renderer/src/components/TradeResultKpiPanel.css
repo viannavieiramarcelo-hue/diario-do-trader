@@ -1,0 +1,117 @@
+/* Painel de Resultado Realizado — irmão do TradeRiskPanel, mas com foco em
+   resultado já realizado (PnL + R-múltiplo). */
+
+.trade-result-panel {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: linear-gradient(180deg, var(--cor-fundo-claro) 0%, var(--cor-fundo) 100%);
+}
+
+.trade-result-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-secundario);
+  margin-bottom: 10px;
+}
+
+.trade-result-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.trade-result-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.trade-result-kpi__label {
+  font-size: 0.7rem;
+  color: var(--cor-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.trade-result-kpi__value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-result-kpi__sub {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  margin-top: 2px;
+}
+
+/* Tons semânticos — verde / vermelho / neutro */
+.trade-result-kpi.is-profit {
+  background: var(--cor-success-bg);
+  border-color: var(--cor-success-border);
+}
+
+.trade-result-kpi.is-profit .trade-result-kpi__value {
+  color: var(--cor-success);
+}
+
+.trade-result-kpi.is-loss {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.22);
+}
+
+.trade-result-kpi.is-loss .trade-result-kpi__value {
+  color: var(--cor-danger);
+}
+
+.trade-result-kpi.is-muted .trade-result-kpi__value {
+  color: var(--cor-texto-secundario);
+  font-weight: 600;
+}
+
+.trade-result-panel__empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--cor-fundo);
+  border: 1px dashed var(--cor-borda-light);
+  font-size: 0.82rem;
+  color: var(--cor-texto-secundario);
+  line-height: 1.45;
+}
+
+.trade-result-panel__empty svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--cor-texto-suave);
+}
+
+.trade-result-panel__footnote {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--cor-texto-suave);
+}
+
+.trade-result-panel__footnote strong {
+  color: var(--cor-texto);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

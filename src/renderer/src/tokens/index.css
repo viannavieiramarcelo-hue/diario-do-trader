@@ -1,0 +1,10 @@
+/**
+ * Design Tokens - Index
+ * 
+ * Importa todos os tokens do sistema.
+ */
+@import './colors.css';
+@import './spacing.css';
+@import './typography.css';
+@import './shadows.css';
+@import './transitions.css';

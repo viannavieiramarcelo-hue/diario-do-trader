@@ -2,7 +2,23 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>Electron</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: local-media: blob:;
+        font-src 'self' data:;
+        connect-src 'self';
+        media-src 'self' data: local-media: blob:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+        frame-ancestors 'none';
+      "
+    />
+    <title>Diário do Trader</title>
   </head>
 
   <body>

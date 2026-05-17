@@ -1,5 +1,7 @@
 import PropTypes from 'prop-types'
+import { useState } from 'react'
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
+import * as Icons from './Icons'
 
 /**
  * Componente de Carrossel de Mídia para Trade Detail
@@ -9,8 +11,31 @@ import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
  *
  * @component
  */
-function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange }) {
+function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange, tradeId, onMediaRefresh }) {
   const currentMedia = mediaList[mediaIndex]
+  const [isEditing, setIsEditing] = useState(false)
+
+  const handleEditInPaint = async () => {
+    if (!tradeId || isEditing) return
+
+    setIsEditing(true)
+    try {
+      // Aguarda o Paint fechar (a API agora espera o fechamento do processo)
+      const result = await window.api.openImageInEditor(tradeId)
+      if (result.success && result.data?.closed) {
+        // Paint foi fechado - recarrega a imagem automaticamente
+        if (onMediaRefresh) {
+          onMediaRefresh()
+        }
+      } else if (!result.success) {
+        console.error('Erro ao abrir imagem:', result.error)
+      }
+    } catch (error) {
+      console.error('Erro ao abrir imagem no editor:', error)
+    } finally {
+      setIsEditing(false)
+    }
+  }
 
   if (!currentMedia) {
     return <div style={{ color: '#52525b' }}>Sem registro visual</div>
@@ -18,6 +43,40 @@ function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange }) {
 
   return (
     <>
+      {/* Botão de Editar no Paint - apenas para imagens */}
+      {currentMedia.type === 'image' && tradeId && (
+        <button
+          onClick={handleEditInPaint}
+          disabled={isEditing}
+          title="Editar imagem no Paint"
+          style={{
+            position: 'absolute',
+            top: '12px',
+            left: '12px',
+            background: 'rgba(0, 0, 0, 0.7)',
+            color: 'white',
+            border: 'none',
+            padding: '8px 12px',
+            borderRadius: '8px',
+            cursor: isEditing ? 'wait' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '12px',
+            fontWeight: 500,
+            backdropFilter: 'blur(4px)',
+            zIndex: 30,
+            opacity: isEditing ? 0.6 : 1,
+            transition: 'all 0.2s ease'
+          }}
+          onMouseOver={(e) => !isEditing && (e.target.style.background = 'rgba(59, 130, 246, 0.8)')}
+          onMouseOut={(e) => !isEditing && (e.target.style.background = 'rgba(0, 0, 0, 0.7)')}
+        >
+          <Icons.Edit size={14} />
+          {isEditing ? 'Abrindo...' : 'Editar no Paint'}
+        </button>
+      )}
+
       {currentMedia.type === 'image' ? (
         <TransformWrapper
           key={currentMedia.src}
@@ -152,7 +211,9 @@ MediaCarousel.propTypes = {
     })
   ).isRequired,
   mediaIndex: PropTypes.number.isRequired,
-  onMediaIndexChange: PropTypes.func.isRequired
+  onMediaIndexChange: PropTypes.func.isRequired,
+  tradeId: PropTypes.number,
+  onMediaRefresh: PropTypes.func
 }
 
 export default MediaCarousel

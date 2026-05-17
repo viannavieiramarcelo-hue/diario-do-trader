@@ -1,0 +1,284 @@
+.stats-institutional-panel {
+  gap: 12px;
+}
+
+.stats-institutional-panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stats-institutional-panel__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.stats-institutional-panel__icon {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-institutional-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.stats-institutional-panel__window {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  max-width: 100%;
+  text-align: right;
+  cursor: help;
+  border-bottom: 1px dotted var(--cor-borda);
+}
+
+.stats-institutional-panel__lead {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-institutional-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.stats-inst-sharpe-card {
+  grid-column: span 2;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: help;
+}
+
+@media (max-width: 640px) {
+  .stats-inst-sharpe-card {
+    grid-column: 1 / -1;
+  }
+}
+
+.stats-inst-sharpe-card__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-inst-sharpe-num {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--cor-texto);
+}
+
+.stats-inst-sharpe-num--muted {
+  color: var(--cor-texto-secundario);
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+
+.stats-inst-sharpe-card__sub {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-inst-metric {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: help;
+  min-width: 0;
+}
+
+.stats-inst-metric__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-inst-metric__value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stats-inst-metric__value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto);
+}
+
+/* Linha valor + badge no card Sharpe */
+.stats-inst-sharpe-card__value-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Badges qualitativos Sharpe/SQN (P1.6) */
+.stats-inst-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  align-self: center;
+}
+
+.stats-inst-badge--excellent {
+  color: var(--cor-success);
+  background: var(--cor-success-bg-strong);
+  border-color: var(--cor-success-border);
+}
+
+.stats-inst-badge--good {
+  color: var(--cor-primaria);
+  background: var(--cor-primaria-bg-strong);
+  border-color: var(--cor-primaria-border);
+}
+
+.stats-inst-badge--neutral {
+  color: var(--cor-warning);
+  background: var(--cor-warning-bg-strong);
+  border-color: var(--cor-warning-border);
+}
+
+.stats-inst-badge--poor {
+  color: var(--cor-danger);
+  background: var(--cor-danger-bg-strong);
+  border-color: var(--cor-danger-border);
+}
+
+/* Sharpe/SQN/recorte — área colapsável para aliviar estado “só traços”. */
+.stats-institutional-panel__coef-details {
+  margin-top: 8px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cor-fundo) 94%, transparent);
+}
+
+.stats-institutional-panel__coef-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  cursor: pointer;
+  list-style: none;
+}
+
+.stats-institutional-panel__coef-summary::-webkit-details-marker {
+  display: none;
+}
+
+.stats-institutional-panel__coef-summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.stats-institutional-panel__coef-details[open] .stats-institutional-panel__coef-summary::before {
+  transform: rotate(90deg);
+}
+
+.stats-institutional-panel__coef-summary-meta {
+  flex: 1 1 auto;
+  text-align: right;
+  min-width: max-content;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-institutional-panel__coef-details .stats-institutional-panel__grid {
+  padding: 0 12px 12px;
+  margin-top: 0;
+  border-top: 1px solid var(--cor-borda);
+  padding-top: 12px;
+}
+
+/* Bloco "Uso sugerido" — agora colapsável via <details> */
+.stats-institutional-panel__weekly {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cor-borda);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stats-institutional-panel__weekly-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+}
+
+.stats-institutional-panel__weekly-label::-webkit-details-marker {
+  display: none;
+}
+
+.stats-institutional-panel__weekly-label::before {
+  content: '▸';
+  display: inline-block;
+  font-size: 0.7rem;
+  color: var(--cor-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.stats-institutional-panel__weekly[open] .stats-institutional-panel__weekly-label::before {
+  transform: rotate(90deg);
+}
+
+.stats-institutional-panel__weekly-text {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}

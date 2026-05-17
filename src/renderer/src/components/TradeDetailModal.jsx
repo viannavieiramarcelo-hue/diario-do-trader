@@ -1,50 +1,72 @@
-﻿import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
 
-import {
-  toSafeNumber,
-  useTradeMetrics,
-  getTimeFromDate,
-  getDateFromDate,
-  MS_IN_MINUTE,
-  MINUTES_IN_HOUR
-} from '../utils'
-import MediaCarousel from './MediaCarousel'
-import TradeMetricsTab from './TradeMetricsTab'
-import TradeNarrativeTab from './TradeNarrativeTab'
+import { TradeDetailSidebar } from './TradeDetailSidebar'
+import TradeDetailHeader from './TradeDetailHeader'
+import TradeDetailBody from './TradeDetailBody'
+import TradeDetailSkeleton from './TradeDetailSkeleton'
+import * as Icons from './Icons'
+
+import { toSafeNumber, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
+import { useTradeMetrics } from '../hooks/useTradeMetrics'
+
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
 
-// Ícones SVG inline (Zero dependências)
-import Icons from './Icons'
-
-const getMediaUrl = (path) => {
-  if (!path) return null
-  if (path.startsWith('data:')) return path
-  return `local-media://${path.replace(/\\/g, '/')}`
-}
-
-function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
+function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading }) {
   const [mediaIndex, setMediaIndex] = useState(0)
   const [mediaList, setMediaList] = useState([])
   const [activeTab, setActiveTab] = useState('narrativa')
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
+  // Função para carregar mídia - useCallback para poder chamar novamente
+  const loadMedia = useCallback(async () => {
+    if (!trade) {
+      setMediaList([])
+      return
+    }
+
+    const items = []
+
+    // Load image if trade has one
+    if (trade.has_image) {
+      try {
+        const result = await window.api.getTradeMedia(trade.id, 'image')
+        if (result.success && result.data) {
+          items.push({ type: 'image', src: result.data })
+        }
+      } catch (error) {
+        console.error('Erro ao carregar imagem:', error)
+      }
+    }
+
+    // Load video if trade has one
+    if (trade.has_video) {
+      try {
+        const result = await window.api.getTradeMedia(trade.id, 'video')
+        if (result.success && result.data) {
+          items.push({ type: 'video', src: result.data })
+        }
+      } catch (error) {
+        console.error('Erro ao carregar vídeo:', error)
+      }
+    }
+
+    setMediaList(items)
+    setMediaIndex(0)
+  }, [trade])
+
+  // Load media when modal opens
   useEffect(() => {
     if (!isOpen || !trade) {
       setMediaList([])
       return
     }
-    const items = []
-    const imgSrc = getMediaUrl(trade.path_imagem)
-    if (imgSrc) items.push({ type: 'image', src: imgSrc })
-    const vidSrc = getMediaUrl(trade.path_video)
-    if (vidSrc) items.push({ type: 'video', src: vidSrc })
-    setMediaList(items)
-    setMediaIndex(0)
-  }, [isOpen, trade])
+
+    loadMedia()
+  }, [isOpen, trade, loadMedia])
 
   // Navegação por teclado (Setas + Esc)
   useEffect(() => {
@@ -129,8 +151,6 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
     }
   }, [trade, baseMetrics])
 
-  // if (!isOpen || !trade) return null // Removido para usar AnimatePresence
-
   const handleDeleteClick = () => {
     setShowDeleteConfirm(true)
   }
@@ -146,7 +166,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
 
   return (
     <AnimatePresence>
-      {isOpen && trade && (
+      {isOpen && (
         <motion.div
           className="detail-overlay"
           initial={{ opacity: 0 }}
@@ -162,148 +182,56 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete }) {
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           >
-            {showDeleteConfirm && (
-              <div className="confirm-modal-overlay">
-                <div className="confirm-modal-content">
-                  <div className="confirm-modal-icon">
-                    <Icons.Trash />
+            {isLoading ? (
+              <TradeDetailSkeleton />
+            ) : trade ? (
+              <>
+                {showDeleteConfirm && (
+                  <div className="settings-modal-overlay" onClick={cancelDelete}>
+                    <div className="settings-modal danger" onClick={(e) => e.stopPropagation()}>
+                      <div className="settings-modal-header">
+                        <Icons.Trash className="modal-icon danger" />
+                        <h3>Excluir Registro?</h3>
+                      </div>
+                      <div className="settings-modal-body">
+                        <p>Esta ação é permanente e não pode ser desfeita.</p>
+                      </div>
+                      <div className="settings-modal-actions">
+                        <button onClick={cancelDelete} className="btn-modal-cancel">
+                          Cancelar
+                        </button>
+                        <button onClick={confirmDelete} className="btn-modal-confirm danger">
+                          Confirmar Exclusão
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="confirm-modal-title">Excluir Registro?</h3>
-                  <p className="confirm-modal-description">
-                    Esta ação é permanente e não pode ser desfeita.
-                  </p>
-                  <div className="confirm-modal-actions">
-                    <button onClick={cancelDelete} className="confirm-modal-cancel">
-                      Cancelar
-                    </button>
-                    <button onClick={confirmDelete} className="confirm-modal-confirm">
-                      Confirmar Exclusão
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-            {/* --- COLUNA ESQUERDA: Mídia --- */}
-            <div className="detail-hero">
-              <MediaCarousel
-                mediaList={mediaList}
-                mediaIndex={mediaIndex}
-                onMediaIndexChange={setMediaIndex}
-              />
+                )}
 
-              {/* Segmented Control - Canto Superior Direito */}
-              <div className="detail-hero-tabs">
-                <div className="segment-track">
-                  <div
-                    className="segment-slider"
-                    style={{
-                      transform: activeTab === 'narrativa' ? 'translateX(0)' : 'translateX(100%)'
-                    }}
+                {/* --- COLUNA ESQUERDA: Mídia --- */}
+                <TradeDetailSidebar
+                  mediaList={mediaList}
+                  mediaIndex={mediaIndex}
+                  setMediaIndex={setMediaIndex}
+                  trade={trade}
+                  onMediaRefresh={loadMedia}
+                />
+
+                {/* --- COLUNA DIREITA: Conteúdo --- */}
+                <div className="detail-journal">
+                  <TradeDetailHeader
+                    trade={trade}
+                    onEdit={onEdit}
+                    onDeleteClick={handleDeleteClick}
+                    onClose={onClose}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
                   />
-                  <button
-                    className={`segment-btn ${activeTab === 'narrativa' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('narrativa')}
-                    aria-label="Ver narrativa do trade"
-                  >
-                    <Icons.FileText size={14} />
-                    Narrativa
-                  </button>
-                  <button
-                    className={`segment-btn ${activeTab === 'metricas' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('metricas')}
-                    aria-label="Ver métricas do trade"
-                  >
-                    <Icons.BarChart size={14} />
-                    Métricas
-                  </button>
-                </div>
-              </div>
-            </div>
 
-            {/* --- COLUNA DIREITA: ConteÃºdo --- */}
-            <div className="detail-journal">
-              {/* CabeÃ§alho Fixo */}
-              <div className="journal-header">
-                <div className="flex-col">
-                  <h2 className="journal-title">{trade.setup || 'Setup nÃ£o definido'}</h2>
-                  <div className="journal-meta">
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.ativo}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.tipo_ativo || '-'}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.tipo_operacao || '-'}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {trade.tempo_grafico || '-'}
-                    </span>
-                    <span style={{ color: '#52525b', userSelect: 'none' }}>|</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Icons.Calendar /> {getDateFromDate(trade.datetime_entrada)}
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Icons.Clock /> {getTimeFromDate(trade.datetime_entrada)}
-                    </span>
-                  </div>
+                  <TradeDetailBody activeTab={activeTab} trade={trade} metrics={metrics} />
                 </div>
-
-                <div className="journal-actions">
-                  <button
-                    className="action-icon-btn"
-                    title="Editar"
-                    aria-label="Editar trade"
-                    onClick={() => onEdit(trade)}
-                  >
-                    <Icons.Edit />
-                  </button>
-                  <button
-                    className="action-icon-btn delete"
-                    title="Excluir"
-                    aria-label="Excluir trade"
-                    onClick={handleDeleteClick}
-                  >
-                    <Icons.Trash />
-                  </button>
-                  <button
-                    className="action-icon-btn"
-                    title="Fechar"
-                    aria-label="Fechar"
-                    onClick={onClose}
-                  >
-                    <Icons.X />
-                  </button>
-                </div>
-              </div>
-
-              {/* --- CONTEÚDO SCROLLABLE --- */}
-              <div className="scroll-container custom-scrollbar">
-                <AnimatePresence mode="wait">
-                  {activeTab === 'narrativa' ? (
-                    <motion.div
-                      key="narrativa"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <TradeNarrativeTab trade={trade} />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="metricas"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <TradeMetricsTab trade={trade} metrics={metrics} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
+              </>
+            ) : null}
           </motion.div>
         </motion.div>
       )}
@@ -324,7 +252,8 @@ TradeDetailModal.propTypes = {
     return null
   },
   onEdit: PropTypes.func.isRequired,
-  onDelete: PropTypes.func.isRequired
+  onDelete: PropTypes.func.isRequired,
+  isLoading: PropTypes.bool
 }
 
 export default TradeDetailModal

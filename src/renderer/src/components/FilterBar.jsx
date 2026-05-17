@@ -1,30 +1,50 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import './FilterBar.css'
 
-const FilterBar = ({ onFilterChange }) => {
+const FilterBar = ({
+  onFilterChange,
+  availableAssets = [],
+  filteredCount = 0,
+  totalTradeCount = 0,
+  filtersActive = false,
+  loading = false
+}) => {
   const [filters, setFilters] = useState({
-    searchText: '',
+    selectedAsset: 'all',
     activeTab: 'all',
     dateRange: 'all',
     dateStart: '',
     dateEnd: '',
-    isDateDropdownOpen: false
+    onlyFavorites: false,
+    isDateDropdownOpen: false,
+    isAssetDropdownOpen: false
   })
 
-  const dropdownRef = useRef(null)
-  const buttonRef = useRef(null)
+  const dateDropdownRef = useRef(null)
+  const dateButtonRef = useRef(null)
+  const assetDropdownRef = useRef(null)
+  const assetButtonRef = useRef(null)
+  const tablistRef = useRef(null)
 
-  // Fechar dropdown ao clicar fora
+  // Fechar dropdowns ao clicar fora
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target)
+        dateDropdownRef.current &&
+        !dateDropdownRef.current.contains(event.target) &&
+        dateButtonRef.current &&
+        !dateButtonRef.current.contains(event.target)
       ) {
         setFilters((prev) => ({ ...prev, isDateDropdownOpen: false }))
+      }
+      if (
+        assetDropdownRef.current &&
+        !assetDropdownRef.current.contains(event.target) &&
+        assetButtonRef.current &&
+        !assetButtonRef.current.contains(event.target)
+      ) {
+        setFilters((prev) => ({ ...prev, isAssetDropdownOpen: false }))
       }
     }
 
@@ -32,25 +52,34 @@ const FilterBar = ({ onFilterChange }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Notificar App quando filtros mudarem
   useEffect(() => {
     onFilterChange({
-      search: filters.searchText,
+      search: filters.selectedAsset === 'all' ? '' : filters.selectedAsset,
       status: filters.activeTab,
       date: {
         range: filters.dateRange,
         start: filters.dateStart,
         end: filters.dateEnd
-      }
+      },
+      onlyFavorites: filters.onlyFavorites
     })
   }, [
-    filters.searchText,
+    filters.selectedAsset,
     filters.activeTab,
     filters.dateRange,
     filters.dateStart,
     filters.dateEnd,
+    filters.onlyFavorites,
     onFilterChange
   ])
+
+  const handleAssetSelect = (asset) => {
+    setFilters((prev) => ({
+      ...prev,
+      selectedAsset: asset,
+      isAssetDropdownOpen: false
+    }))
+  }
 
   const handleTabClick = (tab) => {
     setFilters((prev) => ({ ...prev, activeTab: tab }))
@@ -60,149 +89,368 @@ const FilterBar = ({ onFilterChange }) => {
     setFilters((prev) => ({ ...prev, dateRange: preset, dateStart: '', dateEnd: '' }))
   }
 
-  const handleCustomDateChange = () => {
-    if (filters.dateStart || filters.dateEnd) {
-      setFilters((prev) => ({ ...prev, dateRange: 'custom' }))
+  const isDateFilterActive = filters.dateRange !== 'all'
+  const isAssetFilterActive = filters.selectedAsset !== 'all'
+
+  const summaryParts = useMemo(() => {
+    if (totalTradeCount <= 0) return null
+    const n = filteredCount
+    const m = totalTradeCount
+    if (n === m && !filtersActive) {
+      return `${m} ${m === 1 ? 'trade' : 'trades'}`
     }
+    return `${n} de ${m} ${m === 1 ? 'trade' : 'trades'}`
+  }, [filteredCount, totalTradeCount, filtersActive])
+
+  const assetButtonLabel =
+    filters.selectedAsset === 'all'
+      ? 'Filtrar lista por ativo'
+      : `Ativo selecionado: ${filters.selectedAsset}`
+
+  const assetAriaLabel = `${assetButtonLabel}. ${totalTradeCount} ${totalTradeCount === 1 ? 'trade no diário' : 'trades no diário'}. Lista atual: ${filteredCount} ${filteredCount === 1 ? 'trade visível' : 'trades visíveis'}.`
+
+  const statusTabs = [
+    { id: 'all', label: 'Todos', dataFilter: 'all', title: undefined },
+    {
+      id: 'gain',
+      label: 'Ganhadores',
+      dataFilter: 'gain',
+      title: 'Apenas trades encerrados com resultado positivo'
+    },
+    {
+      id: 'loss',
+      label: 'Perdedores',
+      dataFilter: 'loss',
+      title: 'Apenas trades encerrados com resultado negativo'
+    },
+    {
+      id: 'open',
+      label: 'Abertos',
+      dataFilter: 'open',
+      title: 'Trades ainda sem encerramento completo no diário'
+    }
+  ]
+
+  const onTabKeyDown = (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.preventDefault()
+    const ids = statusTabs.map((t) => t.id)
+    const i = ids.indexOf(filters.activeTab)
+    if (i < 0) return
+    const next =
+      e.key === 'ArrowRight'
+        ? ids[(i + 1) % ids.length]
+        : ids[(i - 1 + ids.length) % ids.length]
+    handleTabClick(next)
+    requestAnimationFrame(() => {
+      const root = tablistRef.current
+      if (!root) return
+      const btn = root.querySelector(`[data-tab-id="${next}"]`)
+      if (btn && typeof btn.focus === 'function') btn.focus()
+    })
   }
 
-  const isDateFilterActive = filters.dateRange !== 'all'
-
   return (
-    <div className="filter-capsule">
-      {/* Área de Busca */}
-      <div className="search-area">
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          style={{ color: 'var(--cor-texto-suave)' }}
-        >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.35-4.35" />
-        </svg>
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Buscar trade..."
-          value={filters.searchText}
-          onChange={(e) => setFilters((prev) => ({ ...prev, searchText: e.target.value }))}
-        />
-      </div>
-
-      <div className="divider" />
-
-      {/* Tabs de Status */}
-      <div className="filter-tabs">
-        <button
-          className={`tab-btn ${filters.activeTab === 'all' ? 'active' : ''}`}
-          onClick={() => handleTabClick('all')}
-        >
-          Todos
-        </button>
-        <button
-          className={`tab-btn ${filters.activeTab === 'gain' ? 'active' : ''}`}
-          data-filter="gain"
-          onClick={() => handleTabClick('gain')}
-        >
-          Gain
-        </button>
-        <button
-          className={`tab-btn ${filters.activeTab === 'loss' ? 'active' : ''}`}
-          data-filter="loss"
-          onClick={() => handleTabClick('loss')}
-        >
-          Loss
-        </button>
-        <button
-          className={`tab-btn ${filters.activeTab === 'open' ? 'active' : ''}`}
-          onClick={() => handleTabClick('open')}
-        >
-          Abertos
-        </button>
-      </div>
-
-      <div className="divider" />
-
-      {/* Botão de Filtro de Data */}
-      <button
-        ref={buttonRef}
-        className={`date-filter-btn ${isDateFilterActive ? 'active' : ''}`}
-        onClick={() =>
-          setFilters((prev) => ({ ...prev, isDateDropdownOpen: !prev.isDateDropdownOpen }))
-        }
-        title="Filtrar por data"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-      </button>
-
-      {/* Dropdown de Data */}
+    <div
+      className={`filter-bar-row ${loading ? 'filter-bar-row--loading' : ''}`}
+      aria-busy={loading}
+    >
       <div
-        ref={dropdownRef}
-        className={`date-dropdown ${filters.isDateDropdownOpen ? 'show' : ''}`}
+        className={`filter-capsule ${filtersActive ? 'filter-capsule--filtered' : ''}`}
       >
-        <button
-          className={`date-option ${filters.dateRange === 'all' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('all')}
-        >
-          Todo o Período
-        </button>
-        <button
-          className={`date-option ${filters.dateRange === 'today' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('today')}
-        >
-          Hoje
-        </button>
-        <button
-          className={`date-option ${filters.dateRange === 'week' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('week')}
-        >
-          Esta Semana
-        </button>
-        <button
-          className={`date-option ${filters.dateRange === 'month' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('month')}
-        >
-          Este Mês
-        </button>
+        <div className="asset-filter-container">
+          <button
+            ref={assetButtonRef}
+            type="button"
+            className={`asset-filter-btn ${isAssetFilterActive ? 'active' : ''}`}
+            aria-expanded={filters.isAssetDropdownOpen}
+            aria-haspopup="listbox"
+            aria-label={assetAriaLabel}
+            disabled={loading}
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, isAssetDropdownOpen: !prev.isAssetDropdownOpen }))
+            }
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <span
+              className={`asset-filter-label ${
+                isAssetFilterActive ? 'asset-filter-label--ticker' : ''
+              }`}
+            >
+              {filters.selectedAsset === 'all' ? 'Ativo' : filters.selectedAsset}
+            </span>
+            {isAssetFilterActive && totalTradeCount > 0 && (
+              <span className="asset-filter-count-pill" aria-hidden="true">
+                {filteredCount}/{totalTradeCount}
+              </span>
+            )}
+            <svg
+              className={`asset-filter-chevron ${filters.isAssetDropdownOpen ? 'open' : ''}`}
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
 
-        <div className="date-custom-inputs">
-          <div className="date-field">
-            <label>De:</label>
-            <input
-              type="date"
-              value={filters.dateStart}
-              onChange={(e) => {
-                setFilters((prev) => ({ ...prev, dateStart: e.target.value }))
-                handleCustomDateChange()
-              }}
-            />
+          <div
+            ref={assetDropdownRef}
+            className={`asset-dropdown ${filters.isAssetDropdownOpen ? 'show' : ''}`}
+            role="listbox"
+            aria-label="Ativos com trades registrados"
+          >
+            <div className="asset-dropdown-header">ATIVOS DISPONÍVEIS</div>
+            <button
+              type="button"
+              role="option"
+              aria-selected={filters.selectedAsset === 'all'}
+              className={`asset-option ${filters.selectedAsset === 'all' ? 'selected' : ''}`}
+              disabled={loading}
+              onClick={() => handleAssetSelect('all')}
+            >
+              <span className="asset-option-bullet all">•</span>
+              <span className="asset-option-name">Todos os Ativos</span>
+              <span className="asset-option-count">{totalTradeCount}</span>
+            </button>
+            {availableAssets.length === 0 ? (
+              totalTradeCount > 0 ? (
+                <p className="asset-dropdown-empty">
+                  Nenhum ativo cadastrado nos trades. Preencha o campo ativo para usar este filtro.
+                </p>
+              ) : null
+            ) : (
+              availableAssets.map((asset) => (
+                <button
+                  type="button"
+                  key={asset.name}
+                  role="option"
+                  aria-selected={filters.selectedAsset === asset.name}
+                  className={`asset-option ${filters.selectedAsset === asset.name ? 'selected' : ''}`}
+                  disabled={loading}
+                  onClick={() => handleAssetSelect(asset.name)}
+                >
+                  <span className="asset-option-bullet">•</span>
+                  <span className="asset-option-name">{asset.name}</span>
+                  <span className="asset-option-count">{asset.count}</span>
+                </button>
+              ))
+            )}
           </div>
-          <div className="date-field">
-            <label>Até:</label>
-            <input
-              type="date"
-              value={filters.dateEnd}
-              onChange={(e) => {
-                setFilters((prev) => ({ ...prev, dateEnd: e.target.value }))
-                handleCustomDateChange()
-              }}
-            />
+        </div>
+
+        <div className="divider" aria-hidden="true" />
+
+        <div
+          ref={tablistRef}
+          className="filter-tabs"
+          role="tablist"
+          aria-label="Filtrar por resultado da operação"
+          onKeyDown={onTabKeyDown}
+        >
+          {statusTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              data-tab-id={tab.id}
+              id={`filter-tab-${tab.id}`}
+              aria-selected={filters.activeTab === tab.id}
+              tabIndex={filters.activeTab === tab.id ? 0 : -1}
+              className={`tab-btn ${filters.activeTab === tab.id ? 'active' : ''}`}
+              data-filter={tab.dataFilter}
+              title={tab.title}
+              disabled={loading}
+              onClick={() => handleTabClick(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="divider divider--compact" aria-hidden="true" />
+
+        <div className="filter-tools-group" role="group" aria-label="Revisão e período">
+          <button
+            type="button"
+            className={`filter-tool-btn filter-tool-btn--favorite ${
+              filters.onlyFavorites ? 'active' : ''
+            }`}
+            aria-pressed={filters.onlyFavorites}
+            disabled={loading}
+            title={
+              filters.onlyFavorites
+                ? 'Mostrando apenas favoritos — clique para ver todos'
+                : 'Mostrar apenas trades favoritos'
+            }
+            onClick={() => setFilters((prev) => ({ ...prev, onlyFavorites: !prev.onlyFavorites }))}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill={filters.onlyFavorites ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span className="visually-hidden">Somente favoritos</span>
+          </button>
+
+          <button
+            ref={dateButtonRef}
+            type="button"
+            className={`filter-tool-btn filter-tool-btn--date ${isDateFilterActive ? 'active' : ''}`}
+            aria-expanded={filters.isDateDropdownOpen}
+            aria-haspopup="dialog"
+            aria-pressed={isDateFilterActive}
+            aria-label={
+              isDateFilterActive
+                ? 'Período filtrado. Abrir opções de data'
+                : 'Filtrar lista por período'
+            }
+            disabled={loading}
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, isDateDropdownOpen: !prev.isDateDropdownOpen }))
+            }
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span className="visually-hidden">Calendário</span>
+          </button>
+        </div>
+
+        {(summaryParts || loading) && (
+          <>
+            <div className="divider divider--capsule-trail" aria-hidden="true" />
+            <div
+              className={`filter-capsule-count ${
+                filtersActive ? 'filter-capsule-count--filtered' : ''
+              } ${loading ? 'filter-capsule-count--loading' : ''}`}
+              role="status"
+              aria-live="polite"
+            >
+              {loading && totalTradeCount === 0 ? (
+                <span className="filter-bar-summary-loading">Carregando diário…</span>
+              ) : (
+                <>
+                  {summaryParts ?? (
+                    <span className="filter-bar-summary-loading">Carregando diário…</span>
+                  )}
+                  {loading && totalTradeCount > 0 && (
+                    <span className="filter-bar-summary-updating"> · atualizando</span>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        )}
+
+        <div
+          ref={dateDropdownRef}
+          className={`date-dropdown ${filters.isDateDropdownOpen ? 'show' : ''}`}
+          role="dialog"
+          aria-label="Período"
+        >
+          <button
+            type="button"
+            className={`date-option ${filters.dateRange === 'all' ? 'selected' : ''}`}
+            disabled={loading}
+            onClick={() => handleDatePresetClick('all')}
+          >
+            Todo o Período
+          </button>
+          <button
+            type="button"
+            className={`date-option ${filters.dateRange === 'today' ? 'selected' : ''}`}
+            disabled={loading}
+            onClick={() => handleDatePresetClick('today')}
+          >
+            Hoje
+          </button>
+          <button
+            type="button"
+            className={`date-option ${filters.dateRange === 'week' ? 'selected' : ''}`}
+            disabled={loading}
+            onClick={() => handleDatePresetClick('week')}
+          >
+            Esta Semana
+          </button>
+          <button
+            type="button"
+            className={`date-option ${filters.dateRange === 'month' ? 'selected' : ''}`}
+            disabled={loading}
+            onClick={() => handleDatePresetClick('month')}
+          >
+            Este Mês
+          </button>
+
+          <div className="date-custom-inputs">
+            <div className="date-field">
+              <label htmlFor="filter-date-start">De:</label>
+              <input
+                id="filter-date-start"
+                type="date"
+                value={filters.dateStart}
+                disabled={loading}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setFilters((prev) => {
+                    const next = { ...prev, dateStart: v }
+                    if (v || prev.dateEnd) next.dateRange = 'custom'
+                    return next
+                  })
+                }}
+              />
+            </div>
+            <div className="date-field">
+              <label htmlFor="filter-date-end">Até:</label>
+              <input
+                id="filter-date-end"
+                type="date"
+                value={filters.dateEnd}
+                disabled={loading}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setFilters((prev) => {
+                    const next = { ...prev, dateEnd: v }
+                    if (prev.dateStart || v) next.dateRange = 'custom'
+                    return next
+                  })
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -211,7 +459,17 @@ const FilterBar = ({ onFilterChange }) => {
 }
 
 FilterBar.propTypes = {
-  onFilterChange: PropTypes.func.isRequired
+  onFilterChange: PropTypes.func.isRequired,
+  availableAssets: PropTypes.arrayOf(
+    PropTypes.shape({
+      name: PropTypes.string.isRequired,
+      count: PropTypes.number.isRequired
+    })
+  ),
+  filteredCount: PropTypes.number,
+  totalTradeCount: PropTypes.number,
+  filtersActive: PropTypes.bool,
+  loading: PropTypes.bool
 }
 
 export default FilterBar

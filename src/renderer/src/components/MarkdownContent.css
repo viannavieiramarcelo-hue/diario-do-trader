@@ -1,6 +1,6 @@
 /* Estilos para renderização de markdown */
 .markdown-content {
-  line-height: 1.4 !important;
+  line-height: 1.6 !important;
   color: var(--cor-texto);
   white-space: normal !important;
 }
@@ -71,8 +71,4 @@
 
 .markdown-content em {
   font-style: italic;
-}
-
-.markdown-content br {
-  /* Comportamento padrão */
 }

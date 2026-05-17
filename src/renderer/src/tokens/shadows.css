@@ -1,0 +1,8 @@
+/**
+ * Design Tokens - Shadows
+ * 
+ * Box shadows e elevações.
+ */
+:root {
+  --shadow-elevacao: 0 4px 24px rgba(0, 0, 0, 0.35);
+}

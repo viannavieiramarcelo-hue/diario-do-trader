@@ -1,0 +1,129 @@
+/* H1.2 — Mini-KPI "Hoje" (ex.: outros fluxos). Na Performance, o heads-up do dia
+   foi fundido na legenda sob o comando de período (Fase A). */
+
+.header-today-kpi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-claro);
+  color: var(--cor-texto-secundario);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.2;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.header-today-kpi__icon {
+  color: var(--cor-texto-suave);
+  flex-shrink: 0;
+}
+
+.header-today-kpi__label {
+  font-weight: 600;
+  color: var(--cor-texto);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.header-today-kpi__sep {
+  width: 1px;
+  height: 12px;
+  background: var(--cor-borda);
+}
+
+.header-today-kpi__value {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.header-today-kpi__value--positive {
+  color: var(--priority-pnl);
+}
+
+.header-today-kpi__value--negative {
+  color: var(--priority-risk);
+}
+
+.header-today-kpi__value--neutral {
+  color: var(--cor-texto);
+}
+
+.header-today-kpi__value--idle {
+  color: var(--cor-texto-suave);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.header-today-kpi__count {
+  color: var(--cor-texto-suave);
+  font-weight: 500;
+}
+
+.header-today-kpi__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--cor-fundo) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cor-borda) 70%, transparent);
+}
+
+.header-today-kpi__delta--positive {
+  color: var(--priority-pnl);
+  border-color: color-mix(in srgb, var(--priority-pnl) 35%, transparent);
+}
+
+.header-today-kpi__delta--negative {
+  color: var(--priority-risk);
+  border-color: color-mix(in srgb, var(--priority-risk) 35%, transparent);
+}
+
+.header-today-kpi__delta--neutral {
+  color: var(--cor-texto-suave);
+}
+
+/* Tonalização sutil do contorno conforme o tom — comunica o resultado sem
+   tomar a atenção do CTA ATLAS. */
+.header-today-kpi--positive {
+  border-color: color-mix(in srgb, var(--priority-pnl) 35%, var(--cor-borda));
+  background: color-mix(in srgb, var(--priority-pnl) 6%, var(--cor-fundo-claro));
+}
+
+.header-today-kpi--negative {
+  border-color: color-mix(in srgb, var(--priority-risk) 35%, var(--cor-borda));
+  background: color-mix(in srgb, var(--priority-risk) 6%, var(--cor-fundo-claro));
+}
+
+.header-today-kpi--neutral {
+  border-color: var(--cor-borda);
+}
+
+.header-today-kpi--idle {
+  opacity: 0.85;
+}
+
+/* Em telas estreitas, o mini-KPI cede espaço — esconde count e delta para
+   manter só o valor visível. */
+@media (max-width: 1100px) {
+  .header-today-kpi__count,
+  .header-today-kpi__delta {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .header-today-kpi {
+    display: none;
+  }
+}

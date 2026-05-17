@@ -213,3 +213,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.metrics-footnote {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--cor-texto-suave);
+}

@@ -3,6 +3,10 @@
  *
  * Responsável por salvar, carregar e gerenciar arquivos de mídia
  * (imagens e vídeos) no filesystem ao invés do banco de dados.
+ * Usa diretórios separados para desenvolvimento e produção.
+ *
+ * REFACTORED: Uses lazy initialization to avoid calling app.getPath()
+ * at module load time (which crashes on Electron 38 + Node 22)
  */
 
 import { app } from 'electron'
@@ -18,12 +22,39 @@ import {
 } from './utils/fileValidation.js'
 
 /**
- * Diretórios de armazenamento
+ * Lazy-initialized paths cache
  */
-const MEDIA_BASE_DIR = path.join(app.getPath('userData'), 'media')
-const IMAGES_DIR = path.join(MEDIA_BASE_DIR, 'images')
-const VIDEOS_DIR = path.join(MEDIA_BASE_DIR, 'videos')
-const TRASH_DIR = path.join(MEDIA_BASE_DIR, '.trash') // Para garbage collection
+let _cachedPaths = null
+
+function getPaths() {
+  if (_cachedPaths === null) {
+    const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+    const MEDIA_FOLDER = isDev ? 'media_dev' : 'media'
+    const MEDIA_BASE_DIR = path.join(app.getPath('userData'), MEDIA_FOLDER)
+
+    _cachedPaths = {
+      MEDIA_BASE_DIR,
+      IMAGES_DIR: path.join(MEDIA_BASE_DIR, 'images'),
+      VIDEOS_DIR: path.join(MEDIA_BASE_DIR, 'videos'),
+      TRASH_DIR: path.join(MEDIA_BASE_DIR, '.trash')
+    }
+  }
+  return _cachedPaths
+}
+
+/**
+ * Export paths as a proxy for backward compatibility
+ * Paths are only resolved when accessed (after app is ready)
+ */
+export const PATHS = new Proxy(
+  {},
+  {
+    get: (target, prop) => {
+      const paths = getPaths()
+      return paths[prop]
+    }
+  }
+)
 
 /**
  * Inicializa estrutura de pastas
@@ -32,6 +63,7 @@ const TRASH_DIR = path.join(MEDIA_BASE_DIR, '.trash') // Para garbage collection
  */
 export async function initializeMediaDirectories() {
   try {
+    const { IMAGES_DIR, VIDEOS_DIR, TRASH_DIR, MEDIA_BASE_DIR } = getPaths()
     await fs.mkdir(IMAGES_DIR, { recursive: true })
     await fs.mkdir(VIDEOS_DIR, { recursive: true })
     await fs.mkdir(TRASH_DIR, { recursive: true })
@@ -48,15 +80,11 @@ export async function initializeMediaDirectories() {
  * @param {string} base64Data - Dados em Base64 (com ou sem prefixo data:)
  * @param {string} type - Tipo de mídia ('image' ou 'video')
  * @returns {Promise<{success: boolean, path?: string, error?: string}>}
- *
- * @example
- * const result = await saveMediaFile(base64String, 'image')
- * if (result.success) {
- *   logger.info('Arquivo salvo em:', result.path)
- * }
  */
 export async function saveMediaFile(base64Data, type) {
   try {
+    const { IMAGES_DIR, VIDEOS_DIR, MEDIA_BASE_DIR } = getPaths()
+
     // Remove prefixo data: se existir
     const base64Clean = base64Data.replace(/^data:[^;]+;base64,/, '')
 
@@ -114,12 +142,6 @@ export async function saveMediaFile(base64Data, type) {
  *
  * @param {string} relativePath - Caminho relativo (ex: 'images/uuid.jpg')
  * @returns {Promise<{success: boolean, data?: string, error?: string}>}
- *
- * @example
- * const result = await loadMediaFile('images/abc123.jpg')
- * if (result.success) {
- *   logger.info('Arquivo carregado:', result.data) // Base64
- * }
  */
 export async function loadMediaFile(relativePath) {
   try {
@@ -127,6 +149,7 @@ export async function loadMediaFile(relativePath) {
       return { success: false, error: 'Path não fornecido' }
     }
 
+    const { MEDIA_BASE_DIR } = getPaths()
     const fullPath = path.join(MEDIA_BASE_DIR, relativePath)
 
     // Verifica se arquivo existe
@@ -170,6 +193,7 @@ export async function markFileForDeletion(relativePath) {
   try {
     if (!relativePath) return { success: true }
 
+    const { MEDIA_BASE_DIR, TRASH_DIR } = getPaths()
     const fullPath = path.join(MEDIA_BASE_DIR, relativePath)
 
     // Verifica se arquivo existe
@@ -201,6 +225,7 @@ export async function markFileForDeletion(relativePath) {
  */
 export async function runGarbageCollector() {
   try {
+    const { TRASH_DIR } = getPaths()
     const files = await fs.readdir(TRASH_DIR)
     const now = Date.now()
     const maxAge = 7 * 24 * 60 * 60 * 1000 // 7 dias em ms
@@ -241,6 +266,8 @@ export async function runGarbageCollector() {
  */
 export async function getMediaStats() {
   try {
+    const { IMAGES_DIR, VIDEOS_DIR, TRASH_DIR, MEDIA_BASE_DIR } = getPaths()
+
     const countFiles = async (dir) => {
       try {
         const files = await fs.readdir(dir)
@@ -277,14 +304,4 @@ export async function getMediaStats() {
     console.error('Erro ao obter estatísticas:', error)
     return { images: 0, videos: 0, trash: 0, totalSize: 0 }
   }
-}
-
-/**
- * Exporta paths dos diretórios para uso em outros módulos
- */
-export const PATHS = {
-  MEDIA_BASE_DIR,
-  IMAGES_DIR,
-  VIDEOS_DIR,
-  TRASH_DIR
 }

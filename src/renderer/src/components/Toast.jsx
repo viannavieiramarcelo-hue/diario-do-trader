@@ -26,7 +26,7 @@ export const useToast = () => {
 /**
  * Ícones SVG para cada tipo de toast
  */
-import Icons from './Icons'
+import * as Icons from './Icons'
 
 /**
  * Componente individual de Toast

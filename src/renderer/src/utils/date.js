@@ -163,3 +163,36 @@ export const getTimeFromDate = (datetime) => {
     return ''
   }
 }
+
+/**
+ * Data local de hoje no formato YYYY-MM-DD (para agrupar risco diário).
+ */
+export const getLocalDateKeyToday = () => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/**
+ * Extrai YYYY-MM-DD de datetime-local ou do formato do banco.
+ * @param {string|null|undefined} datetimeInput
+ * @returns {string|null}
+ */
+export const toLocalDateKey = (datetimeInput) => {
+  if (!datetimeInput || typeof datetimeInput !== 'string') return null
+  const s = datetimeInput.trim()
+  const head = s.includes('T') ? s.split('T')[0] : s.split(' ')[0]
+  return /^\d{4}-\d{2}-\d{2}$/.test(head) ? head : null
+}
+
+/**
+ * Formata chave YYYY-MM-DD para exibição curta em pt-BR.
+ */
+export const formatDateKeyPt = (yyyyMmDd) => {
+  if (!yyyyMmDd || !/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return ''
+  const [y, m, d] = yyyyMmDd.split('-').map(Number)
+  const dt = new Date(y, m - 1, d)
+  return dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+}

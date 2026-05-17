@@ -1,0 +1,100 @@
+/* ============================================
+   HidableStatsSection (P2.3)
+   ============================================ */
+
+.hidable-stats-section {
+  position: relative;
+  /* Garante que o filho ocupe a largura toda */
+  display: contents;
+}
+
+/* Para o botão ficar absoluto, precisamos de um container relativo.
+   Como usamos `display: contents`, o botão acabaria solto.
+   Por isso ativamos um modo "contained": o wrapper tem position relative
+   só visualmente via container queries.
+
+   Solução prática: o consumidor compõe HidableStatsSection com filhos que JÁ
+   sejam bento cards (position relative implícito), ou usamos um wrapper bloco. */
+
+.hidable-stats-section {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.hidable-stats-section__hide-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(20, 22, 28, 0.55);
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  backdrop-filter: blur(4px);
+}
+
+.hidable-stats-section:hover .hidable-stats-section__hide-btn,
+.hidable-stats-section:focus-within .hidable-stats-section__hide-btn {
+  opacity: 1;
+}
+
+.hidable-stats-section__hide-btn:hover {
+  background: var(--cor-fundo-hover);
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.hidable-stats-section__hide-btn:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+/* Chip restaurador no header (renderizado pelo StatsPage) */
+.stats-restore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--cor-borda);
+  background: var(--cor-fundo);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.stats-restore-chip__count {
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.stats-restore-chip__btn {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: transparent;
+  color: var(--cor-acao-em-texto);
+  border: 1px solid var(--cor-acao-borda);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.stats-restore-chip__btn:hover {
+  background: var(--cor-acao);
+  color: #ffffff;
+  border-color: var(--cor-acao);
+}

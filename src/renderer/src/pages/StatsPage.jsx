@@ -1,700 +1,700 @@
-import { useCallback, useState, useEffect, useRef, Suspense, lazy, useMemo } from 'react'
-import { Wallet, TrendingDown, Target, ArrowUpRight, ArrowDownRight, TrendingUp, ShieldAlert } from 'lucide-react'
-import StatsCard from '../components/StatsCard'
-import StatsPageSkeleton from '../components/StatsPageSkeleton'
-
-const DonutChart = lazy(() => import('../components/DonutChart'))
-const EquityChart = lazy(() => import('../components/EquityChart'))
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useStatsData } from '../hooks/useStatsData'
+import { logger } from '../utils'
+import { useTrades } from '../hooks/useTrades'
 import {
-  calculateAllStatsExtended,
-  calculateEquityCurve,
-  formatCurrency,
-  matchDateFilter,
-  logger
-} from '../utils'
-import './StatsPage.css'
+  calculateTradeResult,
+  calculateMaxDrawdown,
+  calculateWinRate,
+  buildNextActions
+} from '../utils/math/index'
+
+import EquityChart from '../components/EquityChart'
+import DataFetchError from '../components/DataFetchError'
+import StatsFilterBar from '../components/StatsFilterBar'
+import StatsKPICards from '../components/StatsKPICards'
+import StatsMatrix from '../components/StatsMatrix'
+import StatsDirectional from '../components/StatsDirectional'
+import StatsSetups from '../components/StatsSetups'
+import StatsExecution from '../components/StatsExecution'
+import StatsBehavioral from '../components/StatsBehavioral'
+import StatsTiming from '../components/StatsTiming'
+import StatsNextActions from '../components/StatsNextActions'
+import StatsReviewChip from '../components/StatsReviewChip'
+import HidableStatsSection from '../components/HidableStatsSection'
+import useStatsHiddenCards from '../hooks/useStatsHiddenCards'
+import StatsInstitutionalPanel from '../components/StatsInstitutionalPanel'
+import StatsPageSkeleton from '../components/StatsPageSkeleton'
+import AtlasReportModal from '../components/AtlasReportModal'
+import AtlasChat from '../components/AtlasChat'
+import HeaderTodayKpi from '../components/HeaderTodayKpi'
+import { Sparkles, CalendarRange, BarChart3, GitCompare, X as XIcon } from 'lucide-react'
+import './StatsPageBento.css'
 
 function StatsPage() {
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [stats, setStats] = useState(null)
-  const [equityData, setEquityData] = useState({ labels: [], data: [], drawdownData: [] })
-  const [allTrades, setAllTrades] = useState([])
-  const [filteredTradesForMemo, setFilteredTradesForMemo] = useState([])
+  const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
+  const [initialCapital, setInitialCapital] = useState(0)
+  const [chartMode, setChartMode] = useState('financial') // 'financial' | 'r'
+  const [compareToPrevious, setCompareToPrevious] = useState(false) // P2.2
 
-  // Date filter state
-  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false)
-  const [dateRange, setDateRange] = useState('all')
-  const [dateStart, setDateStart] = useState('')
-  const [dateEnd, setDateEnd] = useState('')
+  // P2.3 — esconder cards individualmente, persistido em userPreferences
+  const { isHidden, hide, clearAll, hidden } = useStatsHiddenCards()
 
-  const dropdownRef = useRef(null)
-  const buttonRef = useRef(null)
+  // H1.1/H1.3 — ref para que os chips do header consigam abrir o range picker
+  // e limpar o filtro de ativo sem duplicar o estado dos filtros.
+  const filterBarRef = useRef(null)
+  const [filters, setFilters] = useState({
+    search: '',
+    date: { range: 'all', start: null, end: null }
+  })
+  const [isAtlasModalOpen, setIsAtlasModalOpen] = useState(false)
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target)
-      ) {
-        setIsDateDropdownOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  // Handle date preset clicks
-  const handleDatePresetClick = (preset) => {
-    setDateRange(preset)
-    setDateStart('')
-    setDateEnd('')
-    setIsDateDropdownOpen(false)
-  }
-
-  // Handle custom date change
-  const handleCustomDateChange = () => {
-    if (dateStart || dateEnd) {
-      setDateRange('custom')
-    }
-  }
-
-  const fetchTrades = useCallback(async () => {
+  const fetchInitialCapital = useCallback(async () => {
     try {
-      setIsLoading(true)
-      setError(null)
-      const res = await window.api.getTrades()
-      if (res.success) {
-        setAllTrades(res.data)
-      } else {
-        throw new Error(res.message)
+      const res = await window.api.settings.get('account_capital')
+      if (res && res.data != null) {
+        setInitialCapital(parseFloat(res.data) || 0)
       }
-    } catch (err) {
-      logger.error('Erro ao buscar trades:', err)
-      setError('Falha ao carregar estatísticas. Verifique o banco de dados.')
-    } finally {
-      setIsLoading(false)
+    } catch (error) {
+      logger.warn('StatsPage: capital inicial indisponível', error)
     }
   }, [])
 
-  // Filtrar e calcular estatísticas quando trades ou filtros mudarem
   useEffect(() => {
-    if (allTrades.length === 0) {
-      setFilteredTradesForMemo([])
-      return
+    void fetchInitialCapital()
+  }, [fetchInitialCapital])
+
+  // Handler para mudanças no filtro
+  const handleFilterChange = useCallback((newFilters) => {
+    setFilters(newFilters)
+  }, [])
+
+  // Filtrar trades por ativo (busca)
+  const tradesFilteredByAsset = useMemo(() => {
+    if (!filters.search) return trades
+    const searchLower = filters.search.toLowerCase()
+    return trades.filter((trade) => trade.ativo?.toLowerCase().includes(searchLower))
+  }, [trades, filters.search])
+
+  // Memoize dateFilter para passar ao hook
+  const dateFilterKey = JSON.stringify(filters.date)
+  const memoizedDateFilter = useMemo(
+    () => filters.date,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dateFilterKey]
+  )
+
+  const statsWindowLabel = useMemo(() => {
+    const { range, start, end } = filters.date || {}
+    let base
+    switch (range) {
+      case 'today':
+        base = 'Janela: hoje (data de entrada).'
+        break
+      case 'week':
+        base = 'Janela: semana corrente (domingo até hoje, data de entrada).'
+        break
+      case 'month':
+        base = 'Janela: mês corrente (data de entrada).'
+        break
+      case 'custom':
+        if (start && end) base = `Janela: de ${start} até ${end} (data de entrada).`
+        else if (start) base = `Janela: a partir de ${start} (data de entrada).`
+        else if (end) base = `Janela: até ${end} (data de entrada).`
+        else
+          base =
+            'Janela: intervalo personalizado incompleto — todo o histórico no recorte de ativo.'
+        break
+      default:
+        base = 'Janela: todo o histórico (data de entrada, com filtros aplicados).'
+    }
+    const suffix =
+      filters.search && String(filters.search).trim()
+        ? ` Ativo filtrado: ${String(filters.search).trim()}.`
+        : ''
+    return base + suffix
+  }, [filters.date, filters.search])
+
+  // Label compacta para o chip persistente do header
+  const statsWindowShortLabel = useMemo(() => {
+    const { range, start, end } = filters.date || {}
+    const fmt = (iso) => {
+      if (!iso) return ''
+      const [y, m, d] = String(iso).split('-')
+      return d && m && y ? `${d}/${m}` : iso
+    }
+    switch (range) {
+      case 'today':
+        return 'Hoje'
+      case 'week':
+        return 'Esta semana'
+      case 'month':
+        return 'Este mês'
+      case 'custom':
+        if (start && end) return `${fmt(start)}–${fmt(end)}`
+        if (start) return `A partir de ${fmt(start)}`
+        if (end) return `Até ${fmt(end)}`
+        return 'Período custom'
+      default:
+        return 'Todo o histórico'
+    }
+  }, [filters.date])
+
+  const isFiltered =
+    (filters.date && filters.date.range && filters.date.range !== 'all') ||
+    Boolean(filters.search && String(filters.search).trim())
+
+  /**
+   * Deltas de P&L por janela rolante (Hoje / 7d / 30d) para o Hero KPI.
+   * Inclui também o período anterior do mesmo tamanho (para Δ%) e o
+   * P&L diário acumulado dos últimos 30 dias (para sparkline da strip).
+   *
+   * Independente do filtro de data ativo — sempre mostra contexto recente.
+   * Respeita o filtro de ativo porque usa tradesFilteredByAsset.
+   */
+  const periodDeltas = useMemo(() => {
+    const now = new Date()
+    const startOfToday = new Date(now)
+    startOfToday.setHours(0, 0, 0, 0)
+    const startOfTomorrow = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000)
+    const ms = (days) => days * 24 * 60 * 60 * 1000
+
+    // Janelas atuais (inclusivas até agora)
+    const start7d = new Date(startOfToday.getTime() - ms(6))
+    const start30d = new Date(startOfToday.getTime() - ms(29))
+
+    // Janelas anteriores (mesmo tamanho, imediatamente antes)
+    const startYesterday = new Date(startOfToday.getTime() - ms(1))
+    const startPrev7d = new Date(start7d.getTime() - ms(7))
+    const startPrev30d = new Date(start30d.getTime() - ms(30))
+
+    const buckets = {
+      today: { pnl: 0, trades: 0, prevPnl: 0, prevTrades: 0 },
+      d7: { pnl: 0, trades: 0, prevPnl: 0, prevTrades: 0 },
+      d30: { pnl: 0, trades: 0, prevPnl: 0, prevTrades: 0 }
     }
 
-    const dateFilter = {
-      range: dateRange,
-      start: dateStart,
-      end: dateEnd
+    // P&L diário dos últimos 30 dias para sparkline (index 0 = 29d atrás, 29 = hoje)
+    const dailyPnl = new Array(30).fill(0)
+
+    for (const trade of tradesFilteredByAsset) {
+      const dt = (trade.datetime_entrada || '').replace(' ', 'T')
+      if (!dt) continue
+      const tradeDate = new Date(dt)
+      if (isNaN(tradeDate.getTime())) continue
+      const res = calculateTradeResult(trade)
+      if (!res.isFechado) continue
+      const liquido = res.liquido
+
+      // Janelas atuais
+      if (tradeDate >= startOfToday && tradeDate < startOfTomorrow) {
+        buckets.today.pnl += liquido
+        buckets.today.trades += 1
+      }
+      if (tradeDate >= start7d) {
+        buckets.d7.pnl += liquido
+        buckets.d7.trades += 1
+      }
+      if (tradeDate >= start30d) {
+        buckets.d30.pnl += liquido
+        buckets.d30.trades += 1
+      }
+
+      // Período anterior (imediatamente antes da janela atual)
+      if (tradeDate >= startYesterday && tradeDate < startOfToday) {
+        buckets.today.prevPnl += liquido
+        buckets.today.prevTrades += 1
+      }
+      if (tradeDate >= startPrev7d && tradeDate < start7d) {
+        buckets.d7.prevPnl += liquido
+        buckets.d7.prevTrades += 1
+      }
+      if (tradeDate >= startPrev30d && tradeDate < start30d) {
+        buckets.d30.prevPnl += liquido
+        buckets.d30.prevTrades += 1
+      }
+
+      // Sparkline: bucket diário nos últimos 30 dias
+      const dayDiff = Math.floor((startOfToday.getTime() - tradeDate.getTime()) / ms(1))
+      if (dayDiff >= 0 && dayDiff < 30) {
+        const sparkIdx = 29 - dayDiff
+        dailyPnl[sparkIdx] += liquido
+      } else if (dayDiff < 0 && tradeDate < startOfTomorrow) {
+        // trade de hoje (dayDiff = -0 ou pequeno negativo): coloca em 29
+        dailyPnl[29] += liquido
+      }
     }
 
-    const filteredTrades = allTrades.filter((trade) => matchDateFilter(trade, dateFilter))
-
-    setFilteredTradesForMemo(filteredTrades)
-  }, [allTrades, dateRange, dateStart, dateEnd])
-
-  // Memoizar cálculos caros - só recalcula quando filteredTrades mudar
-  const calculatedStats = useMemo(() => {
-    return calculateAllStatsExtended(filteredTradesForMemo)
-  }, [filteredTradesForMemo])
-
-  const equityCurve = useMemo(() => {
-    return calculateEquityCurve(filteredTradesForMemo)
-  }, [filteredTradesForMemo])
-
-  useEffect(() => {
-    setStats(calculatedStats)
-    setEquityData(equityCurve)
-  }, [calculatedStats, equityCurve])
-
-  useEffect(() => {
-    fetchTrades()
-  }, [fetchTrades])
-
-  // Get current filter label
-  const getFilterLabel = () => {
-    if (dateRange === 'all') return 'Todo o Período'
-    if (dateRange === 'today') return 'Hoje'
-    if (dateRange === 'week') return 'Esta Semana'
-    if (dateRange === 'month') return 'Este Mês'
-    if (dateRange === 'custom' && (dateStart || dateEnd)) {
-      if (dateStart && dateEnd) return `${dateStart} - ${dateEnd}`
-      if (dateStart) return `A partir de ${dateStart}`
-      if (dateEnd) return `Até ${dateEnd}`
+    // Acumula para sparkline (curva monotônica de equity dos 30 dias)
+    const sparkline = []
+    let running = 0
+    for (let i = 0; i < 30; i++) {
+      running += dailyPnl[i]
+      sparkline.push(running)
     }
-    return 'Todo o Período'
-  }
 
-  // Loading state
-  if (isLoading) {
-    return <StatsPageSkeleton />
-  }
+    return { ...buckets, sparkline }
+  }, [tradesFilteredByAsset])
 
-  // Error state
-  if (error) {
-    return (
-      <div className="stats-page-container">
-        <div className="stats-error">
-          <svg
-            width="48"
-            height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <p>{error}</p>
-        </div>
-      </div>
-    )
-  }
+  /**
+   * P2.2 — Comparativo "vs período anterior".
+   *
+   * Quando ativado e a janela atual é determinada (week/month/today/custom completo),
+   * calcula um sumário reduzido para o período do mesmo tamanho imediatamente
+   * anterior. Devolve `null` em "todo o histórico" ou quando o usuário desligou.
+   *
+   * Mês: a janela "atual" nos KPIs é o mês civil **parcial** (do dia 1 até agora).
+   * O comparativo usa exatamente essa duração (ms) no intervalo imediatamente anterior
+   * ao dia 1 — não o mês anterior inteiro, para não comparar 15 dias com 31.
+   *
+   * Não substitui o `useStatsData` — produz apenas o que o `StatsKPICards` precisa
+   * para exibir deltas: netResult, totalTrades, winRate, maxDrawdown.percentage.
+   */
+  const previousStats = useMemo(() => {
+    if (!compareToPrevious) return null
+    if (!Array.isArray(tradesFilteredByAsset) || tradesFilteredByAsset.length === 0) return null
 
-  // Empty state
-  if (!stats || stats.winRate.total === 0) {
-    return (
-      <div className="stats-page-container">
-        <header className="app-header">
-          <h1>Performance</h1>
+    const range = filters.date?.range
+    const start = filters.date?.start
+    const end = filters.date?.end
 
-          <div className="header-actions">
-            <button
-              ref={buttonRef}
-              className="stats-date-filter"
-              onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <span>{getFilterLabel()}</span>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style={{ opacity: 0.5 }}
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
+    const now = new Date()
+    let prevFrom
+    let prevTo
 
-            {/* Date Dropdown */}
-            <div ref={dropdownRef} className={`date-dropdown ${isDateDropdownOpen ? 'show' : ''}`}>
-              <button
-                className={`date-option ${dateRange === 'all' ? 'selected' : ''}`}
-                onClick={() => handleDatePresetClick('all')}
-              >
-                Todo o Período
-              </button>
-              <button
-                className={`date-option ${dateRange === 'today' ? 'selected' : ''}`}
-                onClick={() => handleDatePresetClick('today')}
-              >
-                Hoje
-              </button>
-              <button
-                className={`date-option ${dateRange === 'week' ? 'selected' : ''}`}
-                onClick={() => handleDatePresetClick('week')}
-              >
-                Esta Semana
-              </button>
-              <button
-                className={`date-option ${dateRange === 'month' ? 'selected' : ''}`}
-                onClick={() => handleDatePresetClick('month')}
-              >
-                Este Mês
-              </button>
+    if (range === 'today') {
+      const from = new Date(now)
+      from.setHours(0, 0, 0, 0)
+      const to = new Date(from.getTime() + 24 * 60 * 60 * 1000)
+      const duration = to.getTime() - from.getTime()
+      if (duration <= 0) return null
+      prevFrom = new Date(from.getTime() - duration)
+      prevTo = new Date(from.getTime())
+    } else if (range === 'week') {
+      const today = new Date(now)
+      today.setHours(0, 0, 0, 0)
+      const dow = today.getDay()
+      const from = new Date(today.getTime() - dow * 24 * 60 * 60 * 1000)
+      const to = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      const duration = to.getTime() - from.getTime()
+      if (duration <= 0) return null
+      prevFrom = new Date(from.getTime() - duration)
+      prevTo = new Date(from.getTime())
+    } else if (range === 'month') {
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+      monthStart.setHours(0, 0, 0, 0)
+      const elapsed = now.getTime() - monthStart.getTime()
+      if (elapsed <= 0) return null
+      prevFrom = new Date(monthStart.getTime() - elapsed)
+      prevTo = monthStart
+    } else if (range === 'custom' && start && end) {
+      const from = new Date(`${start}T00:00:00`)
+      const to = new Date(`${end}T23:59:59`)
+      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return null
+      const duration = to.getTime() - from.getTime()
+      if (duration <= 0) return null
+      prevFrom = new Date(from.getTime() - duration)
+      prevTo = new Date(from.getTime())
+    } else {
+      // 'all' ou custom incompleto — sem comparativo
+      return null
+    }
 
-              <div className="date-custom-inputs">
-                <div className="date-field">
-                  <label>De:</label>
-                  <input
-                    type="date"
-                    value={dateStart}
-                    onChange={(e) => {
-                      setDateStart(e.target.value)
-                      handleCustomDateChange()
-                    }}
-                  />
-                </div>
-                <div className="date-field">
-                  <label>Até:</label>
-                  <input
-                    type="date"
-                    value={dateEnd}
-                    onChange={(e) => {
-                      setDateEnd(e.target.value)
-                      handleCustomDateChange()
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
+    const prevTrades = []
+    for (const trade of tradesFilteredByAsset) {
+      const dt = (trade.datetime_entrada || '').replace(' ', 'T')
+      if (!dt) continue
+      const d = new Date(dt)
+      if (Number.isNaN(d.getTime())) continue
+      if (d >= prevFrom && d < prevTo) {
+        prevTrades.push(trade)
+      }
+    }
 
-        <div className="stats-empty">
-          <svg
-            width="64"
-            height="64"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ color: 'var(--cor-texto-suave)', marginBottom: '24px' }}
-          >
-            <line x1="12" y1="20" x2="12" y2="10" />
-            <line x1="18" y1="20" x2="18" y2="4" />
-            <line x1="6" y1="20" x2="6" y2="16" />
-          </svg>
-          <h2>Nenhuma estatística disponível</h2>
-          <p>
-            {dateRange !== 'all'
-              ? 'Nenhum trade encontrado para o período selecionado. Tente outro filtro.'
-              : 'Adicione trades fechados para visualizar suas estatísticas de performance.'}
-          </p>
-        </div>
-      </div>
-    )
-  }
+    if (prevTrades.length === 0) {
+      return {
+        totalTrades: 0,
+        netResult: 0,
+        winRate: { percentage: 0, wins: 0, losses: 0 },
+        maxDrawdown: { percentage: 0, value: 0 },
+        rangeLabel: `${prevFrom.toLocaleDateString('pt-BR')}–${prevTo.toLocaleDateString('pt-BR')}`,
+        isEmpty: true
+      }
+    }
+
+    let netResult = 0
+    for (const t of prevTrades) {
+      const r = calculateTradeResult(t)
+      if (r.isFechado) netResult += r.liquido
+    }
+
+    return {
+      totalTrades: prevTrades.length,
+      netResult,
+      winRate: calculateWinRate(prevTrades),
+      maxDrawdown: calculateMaxDrawdown(prevTrades),
+      rangeLabel: `${prevFrom.toLocaleDateString('pt-BR')}–${prevTo.toLocaleDateString('pt-BR')}`,
+      isEmpty: false
+    }
+  }, [compareToPrevious, filters.date, tradesFilteredByAsset])
+
+  const compareSupported = useMemo(() => {
+    const range = filters.date?.range
+    if (range === 'today' || range === 'week' || range === 'month') return true
+    if (range === 'custom' && filters.date?.start && filters.date?.end) return true
+    return false
+  }, [filters.date])
+
+  // H0.2: ao perder suporte (ex.: usuário volta para "Todo o histórico"), garante
+  // que o estado interno acompanhe o sumiço visual do toggle.
+  useEffect(() => {
+    if (!compareSupported && compareToPrevious) {
+      setCompareToPrevious(false)
+    }
+  }, [compareSupported, compareToPrevious])
+
+  const tradesForStats = tradesError ? [] : tradesFilteredByAsset
+
+  const { stats, isLoading: isStatsLoading } = useStatsData(
+    tradesForStats,
+    memoizedDateFilter,
+    initialCapital
+  )
+  const isLoading = tradesLoading || isStatsLoading
+
+  // Calcular lista de ativos disponíveis com contagem
+  const availableAssets = useMemo(() => {
+    const assetCounts = {}
+    trades.forEach((trade) => {
+      if (trade.ativo) {
+        assetCounts[trade.ativo] = (assetCounts[trade.ativo] || 0) + 1
+      }
+    })
+    return Object.entries(assetCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+  }, [trades])
+
+  const hasPerformanceData = Boolean(stats && stats.totalTrades > 0)
+  const isEmptyPerformance = Boolean(stats && !tradesError && !isLoading && stats.totalTrades === 0)
+  const emptyBecauseNoTrades = trades.length === 0
+
+  const hasNextActions = useMemo(() => {
+    if (!stats) return false
+    const actions = buildNextActions(stats, { topN: 3 })
+    return Array.isArray(actions) && actions.length > 0
+  }, [stats])
 
   return (
     <div className="stats-page-container">
-      <header className="app-header">
-        <h1>Performance</h1>
-
-
-
-        <div className="header-actions">
-          <button
-            ref={buttonRef}
-            className="stats-date-filter"
-            onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            <span>{getFilterLabel()}</span>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ opacity: 0.5 }}
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-
-          {/* Date Dropdown */}
-          <div ref={dropdownRef} className={`date-dropdown ${isDateDropdownOpen ? 'show' : ''}`}>
+      <header className="app-header stats-page-header">
+        {/* CONTEXT (esquerda) — "o que estou vendo agora":
+            heads-up intraday → janela ativa → filtro de ativo → toggle de comparação.
+            Tudo que descreve o estado da query atual. */}
+        <div className="stats-page-header__context">
+          {trades.length > 0 && (
+            <HeaderTodayKpi
+              pnl={periodDeltas.today.pnl}
+              trades={periodDeltas.today.trades}
+              prevPnl={periodDeltas.today.prevPnl}
+            />
+          )}
+          {stats && (
             <button
-              className={`date-option ${dateRange === 'all' ? 'selected' : ''}`}
-              onClick={() => handleDatePresetClick('all')}
+              type="button"
+              className={`stats-window-chip stats-window-chip--button ${isFiltered ? 'stats-window-chip--filtered' : ''}`}
+              title={`${statsWindowLabel} Clique para alterar a janela.`}
+              aria-label={`${statsWindowLabel} Clique para alterar a janela.`}
+              onClick={() => filterBarRef.current?.openDatePicker()}
             >
-              Todo o Período
+              <CalendarRange size={14} className="stats-window-chip__icon" aria-hidden />
+              <span className="stats-window-chip__label">{statsWindowShortLabel}</span>
+              <span className="stats-window-chip__sep" aria-hidden />
+              <span className="stats-window-chip__count">
+                <strong>{stats.totalTrades}</strong> trades
+              </span>
+              {stats.winRate && stats.totalTrades > 0 ? (
+                <>
+                  <span className="stats-window-chip__sep" aria-hidden />
+                  <span
+                    className="stats-window-chip__wl"
+                    aria-label={`${stats.winRate.wins} ganhos e ${stats.winRate.losses} perdas`}
+                  >
+                    <span className="stats-window-chip__wl-wins">
+                      <span
+                        className="stats-window-chip__dot stats-window-chip__dot--win"
+                        aria-hidden
+                      />
+                      {stats.winRate.wins}
+                    </span>
+                    <span className="stats-window-chip__wl-losses">
+                      <span
+                        className="stats-window-chip__dot stats-window-chip__dot--loss"
+                        aria-hidden
+                      />
+                      {stats.winRate.losses}
+                    </span>
+                  </span>
+                </>
+              ) : null}
             </button>
+          )}
+          {/* H1.3 — chip removível para o filtro de ativo (sai do chip da janela
+              para evitar ambiguidade entre "alterar período" e "limpar ativo"). */}
+          {filters.search && String(filters.search).trim() ? (
+            <span
+              className="stats-asset-chip"
+              title={`Filtrando por ${String(filters.search).trim()}. Clique no × para remover.`}
+            >
+              <span className="stats-asset-chip__label">{String(filters.search).trim()}</span>
+              <button
+                type="button"
+                className="stats-asset-chip__remove"
+                onClick={() => filterBarRef.current?.clearAsset()}
+                aria-label={`Remover filtro de ativo ${String(filters.search).trim()}`}
+              >
+                <XIcon size={12} aria-hidden />
+              </button>
+            </span>
+          ) : null}
+          {/* P2.2 — toggle "vs período anterior" gruda no chip da janela porque
+              é dependente dele (não faz sentido em "todo histórico"). */}
+          {hasPerformanceData && compareSupported && (
             <button
-              className={`date-option ${dateRange === 'today' ? 'selected' : ''}`}
-              onClick={() => handleDatePresetClick('today')}
+              type="button"
+              className={`stats-compare-toggle ${compareToPrevious ? 'stats-compare-toggle--on' : ''}`}
+              onClick={() => setCompareToPrevious((v) => !v)}
+              title={
+                compareToPrevious
+                  ? `Comparando com o período anterior${previousStats?.rangeLabel ? ` (${previousStats.rangeLabel})` : ''}. Clique para desligar.`
+                  : 'Compara o recorte atual com o período do mesmo tamanho imediatamente anterior.'
+              }
+              aria-pressed={compareToPrevious}
             >
-              Hoje
+              <GitCompare size={13} aria-hidden />
+              vs anterior
             </button>
-            <button
-              className={`date-option ${dateRange === 'week' ? 'selected' : ''}`}
-              onClick={() => handleDatePresetClick('week')}
-            >
-              Esta Semana
-            </button>
-            <button
-              className={`date-option ${dateRange === 'month' ? 'selected' : ''}`}
-              onClick={() => handleDatePresetClick('month')}
-            >
-              Este Mês
-            </button>
+          )}
+        </div>
 
-            <div className="date-custom-inputs">
-              <div className="date-field">
-                <label>De:</label>
-                <input
-                  type="date"
-                  value={dateStart}
-                  onChange={(e) => {
-                    setDateStart(e.target.value)
-                    handleCustomDateChange()
-                  }}
-                />
-              </div>
-              <div className="date-field">
-                <label>Até:</label>
-                <input
-                  type="date"
-                  value={dateEnd}
-                  onChange={(e) => {
-                    setDateEnd(e.target.value)
-                    handleCustomDateChange()
-                  }}
-                />
-              </div>
+        {/* CENTER — engrenagem neutra: cápsula de filtros vive no meio do header
+            como ponto de equilíbrio entre o "estado" (esquerda) e o "agir/revisar"
+            (direita). Posição central reforça que mexer aqui afeta os dois lados. */}
+        <div className="stats-page-header__center">
+          <StatsFilterBar
+            ref={filterBarRef}
+            onFilterChange={handleFilterChange}
+            availableAssets={availableAssets}
+          />
+        </div>
+
+        {/* CONTROLS (direita) — chip de revisão + ATLAS secundário + utilitário Restaurar */}
+        <div className="stats-page-header__controls">
+          {hasPerformanceData && (
+            <div
+              className="stats-header-review-group"
+              role="region"
+              aria-label="Revisão da performance e ATLAS"
+            >
+              <StatsReviewChip trades={trades} />
+              <button
+                type="button"
+                className="btn-cta-atlas btn-cta-atlas--secondary"
+                onClick={() => setIsAtlasModalOpen(true)}
+                title="Resumo inteligente com base nas suas métricas e operações registradas."
+              >
+                <Sparkles size={14} aria-hidden />
+                Gerar revisão ATLAS
+              </button>
             </div>
-          </div>
+          )}
+          {hasPerformanceData && hidden.length > 0 && (
+            <div className="stats-restore-chip" title="Cards ocultados nesta página">
+              <span>
+                <span className="stats-restore-chip__count">{hidden.length}</span>{' '}
+                {hidden.length === 1 ? 'card oculto' : 'cards ocultos'}
+              </span>
+              <button
+                type="button"
+                className="stats-restore-chip__btn"
+                onClick={clearAll}
+                aria-label="Restaurar todos os cards ocultos"
+                title="Voltar a exibir todos os cards ocultos"
+              >
+                Restaurar
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
-      {/* MAIN DASHBOARD GRID */}
-      <div className="stats-dashboard-grid">
-
-        {/* LEFT COLUMN: MAIN CONTENT (CHART ONLY) */}
-        <div className="dashboard-main-content">
-
-
-
-          {/* KPI STRIP (Redesigned) */}
-          <div className="kpi-strip">
-            {/* PNL */}
-            <div className="kpi-item">
-              <div className="kpi-header">
-                <Wallet size={20} className="kpi-icon" />
-                <span className="kpi-label">Resultado Líquido</span>
-              </div>
-              <div className="kpi-content">
-                <span
-                  className={`kpi-main-value ${stats.profitFactor.grossProfit - stats.profitFactor.grossLoss >= 0 ? 'positive' : 'negative'}`}
-                >
-                  {stats.profitFactor.grossProfit - stats.profitFactor.grossLoss >= 0 ? '+' : ''}
-                  {formatCurrency(stats.profitFactor.grossProfit - stats.profitFactor.grossLoss)}
-                </span>
-                <div className="kpi-footer">
-                  <div className="kpi-sub-metric" title="Lucro Bruto">
-                    <ArrowUpRight size={14} className="text-success" />
-                    <span className="text-success">{formatCurrency(stats.profitFactor.grossProfit)}</span>
-                  </div>
-                  <div className="kpi-sub-metric" title="Prejuízo Bruto">
-                    <ArrowDownRight size={14} className="text-danger" />
-                    <span className="text-danger">{formatCurrency(stats.profitFactor.grossLoss)}</span>
-                  </div>
-                </div>
-              </div>
+      {/* Content Area */}
+      <div className="stats-content">
+        {tradesError ? (
+          <DataFetchError
+            title="Não foi possível carregar a performance"
+            message={tradesError}
+            onRetry={() => void refreshTrades({ notifyOnError: true, showLoading: true })}
+          />
+        ) : isLoading ? (
+          <StatsPageSkeleton />
+        ) : isEmptyPerformance ? (
+          <div className="performance-empty" role="status">
+            <div className="performance-empty__icon" aria-hidden>
+              <BarChart3 size={42} strokeWidth={1.5} />
             </div>
-
-            <div className="kpi-separator"></div>
-
-            {/* Drawdown */}
-            <div className="kpi-item">
-              <div className="kpi-header">
-                <TrendingDown size={20} className="kpi-icon" />
-                <span className="kpi-label">Drawdown Máximo</span>
-              </div>
-              <div className="kpi-content">
-                <span className="kpi-main-value negative">-{stats.maxDrawdown.percentage}%</span>
-                <div className="kpi-footer">
-                  <span className="kpi-sub-text">
-                    Queda de {formatCurrency(stats.maxDrawdown.value)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="kpi-separator"></div>
-
-            {/* Expectancy & Profit Factor */}
-            <div className="kpi-item">
-              <div className="kpi-header">
-                <Target size={20} className="kpi-icon" />
-                <span className="kpi-label">Expectativa</span>
-              </div>
-              <div className="kpi-content">
-                <span
-                  className={`kpi-main-value ${stats.expectancyR.value >= 0 ? 'positive' : 'negative'}`}
-                >
-                  {stats.expectancyR.value >= 0 ? '+' : ''}
-                  {stats.expectancyR.value.toFixed(2)}R
-                </span>
-                <div className="kpi-footer">
-                  {(() => {
-                    const val = stats.expectancyR.value
-                    let label = 'Neutra'
-                    let className = 'badge-warning'
-
-                    if (val < 0) {
-                      label = 'Negativa'
-                      className = 'badge-danger'
-                    } else if (val >= 0.6) {
-                      label = 'Excelente'
-                      className = 'badge-success'
-                    } else if (val >= 0.3) {
-                      label = 'Boa'
-                      className = 'badge-primary'
-                    }
-
-                    return <span className={`kpi-badge ${className}`}>{label}</span>
-                  })()}
-                </div>
-              </div>
-            </div>
+            <h2 className="performance-empty__title">
+              {emptyBecauseNoTrades
+                ? 'Ainda não há operações para analisar'
+                : 'Nenhuma operação neste recorte'}
+            </h2>
+            <p className="performance-empty__body">
+              {emptyBecauseNoTrades ? (
+                <>
+                  Registre trades fechados no <strong>Diário</strong>: P&amp;L, risco (R) e
+                  consistência aparecem aqui automaticamente. Quanto mais histórico fechado, mais
+                  confiáveis ficam taxa de acerto, drawdown e a matriz de risco.
+                </>
+              ) : (
+                <>
+                  Os filtros de data ou a busca por ativo não encontraram operações neste período.
+                  Ajuste o intervalo no centro do cabeçalho ou limpe a busca para ver o desempenho
+                  completo.
+                </>
+              )}
+            </p>
+            <p className="performance-empty__hint">
+              Dica: métricas como expectativa em R e risco de ruína ganham sentido com dezenas de
+              trades fechados e custos preenchidos com fidelidade.
+            </p>
           </div>
+        ) : stats ? (
+          <div className="bento-grid">
+            {/* Top Section: Independent Columns */}
+            <div className="stats-top-section">
+              {/* Left Column: Small KPIs + Chart */}
+              <div className="stats-left-col">
+                <StatsKPICards stats={stats} periodDeltas={periodDeltas} previousStats={previousStats} />
 
-          {/* EQUITY CHART (Now at top) */}
-          <div className="equity-chart-container" style={{ flex: 1, minHeight: 0 }}>
-            {/* Title removed as requested */}
-            {equityData.labels.length > 0 && (
-              <Suspense
-                fallback={
-                  <div className="chart-loading">
-                    <div className="spinner"></div>
-                    <p>Carregando gráfico...</p>
+                {/* Gráfico de Patrimônio */}
+                <div className="bento-card chart-area area-chart">
+                  <div className="bento-card-header">
+                    <span className="bento-card-title">Curva de Patrimônio</span>
+                    <div className="chart-controls">
+                      <button
+                        className={`chart-toggle-btn ${chartMode === 'financial' ? 'active' : ''}`}
+                        onClick={() => setChartMode('financial')}
+                      >
+                        FINANCEIRO (R$)
+                      </button>
+                      <button
+                        className={`chart-toggle-btn ${chartMode === 'r' ? 'active' : ''}`}
+                        onClick={() => setChartMode('r')}
+                      >
+                        MÚLTIPLOS (R)
+                      </button>
+                    </div>
+                    {chartMode === 'r' && (
+                      <p className="chart-r-dd-note">
+                        Linha cinza: drawdown em R desde o pico da curva acumulada (mesma ideia que
+                        em R$).
+                      </p>
+                    )}
                   </div>
-                }
+                  <div className="chart-container-flex">
+                    {chartMode === 'financial' ? (
+                      <EquityChart
+                        labels={stats.equityCurve.labels}
+                        data={stats.equityCurve.data}
+                        drawdownData={stats.equityCurve.drawdownData}
+                        datasetLabel="Capital Acumulado"
+                      />
+                    ) : (
+                      <EquityChart
+                        labels={stats.equityCurveR.labels}
+                        data={stats.equityCurveR.data}
+                        drawdownData={stats.equityCurveR.drawdownData}
+                        datasetLabel="R Acumulado"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Large KPI + Matrix */}
+              <div className="stats-right-col">
+                {/* Performance & Consistency Card V3 */}
+                <div className="bento-card perf-card-v3">
+                  <div className="pc3-header">
+                    <span className="bento-card-title">Performance & Consistência</span>
+                  </div>
+
+                  {/* Expanded Content: Directional Stats & Streaks */}
+                  <StatsDirectional stats={stats} />
+                </div>
+
+                {/* Matrix 3x3 */}
+                <StatsMatrix stats={stats} />
+              </div>
+            </div>
+
+            {/* Próximas ações — logo após o “hero” para priorizar revisão sobre densidade */}
+            {!isHidden('next-actions') && hasNextActions && (
+              <HidableStatsSection id="next-actions" label="Próximas Ações" onHide={hide}>
+                <StatsNextActions stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {/* Estatísticas por Setup - Full Width */}
+            {!isHidden('setups') && (
+              <HidableStatsSection id="setups" label="Ranking de Setups" onHide={hide}>
+                <StatsSetups stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {/* Execução: MFE/MAE + razão + eficiência (P1.5) */}
+            {!isHidden('execution') && (
+              <HidableStatsSection id="execution" label="Execução (MFE/MAE)" onHide={hide}>
+                <StatsExecution stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {!isHidden('institutional') && (
+              <HidableStatsSection
+                id="institutional"
+                label="Métricas Institucionais"
+                onHide={hide}
               >
-                <EquityChart
-                  labels={equityData.labels}
-                  data={equityData.data}
-                  drawdownData={equityData.drawdownData}
-                />
-              </Suspense>
+                <StatsInstitutionalPanel stats={stats} windowLabel={statsWindowLabel} />
+              </HidableStatsSection>
+            )}
+
+            {/* Estatísticas Comportamentais - Full Width (Flex) */}
+            {!isHidden('behavioral') && (
+              <HidableStatsSection id="behavioral" label="Comportamental" onHide={hide}>
+                <StatsBehavioral stats={stats} />
+              </HidableStatsSection>
+            )}
+
+            {/* Timing & Excursions - Full Width */}
+            {!isHidden('timing') && (
+              <HidableStatsSection id="timing" label="Heatmap Dia × Hora" onHide={hide}>
+                <StatsTiming stats={stats} />
+              </HidableStatsSection>
             )}
           </div>
-        </div>
-
-        {/* RIGHT COLUMN: SIDEBAR (WINRATE, RISK METRICS) */}
-        <div className="dashboard-sidebar-content">
-
-          {/* Risk Metrics Card (30%) */}
-          <StatsCard
-            className="risk-card"
-            style={{ flex: 3, minHeight: 0, padding: '12px 24px 24px 24px', display: 'flex', flexDirection: 'column' }}
-          >
-            <h3 className="winrate-header" style={{ marginBottom: '14px' }}>
-              <ShieldAlert size={14} /> GESTÃO DE RISCO
-            </h3>
-
-            <div className="risk-metrics-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
-
-              {/* Risco de Ruína */}
-              <div className="risk-item">
-                <div className="risk-info">
-                  <span className="risk-label">Risco de Ruína</span>
-                  <span className="risk-value">{stats.riskOfRuin.percentage < 1 ? '< 1%' : `${stats.riskOfRuin.percentage.toFixed(1)}%`}</span>
-                </div>
-                <div className="risk-bar-bg">
-                  <div
-                    className={`risk-bar-fill ${stats.riskOfRuin.percentage < 1
-                      ? 'bg-success'
-                      : stats.riskOfRuin.percentage < 5
-                        ? 'bg-warning'
-                        : stats.riskOfRuin.percentage < 10
-                          ? 'bg-orange'
-                          : 'bg-danger'
-                      }`}
-                    style={{ width: `${Math.min(stats.riskOfRuin.percentage, 100)}%` }}
-                  ></div>
-                </div>
-                <div className="risk-status">
-                  <span
-                    className={`risk-badge ${stats.riskOfRuin.percentage < 1
-                      ? 'badge-success'
-                      : stats.riskOfRuin.percentage < 5
-                        ? 'badge-warning'
-                        : stats.riskOfRuin.percentage < 10
-                          ? 'badge-orange'
-                          : 'badge-danger'
-                      }`}
-                  >
-                    {stats.riskOfRuin.percentage < 1
-                      ? 'Seguro'
-                      : stats.riskOfRuin.percentage < 5
-                        ? 'Moderado'
-                        : stats.riskOfRuin.percentage < 10
-                          ? 'Alto'
-                          : 'Crítico'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Razão Ganho/Perda */}
-              <div className="risk-item">
-                <div className="risk-info">
-                  <span className="risk-label">Payoff Ratio</span>
-                  <span className="risk-value">{stats.riskReturnRatio.toFixed(2)}</span>
-                </div>
-                <div className="risk-bar-bg">
-                  <div
-                    className={`risk-bar-fill ${stats.riskReturnRatio < 0.8
-                      ? 'bg-danger'
-                      : stats.riskReturnRatio < 1.0
-                        ? 'bg-neutral'
-                        : stats.riskReturnRatio < 1.5
-                          ? 'bg-primary'
-                          : 'bg-success'
-                      }`}
-                    style={{ width: `${Math.min((stats.riskReturnRatio / 3) * 100, 100)}%` }}
-                  ></div>
-                </div>
-                <div className="risk-status">
-                  <span
-                    className={`risk-badge ${stats.riskReturnRatio < 0.8
-                      ? 'badge-danger'
-                      : stats.riskReturnRatio < 1.0
-                        ? 'badge-neutral'
-                        : stats.riskReturnRatio < 1.5
-                          ? 'badge-primary'
-                          : 'badge-success'
-                      }`}
-                  >
-                    {stats.riskReturnRatio < 0.8
-                      ? 'Ruim'
-                      : stats.riskReturnRatio < 1.0
-                        ? 'Neutro'
-                        : stats.riskReturnRatio < 1.5
-                          ? 'Bom'
-                          : stats.riskReturnRatio < 2.0
-                            ? 'Muito Bom'
-                            : 'Excelente'}
-                  </span>
-                </div>
-              </div>
-
-            </div>
-          </StatsCard>
-
-          {/* Win Rate Card (70%) */}
-          <StatsCard
-            className="winrate-card"
-            style={{ flex: 7, minHeight: 0, padding: '12px 20px 20px 20px', display: 'flex', flexDirection: 'column' }}
-          >
-            <h3 className="winrate-header">
-              <TrendingUp size={14} /> EFICIÊNCIA
-            </h3>
-
-            <div className="efficiency-content-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1 }}>
-
-              {/* Top Section: Donut (Left) + Metrics (Right) */}
-              <div className="efficiency-top-section" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '24px', width: '100%' }}>
-
-                {/* Left: Donut + Chip */}
-                <div className="donut-section" style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-                  <div className="donut-container" style={{ padding: 0, width: '180px', height: '180px' }}>
-                    <Suspense fallback={<div className="spinner" />}>
-                      <DonutChart
-                        percentage={stats.winRate.percentage}
-                      />
-                    </Suspense>
-                  </div>
-                  <div className="total-trades-pill">
-                    Total: {stats.winRate.total} Trades
-                  </div>
-                </div>
-
-                {/* Right: Avg Metrics (Stacked) */}
-                <div className="metrics-section" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', justifyContent: 'center' }}>
-                  <div className="winrate-metric-box box-outline" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
-                    <span className="winrate-metric-label">MÉDIA GANHO</span>
-                    <span className="winrate-metric-value text-success">+{formatCurrency(stats.winRate.avgWin)}</span>
-                  </div>
-                  <div className="winrate-metric-box box-outline" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
-                    <span className="winrate-metric-label">MÉDIA PERDA</span>
-                    <span className="winrate-metric-value text-danger">-{formatCurrency(stats.winRate.avgLoss)}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom: Full-width Directional Stats */}
-              <div className="directional-stats-container" style={{ width: '100%', marginTop: '0' }}>
-
-                {/* Compradores */}
-                <div className="directional-row">
-                  <div className="directional-header">
-                    <span className="directional-label">COMPRADORES</span>
-                    <span className={`directional-value ${stats.directionalStats.long.result >= 0 ? 'text-success' : 'text-danger'}`}>
-                      {stats.directionalStats.long.result >= 0 ? '+' : ''}{formatCurrency(stats.directionalStats.long.result)}
-                    </span>
-                  </div>
-                  <div className="directional-bar-bg">
-                    <div
-                      className="directional-bar-fill"
-                      style={{
-                        width: `${stats.directionalStats.long.count > 0 ? (stats.directionalStats.long.wins / stats.directionalStats.long.count) * 100 : 0}%`
-                      }}
-                    ></div>
-                  </div>
-                  <div className="directional-footer">
-                    <span>{stats.directionalStats.long.wins} Ganhos | {stats.directionalStats.long.losses} Perdas</span>
-                  </div>
-                </div>
-
-                {/* Vendedores */}
-                <div className="directional-row">
-                  <div className="directional-header">
-                    <span className="directional-label">VENDEDORES</span>
-                    <span className={`directional-value ${stats.directionalStats.short.result >= 0 ? 'text-success' : 'text-danger'}`}>
-                      {stats.directionalStats.short.result >= 0 ? '+' : ''}{formatCurrency(stats.directionalStats.short.result)}
-                    </span>
-                  </div>
-                  <div className="directional-bar-bg">
-                    <div
-                      className="directional-bar-fill"
-                      style={{
-                        width: `${stats.directionalStats.short.count > 0 ? (stats.directionalStats.short.wins / stats.directionalStats.short.count) * 100 : 0}%`
-                      }}
-                    ></div>
-                  </div>
-                  <div className="directional-footer">
-                    <span>{stats.directionalStats.short.wins} Ganhos | {stats.directionalStats.short.losses} Perdas</span>
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
-          </StatsCard>
-        </div>
-
+        ) : null}
       </div>
+
+      {hasPerformanceData && (
+        <AtlasReportModal
+          isOpen={isAtlasModalOpen}
+          onClose={() => setIsAtlasModalOpen(false)}
+          statsPayload={stats}
+        />
+      )}
+
+      {hasPerformanceData && <AtlasChat statsContext={stats} />}
     </div>
   )
 }

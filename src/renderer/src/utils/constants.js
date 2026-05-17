@@ -36,7 +36,13 @@ export const DEFAULT_TRADE_VALUES = {
   setup: '',
   contexto: '',
   execucao: '',
-  aprendizado: ''
+  aprendizado: '',
+  seguiu_plano: null,
+  estado_emocional: null,
+  nota_execucao: null,
+  contexto_mercado: null,
+  mfe: '',
+  mae: ''
 }
 
 // ============================================================================
@@ -67,9 +73,12 @@ export const ASSET_TYPES = [
 /**
  * Tipos de operação (direção)
  */
+export const OP_BUY = 'Compra'
+export const OP_SELL = 'Venda'
+
 export const OPERATION_TYPES = [
-  { value: 'Compra', label: 'Compra' },
-  { value: 'Venda', label: 'Venda' }
+  { value: OP_BUY, label: 'Compra' },
+  { value: OP_SELL, label: 'Venda' }
 ]
 
 /**
@@ -79,6 +88,27 @@ export const ORDER_TYPES = [
   { value: 'Mercado', label: 'Mercado' },
   { value: 'Limite', label: 'Limite' },
   { value: 'Stop', label: 'Stop' }
+]
+
+/**
+ * Estados emocionais do trader
+ */
+export const EMOTIONAL_STATES = [
+  { value: 'Calmo', label: '🧘 Calmo', emoji: '🧘' },
+  { value: 'Ansioso', label: '😰 Ansioso', emoji: '😰' },
+  { value: 'Eufórico', label: '🤩 Eufórico', emoji: '🤩' },
+  { value: 'Medo', label: '😨 Medo', emoji: '😨' },
+  { value: 'Tilt', label: '🤯 Tilt', emoji: '🤯' }
+]
+
+/**
+ * Opções de contexto de mercado
+ */
+export const MARKET_CONTEXT_OPTIONS = [
+  { value: 'Tendência Alta', label: 'Tendência Alta' },
+  { value: 'Tendência Baixa', label: 'Tendência Baixa' },
+  { value: 'Lateral', label: 'Lateral' },
+  { value: 'Abertura', label: 'Abertura' }
 ]
 
 /**

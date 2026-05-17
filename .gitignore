@@ -9,3 +9,11 @@ out
 coverage/
 *.lcov
 
+# Database files (dev/prod)
+*.db
+*.db-wal
+*.db-shm
+
+# Generated test data
+trades.json
+scripts/trades-500.json
