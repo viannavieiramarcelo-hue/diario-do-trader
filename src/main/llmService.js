@@ -1,9 +1,35 @@
-import { GoogleGenAI } from '@google/genai'
 import { getPreference } from './database/userPreferences.js'
 import logger from './logger.js'
 
 let aiInstance = null
 let currentApiKey = null
+/** Evita import estático: o app abre mesmo com node_modules incompleto; ATLAS carrega o SDK sob demanda. */
+let GoogleGenAIClass = null
+
+async function loadGoogleGenAI() {
+  if (GoogleGenAIClass) return GoogleGenAIClass
+  try {
+    const mod = await import('@google/genai')
+    const Ctor = mod.GoogleGenAI
+    if (!Ctor) {
+      throw new Error('Export GoogleGenAI não encontrado em @google/genai.')
+    }
+    GoogleGenAIClass = Ctor
+    return GoogleGenAIClass
+  } catch (err) {
+    const msg = err?.message || String(err)
+    const missing =
+      err?.code === 'MODULE_NOT_FOUND' ||
+      err?.code === 'ERR_MODULE_NOT_FOUND' ||
+      /Cannot find module/.test(msg)
+    if (missing) {
+      throw new Error(
+        'O pacote @google/genai não está instalado. Feche o Diário do Trader (e o Cursor, se a pasta estiver aberta) e rode npm install na pasta do projeto.'
+      )
+    }
+    throw err
+  }
+}
 
 /**
  * Inicializa e recupera a instância do SDK do Gemini
@@ -14,6 +40,8 @@ async function getAI() {
   if (!apiKey || apiKey.trim() === '') {
     throw new Error('API Key do Gemini não configurada nas configurações.')
   }
+
+  const GoogleGenAI = await loadGoogleGenAI()
 
   // Se a chave mudou ou ainda não instanciamos
   if (!aiInstance || currentApiKey !== apiKey) {
