@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Diário do Trader — aplicativo desktop para registrar operações na B3, analisar performance, controlar IRPF e enriquecer trades com o ATLAS."
+    />
+    <meta name="theme-color" content="#0f1115" />
+    <meta property="og:title" content="Diário do Trader" />
+    <meta
+      property="og:description"
+      content="Seu diário profissional de day trade e swing trade na B3. Dados locais, métricas claras e assistente ATLAS."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <title>Diário do Trader — Diário, performance e IRPF para a B3</title>
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="#" aria-label="Diário do Trader — início">
+          <img class="brand__logo" src="assets/icon.png" width="40" height="40" alt="" />
+          <span>Diário do Trader</span>
+        </a>
+
+        <nav class="nav-desktop" aria-label="Navegação principal">
+          <a href="#recursos">Recursos</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a class="btn btn--primary" href="#download">Baixar app</a>
+          <button
+            type="button"
+            class="menu-toggle"
+            aria-expanded="false"
+            aria-controls="nav-mobile"
+            aria-label="Abrir menu"
+          >
+            <span class="menu-toggle__open" aria-hidden="true">☰</span>
+            <span class="menu-toggle__close" aria-hidden="true">✕</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="nav-mobile" class="nav-mobile container" aria-label="Menu mobile" hidden>
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#faq">FAQ</a>
+        <a href="#download">Baixar app</a>
+      </nav>
+    </header>
+
+    <main id="conteudo-principal">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__grid" aria-hidden="true"></div>
+        <div class="container hero__content">
+          <div>
+            <p class="eyebrow">Desktop · B3 · Dados locais</p>
+            <h1 id="hero-title" class="hero__title">
+              O diário que transforma <em>operações</em> em decisões melhores
+            </h1>
+            <p class="hero__lead">
+              Registre day trade e swing trade com risco em R, importe do Profit Pro, acompanhe
+              performance e organize o IRPF — tudo em um app feito para o mercado brasileiro.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary btn--lg" href="#download">Começar agora</a>
+              <a class="btn btn--secondary btn--lg" href="#recursos">Ver recursos</a>
+            </div>
+            <ul class="hero__trust">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M20 6L9 17l-5-5"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                SQLite local — seus dados ficam no seu PC
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M20 6L9 17l-5-5"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Focado em B3 e rotina do trader
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero__visual" aria-hidden="true">
+            <div class="mockup">
+              <div class="mockup__chrome">
+                <span class="mockup__dot"></span>
+                <span class="mockup__dot"></span>
+                <span class="mockup__dot"></span>
+              </div>
+              <div class="mockup__body">
+                <div class="mockup-kpi">
+                  <div class="mockup-kpi__item">
+                    <div class="mockup-kpi__label">Resultado hoje</div>
+                    <div class="mockup-kpi__value mockup-kpi__value--profit">+ R$ 840</div>
+                  </div>
+                  <div class="mockup-kpi__item">
+                    <div class="mockup-kpi__label">Win rate</div>
+                    <div class="mockup-kpi__value">62%</div>
+                  </div>
+                  <div class="mockup-kpi__item">
+                    <div class="mockup-kpi__label">Risco dia</div>
+                    <div class="mockup-kpi__value">1,2%</div>
+                  </div>
+                </div>
+                <div class="mockup-chart">
+                  <div class="mockup-chart__line"></div>
+                </div>
+                <div class="mockup-trade">
+                  <span><strong>WDO</strong> · Rompimento VWAP</span>
+                  <span class="mockup-trade__tag mockup-trade__tag--long">COMPRA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recursos" class="section section--alt" aria-labelledby="recursos-title">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Recursos</p>
+            <h2 id="recursos-title" class="section__title">Tudo que o trader precisa, em um só lugar</h2>
+            <p class="section__lead">
+              Do registro da operação ao imposto: ferramentas pensadas para quem opera com
+              disciplina e quer dados confiáveis.
+            </p>
+          </header>
+
+          <div class="features">
+            <article class="feature-card">
+              <div class="feature-card__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+              </div>
+              <h3 class="feature-card__title">Diário completo</h3>
+              <p class="feature-card__text">
+                Ativo, direção, risco em R, stop, take profit, contexto de mercado e narrativa da
+                operação — a fonte da verdade do seu edge.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-card__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M3 3v18h18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M7 14l4-4 4 4 5-6"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <h3 class="feature-card__title">Performance</h3>
+              <p class="feature-card__text">
+                Curva de equity, win rate, profit factor, setups e métricas de execução para
+                enxergar consistência — não só um dia bom.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-card__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </div>
+              <h3 class="feature-card__title">IRPF e DARF</h3>
+              <p class="feature-card__text">
+                Controle fiscal integrado: acompanhe obrigações e mantenha o operacional alinhado
+                com a declaração.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-card__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <h3 class="feature-card__title">Import Profit Pro</h3>
+              <p class="feature-card__text">
+                Importe o CSV do Profit em segundos. Os trades entram no diário prontos para você
+                complementar contexto e aprendizado.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-card__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+              </div>
+              <h3 class="feature-card__title">Gestão de risco</h3>
+              <p class="feature-card__text">
+                Risco em R, percentual do capital e alertas de limite diário para operar dentro do
+                plano — antes de estourar a conta.
+              </p>
+            </article>
+
+            <article class="feature-card feature-card--highlight">
+              <div class="feature-card__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <circle cx="12" cy="14" r="2" fill="currentColor" />
+                </svg>
+              </div>
+              <h3 class="feature-card__title">ATLAS Assist</h3>
+              <p class="feature-card__text">
+                Assistente com IA para estruturar contexto, execução e aprendizado em trades
+                importados ou novos — você revisa e aplica.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="como-funciona" class="section" aria-labelledby="workflow-title">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Como funciona</p>
+            <h2 id="workflow-title" class="section__title">Da operação ao insight em quatro passos</h2>
+            <p class="section__lead">
+              Um fluxo simples para não perder o que importa depois do pregão.
+            </p>
+          </header>
+
+          <ol class="workflow">
+            <li class="workflow__step">
+              <span class="workflow__number" aria-hidden="true">01</span>
+              <h3 class="workflow__title">Registre ou importe</h3>
+              <p class="workflow__text">
+                Lance manualmente ou traga trades do Profit Pro via CSV.
+              </p>
+            </li>
+            <li class="workflow__step">
+              <span class="workflow__number" aria-hidden="true">02</span>
+              <h3 class="workflow__title">Enriqueça com ATLAS</h3>
+              <p class="workflow__text">
+                Complete narrativa, contexto e execução com sugestões revisáveis.
+              </p>
+            </li>
+            <li class="workflow__step">
+              <span class="workflow__number" aria-hidden="true">03</span>
+              <h3 class="workflow__title">Analise performance</h3>
+              <p class="workflow__text">
+                Métricas, curvas e filtros para entender o que funciona no seu playbook.
+              </p>
+            </li>
+            <li class="workflow__step">
+              <span class="workflow__number" aria-hidden="true">04</span>
+              <h3 class="workflow__title">Organize o fiscal</h3>
+              <p class="workflow__text">
+                Mantenha IRPF e DARF sob controle junto com o histórico de operações.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="faq" class="section section--alt" aria-labelledby="faq-title">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">FAQ</p>
+            <h2 id="faq-title" class="section__title">Perguntas frequentes</h2>
+          </header>
+
+          <div class="faq">
+            <details>
+              <summary>O Diário do Trader é online?</summary>
+              <p class="faq__answer">
+                Não. É um aplicativo desktop (Electron) para Windows, macOS e Linux. Seus dados
+                ficam armazenados localmente no seu computador, em banco SQLite.
+              </p>
+            </details>
+            <details>
+              <summary>Funciona com Profit Pro?</summary>
+              <p class="faq__answer">
+                Sim. Você pode importar o relatório CSV padrão exportado pelo Profit Pro. Os trades
+                entram no diário e você complementa contexto, custos e aprendizado — inclusive com
+                o ATLAS.
+              </p>
+            </details>
+            <details>
+              <summary>O que é o ATLAS?</summary>
+              <p class="faq__answer">
+                É o assistente com IA integrado ao app. Ele sugere preenchimento de campos de
+                contexto e narrativa; você sempre revisa e decide o que aplicar ao trade.
+              </p>
+            </details>
+            <details>
+              <summary>Substitui contador ou assessoria fiscal?</summary>
+              <p class="faq__answer">
+                Não. O módulo de IRPF ajuda a organizar informações e DARF no dia a dia do trader,
+                mas não substitui orientação profissional para sua declaração.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="download" class="section" aria-labelledby="cta-title">
+        <div class="container">
+          <div class="cta-band">
+            <h2 id="cta-title" class="cta-band__title">Pronto para operar com mais clareza?</h2>
+            <p class="cta-band__text">
+              Baixe o Diário do Trader para seu sistema. Instalação local, sem assinatura de
+              nuvem para seus registros de operação.
+            </p>
+            <div class="hero__actions cta-band__actions">
+              <a
+                class="btn btn--primary btn--lg"
+                href="https://github.com/viannavieiramarcelo/diario-do-trader/releases"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Ver releases no GitHub
+              </a>
+              <a
+                class="btn btn--secondary btn--lg"
+                href="https://github.com/viannavieiramarcelo/diario-do-trader"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Código-fonte
+              </a>
+            </div>
+            <p class="cta-band__hint">
+              Windows · macOS · Linux — build com <code>npm run build:win</code> (ou mac/linux)
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>© <span id="year"></span> Diário do Trader · Marcelo Vianna Vieira</p>
+        <nav class="site-footer__links" aria-label="Links do rodapé">
+          <a
+            href="https://github.com/viannavieiramarcelo/diario-do-trader"
+            rel="noopener noreferrer"
+            target="_blank"
+            >GitHub</a
+          >
+          <a href="#recursos">Recursos</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="js/main.js" type="module"></script>
+  </body>
+</html>

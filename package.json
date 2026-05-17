@@ -19,6 +19,7 @@
     "test:coverage": "jest --coverage",
     "test:verbose": "jest --verbose",
     "test:math": "jest math.test.js",
+    "landing:preview": "npx --yes serve landing -p 4180",
     "supabase:login": "npx supabase login",
     "supabase:link": "node scripts/supabase-link.mjs",
     "supabase:deploy:atlas": "npx supabase functions deploy atlas-analyze atlas-report atlas-chat account-delete"

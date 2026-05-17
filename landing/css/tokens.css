@@ -1,0 +1,75 @@
+/**
+ * Design tokens — espelhados do app (src/renderer/src/tokens/)
+ * Mantidos enxutos para a landing; evita acoplamento ao bundle Electron.
+ */
+:root {
+  --cor-fundo: #0f1115;
+  --cor-fundo-claro: #181b20;
+  --cor-fundo-elevado: #1d2026;
+  --cor-fundo-hover: #20242b;
+  --cor-borda: #2a2f38;
+  --cor-borda-light: #3f3f46;
+  --cor-texto: #e5e7eb;
+  --cor-texto-secundario: #a8b0bf;
+  --cor-texto-suave: #888f9b;
+  --cor-primaria: #3b82f6;
+  --cor-primaria-hover: #2563eb;
+  --cor-acao: #4338ca;
+  --cor-acao-hover: #4f46e5;
+  --cor-acao-active: #3730a3;
+  --cor-acao-em-texto: #a5b4fc;
+  --cor-acao-tinta-15: rgba(67, 56, 202, 0.15);
+  --cor-acao-borda: rgba(99, 102, 241, 0.4);
+  --cor-success: #22c55e;
+  --cor-danger: #ef4444;
+  --cta-atlas-bg: #e5a914;
+  --cta-atlas-fg: #0f1115;
+  --cta-atlas-hover-bg: #f0bc26;
+
+  --font-sans:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', 'Courier New', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.75rem, 4vw, 2.5rem);
+  --text-hero: clamp(2.25rem, 5.5vw, 3.5rem);
+  --text-display: clamp(2.75rem, 7vw, 4.25rem);
+
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  --leading-tight: 1.15;
+  --leading-normal: 1.6;
+  --tracking-tight: -0.02em;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --container-max: 1120px;
+  --header-height: 72px;
+  --transition: 0.2s ease;
+  --shadow-glow: 0 0 80px rgba(67, 56, 202, 0.25);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
