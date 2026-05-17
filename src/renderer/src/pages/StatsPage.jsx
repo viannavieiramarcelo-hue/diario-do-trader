@@ -243,6 +243,10 @@ function StatsPage() {
    * calcula um sumário reduzido para o período do mesmo tamanho imediatamente
    * anterior. Devolve `null` em "todo o histórico" ou quando o usuário desligou.
    *
+   * Mês: a janela "atual" nos KPIs é o mês civil **parcial** (do dia 1 até agora).
+   * O comparativo usa exatamente essa duração (ms) no intervalo imediatamente anterior
+   * ao dia 1 — não o mês anterior inteiro, para não comparar 15 dias com 31.
+   *
    * Não substitui o `useStatsData` — produz apenas o que o `StatsKPICards` precisa
    * para exibir deltas: netResult, totalTrades, winRate, maxDrawdown.percentage.
    */
@@ -254,39 +258,47 @@ function StatsPage() {
     const start = filters.date?.start
     const end = filters.date?.end
 
-    // Resolve [from, to] da janela atual
     const now = new Date()
-    let from = null
-    let to = null
+    let prevFrom
+    let prevTo
 
     if (range === 'today') {
-      from = new Date(now)
+      const from = new Date(now)
       from.setHours(0, 0, 0, 0)
-      to = new Date(from.getTime() + 24 * 60 * 60 * 1000)
+      const to = new Date(from.getTime() + 24 * 60 * 60 * 1000)
+      const duration = to.getTime() - from.getTime()
+      if (duration <= 0) return null
+      prevFrom = new Date(from.getTime() - duration)
+      prevTo = new Date(from.getTime())
     } else if (range === 'week') {
       const today = new Date(now)
       today.setHours(0, 0, 0, 0)
       const dow = today.getDay()
-      from = new Date(today.getTime() - dow * 24 * 60 * 60 * 1000)
-      to = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      const from = new Date(today.getTime() - dow * 24 * 60 * 60 * 1000)
+      const to = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      const duration = to.getTime() - from.getTime()
+      if (duration <= 0) return null
+      prevFrom = new Date(from.getTime() - duration)
+      prevTo = new Date(from.getTime())
     } else if (range === 'month') {
-      from = new Date(now.getFullYear(), now.getMonth(), 1)
-      to = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+      monthStart.setHours(0, 0, 0, 0)
+      const elapsed = now.getTime() - monthStart.getTime()
+      if (elapsed <= 0) return null
+      prevFrom = new Date(monthStart.getTime() - elapsed)
+      prevTo = monthStart
     } else if (range === 'custom' && start && end) {
-      from = new Date(`${start}T00:00:00`)
-      to = new Date(`${end}T23:59:59`)
+      const from = new Date(`${start}T00:00:00`)
+      const to = new Date(`${end}T23:59:59`)
+      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return null
+      const duration = to.getTime() - from.getTime()
+      if (duration <= 0) return null
+      prevFrom = new Date(from.getTime() - duration)
+      prevTo = new Date(from.getTime())
     } else {
       // 'all' ou custom incompleto — sem comparativo
       return null
     }
-
-    if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return null
-
-    const duration = to.getTime() - from.getTime()
-    if (duration <= 0) return null
-
-    const prevFrom = new Date(from.getTime() - duration)
-    const prevTo = new Date(from.getTime())
 
     const prevTrades = []
     for (const trade of tradesFilteredByAsset) {

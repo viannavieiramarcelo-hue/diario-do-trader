@@ -230,32 +230,50 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   // estimado assumindo custo zero; ao editar o custo operacional, o IRRF
   // precisa ser recomputado automaticamente para refletir a regra da Receita.
   // O usuário ainda pode sobrescrever manualmente o valor — o override só vale
-  // até a próxima alteração em algum campo de cálculo.
+  // até a próxima alteração em algum campo de cálculo (a próxima execução do
+  // effect convergirá para o valor inferido).
+  const {
+    preco_entrada: precoEntradaForm,
+    preco_saida: precoSaidaForm,
+    qtd_contratos: qtdContratosForm,
+    valor_tick: valorTickForm,
+    tipo_operacao: tipoOperacaoForm,
+    custo_operacional: custoOperacionalForm,
+    datetime_entrada: dtEntradaForm,
+    datetime_saida: dtSaidaForm,
+    irrf_descontado: irrfForm
+  } = form
   useEffect(() => {
     if (!isOpen) return
-    if (!isDayTrade(form)) return
-    const result = calculateTradeResult(form)
+    const tradeView = {
+      preco_entrada: precoEntradaForm,
+      preco_saida: precoSaidaForm,
+      qtd_contratos: qtdContratosForm,
+      valor_tick: valorTickForm,
+      tipo_operacao: tipoOperacaoForm,
+      custo_operacional: custoOperacionalForm,
+      datetime_entrada: dtEntradaForm,
+      datetime_saida: dtSaidaForm
+    }
+    if (!isDayTrade(tradeView)) return
+    const result = calculateTradeResult(tradeView)
     if (!result.isFechado) return
-    const newIrrf = calculateDayTradeIrrf(result.bruto, form.custo_operacional)
-    const currentIrrf = parseFloat(form.irrf_descontado) || 0
+    const newIrrf = calculateDayTradeIrrf(result.bruto, custoOperacionalForm)
+    const currentIrrf = parseFloat(irrfForm) || 0
     if (Math.abs(currentIrrf - newIrrf) > 0.005) {
       setForm((prev) => ({ ...prev, irrf_descontado: newIrrf }))
     }
   }, [
     isOpen,
-    form.preco_entrada,
-    form.preco_saida,
-    form.qtd_contratos,
-    form.valor_tick,
-    form.tipo_operacao,
-    form.custo_operacional,
-    form.datetime_entrada,
-    form.datetime_saida
-    // form.irrf_descontado intencionalmente omitido: o useEffect só deve
-    // disparar quando algum campo de cálculo muda, não quando o próprio IRRF
-    // é editado pelo trader (caso contrário o override manual seria desfeito
-    // em loop).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    precoEntradaForm,
+    precoSaidaForm,
+    qtdContratosForm,
+    valorTickForm,
+    tipoOperacaoForm,
+    custoOperacionalForm,
+    dtEntradaForm,
+    dtSaidaForm,
+    irrfForm
   ])
 
   const handleChange = (e) => {

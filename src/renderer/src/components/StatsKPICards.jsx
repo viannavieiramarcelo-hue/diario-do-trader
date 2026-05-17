@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types'
+import { TrendingDown, TrendingUp } from 'lucide-react'
 import { formatCurrency } from '../utils/math/index'
 
 function formatDelta(current, previous, options = {}) {
@@ -104,72 +105,43 @@ PeriodDeltaChip.propTypes = {
   prevTrades: PropTypes.number
 }
 
-function winRateRingTone(percentage) {
+function winRateProgressTone(percentage) {
   if (percentage >= 55) return 'strong'
   if (percentage >= 45) return 'mid'
   return 'weak'
 }
 
-/** Anel circular (SVG) — taxa de acerto no centro, sem dependência de chart lib. */
-function WinRateRing({ percentage, displayLabel, children }) {
-  const size = 92
-  const stroke = 7
-  const radius = (size - stroke) / 2
-  const center = size / 2
-  const circumference = 2 * Math.PI * radius
+/** Taxa em % + barra horizontal; compare opcional. Expectativa em R fica na Matriz de Performance. */
+function WinRateProgressBar({ percentage, displayLabel, compareSlot }) {
   const pct = Math.min(100, Math.max(0, Number(percentage) || 0))
-  const dashOffset = circumference * (1 - pct / 100)
-  const tone = winRateRingTone(pct)
+  const tone = winRateProgressTone(pct)
 
   return (
     <div
-      className={`winrate-kpi-ring winrate-kpi-ring--${tone}`}
+      className={`winrate-kpi-progress winrate-kpi-progress--${tone}`}
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={`Taxa de acerto ${displayLabel}`}
     >
-      <svg
-        className="winrate-kpi-ring__svg"
-        viewBox={`0 0 ${size} ${size}`}
-        width={size}
-        height={size}
-        aria-hidden
-      >
-        <circle
-          className="winrate-kpi-ring__track"
-          cx={center}
-          cy={center}
-          r={radius}
-          fill="none"
-          strokeWidth={stroke}
-        />
-        <circle
-          className="winrate-kpi-ring__arc"
-          cx={center}
-          cy={center}
-          r={radius}
-          fill="none"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-          transform={`rotate(-90 ${center} ${center})`}
-        />
-      </svg>
-      <div className="winrate-kpi-ring__center">
-        <span className="winrate-kpi-ring__pct">{displayLabel}</span>
-        {children}
+      <div className="winrate-kpi-progress__meta">
+        <span className="winrate-kpi-progress__pct">{displayLabel}</span>
+        {compareSlot ? (
+          <div className="winrate-kpi-delta winrate-kpi-delta--inline">{compareSlot}</div>
+        ) : null}
+      </div>
+      <div className="winrate-kpi-progress__track">
+        <div className="winrate-kpi-progress__fill" style={{ width: `${pct}%` }} />
       </div>
     </div>
   )
 }
 
-WinRateRing.propTypes = {
+WinRateProgressBar.propTypes = {
   percentage: PropTypes.number.isRequired,
   displayLabel: PropTypes.string.isRequired,
-  children: PropTypes.node
+  compareSlot: PropTypes.node
 }
 
 function StatsKPICards({ stats, periodDeltas, previousStats }) {
@@ -285,30 +257,74 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         </div>
 
         <div className="winrate-kpi-body">
-          <WinRateRing
-            percentage={winRatePct}
-            displayLabel={`${stats.winRate.percentage}%`}
-          >
-            {winRateDelta && <CompareBadge delta={winRateDelta} hint={compareHint} />}
-          </WinRateRing>
+          <div className="winrate-kpi-main">
+            <WinRateProgressBar
+              percentage={winRatePct}
+              displayLabel={`${stats.winRate.percentage}%`}
+              compareSlot={
+                winRateDelta ? <CompareBadge delta={winRateDelta} hint={compareHint} /> : null
+              }
+            />
+          </div>
 
           <div
-            className="winrate-kpi-footer"
-            title={`${stats.winRate.wins} ganhos e ${stats.winRate.losses} perdas no recorte. Payoff = ganho médio ÷ perda média.`}
+            className="winrate-kpi-metrics"
+            title={`Payoff médio = ganho médio ÷ perda média. Distribuição: ${stats.winRate.wins} vitórias e ${stats.winRate.losses} derrotas entre trades decisivos no recorte.`}
           >
-            <span className={`winrate-kpi-footer__payoff winrate-kpi-footer__payoff--${payoffTone}`}>
-              Payoff {stats.riskReturnRatio}
+            <span className="winrate-kpi-metrics__label winrate-kpi-metrics__payoff-label">
+              Payoff médio
             </span>
-            <span
-              className="winrate-kpi-footer__sample"
-              aria-label={`${stats.winRate.wins} vitórias e ${stats.winRate.losses} derrotas`}
-            >
-              <span className="winrate-kpi-footer__wins">{stats.winRate.wins}V</span>
-              <span className="winrate-kpi-footer__sep" aria-hidden>
-                /
+
+            <div className="winrate-kpi-metrics__rule" aria-hidden />
+
+            <div className="winrate-kpi-metrics__dist-head">
+              <span className="winrate-kpi-metrics__label winrate-kpi-metrics__dist-label">
+                Distribuição
               </span>
-              <span className="winrate-kpi-footer__losses">{stats.winRate.losses}D</span>
-            </span>
+              {stats.winRate.total > 0 ? (
+                <span
+                  className="winrate-kpi-metrics__badge"
+                  title={`${stats.winRate.total} trade(s) fechados com resultado`}
+                >
+                  {stats.winRate.total}T
+                </span>
+              ) : (
+                <span className="winrate-kpi-metrics__badge-slot" aria-hidden />
+              )}
+            </div>
+
+            <div className="winrate-kpi-metrics__hero">
+              <span
+                className={`winrate-kpi-metrics__payoff-num winrate-kpi-metrics__payoff-num--${payoffTone}`}
+              >
+                {stats.riskReturnRatio}
+              </span>
+              <span className="winrate-kpi-metrics__unit">R:R</span>
+            </div>
+
+            <div
+              className="winrate-kpi-metrics__chips winrate-kpi-dist-chips"
+              aria-label="Vitórias e derrotas"
+            >
+              <span className="winrate-kpi-glass-chip winrate-kpi-glass-chip--up">
+                <TrendingUp
+                  size={14}
+                  strokeWidth={2.25}
+                  className="winrate-kpi-glass-chip__icon"
+                  aria-hidden
+                />
+                <span>{stats.winRate.wins}V</span>
+              </span>
+              <span className="winrate-kpi-glass-chip winrate-kpi-glass-chip--down">
+                <TrendingDown
+                  size={14}
+                  strokeWidth={2.25}
+                  className="winrate-kpi-glass-chip__icon"
+                  aria-hidden
+                />
+                <span>{stats.winRate.losses}D</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -327,7 +343,8 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           <span className="bento-card-title">Drawdown Máximo</span>
           {stats.maxDrawdown.percentage > 0 ? (
             <span className="dd-card__pct">
-              −{stats.maxDrawdown.percentage}% <span className="dd-card__pct-sub">do pico</span>
+              <span className="dd-card__pct-num">−{stats.maxDrawdown.percentage}%</span>
+              <span className="dd-card__pct-sub">do pico</span>
             </span>
           ) : null}
         </div>
@@ -388,7 +405,8 @@ StatsKPICards.propTypes = {
     winRate: PropTypes.shape({
       percentage: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
       wins: PropTypes.number,
-      losses: PropTypes.number
+      losses: PropTypes.number,
+      total: PropTypes.number
     }),
     maxDrawdown: PropTypes.shape({
       value: PropTypes.number,
