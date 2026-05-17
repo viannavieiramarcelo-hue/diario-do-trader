@@ -23,7 +23,9 @@ const DEFAULT_PREFERENCES = {
   /** ISO timestamp do último "marcar revisado" na Página de Performance (P2.4) */
   stats_last_reviewed_at: null,
   /** Array de IDs de bento cards escondidos pelo usuário na Performance (P2.3) */
-  stats_hidden_cards: []
+  stats_hidden_cards: [],
+  /** Vocabulário de setups padronizados pelo ATLAS ({ canonical, aliases[], modelo_al_brooks? }) */
+  atlas_setup_vocabulary: []
 }
 
 /**

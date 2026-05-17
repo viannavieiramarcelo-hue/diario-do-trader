@@ -2814,6 +2814,18 @@ button.btn-cta-atlas--secondary:focus-visible {
   min-width: 300px;
 }
 
+.stats-behavioral-card__title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stats-behavioral-card__icon {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+}
+
 .stats-timing-container {
   display: flex;
   flex-direction: column;
@@ -2844,17 +2856,18 @@ button.btn-cta-atlas--secondary:focus-visible {
   gap: var(--space-3) var(--space-4);
 }
 
+/* Mesmo critério que StatsExecution / StatsInstitutionalPanel: Lucide sem “chip” de cor primária */
 .stats-timing-card__icon-wrap {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  width: 2.625rem;
-  height: 2.625rem;
-  border-radius: 10px;
   flex-shrink: 0;
-  color: var(--cor-primaria);
-  background: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--cor-primaria) 22%, transparent);
+  padding-top: 3px;
+}
+
+.stats-timing-card__icon {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
 }
 
 .stats-timing-card__meta {
@@ -2906,6 +2919,27 @@ button.btn-cta-atlas--secondary:focus-visible {
 .stats-timing-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.stats-timing-col--period {
+  width: 28%;
+}
+
+.stats-timing-col--trades {
+  width: 10%;
+}
+
+.stats-timing-col--wr {
+  width: 30%;
+}
+
+.stats-timing-col--exp {
+  width: 17%;
+}
+
+.stats-timing-col--result {
+  width: 15%;
 }
 
 .stats-timing-table thead th {
@@ -2914,36 +2948,84 @@ button.btn-cta-atlas--secondary:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--cor-texto-suave);
-  text-align: left;
-  vertical-align: bottom;
-  padding: 6px 10px 10px;
+  vertical-align: middle;
+  padding: 11px 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--cor-borda) 82%, transparent);
   white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .stats-timing-table thead th:nth-child(1) {
   padding-left: 0;
-}
-
-.stats-timing-table thead th:nth-child(5) {
-  padding-right: 0;
+  text-align: left;
 }
 
 .stats-timing-table thead th:nth-child(2),
-.stats-timing-table thead th:nth-child(3),
 .stats-timing-table thead th:nth-child(4) {
   text-align: center;
 }
 
+.stats-timing-table thead th:nth-child(3) {
+  text-align: left;
+}
+
 .stats-timing-table thead th:nth-child(5) {
+  padding-right: 0;
   text-align: right;
 }
 
 .stats-timing-table__row td {
-  font-size: 0.79375rem;
-  padding: 12px 10px;
+  padding: 0;
   vertical-align: middle;
   border-bottom: 1px solid color-mix(in srgb, var(--cor-borda) 55%, transparent);
+  box-sizing: border-box;
+  font-size: 0.79375rem;
+  line-height: 1.35;
+}
+
+/* Mesma âncora vertical entre colunas na linha (<td> encosta na altura da linha; miolo flex/grid) */
+.stats-timing-cell-shell {
+  box-sizing: border-box;
+  min-height: 2.8125rem;
+  height: 100%;
+  padding: 11px 8px;
+}
+
+.stats-timing-cell-shell--period {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 0;
+}
+
+.stats-timing-cell-shell--trades {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-timing-cell-shell--wr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-timing-cell-shell--exp {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-inline: 6px;
+}
+
+.stats-timing-cell-shell--result {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 0;
 }
 
 .stats-timing-table__row:last-child td {
@@ -2951,12 +3033,31 @@ button.btn-cta-atlas--secondary:focus-visible {
 }
 
 .stats-timing-table__period {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
   min-width: 0;
-  padding-left: 0;
+  padding: 0;
+}
+
+.stats-timing-table__period-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.stats-timing-table__row-flag {
+  flex-shrink: 0;
+  font-size: 0.5475rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: color-mix(in srgb, var(--cor-success) 22%, var(--cor-texto));
+  border: 1px solid color-mix(in srgb, var(--cor-success) 32%, transparent);
+  background: color-mix(in srgb, var(--cor-success) 10%, transparent);
 }
 
 .stats-timing-table__dot {
@@ -2980,42 +3081,21 @@ button.btn-cta-atlas--secondary:focus-visible {
   background: var(--cor-texto-muted);
 }
 
-.stats-timing-table__period-name {
-  font-weight: 600;
-  color: var(--cor-texto);
-}
-
-.stats-timing-table__row-flag {
-  font-size: 0.5475rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 6px;
-  border-radius: 5px;
-  color: color-mix(in srgb, var(--cor-success) 22%, var(--cor-texto));
-  border: 1px solid color-mix(in srgb, var(--cor-success) 32%, transparent);
-  background: color-mix(in srgb, var(--cor-success) 10%, transparent);
-}
-
 .stats-timing-table__num {
   text-align: center;
   font-weight: 700;
 }
 
 .stats-timing-table__wr {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: nowrap;
-  width: 100%;
-  min-width: 0;
+  padding: 0;
 }
 
 .stats-timing-table__wr-pct {
-  flex-shrink: 0;
-  min-width: 2.8125rem;
-  text-align: right;
+  justify-self: start;
+  text-align: left;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
   font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
   font-size: 0.75rem;
   font-weight: 700;
@@ -3023,10 +3103,9 @@ button.btn-cta-atlas--secondary:focus-visible {
 }
 
 .stats-timing-mini-bar {
-  flex: 1 1 auto;
-  min-width: 48px;
-  max-width: 120px;
   height: 5px;
+  width: 100%;
+  margin: 0;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   overflow: hidden;
@@ -3062,17 +3141,20 @@ button.btn-cta-atlas--secondary:focus-visible {
 }
 
 .stats-timing-table__exp {
+  padding: 0;
   text-align: center;
 }
 
 .stats-timing-exp-badge {
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   justify-content: center;
   font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
-  font-size: 0.7075rem;
+  font-size: 0.6975rem;
   font-weight: 700;
-  padding: 5px 8px;
+  line-height: 1.25;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid transparent;
 }
@@ -3097,7 +3179,7 @@ button.btn-cta-atlas--secondary:focus-visible {
 
 .stats-timing-table__result {
   text-align: right;
-  padding-right: 0;
+  padding: 0;
   font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
   font-weight: 700;
   font-size: 0.8125rem;
@@ -3195,6 +3277,11 @@ button.btn-cta-atlas--secondary:focus-visible {
   font-weight: 600;
   color: var(--cor-texto);
   vertical-align: middle;
+}
+
+.stats-timing-heatmap-details__icon {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
 }
 
 .stats-timing-heatmap-details__hint {

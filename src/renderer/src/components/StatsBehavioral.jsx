@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
-import { Tag } from 'lucide-react'
+import { Tag, BarChart2, Brain, Star } from 'lucide-react'
 import './StatsSetups.css'
 
 const UNCATEGORIZED_LABEL = 'Não Informado'
@@ -120,12 +120,13 @@ function StatsBehavioral({ stats }) {
    * Comparativo comportamental repetido não agrega quando todos os buckets são só
    * "Não Informado"; mostrar um espelho do recorte e um CTA.
    */
-  const renderGroup = (title, data, icon) => {
+  const renderGroup = (title, data, Icon) => {
     return (
       <div className="bento-card area-side-10 stats-behavioral-card">
         <div className="bento-card-header">
-          <span className="bento-card-title">
-            {icon} {title}
+          <span className="stats-behavioral-card__title-row">
+            <Icon className="stats-behavioral-card__icon" size={18} strokeWidth={2} aria-hidden />
+            <span className="bento-card-title">{title}</span>
           </span>
           <span className="bento-card-sub">{data?.length || 0} categorias</span>
         </div>
@@ -234,9 +235,9 @@ function StatsBehavioral({ stats }) {
         </div>
       ) : (
         <div className="stats-behavioral-grid">
-          {renderGroup('Contexto de Mercado', stats.statsByContextoMercado, '📊')}
-          {renderGroup('Estado Emocional', stats.statsByEstadoEmocional, '🧠')}
-          {renderGroup('Nota de Execução', stats.statsByNotaExecucao, '⭐')}
+          {renderGroup('Contexto de Mercado', stats.statsByContextoMercado, BarChart2)}
+          {renderGroup('Estado Emocional', stats.statsByEstadoEmocional, Brain)}
+          {renderGroup('Nota de Execução', stats.statsByNotaExecucao, Star)}
         </div>
       )}
     </>

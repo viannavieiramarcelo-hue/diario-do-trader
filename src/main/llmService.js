@@ -1,5 +1,17 @@
 import { getPreference } from './database/userPreferences.js'
+import {
+  buildSetupStandardizationBlock,
+  getSetupContextForAtlas,
+  rememberAtlasSetup,
+  truncateAtlasField
+} from './atlasSetupMemory.js'
 import logger from './logger.js'
+
+const ATLAS_FIELD_LIMITS = {
+  contexto_texto: 700,
+  execucao_texto: 500,
+  aprendizado_texto: 500
+}
 
 let aiInstance = null
 let currentApiKey = null
@@ -62,6 +74,8 @@ async function getAI() {
 export async function analyzeTradeNarrative(narrativa_bruta) {
   try {
     const ai = await getAI()
+    const setupContext = await getSetupContextForAtlas()
+    const setupBlock = buildSetupStandardizationBlock(setupContext)
 
     // Schema rigoroso para garantir que o Gemini retorne exatamente os campos
     // que precisamos para preencher o formulário
@@ -81,6 +95,7 @@ export async function analyzeTradeNarrative(narrativa_bruta) {
         nota_execucao: { type: 'NUMBER' },
         seguiu_plano: { type: 'BOOLEAN' },
         setup: { type: 'STRING' },
+        setup_termos_narrativa: { type: 'STRING' },
         direcao: {
           type: 'STRING',
           enum: ['Compra', 'Venda']
@@ -95,29 +110,50 @@ export async function analyzeTradeNarrative(narrativa_bruta) {
         'contexto_mercado',
         'estado_emocional',
         'nota_execucao',
-        'seguiu_plano'
+        'seguiu_plano',
+        'contexto_texto',
+        'execucao_texto',
+        'aprendizado_texto'
       ]
     }
 
-    const prompt = `Você é o ATLAS, um mentor sênior de Price Action focado na metodologia Al Brooks e em psicologia de trading.
-Analise a seguinte narrativa de um trader sobre uma operação que acabou de fazer.
-Sua missão é extrair e deduzir os dados estruturados exigidos no JSON de saída a partir do texto.
+    const prompt = `Você é o ATLAS, mentor sênior de Price Action (metodologia Al Brooks) e psicologia de trading.
 
-REGRAS PARA EXTRAÇÃO:
-- "atlas_analysis": Um parágrafo curto (max 4-5 linhas) dando um feedback direto, técnico e comportamental sobre a execução. Sem rodeios.
-- "modelo_al_brooks": A classificação principal do trade na visão Brooks (ex: H2 na MME, MTR, FBO, Climactic Reversal, Breakout pullback, etc).
-- "contexto_mercado": Deduzir o contexto (Tendência Alta, Tendência Baixa, Lateral, Abertura).
-- "estado_emocional": Deduzir o estado emocional do trader, estritamente de acordo com as opções permitidas.
-- "nota_execucao": Avaliar a execução de 1 a 5 baseado no que o trader escreveu (1=Péssima/Violação grave, 5=Perfeita/Plano seguido à risca).
-- "seguiu_plano": Deduzir se o trader seguiu o plano ou se cometeu um erro de disciplina (retorne estritamente o valor booleano true ou false).
-- "setup": Se mencionado, o nome do gatilho ou setup operado.
-- "direcao": Deduzir se foi Compra ou Venda.
-- "contexto_texto": Com base na narrativa, resuma a leitura do contexto (1 a 2 frases).
-- "execucao_texto": Com base na narrativa, resuma como foi a execução técnica da entrada/saída (1 a 2 frases).
-- "aprendizado_texto": Com base na narrativa, deduza a lição principal ou erro a ser evitado (1 a 2 frases).
+O trader escreveu uma narrativa livre sobre um trade. Sua missão tem duas camadas:
+1) Extrair campos estruturados (classificações, notas, setup canônico).
+2) Reescrever o conteúdo nos três campos de diário como se FOSSE O PRÓPRIO TRADER — em 1ª pessoa, tom de diário pessoal, incorporando leitura Brooksiana do mercado.
+
+NÃO invente preços, horários, ticks ou resultados que não estejam na narrativa. Pode inferir leitura técnica (estrutura, always-in, tipo de barra, H1/H2, MTR, FBO, trading range, climactic, etc.) quando o texto permitir.
+
+--- CAMPOS ESTRUTURADOS (mentor / classificação) ---
+- "atlas_analysis": Feedback do mentor em 3ª pessoa — parágrafo curto (máx. 4–5 linhas), direto, técnico e comportamental. Sem rodeios.
+- "modelo_al_brooks": Classificação Brooks principal (ex.: H2, MTR, FBO, Climactic Reversal, Breakout Pullback).
+- "contexto_mercado": Tendência Alta | Tendência Baixa | Lateral | Abertura.
+- "estado_emocional": Calmo | Ansioso | Eufórico | Medo | Tilt.
+- "nota_execucao": 1 a 5 (1 = péssima/violação grave, 5 = execução alinhada ao plano).
+- "seguiu_plano": true ou false (boolean JSON).
+- "direcao": Compra ou Venda.
+
+${setupBlock}
+
+--- CAMPOS DE DIÁRIO (1ª pessoa — como o trader escreveria depois de organizar o pensamento) ---
+Escreva em português do Brasil. Parágrafos livres; pode usar markdown leve (negrito, listas) se facilitar a leitura. Não seja telegráfico nem genérico.
+
+- "contexto_texto" → preenche "Contexto & Gatilho". MÁXIMO ${ATLAS_FIELD_LIMITS.contexto_texto} caracteres.
+  Foco: cenário macro e estrutura do gráfico (always-in, tendência vs range), por que o mercado "convidava" a operar, gatilho/setup e lógica da entrada. Vocabulário Brooks quando couber.
+
+- "execucao_texto" → preenche "Execução & Sentimento". MÁXIMO ${ATLAS_FIELD_LIMITS.execucao_texto} caracteres.
+  Foco: como entrou, gerenciou e saiu; aderência ao plano; o que sentiu no momento (ansiedade, confiança, tilt, euforia). Honesto, sem romantizar.
+
+- "aprendizado_texto" → preenche "Lição Aprendida". MÁXIMO ${ATLAS_FIELD_LIMITS.aprendizado_texto} caracteres.
+  Foco: uma lição clara e acionável — regra reforçada ou erro a não repetir. Tom de compromisso consigo mesmo ("Na próxima…", "Só volto a…").
+
+Respeite rigorosamente os limites de caracteres nos três campos de diário.
 
 Narrativa do Trader:
-"${narrativa_bruta}"`
+"""
+${narrativa_bruta}
+"""`
 
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
@@ -125,13 +161,31 @@ Narrativa do Trader:
       config: {
         responseMimeType: 'application/json',
         responseSchema: responseSchema,
-        temperature: 0.2 // Baixa temperatura para ser consistente nas classificações
+        temperature: 0.35
       }
     })
 
     const resultText = response.text
     logger.info(`ATLAS raw response: ${resultText}`)
-    return JSON.parse(resultText)
+    const parsed = JSON.parse(resultText)
+
+    parsed.contexto_texto = truncateAtlasField(
+      parsed.contexto_texto,
+      ATLAS_FIELD_LIMITS.contexto_texto
+    )
+    parsed.execucao_texto = truncateAtlasField(
+      parsed.execucao_texto,
+      ATLAS_FIELD_LIMITS.execucao_texto
+    )
+    parsed.aprendizado_texto = truncateAtlasField(
+      parsed.aprendizado_texto,
+      ATLAS_FIELD_LIMITS.aprendizado_texto
+    )
+
+    await rememberAtlasSetup(parsed)
+
+    const { setup_termos_narrativa: _alias, ...forClient } = parsed
+    return forClient
   } catch (error) {
     logger.error('Erro na análise ATLAS:', error)
     throw error

@@ -225,7 +225,7 @@ export default function StatsTiming({ stats }) {
         <div className="stats-timing-card bento-card">
           <header className="stats-timing-card__head">
             <div className="stats-timing-card__icon-wrap" aria-hidden>
-              <IconCmp size={18} strokeWidth={2} />
+              <IconCmp className="stats-timing-card__icon" size={18} strokeWidth={2} />
             </div>
             <div className="stats-timing-card__meta">
               <h3 className="stats-timing-card__title">{cfg.title}</h3>
@@ -248,7 +248,7 @@ export default function StatsTiming({ stats }) {
       <div className="stats-timing-card bento-card">
         <header className="stats-timing-card__head">
           <div className="stats-timing-card__icon-wrap" aria-hidden>
-            <IconCmp size={18} strokeWidth={2} />
+            <IconCmp className="stats-timing-card__icon" size={18} strokeWidth={2} />
           </div>
           <div className="stats-timing-card__meta">
             <h3 className="stats-timing-card__title">{cfg.title}</h3>
@@ -259,6 +259,13 @@ export default function StatsTiming({ stats }) {
         <div className="stats-timing-card__divider" aria-hidden />
         <div className="table-responsive stats-timing-card__scroll">
           <table className="stats-timing-table stats-table">
+            <colgroup>
+              <col className="stats-timing-col stats-timing-col--period" />
+              <col className="stats-timing-col stats-timing-col--trades" />
+              <col className="stats-timing-col stats-timing-col--wr" />
+              <col className="stats-timing-col stats-timing-col--exp" />
+              <col className="stats-timing-col stats-timing-col--result" />
+            </colgroup>
             <thead>
               <tr>
                 <th scope="col">{cfg.periodHeader}</th>
@@ -286,33 +293,45 @@ export default function StatsTiming({ stats }) {
                 return (
                   <tr key={idx} className="stats-timing-table__row">
                     <td className="stats-timing-table__period">
-                      <span
-                        className={`stats-timing-table__dot stats-timing-table__dot--${timingRowDotTone(item)}`}
-                        aria-hidden
-                      />
-                      <span className="stats-timing-table__period-name">{item.name}</span>
-                      {showHighlightBadge ? (
-                        <span className="stats-timing-table__row-flag">{cfg.highlightLabel}</span>
-                      ) : null}
+                      <div className="stats-timing-cell-shell stats-timing-cell-shell--period">
+                        <span
+                          className={`stats-timing-table__dot stats-timing-table__dot--${timingRowDotTone(item)}`}
+                          aria-hidden
+                        />
+                        <span className="stats-timing-table__period-name">{item.name}</span>
+                        {showHighlightBadge ? (
+                          <span className="stats-timing-table__row-flag">{cfg.highlightLabel}</span>
+                        ) : null}
+                      </div>
                     </td>
-                    <td className="stats-timing-table__num">{item.totalTrades}</td>
+                    <td className="stats-timing-table__num">
+                      <div className="stats-timing-cell-shell stats-timing-cell-shell--trades">
+                        {item.totalTrades}
+                      </div>
+                    </td>
                     <td className="stats-timing-table__wr">
-                      <span className="stats-timing-table__wr-pct">{pct}%</span>
-                      <div
-                        className={`stats-timing-mini-bar stats-timing-mini-bar--${barTone}`}
-                        role="presentation"
-                        aria-hidden
-                      >
-                        <div className="stats-timing-mini-bar__fill" style={{ width: `${pct}%` }} />
+                      <div className="stats-timing-cell-shell stats-timing-cell-shell--wr">
+                        <span className="stats-timing-table__wr-pct">{pct}%</span>
+                        <div
+                          className={`stats-timing-mini-bar stats-timing-mini-bar--${barTone}`}
+                          role="presentation"
+                          aria-hidden
+                        >
+                          <div className="stats-timing-mini-bar__fill" style={{ width: `${pct}%` }} />
+                        </div>
                       </div>
                     </td>
                     <td className="stats-timing-table__exp">
-                      <span className={`stats-timing-exp-badge stats-timing-exp-badge--${expTone}`}>
-                        {formatExpectancyDisplay(item.expectancy)}
-                      </span>
+                      <div className="stats-timing-cell-shell stats-timing-cell-shell--exp">
+                        <span className={`stats-timing-exp-badge stats-timing-exp-badge--${expTone}`}>
+                          {formatExpectancyDisplay(item.expectancy)}
+                        </span>
+                      </div>
                     </td>
                     <td className={`stats-timing-table__result stats-timing-table__result--${resTone}`}>
-                      {formatCurrency(item.result)}
+                      <div className="stats-timing-cell-shell stats-timing-cell-shell--result">
+                        {formatCurrency(item.result)}
+                      </div>
                     </td>
                   </tr>
                 )
@@ -360,7 +379,12 @@ export default function StatsTiming({ stats }) {
         >
           <summary className="stats-timing-heatmap-details__summary">
             <span className="stats-timing-heatmap-details__title-row">
-              <Grid3x3 size={16} aria-hidden />
+              <Grid3x3
+                className="stats-timing-heatmap-details__icon"
+                size={18}
+                strokeWidth={2}
+                aria-hidden
+              />
               Heatmap Dia × Hora
             </span>
             <span className="stats-timing-heatmap-details__hint">
