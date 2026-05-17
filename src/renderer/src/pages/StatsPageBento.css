@@ -3590,9 +3590,40 @@ button.btn-cta-atlas--secondary:focus-visible {
   gap: 8px;
 }
 
+.stats-insights-strip__title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stats-insights-strip__icon {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+}
+
 .stats-insights-strip__title {
   font-size: 0.85rem;
   font-weight: 600;
+  color: var(--cor-texto);
+}
+
+/* Timing: alinhado a painéis tipo institucional / próximas ações (título principal) + destaque leve de contexto */
+.stats-insights-strip--timing {
+  border: 1px solid var(--cor-borda);
+  border-left: 3px solid color-mix(in srgb, var(--cor-acao-em-texto) 52%, var(--cor-borda));
+}
+
+.stats-insights-strip--timing .stats-insights-strip__head {
+  align-items: center;
+}
+
+.stats-insights-strip--timing .stats-insights-strip__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   color: var(--cor-texto);
 }
 
@@ -3618,11 +3649,126 @@ button.btn-cta-atlas--secondary:focus-visible {
   color: var(--cor-texto-secundario);
 }
 
-.stats-insights-strip__item--high {
+.stats-insights-strip__item:not(.stats-insights-strip__item--timing).stats-insights-strip__item--high {
   color: var(--cor-texto);
 }
 
-.stats-insights-strip__item--med {
+.stats-insights-strip__item:not(.stats-insights-strip__item--timing).stats-insights-strip__item--med {
+  color: var(--cor-texto-secundario);
+}
+
+/* Fase 2 — insights de timing: escaneabilidade (rótulo, métricas tnum, ação + severidade) */
+.stats-insights-strip__list--timing {
+  list-style: none;
+  padding-left: 0;
+  gap: 10px;
+}
+
+.stats-insights-strip__item--timing {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: color-mix(in srgb, var(--cor-fundo-modal) 55%, transparent);
+  border-left-width: 3px;
+}
+
+.stats-insights-strip__item--timing.stats-insights-strip__item--high {
+  border-left-color: color-mix(in srgb, var(--cor-warning) 70%, var(--cor-borda));
+}
+
+.stats-insights-strip__item--timing.stats-insights-strip__item--med {
+  border-left-color: color-mix(in srgb, var(--cor-texto-secundario) 40%, var(--cor-borda));
+}
+
+.stats-insights-strip__timing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stats-insights-strip__timing-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.stats-insights-strip__kind {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-insights-strip__segment {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-insights-strip__sev {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.stats-insights-strip__sev--high {
+  background: var(--cor-warning-bg);
+  color: var(--cor-warning);
+  border-color: var(--cor-warning-border);
+}
+
+.stats-insights-strip__sev--med {
+  background: color-mix(in srgb, var(--cor-fundo-claro) 88%, var(--cor-borda));
+  color: var(--cor-texto-secundario);
+  border-color: var(--cor-borda);
+}
+
+.stats-insights-strip__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.stats-insights-strip__metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.stats-insights-strip__metric-key {
+  color: var(--cor-texto-suave);
+  font-weight: 500;
+}
+
+.stats-insights-strip__metric-val {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.stats-insights-strip__action {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
   color: var(--cor-texto-secundario);
 }
 

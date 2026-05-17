@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { Clock, CalendarDays, Grid3x3 } from 'lucide-react'
-import { formatCurrency } from '../utils/math/index'
+import { formatCurrency, TIMING_INSIGHTS_DISPLAY_LIMIT } from '../utils/math/index'
 
 const DAY_SHORT = {
   'Segunda-feira': 'Seg',
@@ -349,24 +349,66 @@ export default function StatsTiming({ stats }) {
         <div
           className="stats-insights-strip stats-insights-strip--timing"
           role="region"
-          aria-label="Insights de horário e dia"
+          aria-label="Insights de horário e dia versus média global do recorte"
         >
           <div className="stats-insights-strip__head">
-            <span className="stats-insights-strip__title">Insights de timing vs média global</span>
+            <div className="stats-insights-strip__title-row">
+              <Clock
+                className="stats-insights-strip__icon"
+                size={18}
+                strokeWidth={2}
+                aria-hidden
+              />
+              <span className="stats-insights-strip__title">
+                Insights de timing (vs média global do recorte)
+              </span>
+            </div>
             <span
               className="stats-insights-strip__hint"
-              title="Faixas de horário ou dia com pelo menos 6 trades e expectativa em R pelo menos 0,12R abaixo da média global do recorte. Use na revisão semanal para ajustar janela de operação."
+              title={`Critérios: faixas de horário ou dia da semana com N≥6 trades e expectativa em R pelo menos 0,12R abaixo da média global do recorte (mesmo filtro de datas e ativo desta página). Exibimos até ${TIMING_INSIGHTS_DISPLAY_LIMIT} destaques ordenados por score. Não implica causalidade — serve para priorizar o que revisar na semana. Use na revisão semanal para ajustar janela de operação.`}
             >
-              N≥6 · Δ≥0,12R
+              {`N≥6 · Δ≥0,12R · até ${TIMING_INSIGHTS_DISPLAY_LIMIT}`}
             </span>
           </div>
-          <ul className="stats-insights-strip__list">
+          <ul className="stats-insights-strip__list stats-insights-strip__list--timing">
             {timingInsights.map((item) => (
               <li
                 key={item.id}
-                className={`stats-insights-strip__item stats-insights-strip__item--${item.severity}`}
+                className={`stats-insights-strip__item stats-insights-strip__item--timing stats-insights-strip__item--${item.severity}`}
+                aria-label={item.text}
               >
-                {item.text}
+                <div className="stats-insights-strip__timing-top">
+                  <div className="stats-insights-strip__timing-labels">
+                    <span className="stats-insights-strip__kind">{item.kindLabel}</span>
+                    <span className="stats-insights-strip__segment" title={item.segmentName}>
+                      {item.segmentName}
+                    </span>
+                  </div>
+                  <span
+                    className={`stats-insights-strip__sev stats-insights-strip__sev--${item.severity}`}
+                  >
+                    {item.severity === 'high' ? 'Prioridade' : 'Atenção'}
+                  </span>
+                </div>
+                <div className="stats-insights-strip__metrics">
+                  <span className="stats-insights-strip__metric">
+                    <span className="stats-insights-strip__metric-key">Exp.</span>
+                    <span className="stats-insights-strip__metric-val">{item.expectancyFormatted}</span>
+                  </span>
+                  <span className="stats-insights-strip__metric">
+                    <span className="stats-insights-strip__metric-key">N</span>
+                    <span className="stats-insights-strip__metric-val">{item.totalTrades}</span>
+                  </span>
+                  <span className="stats-insights-strip__metric">
+                    <span className="stats-insights-strip__metric-key">vs média</span>
+                    <span className="stats-insights-strip__metric-val">{item.benchmarkFormatted}</span>
+                  </span>
+                  <span className="stats-insights-strip__metric">
+                    <span className="stats-insights-strip__metric-key">Δ</span>
+                    <span className="stats-insights-strip__metric-val">{item.gapFormatted}</span>
+                  </span>
+                </div>
+                <p className="stats-insights-strip__action">{item.actionLine}</p>
               </li>
             ))}
           </ul>
@@ -428,7 +470,14 @@ StatsTiming.propTypes = {
       PropTypes.shape({
         id: PropTypes.string.isRequired,
         text: PropTypes.string.isRequired,
-        severity: PropTypes.oneOf(['high', 'med'])
+        severity: PropTypes.oneOf(['high', 'med']),
+        kindLabel: PropTypes.string,
+        segmentName: PropTypes.string,
+        expectancyFormatted: PropTypes.string,
+        benchmarkFormatted: PropTypes.string,
+        totalTrades: PropTypes.number,
+        gapFormatted: PropTypes.string,
+        actionLine: PropTypes.string
       })
     )
   }).isRequired

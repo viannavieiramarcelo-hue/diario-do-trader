@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
 import { Tag, BarChart2, Brain, Star } from 'lucide-react'
+import { BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT } from '../utils/math/index'
 import './StatsSetups.css'
 
 const UNCATEGORIZED_LABEL = 'Não Informado'
@@ -188,15 +189,17 @@ function StatsBehavioral({ stats }) {
         <div
           className="stats-insights-strip stats-insights-strip--behavioral"
           role="region"
-          aria-label="Insights comportamentais"
+          aria-label="Insights comportamentais versus média global do recorte"
         >
           <div className="stats-insights-strip__head">
-            <span className="stats-insights-strip__title">Insights vs média global do recorte</span>
+            <span className="stats-insights-strip__title">
+              Insights comportamentais (vs média global do recorte)
+            </span>
             <span
               className="stats-insights-strip__hint"
-              title="Segmentos com pelo menos 8 trades, expectativa em R pelo menos 0,12R abaixo da média global do mesmo filtro de datas e ativo. Texto orienta revisão semanal de regras."
+              title={`Critérios: segmentos com N≥8 trades e expectativa em R pelo menos 0,12R abaixo da média global do recorte (mesmo filtro de datas e ativo desta página). Exibimos até ${BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT} destaques ordenados por score. Não implica causalidade — serve para priorizar o que revisar na semana. Texto orienta revisão semanal de regras.`}
             >
-              N≥8 · Δ≥0,12R
+              {`N≥8 · Δ≥0,12R · até ${BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT}`}
             </span>
           </div>
           <ul className="stats-insights-strip__list">

@@ -10,6 +10,11 @@ const TIMING_MIN_N = 6
 const DELTA_R = 0.12
 const SKIP_LABEL = 'Não Informado'
 
+/** Máximo de linhas no strip de Performance — evita lista longa na revisão rápida. */
+export const BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT = 5
+
+export const TIMING_INSIGHTS_DISPLAY_LIMIT = 4
+
 function fmtR(v) {
   if (v == null || Number.isNaN(v)) return '—'
   const rounded = roundFloat(v, 2)
@@ -49,12 +54,32 @@ export function buildBehavioralInsights(stats) {
   }
 
   rows.sort((a, b) => b.score - a.score)
-  return rows.slice(0, 5).map(({ id, category, text, severity }) => ({ id, category, text, severity }))
+  return rows.slice(0, BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT).map(({ id, category, text, severity }) => ({
+    id,
+    category,
+    text,
+    severity
+  }))
 }
+
+const TIMING_ACTION_LINE =
+  'Avalie rotina ou filtro de horário na revisão semanal antes de aumentar tamanho de posição.'
 
 /**
  * @param {object} stats
- * @returns {Array<{ id: string, category: string, text: string, severity: 'high'|'med' }>}
+ * @returns {Array<{
+ *   id: string,
+ *   category: string,
+ *   text: string,
+ *   severity: 'high'|'med',
+ *   kindLabel: string,
+ *   segmentName: string,
+ *   expectancyFormatted: string,
+ *   benchmarkFormatted: string,
+ *   totalTrades: number,
+ *   gapFormatted: string,
+ *   actionLine: string
+ * }>}
  */
 export function buildTimingInsights(stats) {
   if (!stats?.expectancyR) return []
@@ -70,9 +95,16 @@ export function buildTimingInsights(stats) {
       rows.push({
         id: `tm-${kindLabel}-${row.name}`.replace(/\s+/g, '-'),
         category: kindLabel,
+        kindLabel,
+        segmentName: row.name,
+        expectancyFormatted: fmtR(row.expectancy),
+        benchmarkFormatted: fmtR(bench),
+        totalTrades: row.totalTrades,
+        gapFormatted: `${roundFloat(gap, 2)}R`,
         severity: row.expectancy < 0 ? 'high' : 'med',
         score: gap * Math.sqrt(row.totalTrades),
-        text: `${kindLabel} «${row.name}»: expectativa ${fmtR(row.expectancy)} (${row.totalTrades} trades) vs global ${fmtR(bench)}. Avalie rotina ou filtro de horário na revisão semanal antes de aumentar tamanho.`
+        text: `${kindLabel} «${row.name}»: expectativa ${fmtR(row.expectancy)} (${row.totalTrades} trades) vs global ${fmtR(bench)}. ${TIMING_ACTION_LINE}`,
+        actionLine: TIMING_ACTION_LINE
       })
     }
   }
@@ -81,5 +113,31 @@ export function buildTimingInsights(stats) {
   pushFrom(stats.statsByDayOfWeek, 'Dia da semana')
 
   rows.sort((a, b) => b.score - a.score)
-  return rows.slice(0, 4).map(({ id, category, text, severity }) => ({ id, category, text, severity }))
+  return rows.slice(0, TIMING_INSIGHTS_DISPLAY_LIMIT).map(
+    ({
+      id,
+      category,
+      text,
+      severity,
+      kindLabel,
+      segmentName,
+      expectancyFormatted,
+      benchmarkFormatted,
+      totalTrades,
+      gapFormatted,
+      actionLine
+    }) => ({
+      id,
+      category,
+      text,
+      severity,
+      kindLabel,
+      segmentName,
+      expectancyFormatted,
+      benchmarkFormatted,
+      totalTrades,
+      gapFormatted,
+      actionLine
+    })
+  )
 }

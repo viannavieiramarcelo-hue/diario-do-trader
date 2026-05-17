@@ -58,7 +58,12 @@ export {
 } from './advanced'
 
 // Insights (Performance)
-export { buildBehavioralInsights, buildTimingInsights } from './insights'
+export {
+  buildBehavioralInsights,
+  buildTimingInsights,
+  BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT,
+  TIMING_INSIGHTS_DISPLAY_LIMIT
+} from './insights'
 
 // Next Actions (Performance — P2.1)
 export { buildNextActions } from './nextActions'
