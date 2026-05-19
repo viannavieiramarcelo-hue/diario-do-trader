@@ -8,6 +8,7 @@ import TradeFormRight from './TradeFormRight'
 import SuccessAnimation from './SuccessAnimation'
 import NarrativeInput from './NarrativeInput'
 import AtlasPreview from './AtlasPreview'
+import CategorizeTradeHintDialog from './CategorizeTradeHintDialog'
 import { Sparkles, ClipboardList, ArrowRight, RotateCcw } from 'lucide-react'
 import './Atlas.css'
 
@@ -32,6 +33,12 @@ import { calculateDayTradeIrrf, isDayTrade } from '../utils/math/fiscal'
 import { toLocalDateKey, getLocalDateKeyToday, formatDateKeyPt } from '../utils/date'
 import { useTradeDraft, readTradeDraft, clearTradeDraft } from '../hooks/useTradeDraft'
 import { useFieldErrors } from '../hooks/useFieldErrors'
+import {
+  getMissingBehavioralFields,
+  isTradeClosedForCategorization,
+  isCategorizeHintDismissed,
+  dismissCategorizeHintForDays
+} from '../utils/behavioralCategorization'
 
 const STAGE_NARRATIVE = 'narrative'
 const STAGE_CONFIRM = 'confirm'
@@ -94,6 +101,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   // Validação inline + rascunho
   const { errors, validateField, validateAll, resetErrors } = useFieldErrors()
   const [pendingDraft, setPendingDraft] = useState(null)
+  const [categorizeHint, setCategorizeHint] = useState(null)
   const formRef = useRef(null)
   const editId = editData?.id ?? null
 
@@ -188,6 +196,11 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       setPendingDraft(draft)
     }
   }, [isOpen, editData, hydrateFromEditData, resetErrors])
+
+  useEffect(() => {
+    if (isOpen) return
+    setCategorizeHint(null)
+  }, [isOpen])
 
   useEffect(() => {
     if (!isOpen) return
@@ -497,33 +510,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     setPendingDraft(null)
   }
 
-  const performSubmit = async ({ openNew }) => {
-    // Garante que está no estágio de confirmação ao validar
-    if (wizardStage !== STAGE_CONFIRM) {
-      setWizardStage(STAGE_CONFIRM)
-    }
-    const validation = validateAll(form)
-    if (Object.keys(validation).length > 0) {
-      toast.warning('Revise os campos destacados antes de salvar.', 5000)
-      // Foca o primeiro campo com erro
-      setTimeout(() => {
-        const first = formRef.current?.querySelector('.has-error input, .has-error select')
-        if (first?.focus) first.focus()
-      }, 50)
-      return
-    }
-    // Alerta preventivo (não-bloqueante): campos comportamentais em branco
-    const emptyBehavioral = []
-    if (!form.contexto_mercado) emptyBehavioral.push('contexto de mercado')
-    if (!form.estado_emocional) emptyBehavioral.push('estado emocional')
-    if (!form.nota_execucao && form.nota_execucao !== 0) emptyBehavioral.push('nota de execução')
-    if (emptyBehavioral.length > 0) {
-      toast.warning(
-        `⚠ ${emptyBehavioral.join(', ')} em branco — insights comportamentais ficam limitados.`,
-        5000
-      )
-    }
-
+  const executeSave = async (openNew) => {
     setIsSaving(true)
     setSaveAndNew(openNew)
     try {
@@ -607,6 +594,57 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       toast.error('Erro ao salvar o trade. Tente novamente.')
       setIsSaving(false)
     }
+  }
+
+  const performSubmit = async ({ openNew }) => {
+    if (wizardStage !== STAGE_CONFIRM) {
+      setWizardStage(STAGE_CONFIRM)
+    }
+    const validation = validateAll(form)
+    if (Object.keys(validation).length > 0) {
+      toast.warning('Revise os campos destacados antes de salvar.', 5000)
+      setTimeout(() => {
+        const first = formRef.current?.querySelector('.has-error input, .has-error select')
+        if (first?.focus) first.focus()
+      }, 50)
+      return
+    }
+
+    const missing = getMissingBehavioralFields(form)
+    if (isTradeClosedForCategorization(form) && missing.length > 0) {
+      const dismissed = await isCategorizeHintDismissed()
+      if (!dismissed) {
+        setCategorizeHint({ missing, openNew })
+        return
+      }
+    }
+
+    await executeSave(openNew)
+  }
+
+  const handleCategorizeFill = () => {
+    const firstKey = categorizeHint?.missing?.[0]?.key
+    setCategorizeHint(null)
+    setWizardStage(STAGE_CONFIRM)
+    if (!firstKey) return
+    setTimeout(() => {
+      const el = formRef.current?.querySelector(`[data-atlas-field="${firstKey}"]`)
+      if (!el) return
+      try {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } catch {
+        // ignore
+      }
+      const focusable = el.querySelector('select, input, button, textarea')
+      focusable?.focus?.()
+    }, 80)
+  }
+
+  const handleCategorizeSaveAnyway = async (dismissFor7Days) => {
+    const openNew = categorizeHint?.openNew ?? false
+    setCategorizeHint(null)
+    if (dismissFor7Days) await dismissCategorizeHintForDays(7)
+    await executeSave(openNew)
   }
 
   const handleSubmit = async (e) => {
@@ -849,6 +887,14 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
           </motion.form>
         </motion.div>
       )}
+
+      <CategorizeTradeHintDialog
+        isOpen={Boolean(categorizeHint)}
+        missingFields={categorizeHint?.missing ?? []}
+        onFill={handleCategorizeFill}
+        onSaveAnyway={handleCategorizeSaveAnyway}
+        onCancel={() => setCategorizeHint(null)}
+      />
     </AnimatePresence>
   )
 }

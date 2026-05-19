@@ -89,19 +89,20 @@ export function buildNextActions(stats, opts = {}) {
         // Tenta usar expectativa em R; se não existir, usa winRate − 50 normalizado
         edge: typeof s.expectancy === 'number' ? s.expectancy : (s.winRate || 50) / 100 - 0.5
       }))
-      .filter((s) => s.edge < -0.15 && (s.result ?? s.netResult ?? 0) < 0)
-      .sort((a, b) => (a.result ?? a.netResult ?? 0) - (b.result ?? b.netResult ?? 0))[0]
+      .filter((s) => s.edge < -0.15 && typeof s.result === 'number' && s.result < 0)
+      .sort((a, b) => a.result - b.result)[0]
 
     if (negSetup) {
-      const loss = Math.abs(negSetup.result ?? negSetup.netResult ?? 0)
+      const loss = Math.abs(negSetup.result)
+      const setupName = negSetup.setup || negSetup.name || 'Setup'
       pushIfPositive(actions, {
-        id: `setup-neg-${negSetup.name}`.replace(/\s+/g, '-'),
+        id: `setup-neg-${setupName}`.replace(/\s+/g, '-'),
         category: 'setup',
-        title: `Revisar regras do setup «${negSetup.name}»`,
+        title: `Revisar regras do setup «${setupName}»`,
         detail: `Expectativa ${roundFloat(negSetup.edge, 2)}R em ${negSetup.totalTrades} trades · prejuízo acumulado ${fmtBRL(loss)}. Revise critério de entrada ou suspenda até o edge se estabilizar.`,
         tone: 'danger',
         priority: loss + 30,
-        cta: { label: 'Filtrar no diário', action: `go-diary-setup:${negSetup.name}` }
+        cta: { label: 'Filtrar no diário', action: `go-diary-setup:${setupName}` }
       })
     }
   }
@@ -128,8 +129,8 @@ export function buildNextActions(stats, opts = {}) {
       pushIfPositive(actions, {
         id: 'categorize-trades',
         category: 'tagging',
-        title: 'Categorizar trades em lote',
-        detail: `${offenders.join(' · ')}. Sem isso, os insights comportamentais ficam cegos.`,
+        title: 'Completar categorias nos trades recentes',
+        detail: `${offenders.join(' · ')}. Preencha contexto, emoção e nota ao fechar o próximo trade para destravar insights na Performance.`,
         tone: 'warning',
         priority: 40 + offenders.length * 10,
         cta: { label: 'Revisar no Diário', action: 'go-diary-uncategorized' }
@@ -177,14 +178,15 @@ export function buildNextActions(stats, opts = {}) {
   // 6. DD em curso por muitos dias
   // ------------------------------------------------------------------------
   const dd = stats.maxDrawdown
-  if (dd?.inDrawdown && (dd.daysSinceValley || 0) >= 7 && dd.currentDrawdown > 0) {
+  const daysInDd = dd?.daysInCurrentDrawdown ?? dd?.daysSinceValley ?? 0
+  if (dd?.inDrawdown && daysInDd >= 7 && dd.currentDrawdown > 0) {
     pushIfPositive(actions, {
       id: 'dd-long-running',
       category: 'risk',
       title: 'Pausar para revisão de processo — drawdown longo',
-      detail: `Drawdown atual ${fmtBRL(dd.currentDrawdown)} (${dd.currentDrawdownPct}%) sem recuperação há ${dd.daysSinceValley} dias. Releia regras antes de buscar volume.`,
+      detail: `Drawdown atual ${fmtBRL(dd.currentDrawdown)} (${dd.currentDrawdownPct}%) sem recuperação há ${daysInDd} dias (desde o fundo após o último pico). Releia regras antes de buscar volume.`,
       tone: 'danger',
-      priority: Math.abs(dd.currentDrawdown) + dd.daysSinceValley * 5
+      priority: Math.abs(dd.currentDrawdown) + daysInDd * 5
     })
   }
 
@@ -200,8 +202,8 @@ export function buildNextActions(stats, opts = {}) {
       category: 'timing',
       title: 'Evitar janela de execução fraca',
       detail: tInsight.text,
-      tone: 'warning',
-      priority: 25
+      tone: tInsight.severity === 'high' ? 'danger' : 'warning',
+      priority: tInsight.severity === 'high' ? 55 : 35
     })
   }
 

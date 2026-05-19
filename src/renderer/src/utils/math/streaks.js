@@ -36,7 +36,7 @@ export const calculateExpectedStreak = (winRate) => {
  *   avgLossStreak: string,
  *   maxWinStreak: number,
  *   maxLossStreak: number,
- *   currentStreak: { type: 'win'|'loss'|null, length: number },
+ *   currentStreak: { type: 'win'|'loss'|null, length: number } — breakeven quebra a sequência,
  *   expectedMaxLossStreak: number,
  *   isNormal: boolean
  * }}
@@ -75,37 +75,41 @@ export const calculateStreaks = (trades, currentWinRate = 50) => {
   let currentType = null
   let currentLength = 0
 
+  const flushStreak = () => {
+    if (currentType === null || currentLength === 0) return
+    if (currentType === 'win') streaks.winStreaks.push(currentLength)
+    else streaks.lossStreaks.push(currentLength)
+    currentType = null
+    currentLength = 0
+  }
+
   closedTrades.forEach((trade) => {
     const result = calculateTradeResult(trade)
-    const isWin = result.liquido > 0
+    let outcome = 'breakeven'
+    if (result.liquido > 0) outcome = 'win'
+    else if (result.liquido < 0) outcome = 'loss'
+
+    if (outcome === 'breakeven') {
+      flushStreak()
+      return
+    }
 
     if (currentType === null) {
-      // Primeiro trade
-      currentType = isWin
+      currentType = outcome
       currentLength = 1
-    } else if (isWin === currentType) {
-      // Continua a streak
+    } else if (currentType === outcome) {
       currentLength++
     } else {
-      // Streak quebrou - salva a anterior
-      if (currentType) {
-        streaks.winStreaks.push(currentLength)
-      } else {
-        streaks.lossStreaks.push(currentLength)
-      }
-      // Inicia nova streak
-      currentType = isWin
+      flushStreak()
+      currentType = outcome
       currentLength = 1
     }
   })
 
-  // Finaliza a última streak (ainda em andamento)
-  if (currentType !== null) {
-    if (currentType) {
-      streaks.winStreaks.push(currentLength)
-    } else {
-      streaks.lossStreaks.push(currentLength)
-    }
+  // Streak em andamento (para máximos históricos inclui a atual)
+  if (currentType !== null && currentLength > 0) {
+    if (currentType === 'win') streaks.winStreaks.push(currentLength)
+    else streaks.lossStreaks.push(currentLength)
   }
 
   // Calcula médias
@@ -118,11 +122,6 @@ export const calculateStreaks = (trades, currentWinRate = 50) => {
     streaks.lossStreaks.length > 0
       ? streaks.lossStreaks.reduce((a, b) => a + b, 0) / streaks.lossStreaks.length
       : 0
-
-  // Streak atual (última)
-  const lastTrade = closedTrades[closedTrades.length - 1]
-  const lastTradeResult = calculateTradeResult(lastTrade)
-  const isLastWin = lastTradeResult.liquido > 0
 
   // Estatística esperada (binomial) - converte winRate de % para decimal
   const winRateDecimal = currentWinRate / 100
@@ -138,8 +137,8 @@ export const calculateStreaks = (trades, currentWinRate = 50) => {
     maxWinStreak,
     maxLossStreak,
     currentStreak: {
-      type: isLastWin ? 'win' : 'loss',
-      length: currentLength
+      type: currentType,
+      length: currentType ? currentLength : 0
     },
     expectedMaxLossStreak,
     isNormal: maxLossStreak <= expectedMaxLossStreak

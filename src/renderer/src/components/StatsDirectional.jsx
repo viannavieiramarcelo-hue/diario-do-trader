@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 import { formatCurrency } from '../utils/math/index'
+import { DIRECTIONAL_TOOLTIPS } from '../utils/performanceTooltips'
 import StatsStreaks from './StatsStreaks'
 import './StatsDirectional.css'
 
@@ -14,10 +15,10 @@ const payoffStatus = (value) => {
 
 const payoffTooltip = (value) =>
   value < 1
-    ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Ineficiente. Você perde mais quando erra do que ganha quando acerta.'
+    ? `${DIRECTIONAL_TOOLTIPS.payoff}\nAbaixo de 1,0: perdas médias superam ganhos.`
     : value >= 1.5
-      ? 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).\n\n💡 Dica: Relação saudável. Seu ganho cobre a perda com folga.'
-      : 'Razão entre a Média de Ganho e a Média de Perda (em valores absolutos).'
+      ? `${DIRECTIONAL_TOOLTIPS.payoff}\nRelação saudável neste lado.`
+      : DIRECTIONAL_TOOLTIPS.payoff
 
 /**
  * Banner de veredito direcional: aponta qual lado tem edge real
@@ -126,9 +127,20 @@ function StatsDirectional({ stats }) {
   const longPct = totalDirTrades > 0 ? Math.round((longStats.count / totalDirTrades) * 100) : 0
   const shortPct = totalDirTrades > 0 ? Math.round((shortStats.count / totalDirTrades) * 100) : 0
 
-  const longWinRate = longStats.count > 0 ? Math.round((longStats.wins / longStats.count) * 100) : 0
+  const longWinRate =
+    longStats.winRate != null
+      ? Math.round(longStats.winRate)
+      : (() => {
+          const decisive = longStats.wins + longStats.losses
+          return decisive > 0 ? Math.round((longStats.wins / decisive) * 100) : 0
+        })()
   const shortWinRate =
-    shortStats.count > 0 ? Math.round((shortStats.wins / shortStats.count) * 100) : 0
+    shortStats.winRate != null
+      ? Math.round(shortStats.winRate)
+      : (() => {
+          const decisive = shortStats.wins + shortStats.losses
+          return decisive > 0 ? Math.round((shortStats.wins / decisive) * 100) : 0
+        })()
 
   // Calculate average win (from wins only, always positive)
   const longAvgWin =

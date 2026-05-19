@@ -63,25 +63,24 @@ export const calculateRiskIntegrity = (trades, tolerance = 1.1) => {
  * @returns {number} Valor em R (ex: 0.05R)
  */
 export const calculateBreakevenR = (trades) => {
-  if (trades.length === 0) return 0
+  const eligible = trades.filter((t) => {
+    const res = calculateTradeResult(t)
+    return res.isFechado && calculateRiskValue(t) > 0
+  })
 
-  // 1. Somar custos totais e calcular média
-  const totalCosts = trades.reduce((sum, t) => {
+  if (eligible.length === 0) return 0
+
+  const totalCosts = eligible.reduce((sum, t) => {
     return sum + toSafeNumber(t.custo_operacional) + toSafeNumber(t.irrf_descontado)
   }, 0)
 
-  const avgCost = totalCosts / trades.length
+  const avgCost = totalCosts / eligible.length
 
-  // 2. Calcular média financeira do valor de 1R
-  const riskValues = trades.map((t) => calculateRiskValue(t)).filter((r) => r > 0)
-
-  if (riskValues.length === 0) return 0
-
+  const riskValues = eligible.map((t) => calculateRiskValue(t))
   const avgRiskValue = riskValues.reduce((sum, r) => sum + r, 0) / riskValues.length
 
   if (avgRiskValue === 0) return 0
 
-  // 3. Cost Drag = Média Custos / Média R$ de 1R
   return roundFloat(avgCost / avgRiskValue, 3)
 }
 
@@ -116,6 +115,12 @@ export const calculateStatsBySetup = (trades) => {
     const sqn = calculateSQN(groupTrades)
     const payoff = calculateRiskReturnRatio(groupTrades)
 
+    let totalLiquido = 0
+    groupTrades.forEach((t) => {
+      const res = calculateTradeResult(t)
+      if (res.isFechado) totalLiquido += res.liquido
+    })
+
     return {
       setup,
       totalTrades: groupTrades.length,
@@ -123,7 +128,9 @@ export const calculateStatsBySetup = (trades) => {
       expectancy: expectancy.value,
       payoff: payoff,
       sqn: sqn.value,
-      sqnClassification: sqn.classification
+      sqnClassification: sqn.classification,
+      result: roundFloat(totalLiquido),
+      tradesAnalisadosR: expectancy.tradesAnalisados
     }
   })
 
@@ -451,8 +458,8 @@ export const calculateDirectionalStats = (trades) => {
   })
 
   const stats = {
-    long: { count: 0, wins: 0, losses: 0, result: 0, totalWins: 0, totalLosses: 0 },
-    short: { count: 0, wins: 0, losses: 0, result: 0, totalWins: 0, totalLosses: 0 }
+    long: { count: 0, wins: 0, losses: 0, breakeven: 0, result: 0, totalWins: 0, totalLosses: 0 },
+    short: { count: 0, wins: 0, losses: 0, breakeven: 0, result: 0, totalWins: 0, totalLosses: 0 }
   }
 
   closedTrades.forEach((t) => {
@@ -469,22 +476,26 @@ export const calculateDirectionalStats = (trades) => {
     } else if (result.liquido < 0) {
       target.losses++
       target.totalLosses += Math.abs(result.liquido)
+    } else {
+      target.breakeven++
     }
   })
 
-  return {
-    long: {
-      ...stats.long,
-      result: roundFloat(stats.long.result),
-      totalWins: roundFloat(stats.long.totalWins),
-      totalLosses: roundFloat(stats.long.totalLosses)
-    },
-    short: {
-      ...stats.short,
-      result: roundFloat(stats.short.result),
-      totalWins: roundFloat(stats.short.totalWins),
-      totalLosses: roundFloat(stats.short.totalLosses)
+  const withWinRate = (side) => {
+    const decisive = side.wins + side.losses
+    const winRate = decisive > 0 ? roundFloat((side.wins / decisive) * 100, 1) : 0
+    return {
+      ...side,
+      result: roundFloat(side.result),
+      totalWins: roundFloat(side.totalWins),
+      totalLosses: roundFloat(side.totalLosses),
+      winRate
     }
+  }
+
+  return {
+    long: withWinRate(stats.long),
+    short: withWinRate(stats.short)
   }
 }
 

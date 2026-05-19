@@ -117,7 +117,9 @@ export const calculateProfitFactor = (trades) => {
  *  - valleyDate: data do fundo (ponto de máxima queda).
  *  - recoveryDate: data em que o saldo voltou ao peakValue (null se ainda em curso).
  *  - recoveryDays: dias entre valley e recovery (null se ainda em DD).
- *  - daysSinceValley: dias entre valley e o último trade (útil quando ainda em DD).
+ *  - daysSinceValley: dias no drawdown atual (vale desde o último pico até hoje).
+ *  - daysInCurrentDrawdown: alias explícito com a mesma semântica de daysSinceValley.
+ *  - currentValleyDate: data do fundo do drawdown em curso (após o último pico).
  *  - currentDrawdown: valor absoluto do DD atual (saldo final vs último pico).
  *  - currentDrawdownPct: % do DD atual sobre o último pico.
  *  - inDrawdown: boolean — se ainda está em DD após o máximo registrado.
@@ -147,6 +149,8 @@ export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
       recoveryDate: null,
       recoveryDays: null,
       daysSinceValley: null,
+      daysInCurrentDrawdown: null,
+      currentValleyDate: null,
       currentDrawdown: 0,
       currentDrawdownPct: 0,
       inDrawdown: false
@@ -168,6 +172,8 @@ export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
   let maxDDPeakDate = null
   let maxDDValleyDate = null
   let maxDDValleyIndex = -1
+  let currentValleyDate = null
+  let currentValleyBalance = initialCapital
 
   closedTrades.forEach((t, idx) => {
     const result = calculateTradeResult(t)
@@ -176,6 +182,11 @@ export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
     if (balance > peak) {
       peak = balance
       peakDate = tradeDate(t)
+      currentValleyBalance = balance
+      currentValleyDate = tradeDate(t)
+    } else if (balance < currentValleyBalance) {
+      currentValleyBalance = balance
+      currentValleyDate = tradeDate(t)
     }
 
     const drawdown = peak - balance
@@ -191,7 +202,7 @@ export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
   // Procurar recuperação: primeiro trade após o vale onde balance >= maxDDPeakValue
   let recoveryDate = null
   if (maxDDValleyIndex >= 0 && maxDDPeakValue > 0) {
-    let runningBalance = 0
+    let runningBalance = initialCapital
     for (let i = 0; i < closedTrades.length; i++) {
       const r = calculateTradeResult(closedTrades[i])
       runningBalance += r.liquido
@@ -213,11 +224,11 @@ export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
   const currentDrawdownPct = peak > 0 ? roundFloat((currentDrawdown / peak) * 100, 1) : 0
   const inDrawdown = currentDrawdown > 0
 
-  // Dias desde o vale até último trade (apenas se ainda em DD)
+  // Dias no drawdown atual: do vale após o último pico até o último trade
   const lastTradeDate = tradeDate(closedTrades[closedTrades.length - 1])
-  const daysSinceValley =
-    inDrawdown && maxDDValleyDate && lastTradeDate
-      ? Math.max(0, Math.round((lastTradeDate - maxDDValleyDate) / msPerDay))
+  const daysInCurrentDrawdown =
+    inDrawdown && currentValleyDate && lastTradeDate
+      ? Math.max(0, Math.round((lastTradeDate - currentValleyDate) / msPerDay))
       : null
 
   const percentage = peak > 0 ? roundFloat((maxDrawdown / peak) * 100, 1) : 0
@@ -232,7 +243,9 @@ export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
     valleyDate: toIso(maxDDValleyDate),
     recoveryDate: toIso(recoveryDate),
     recoveryDays,
-    daysSinceValley,
+    daysSinceValley: daysInCurrentDrawdown,
+    daysInCurrentDrawdown,
+    currentValleyDate: toIso(currentValleyDate),
     currentDrawdown: roundFloat(currentDrawdown),
     currentDrawdownPct,
     inDrawdown

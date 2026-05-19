@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import { BarChart3 } from 'lucide-react'
 import './StatsInstitutionalPanel.css'
+import { INSTITUTIONAL_TOOLTIPS } from '../utils/performanceTooltips'
 
 /**
  * Classifica o coeficiente tipo Sharpe (R, não anualizado) em faixas qualitativas.
@@ -42,23 +43,12 @@ const classifySqn = (value, classification) => {
   return { label: 'Pobre', tone: 'poor' }
 }
 
-const TOOLTIP_SHARPE =
-  'Definição: razão entre a média dos R-múltiplos válidos (trade fechado, stop e risco em R$ > 0) e o desvio padrão amostral com denominador (n−1). Não annualizado — serve para comparar estabilidade do retorno em R entre recortes semelhantes (ex.: um mês filtrado vs outro).\n\nReferência qualitativa por trade:\n• < 0,20 Ruim · 0,20–0,50 Médio · 0,50–1,00 Bom · ≥ 1,00 Excelente.\n\nRevisão semanal: se a expectativa em R está estável mas este coeficiente caiu, a dispersão dos resultados aumentou (revisar tamanho de stop, consistência de tamanho de posição ou execução).'
-
-const TOOLTIP_SQN =
-  'Definição: System Quality Number (Van Tharp): √N × (média dos R ÷ desvio padrão populacional dos R neste recorte).\n\n⚠ Usa desvio padrão populacional (÷N), diferente do Sharpe que usa amostral (÷N−1). Para amostras <30, os valores podem divergir significativamente.\n\nRevisão semanal: use junto com a expectativa em R; SQN alto com N baixo pode ser sorte — confirme com mais trades antes de escalar capital.'
-
-const TOOLTIP_MEAN_R =
-  'Definição: média aritmética dos R-múltiplos válidos no recorte (mesma base da expectativa em R quando todos os outcomes entram na mesma fórmula de média ponderada por frequência).\n\nRevisão semanal: compare com a expectativa exibida nos KPIs; divergências grandes indicam revisão dos filtros de trade ou da amostra.'
-
-const TOOLTIP_STD_R =
-  'Definição: desvio padrão amostral (n−1) dos R-múltiplos válidos — mede o “ruído” do sistema em unidades de risco.\n\nRevisão semanal: desvio alto com média baixa pede redução de frequência ou de variância (setup, horário, tamanho).'
-
-const TOOLTIP_N =
-  'Definição: número de trades com R-múltiplo válido (fechados, com stop e risco calculável) neste recorte.\n\nRevisão semanal: métricas de formato Sharpe/SQN ganham leitura estável tipicamente com dezenas de operações; evite decisões rígidas com N muito baixo.'
-
-const TOOLTIP_WINDOW =
-  'A janela segue o mesmo filtro de datas da barra central (entrada do trade) e a busca por ativo, quando ativa.\n\nRevisão semanal: mantenha o mesmo tipo de recorte ao comparar semanas consecutivas para não misturar regimes.'
+const TOOLTIP_SHARPE = INSTITUTIONAL_TOOLTIPS.sharpe
+const TOOLTIP_SQN = INSTITUTIONAL_TOOLTIPS.sqn
+const TOOLTIP_MEAN_R = INSTITUTIONAL_TOOLTIPS.meanR
+const TOOLTIP_STD_R = INSTITUTIONAL_TOOLTIPS.stdR
+const TOOLTIP_N = INSTITUTIONAL_TOOLTIPS.nValid
+const TOOLTIP_WINDOW = INSTITUTIONAL_TOOLTIPS.window
 
 function Metric({ label, value, title, badge }) {
   return (

@@ -109,6 +109,10 @@ export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
       })
     }
 
+    const expectancyR = calculateExpectancyInR(filteredTrades)
+    const totalClosedTrades = filteredTrades.filter((t) => calculateTradeResult(t).isFechado).length
+    const totalValidRTrades = expectancyR.tradesAnalisados
+
     // Calcula todas as métricas
     const calculatedStats = {
       // 1. Win Rate
@@ -124,7 +128,7 @@ export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
       riskReturnRatio: calculateRiskReturnRatio(filteredTrades),
 
       // 5. Expectancy em R
-      expectancyR: calculateExpectancyInR(filteredTrades),
+      expectancyR,
 
       // 6. SQN (System Quality Number)
       sqn: calculateSQN(filteredTrades),
@@ -190,7 +194,9 @@ export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
         const res = calculateTradeResult(trade)
         return res.isFechado && res.liquido < 0 ? acc + res.liquido : acc
       }, 0),
-      totalTrades: filteredTrades.length
+      totalTrades: filteredTrades.length,
+      totalClosedTrades,
+      totalValidRTrades
     }
 
     calculatedStats.institutionalR = calculateSharpeLikeR(filteredTrades)

@@ -2,6 +2,7 @@ import { Fragment, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { Clock, CalendarDays, Grid3x3 } from 'lucide-react'
 import { formatCurrency, TIMING_INSIGHTS_DISPLAY_LIMIT } from '../utils/math/index'
+import { INSIGHT_STRIP_TOOLTIPS } from '../utils/performanceTooltips'
 
 const DAY_SHORT = {
   'Segunda-feira': 'Seg',
@@ -365,7 +366,7 @@ export default function StatsTiming({ stats }) {
             </div>
             <span
               className="stats-insights-strip__hint"
-              title={`Critérios: faixas de horário ou dia da semana com N≥6 trades e expectativa em R pelo menos 0,12R abaixo da média global do recorte (mesmo filtro de datas e ativo desta página). Exibimos até ${TIMING_INSIGHTS_DISPLAY_LIMIT} destaques ordenados por score. Não implica causalidade — serve para priorizar o que revisar na semana. Use na revisão semanal para ajustar janela de operação.`}
+              title={INSIGHT_STRIP_TOOLTIPS.timing(TIMING_INSIGHTS_DISPLAY_LIMIT)}
             >
               {`N≥6 · Δ≥0,12R · até ${TIMING_INSIGHTS_DISPLAY_LIMIT}`}
             </span>

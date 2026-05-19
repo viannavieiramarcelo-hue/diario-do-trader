@@ -1,0 +1,111 @@
+.categorize-hint-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.categorize-hint-content {
+  width: min(440px, 100%);
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-radius: 12px;
+  background: var(--surface-elevated, #1e293b);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+}
+
+.categorize-hint-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.75rem;
+  border-radius: 10px;
+  background: rgba(234, 179, 8, 0.15);
+  color: #eab308;
+}
+
+.categorize-hint-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.categorize-hint-description {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.categorize-hint-description strong {
+  color: var(--text-primary, #e2e8f0);
+  font-weight: 600;
+}
+
+.categorize-hint-dismiss {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #94a3b8);
+  cursor: pointer;
+  user-select: none;
+}
+
+.categorize-hint-dismiss input {
+  accent-color: #3b82f6;
+}
+
+.categorize-hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.categorize-hint-btn {
+  padding: 0.5rem 0.875rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.categorize-hint-btn--ghost {
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.categorize-hint-btn--ghost:hover {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-primary, #f1f5f9);
+}
+
+.categorize-hint-btn--secondary {
+  background: rgba(148, 163, 184, 0.15);
+  color: var(--text-primary, #e2e8f0);
+}
+
+.categorize-hint-btn--secondary:hover {
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.categorize-hint-btn--primary {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.categorize-hint-btn--primary:hover {
+  background: #2563eb;
+}

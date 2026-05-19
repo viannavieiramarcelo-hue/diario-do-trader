@@ -52,7 +52,7 @@ function StatsSetups({ stats }) {
         <span className="bento-card-title">Ranking de Setups</span>
         <span
           className="bento-card-sub"
-          title="Setups ordenados por expectativa em R ajustada pelo tamanho da amostra. Setups com menos trades têm peso reduzido para evitar falsos positivos."
+          title="Ranking por expectativa em R × confiança da amostra (mín. 15 trades para validar)."
         >
           {totalSetups} setups
         </span>

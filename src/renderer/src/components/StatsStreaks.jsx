@@ -161,9 +161,7 @@ function StatsStreaks({ stats }) {
         <div className="pc3-streak-stats">
           <div
             className="pc3-streak-stat full"
-            title="Cálculo que projeta a pior sequência de perdas provável com 95% de confiança.
-
-💡 Dica: Estatisticamente, é normal que você tenha essa sequência de perdas. Se acontecer, não se desespere, faz parte da matemática do seu sistema."
+            title="Máximo de perdas seguidas esperado com 95% de confiança (modelo binomial).\nSe atingir, reduza mão — faz parte da estatística do sistema."
           >
             <span className="pc3-ss-val danger">{stats.streaks?.expectedMaxLossStreak || 0}</span>
             <span className="pc3-ss-lbl">Máx Esperado (95%)</span>

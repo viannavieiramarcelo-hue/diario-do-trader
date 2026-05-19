@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types'
+import { matrixTooltip, MATRIX_TOOLTIPS } from '../utils/performanceTooltips'
 
 /**
  * Threshold mínimo de amostra por indicador.
@@ -17,6 +18,43 @@ const MIN_TRADES_PER_INDICATOR = {
   riskOfRuin: 50
 }
 
+/** Rótulo da amostra exibido na barra de progresso de cada card. */
+const SAMPLE_HINT_BY_INDICATOR = {
+  profitFactor: 'fechados',
+  expectancy: 'com R válido',
+  breakeven: 'com R válido',
+  calmar: 'fechados',
+  discipline: 'com dado de plano',
+  sqn: 'com R válido',
+  reflection: 'fechados',
+  efficiency: 'com MFE/alvo',
+  riskOfRuin: 'com R válido'
+}
+
+function getMatrixSampleCount(stats, indicatorKey) {
+  const closed = stats.totalClosedTrades ?? 0
+  const rValid = stats.totalValidRTrades ?? stats.expectancyR?.tradesAnalisados ?? 0
+  const efficiencyN = stats.efficiencyIndex?.tradesAnalisados ?? 0
+
+  switch (indicatorKey) {
+    case 'profitFactor':
+    case 'calmar':
+    case 'reflection':
+      return closed
+    case 'expectancy':
+    case 'breakeven':
+    case 'sqn':
+    case 'riskOfRuin':
+      return rValid
+    case 'efficiency':
+      return efficiencyN
+    case 'discipline':
+      return stats.planAdherence?.hasData ? stats.planAdherence.totalWithData ?? 0 : closed
+    default:
+      return closed
+  }
+}
+
 /**
  * Card da matriz com estado "coletando dados" gradual.
  * Mostra barra de progresso quando ainda não atingiu o sample mínimo do indicador.
@@ -30,15 +68,17 @@ function MatrixCard({
   currentTrades,
   requiredTrades,
   suffix = '',
-  tooltip = ''
+  tooltip = '',
+  sampleHint = ''
 }) {
   const hasEnoughData = currentTrades >= requiredTrades
   const progressPct = Math.min(100, Math.round((currentTrades / requiredTrades) * 100))
   const missing = Math.max(0, requiredTrades - currentTrades)
+  const sampleLabel = sampleHint ? ` ${sampleHint}` : ''
 
   const tooltipText = hasEnoughData
     ? tooltip
-    : `Faltam ${missing} trade(s) para liberar este indicador com confiança estatística (atual ${currentTrades}/${requiredTrades}).`
+    : `Faltam ${missing} trade(s)${sampleLabel} para liberar este indicador (atual ${currentTrades}/${requiredTrades}).`
 
   return (
     <div
@@ -89,15 +129,16 @@ MatrixCard.propTypes = {
   currentTrades: PropTypes.number.isRequired,
   requiredTrades: PropTypes.number.isRequired,
   suffix: PropTypes.string,
-  tooltip: PropTypes.string
+  tooltip: PropTypes.string,
+  sampleHint: PropTypes.string
 }
 
 function StatsMatrix({ stats }) {
   if (!stats) return null
 
-  const currentTrades = stats.totalTrades || 0
-  const unlockedCount = Object.values(MIN_TRADES_PER_INDICATOR).filter(
-    (req) => currentTrades >= req
+  const sampleFor = (key) => getMatrixSampleCount(stats, key)
+  const unlockedCount = Object.keys(MIN_TRADES_PER_INDICATOR).filter(
+    (key) => sampleFor(key) >= MIN_TRADES_PER_INDICATOR[key]
   ).length
   const totalIndicators = Object.keys(MIN_TRADES_PER_INDICATOR).length
 
@@ -257,7 +298,7 @@ function StatsMatrix({ stats }) {
     <div className="area-matrix-wrapper">
       <div
         className="area-matrix-header"
-        title="Cada indicador tem amostra mínima própria: PF/Expectativa estabilizam cedo, Risco de Ruína precisa de mais trades para confiabilidade."
+        title="Cada card exige amostra mínima (fechados, com R válido ou com MFE). Trades abertos não contam."
       >
         <span className="area-matrix-header__title">Matriz de Indicadores</span>
         <span className="area-matrix-header__progress" aria-live="polite">
@@ -273,15 +314,17 @@ function StatsMatrix({ stats }) {
           labelClass={profitFactorStyle.labelClass}
           labelText={profitFactorStyle.labelText}
           gradient={profitFactorStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('profitFactor')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.profitFactor}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.profitFactor}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.profitFactor,
             stats.profitFactor.value < 1
-              ? 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.\n\n💡 Dica: Sistema perdedor. Pare e revise.'
+              ? 'Ação: sistema perdedor — revise antes de aumentar volume.'
               : stats.profitFactor.value > 1.5
-                ? 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.\n\n💡 Dica: Sistema saudável. Foco em aumentar o volume.'
-                : 'Mede a sustentabilidade. Quantos Reais entram para cada Real que sai.'
-          }
+                ? 'Edge saudável — pode buscar escala com disciplina.'
+                : null
+          )}
         />
 
         <MatrixCard
@@ -291,15 +334,17 @@ function StatsMatrix({ stats }) {
           labelClass={expectancyLabelClass}
           labelText={expectancyLabelText}
           gradient={expectancyGradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('expectancy')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.expectancy}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.expectancy}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.expectancy,
             netExpectancy < 0
-              ? "Quanto você espera ganhar por trade em unidades de risco (1R = seu stop). Valor líquido (bruto − custo breakeven).\n\n💡 Dica: Você está pagando para operar. A casa sempre ganha neste ritmo."
+              ? 'Ação: expectativa líquida negativa — custos comem o edge.'
               : netExpectancy > 0.2
-                ? "Quanto você espera ganhar por trade em unidades de risco (1R = seu stop). Valor líquido (bruto − custo breakeven).\n\n💡 Dica: Você tem uma vantagem estatística real."
-                : "Quanto você espera ganhar por trade em unidades de risco (1R = seu stop). Valor líquido (bruto − custo breakeven)."
-          }
+                ? 'Expectativa líquida sólida neste recorte.'
+                : null
+          )}
         />
 
         <MatrixCard
@@ -309,13 +354,15 @@ function StatsMatrix({ stats }) {
           labelClass={breakevenStyle.labelClass}
           labelText={breakevenStyle.labelText}
           gradient={breakevenStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('breakeven')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.breakeven}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.breakeven}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.breakeven,
             stats.breakevenR > 3
-              ? "O 'pedágio' do mercado. Quanto você começa perdendo em cada trade devido a taxas e slippage.\n\n💡 Dica: Seus custos estão comendo sua margem. Opere menos vezes ou busque movimentos maiores."
-              : "O 'pedágio' do mercado. Quanto você começa perdendo em cada trade devido a taxas e slippage."
-          }
+              ? 'Ação: custos altos — reduza frequência ou busque alvos maiores.'
+              : null
+          )}
         />
 
         {/* Row 2 */}
@@ -325,13 +372,13 @@ function StatsMatrix({ stats }) {
           labelClass={calmarStyle.labelClass}
           labelText={calmarStyle.labelText}
           gradient={calmarStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('calmar')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.calmar}
-          tooltip={
-            calmarValue < 0.5
-              ? 'Retorno anualizado ÷ maior drawdown. Mostra quanto você ganha para cada real de "tranco" sofrido. Acima de 1 é saudável; abaixo de 0.5, o drawdown consome o retorno.\n\n💡 Dica: O retorno não compensa o risco corrido. Estratégia muito estressante.'
-              : 'Retorno anualizado ÷ maior drawdown. Mostra quanto você ganha para cada real de "tranco" sofrido. Acima de 1 é saudável; abaixo de 0.5, o drawdown consome o retorno.'
-          }
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.calmar}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.calmar,
+            calmarValue < 0.5 ? 'Ação: retorno não compensa o estresse do drawdown.' : null
+          )}
         />
 
         <MatrixCard
@@ -341,19 +388,28 @@ function StatsMatrix({ stats }) {
           labelClass={disciplineStyle.labelClass}
           labelText={disciplineStyle.labelText}
           gradient={disciplineStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('discipline')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.discipline}
+          sampleHint={
+            hasPlanData
+              ? SAMPLE_HINT_BY_INDICATOR.discipline
+              : SAMPLE_HINT_BY_INDICATOR.profitFactor
+          }
           tooltip={
             hasPlanData
-              ? `Porcentagem de trades onde você seguiu seu plano de trading (${stats.planAdherence.followed}/${stats.planAdherence.totalWithData}).\n\n` +
-                `📊 Seguiu o plano: WR ${stats.planAdherence.winRateFollowed}%\n` +
-                `📊 Não seguiu: WR ${stats.planAdherence.winRateNotFollowed}%\n\n` +
-                (stats.planAdherence.percentage < 70
-                  ? '💡 Dica: Você está desviando do plano com frequência. A consistência vem da disciplina.'
-                  : '💡 Dica: Boa aderência! Continue seguindo seu plano.')
-              : stats.riskIntegrity.percentage < 90
-                ? 'Porcentagem de vezes que você respeitou o seu Stop Loss planejado.\n\n💡 Dica: Perigo. Você está movendo stops ou operando sem proteção. Corrija isso antes de qualquer outra coisa.'
-                : 'Porcentagem de vezes que você respeitou o seu Stop Loss planejado.'
+              ? matrixTooltip(
+                  MATRIX_TOOLTIPS.planAdherence,
+                  `Seguiu: WR ${stats.planAdherence.winRateFollowed}% · Não seguiu: ${stats.planAdherence.winRateNotFollowed}%` +
+                    (stats.planAdherence.percentage < 70
+                      ? '\nAção: aderência baixa — volte ao plano antes de escalar.'
+                      : null)
+                )
+              : matrixTooltip(
+                  MATRIX_TOOLTIPS.stopDiscipline,
+                  stats.riskIntegrity.percentage < 90
+                    ? 'Ação: stops violados com frequência — priorize proteção.'
+                    : null
+                )
           }
         />
 
@@ -363,15 +419,17 @@ function StatsMatrix({ stats }) {
           labelClass={sqnStyle.labelClass}
           labelText={sqnStyle.labelText}
           gradient={sqnStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('sqn')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.sqn}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.sqn}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.sqn,
             stats.sqn.value > 3.0
-              ? 'Qualidade do sistema (Van Tharp): mede se seus resultados são consistentes ou aleatórios. √N × (média R ÷ desvio pop.). Acima de 2.5 é escalável; abaixo de 1.6, o edge é instável.\n\n💡 Dica: Excelente. Seu sistema é robusto e escalável.'
+              ? 'SQN excelente — sistema robusto neste recorte.'
               : stats.sqn.value < 1.6
-                ? 'Qualidade do sistema (Van Tharp): mede se seus resultados são consistentes ou aleatórios. √N × (média R ÷ desvio pop.). Acima de 2.5 é escalável; abaixo de 1.6, o edge é instável.\n\n💡 Dica: Difícil de operar. Resultados provavelmente aleatórios.'
-                : 'Qualidade do sistema (Van Tharp): mede se seus resultados são consistentes ou aleatórios. √N × (média R ÷ desvio pop.). Acima de 2.5 é escalável; abaixo de 1.6, o edge é instável.'
-          }
+                ? 'SQN baixo — resultados podem ser aleatórios; aumente N.'
+                : null
+          )}
         />
 
         {/* Row 3 */}
@@ -381,13 +439,15 @@ function StatsMatrix({ stats }) {
           labelClass={reflectionStyle.labelClass}
           labelText={reflectionStyle.labelText}
           gradient={reflectionStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('reflection')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.reflection}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.reflection}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.reflection,
             stats.reflectionIndex.ratio < 0.5
-              ? 'Compara se você escreve tanto sobre suas perdas quanto escreve sobre seus ganhos.\n\n💡 Dica: Você está evitando a dor da perda. Force-se a escrever mais sobre seus trades perdedores.'
-              : 'Compara se você escreve tanto sobre suas perdas quanto escreve sobre seus ganhos.'
-          }
+              ? 'Ação: escreva mais sobre perdas no diário.'
+              : null
+          )}
         />
 
         <MatrixCard
@@ -397,13 +457,15 @@ function StatsMatrix({ stats }) {
           labelClass={efficiencyStyle.labelClass}
           labelText={efficiencyStyle.labelText}
           gradient={efficiencyStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('efficiency')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.efficiency}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.efficiency}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.efficiency,
             stats.efficiencyIndex.value < 30
-              ? '% do melhor cenário (MFE) que você capturou como resultado. 100% = saiu no topo; 0% = devolveu tudo. Saídas precoces e alvos curtos reduzem este índice.\n\n💡 Dica: Você está saindo cedo demais (alface) ou entrando muito tarde.'
-              : '% do melhor cenário (MFE) que você capturou como resultado. 100% = saiu no topo; 0% = devolveu tudo. Saídas precoces e alvos curtos reduzem este índice.'
-          }
+              ? 'Ação: saídas precoces — teste parciais ou trail mais largo.'
+              : null
+          )}
         />
 
         <MatrixCard
@@ -413,15 +475,17 @@ function StatsMatrix({ stats }) {
           labelClass={riskOfRuinStyle.labelClass}
           labelText={riskOfRuinStyle.labelText}
           gradient={riskOfRuinStyle.gradient}
-          currentTrades={currentTrades}
+          currentTrades={sampleFor('riskOfRuin')}
           requiredTrades={MIN_TRADES_PER_INDICATOR.riskOfRuin}
-          tooltip={
+          sampleHint={SAMPLE_HINT_BY_INDICATOR.riskOfRuin}
+          tooltip={matrixTooltip(
+            MATRIX_TOOLTIPS.riskOfRuin,
             stats.riskOfRuin.percentage >= 10
-              ? 'Probabilidade estatística de perder 50% do capital.\n\n💡 Dica: ALERTA VERMELHO. Pare de operar ou reduza a mão drasticamente.'
+              ? 'Ação: risco crítico — reduza mão ou pause.'
               : stats.riskOfRuin.percentage < 1
-                ? 'Probabilidade estatística de perder 50% do capital.\n\n💡 Dica: Risco de quebra desprezível.'
-                : 'Probabilidade estatística de perder 50% do capital.'
-          }
+                ? 'Risco de ruína baixo neste modelo.'
+                : null
+          )}
         />
       </div>
     </div>
@@ -431,6 +495,8 @@ function StatsMatrix({ stats }) {
 StatsMatrix.propTypes = {
   stats: PropTypes.shape({
     totalTrades: PropTypes.number,
+    totalClosedTrades: PropTypes.number,
+    totalValidRTrades: PropTypes.number,
     profitFactor: PropTypes.shape({ value: PropTypes.number }),
     expectancyR: PropTypes.shape({ value: PropTypes.number }),
     breakevenR: PropTypes.number,
@@ -446,10 +512,14 @@ StatsMatrix.propTypes = {
     }),
     sqn: PropTypes.shape({
       value: PropTypes.number,
-      classification: PropTypes.string
+      classification: PropTypes.string,
+      tradesAnalisados: PropTypes.number
     }),
     reflectionIndex: PropTypes.shape({ ratio: PropTypes.number }),
-    efficiencyIndex: PropTypes.shape({ value: PropTypes.number }),
+    efficiencyIndex: PropTypes.shape({
+      value: PropTypes.number,
+      tradesAnalisados: PropTypes.number
+    }),
     riskOfRuin: PropTypes.shape({ percentage: PropTypes.number })
   }).isRequired
 }

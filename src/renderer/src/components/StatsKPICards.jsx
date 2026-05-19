@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 import { formatCurrency } from '../utils/math/index'
+import { KPI_TOOLTIPS } from '../utils/performanceTooltips'
 
 function formatDelta(current, previous, options = {}) {
   if (previous == null || !Number.isFinite(previous)) return null
@@ -37,7 +38,7 @@ function CompareBadge({ delta, hint }) {
   return (
     <span
       className={`bento-kpi-compare bento-kpi-compare--${delta.tone}`}
-      title={hint || 'Comparação com o período do mesmo tamanho imediatamente anterior.'}
+      title={hint || KPI_TOOLTIPS.comparePeriod}
     >
       {delta.text}
       <span className="bento-kpi-compare__hint">vs ant.</span>
@@ -183,7 +184,7 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
       <div
         className="bento-card area-kpi-1 hero-kpi-card"
         data-kpi-net={netTint}
-        title="Soma de todos os resultados líquidos no recorte aplicado (Bruto − Custos Operacionais − IRRF)."
+        title={KPI_TOOLTIPS.netResult}
       >
         <div className="bento-card-header">
           <span className="bento-card-title">Resultado Líquido</span>
@@ -242,10 +243,10 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         className="bento-card area-kpi-2 winrate-kpi-card"
         title={
           stats.winRate.percentage < 40
-            ? 'Porcentagem de trades onde o resultado líquido foi maior que zero.\n\n💡 Dica: Sua taxa exige um Payoff altíssimo (> 2.0) para compensar.'
+            ? `${KPI_TOOLTIPS.winRate}\nTaxa baixa: exige payoff alto (>2,0) para compensar.`
             : stats.winRate.percentage > 60
-              ? 'Porcentagem de trades onde o resultado líquido foi maior que zero.\n\n💡 Dica: Alta precisão. Você pode se dar ao luxo de um Payoff menor.'
-              : 'Porcentagem de trades onde o resultado líquido foi maior que zero.'
+              ? `${KPI_TOOLTIPS.winRate}\nAlta precisão: pode aceitar payoff menor.`
+              : KPI_TOOLTIPS.winRate
         }
       >
         <div className="bento-card-header">
@@ -262,7 +263,7 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
 
         <div
           className="winrate-kpi-metrics"
-          title={`Payoff médio = ganho médio ÷ perda média.\nDistribuição: ${stats.winRate.wins}V${(stats.winRate.breakeven || 0) > 0 ? ` · ${stats.winRate.breakeven}BE` : ''} · ${stats.winRate.losses}D (${stats.winRate.total} trades).`}
+          title={`${KPI_TOOLTIPS.payoff}\nAmostra: ${stats.winRate.wins}V${(stats.winRate.breakeven || 0) > 0 ? ` · ${stats.winRate.breakeven}BE` : ''} · ${stats.winRate.losses}D (${stats.winRate.total} fechados).`}
         >
           <div className="winrate-kpi-row">
             <span className="winrate-kpi-row__label">Payoff</span>
@@ -299,10 +300,10 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         className="bento-card area-kpi-3 dd-card"
         title={
           stats.maxDrawdown.percentage > 30
-            ? 'A maior queda percentual registrada entre um topo de saldo (pico) e um fundo subsequente.\n\n💡 Dica: Crítico. Sua estratégia é muito volátil para o tamanho da conta.'
+            ? `${KPI_TOOLTIPS.maxDrawdown}\nDD elevado: revise tamanho de posição e volatilidade.`
             : stats.maxDrawdown.percentage <= 10
-              ? 'A maior queda percentual registrada entre um topo de saldo (pico) e um fundo subsequente.\n\n💡 Dica: Gestão de risco conservadora e segura.'
-              : 'A maior queda percentual registrada entre um topo de saldo (pico) e um fundo subsequente.'
+              ? `${KPI_TOOLTIPS.maxDrawdown}\nDD contido: gestão de risco conservadora.`
+              : KPI_TOOLTIPS.maxDrawdown
         }
       >
         <div className="bento-card-header">
@@ -338,8 +339,9 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
             className={`dd-card__row-value ${stats.maxDrawdown.inDrawdown ? 'dd-card__row-value--alert' : 'dd-card__row-value--ok'}`}
           >
             {stats.maxDrawdown.inDrawdown
-              ? stats.maxDrawdown.daysSinceValley != null
-                ? `Em curso · D+${stats.maxDrawdown.daysSinceValley}`
+              ? (stats.maxDrawdown.daysInCurrentDrawdown ?? stats.maxDrawdown.daysSinceValley) !=
+                null
+                ? `Em curso · D+${stats.maxDrawdown.daysInCurrentDrawdown ?? stats.maxDrawdown.daysSinceValley}`
                 : 'Em curso'
               : stats.maxDrawdown.recoveryDays != null
                 ? `${stats.maxDrawdown.recoveryDays} dia${stats.maxDrawdown.recoveryDays === 1 ? '' : 's'}`

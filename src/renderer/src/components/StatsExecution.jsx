@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import { Target, TrendingUp, TrendingDown, Gauge } from 'lucide-react'
 import { formatCurrency } from '../utils/math/index'
+import { EXECUTION_TOOLTIPS } from '../utils/performanceTooltips'
 import './StatsExecution.css'
 
 /**
@@ -97,7 +98,7 @@ function StatsExecution({ stats }) {
       <div className="stats-execution__grid">
         <div
           className="stats-exec-metric"
-          title={`MFE médio: maior excursão a favor do trade. Baseado em ${mfeCount} trade(s) com MFE registrado.`}
+          title={EXECUTION_TOOLTIPS.mfe(mfeCount)}
         >
           <span className="stats-exec-metric__label">
             <TrendingUp size={12} aria-hidden /> MFE médio
@@ -110,7 +111,7 @@ function StatsExecution({ stats }) {
 
         <div
           className="stats-exec-metric"
-          title={`MAE médio: maior excursão contra o trade. Baseado em ${maeCount} trade(s) com MAE registrado.`}
+          title={EXECUTION_TOOLTIPS.mae(maeCount)}
         >
           <span className="stats-exec-metric__label">
             <TrendingDown size={12} aria-hidden /> MAE médio
@@ -123,7 +124,7 @@ function StatsExecution({ stats }) {
 
         <div
           className={`stats-exec-metric stats-exec-metric--${ratioTone}`}
-          title="Razão MFE/MAE: quantos reais foram a favor em média para cada real contra. Acima de 1.5 indica setups com follow-through saudável."
+          title={EXECUTION_TOOLTIPS.ratio}
         >
           <span className="stats-exec-metric__label">
             <Gauge size={12} aria-hidden /> Razão MFE/MAE
@@ -140,7 +141,7 @@ function StatsExecution({ stats }) {
         {efficiency != null && (
           <div
             className="stats-exec-metric"
-            title="Eficiência: % do MFE que você capturou como resultado. Saídas antecipadas reduzem este índice."
+            title={EXECUTION_TOOLTIPS.efficiency}
           >
             <span className="stats-exec-metric__label">
               <Target size={12} aria-hidden /> Eficiência
