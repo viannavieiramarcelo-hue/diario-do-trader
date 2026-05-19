@@ -48,19 +48,21 @@ export function buildNextActions(stats, opts = {}) {
   // ------------------------------------------------------------------------
   const dir = stats.directionalStats
   if (dir?.long && dir?.short) {
-    const longBad = dir.long.totalTrades >= 8 && dir.long.netResult < 0
-    const shortBad = dir.short.totalTrades >= 8 && dir.short.netResult < 0
-    const longGood = dir.long.totalTrades >= 8 && dir.long.netResult > 0
-    const shortGood = dir.short.totalTrades >= 8 && dir.short.netResult > 0
+    const longCount = dir.long.count || dir.long.totalTrades || 0
+    const shortCount = dir.short.count || dir.short.totalTrades || 0
+    const longBad = longCount >= 8 && dir.long.result < 0
+    const shortBad = shortCount >= 8 && dir.short.result < 0
+    const longGood = longCount >= 8 && dir.long.result > 0
+    const shortGood = shortCount >= 8 && dir.short.result > 0
 
     if (longBad && shortGood) {
       pushIfPositive(actions, {
         id: 'direction-long-weak',
         category: 'direction',
         title: 'Pausar (ou reduzir) o lado COMPRA',
-        detail: `Compras: −${fmtBRL(dir.long.netResult)} em ${dir.long.totalTrades} trades. Vendas: +${fmtBRL(dir.short.netResult)} em ${dir.short.totalTrades}. Seu edge está no SHORT.`,
+        detail: `Compras: −${fmtBRL(dir.long.result)} em ${longCount} trades. Vendas: +${fmtBRL(dir.short.result)} em ${shortCount}. Seu edge está no SHORT.`,
         tone: 'danger',
-        priority: Math.abs(dir.long.netResult) + 50,
+        priority: Math.abs(dir.long.result) + 50,
         cta: { label: 'Ver compras no diário', action: 'go-diary-direction-long' }
       })
     } else if (shortBad && longGood) {
@@ -68,9 +70,9 @@ export function buildNextActions(stats, opts = {}) {
         id: 'direction-short-weak',
         category: 'direction',
         title: 'Pausar (ou reduzir) o lado VENDA',
-        detail: `Vendas: −${fmtBRL(dir.short.netResult)} em ${dir.short.totalTrades} trades. Compras: +${fmtBRL(dir.long.netResult)} em ${dir.long.totalTrades}. Seu edge está no LONG.`,
+        detail: `Vendas: −${fmtBRL(dir.short.result)} em ${shortCount} trades. Compras: +${fmtBRL(dir.long.result)} em ${longCount}. Seu edge está no LONG.`,
         tone: 'danger',
-        priority: Math.abs(dir.short.netResult) + 50,
+        priority: Math.abs(dir.short.result) + 50,
         cta: { label: 'Ver vendas no diário', action: 'go-diary-direction-short' }
       })
     }

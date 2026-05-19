@@ -46,7 +46,7 @@ const TOOLTIP_SHARPE =
   'Definição: razão entre a média dos R-múltiplos válidos (trade fechado, stop e risco em R$ > 0) e o desvio padrão amostral com denominador (n−1). Não annualizado — serve para comparar estabilidade do retorno em R entre recortes semelhantes (ex.: um mês filtrado vs outro).\n\nReferência qualitativa por trade:\n• < 0,20 Ruim · 0,20–0,50 Médio · 0,50–1,00 Bom · ≥ 1,00 Excelente.\n\nRevisão semanal: se a expectativa em R está estável mas este coeficiente caiu, a dispersão dos resultados aumentou (revisar tamanho de stop, consistência de tamanho de posição ou execução).'
 
 const TOOLTIP_SQN =
-  'Definição: System Quality Number (Van Tharp): √N × (média dos R ÷ desvio padrão populacional dos R neste recorte).\n\nRevisão semanal: use junto com a expectativa em R; SQN alto com N baixo pode ser sorte — confirme com mais trades antes de escalar capital.'
+  'Definição: System Quality Number (Van Tharp): √N × (média dos R ÷ desvio padrão populacional dos R neste recorte).\n\n⚠ Usa desvio padrão populacional (÷N), diferente do Sharpe que usa amostral (÷N−1). Para amostras <30, os valores podem divergir significativamente.\n\nRevisão semanal: use junto com a expectativa em R; SQN alto com N baixo pode ser sorte — confirme com mais trades antes de escalar capital.'
 
 const TOOLTIP_MEAN_R =
   'Definição: média aritmética dos R-múltiplos válidos no recorte (mesma base da expectativa em R quando todos os outcomes entram na mesma fórmula de média ponderada por frequência).\n\nRevisão semanal: compare com a expectativa exibida nos KPIs; divergências grandes indicam revisão dos filtros de trade ou da amostra.'

@@ -106,6 +106,70 @@ export async function rememberAtlasSetup(result) {
   await setPreference(PREF_KEY, vocabulary)
 }
 
+// ---------------------------------------------------------------------------
+// MEMÓRIA DIÁRIA — contexto dos trades já registrados no mesmo dia
+// ---------------------------------------------------------------------------
+
+/**
+ * Retorna os trades **finalizados hoje** (data local) em ordem cronológica.
+ * Usado para dar contexto ao ATLAS quando o trader registra o 2º, 3º… trade.
+ *
+ * @returns {Promise<Array>}
+ */
+export async function getDailyContextForAtlas() {
+  try {
+    return await dbAll(`
+      SELECT
+        setup, tipo_operacao, contexto_mercado,
+        estado_emocional, seguiu_plano, nota_execucao,
+        modelo_al_brooks, contexto, execucao, aprendizado,
+        datetime_saida
+      FROM trades
+      WHERE date(datetime_saida, 'localtime') = date('now', 'localtime')
+        AND datetime_saida IS NOT NULL
+      ORDER BY datetime_saida ASC
+    `)
+  } catch {
+    // Falha silenciosa — não deve impedir a análise principal
+    return []
+  }
+}
+
+/**
+ * Formata a lista de trades do dia em um bloco de texto para o prompt.
+ * Retorna string vazia quando não há trades anteriores.
+ *
+ * @param {Array} trades
+ * @returns {string}
+ */
+export function buildDailyContextBlock(trades) {
+  if (!trades || trades.length === 0) return ''
+
+  const lines = [
+    '--- CONTEXTO DO DIA (trades já registrados hoje — use para entender referências como "após o último trade", "mercado continuou", etc.) ---'
+  ]
+
+  trades.forEach((t, i) => {
+    lines.push(`\nTrade ${i + 1} do dia:`)
+    if (t.setup)            lines.push(`  Setup: ${t.setup}`)
+    if (t.tipo_operacao)    lines.push(`  Direção: ${t.tipo_operacao}`)
+    if (t.contexto_mercado) lines.push(`  Contexto de mercado: ${t.contexto_mercado}`)
+    if (t.modelo_al_brooks) lines.push(`  Modelo Brooks: ${t.modelo_al_brooks}`)
+    if (t.seguiu_plano !== null && t.seguiu_plano !== undefined)
+      lines.push(`  Seguiu o plano: ${t.seguiu_plano ? 'Sim' : 'Não'}`)
+    if (t.nota_execucao)    lines.push(`  Nota execução: ${t.nota_execucao}/5`)
+    if (t.estado_emocional) lines.push(`  Estado emocional: ${t.estado_emocional}`)
+    if (t.contexto)         lines.push(`  Contexto/Gatilho: ${t.contexto.slice(0, 350)}`)
+    if (t.execucao)         lines.push(`  Execução: ${t.execucao.slice(0, 250)}`)
+    if (t.aprendizado)      lines.push(`  Lição: ${t.aprendizado.slice(0, 200)}`)
+  })
+
+  lines.push('\n--- FIM DO CONTEXTO DO DIA ---')
+  return lines.join('\n')
+}
+
+// ---------------------------------------------------------------------------
+
 /**
  * Corta texto no limite, preferindo fim de frase ou palavra.
  * @param {string} text

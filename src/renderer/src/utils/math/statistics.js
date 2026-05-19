@@ -18,12 +18,13 @@ export const calculateWinRate = (trades) => {
   })
 
   if (closedTrades.length === 0) {
-    return { percentage: 0, wins: 0, losses: 0, total: 0, avgWin: 0, avgLoss: 0 }
+    return { percentage: 0, wins: 0, losses: 0, breakeven: 0, total: 0, avgWin: 0, avgLoss: 0 }
   }
 
   let totalWin = 0
   let totalLoss = 0
   let wins = 0
+  let breakeven = 0
 
   closedTrades.forEach((t) => {
     const result = calculateTradeResult(t)
@@ -32,11 +33,14 @@ export const calculateWinRate = (trades) => {
       totalWin += result.liquido
     } else if (result.liquido < 0) {
       totalLoss += Math.abs(result.liquido)
+    } else {
+      breakeven++
     }
   })
 
-  const losses = closedTrades.length - wins
-  const percentage = roundFloat((wins / closedTrades.length) * 100, 1)
+  const losses = closedTrades.length - wins - breakeven
+  const decisive = wins + losses
+  const percentage = decisive > 0 ? roundFloat((wins / decisive) * 100, 1) : 0
   const avgWin = wins > 0 ? roundFloat(totalWin / wins) : 0
   const avgLoss = losses > 0 ? roundFloat(totalLoss / losses) : 0
 
@@ -44,6 +48,7 @@ export const calculateWinRate = (trades) => {
     percentage,
     wins,
     losses,
+    breakeven,
     total: closedTrades.length,
     avgWin,
     avgLoss
@@ -120,7 +125,7 @@ export const calculateProfitFactor = (trades) => {
  * @param {Array} trades - Lista de trades
  * @returns {Object}
  */
-export const calculateMaxDrawdown = (trades) => {
+export const calculateMaxDrawdown = (trades, initialCapital = 0) => {
   const closedTrades = trades
     .filter((t) => {
       const result = calculateTradeResult(t)
@@ -155,8 +160,8 @@ export const calculateMaxDrawdown = (trades) => {
     return isNaN(d.getTime()) ? null : d
   }
 
-  let balance = 0
-  let peak = 0
+  let balance = initialCapital
+  let peak = initialCapital
   let peakDate = null
   let maxDrawdown = 0
   let maxDDPeakValue = 0

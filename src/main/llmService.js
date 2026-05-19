@@ -3,7 +3,9 @@ import {
   buildSetupStandardizationBlock,
   getSetupContextForAtlas,
   rememberAtlasSetup,
-  truncateAtlasField
+  truncateAtlasField,
+  getDailyContextForAtlas,
+  buildDailyContextBlock
 } from './atlasSetupMemory.js'
 import logger from './logger.js'
 
@@ -74,8 +76,12 @@ async function getAI() {
 export async function analyzeTradeNarrative(narrativa_bruta) {
   try {
     const ai = await getAI()
-    const setupContext = await getSetupContextForAtlas()
+    const [setupContext, dailyTrades] = await Promise.all([
+      getSetupContextForAtlas(),
+      getDailyContextForAtlas()
+    ])
     const setupBlock = buildSetupStandardizationBlock(setupContext)
+    const dailyContextBlock = buildDailyContextBlock(dailyTrades)
 
     // Schema rigoroso para garantir que o Gemini retorne exatamente os campos
     // que precisamos para preencher o formulário
@@ -135,7 +141,7 @@ NÃO invente preços, horários, ticks ou resultados que não estejam na narrati
 - "direcao": Compra ou Venda.
 
 ${setupBlock}
-
+${dailyContextBlock ? '\n' + dailyContextBlock + '\n' : ''}
 --- CAMPOS DE DIÁRIO (1ª pessoa — como o trader escreveria depois de organizar o pensamento) ---
 Escreva em português do Brasil. Parágrafos livres; pode usar markdown leve (negrito, listas) se facilitar a leitura. Não seja telegráfico nem genérico.
 
@@ -154,6 +160,10 @@ Narrativa do Trader:
 """
 ${narrativa_bruta}
 """`
+
+    if (dailyTrades.length > 0) {
+      logger.info(`ATLAS: ${dailyTrades.length} trade(s) do dia injetado(s) no contexto.`)
+    }
 
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',

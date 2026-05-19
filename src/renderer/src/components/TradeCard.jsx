@@ -186,12 +186,13 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
           <span className="card-data">{formatDateTime(datetime_entrada)}</span>
         </div>
 
-        <div className="card-row card-row--setup">
-          <div className="card-setup-container">
+        <div className="card-footer">
+          <div className="card-footer-setup">
             <span className="card-setup">{setup || 'Sem Setup'}</span>
-            {contexto_mercado && <span className="card-contexto">{contexto_mercado}</span>}
+            {contexto_mercado ? (
+              <span className="card-contexto">{contexto_mercado}</span>
+            ) : null}
           </div>
-        </div>
 
         <div className="card-row card-row--resultado">
           <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
@@ -206,6 +207,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
               </span>
             )}
           </div>
+        </div>
         </div>
       </div>
     </article>

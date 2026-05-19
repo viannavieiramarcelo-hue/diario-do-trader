@@ -118,7 +118,7 @@ export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
       profitFactor: calculateProfitFactor(filteredTrades),
 
       // 3. Max Drawdown
-      maxDrawdown: calculateMaxDrawdown(filteredTrades),
+      maxDrawdown: calculateMaxDrawdown(filteredTrades, initialCapital),
 
       // 4. Risk/Return Ratio (Payoff Ratio)
       riskReturnRatio: calculateRiskReturnRatio(filteredTrades),

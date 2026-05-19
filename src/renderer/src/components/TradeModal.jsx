@@ -512,6 +512,17 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       }, 50)
       return
     }
+    // Alerta preventivo (não-bloqueante): campos comportamentais em branco
+    const emptyBehavioral = []
+    if (!form.contexto_mercado) emptyBehavioral.push('contexto de mercado')
+    if (!form.estado_emocional) emptyBehavioral.push('estado emocional')
+    if (!form.nota_execucao && form.nota_execucao !== 0) emptyBehavioral.push('nota de execução')
+    if (emptyBehavioral.length > 0) {
+      toast.warning(
+        `⚠ ${emptyBehavioral.join(', ')} em branco — insights comportamentais ficam limitados.`,
+        5000
+      )
+    }
 
     setIsSaving(true)
     setSaveAndNew(openNew)

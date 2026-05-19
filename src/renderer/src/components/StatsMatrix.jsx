@@ -285,7 +285,7 @@ function StatsMatrix({ stats }) {
         />
 
         <MatrixCard
-          title="Expectativa"
+          title="Expect. Líquida"
           value={netExpectancy.toFixed(2)}
           suffix="R"
           labelClass={expectancyLabelClass}
@@ -295,10 +295,10 @@ function StatsMatrix({ stats }) {
           requiredTrades={MIN_TRADES_PER_INDICATOR.expectancy}
           tooltip={
             netExpectancy < 0
-              ? "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema.\n\n💡 Dica: Você está pagando para operar. A casa sempre ganha neste ritmo."
+              ? "Quanto você espera ganhar por trade em unidades de risco (1R = seu stop). Valor líquido (bruto − custo breakeven).\n\n💡 Dica: Você está pagando para operar. A casa sempre ganha neste ritmo."
               : netExpectancy > 0.2
-                ? "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema.\n\n💡 Dica: Você tem uma vantagem estatística real."
-                : "O valor médio esperado por trade em unidades de risco. A 'vantagem matemática' do seu sistema."
+                ? "Quanto você espera ganhar por trade em unidades de risco (1R = seu stop). Valor líquido (bruto − custo breakeven).\n\n💡 Dica: Você tem uma vantagem estatística real."
+                : "Quanto você espera ganhar por trade em unidades de risco (1R = seu stop). Valor líquido (bruto − custo breakeven)."
           }
         />
 
@@ -329,8 +329,8 @@ function StatsMatrix({ stats }) {
           requiredTrades={MIN_TRADES_PER_INDICATOR.calmar}
           tooltip={
             calmarValue < 0.5
-              ? 'Retorno ajustado ao risco. Compara o quanto você ganha com o tamanho dos trancos (drawdown) que sofre.\n\n💡 Dica: O retorno não compensa o risco corrido. Estratégia muito estressante.'
-              : 'Retorno ajustado ao risco. Compara o quanto você ganha com o tamanho dos trancos (drawdown) que sofre.'
+              ? 'Retorno anualizado ÷ maior drawdown. Mostra quanto você ganha para cada real de "tranco" sofrido. Acima de 1 é saudável; abaixo de 0.5, o drawdown consome o retorno.\n\n💡 Dica: O retorno não compensa o risco corrido. Estratégia muito estressante.'
+              : 'Retorno anualizado ÷ maior drawdown. Mostra quanto você ganha para cada real de "tranco" sofrido. Acima de 1 é saudável; abaixo de 0.5, o drawdown consome o retorno.'
           }
         />
 
@@ -367,10 +367,10 @@ function StatsMatrix({ stats }) {
           requiredTrades={MIN_TRADES_PER_INDICATOR.sqn}
           tooltip={
             stats.sqn.value > 3.0
-              ? 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.\n\n💡 Dica: Excelente. Seu sistema é robusto e escalável.'
+              ? 'Qualidade do sistema (Van Tharp): mede se seus resultados são consistentes ou aleatórios. √N × (média R ÷ desvio pop.). Acima de 2.5 é escalável; abaixo de 1.6, o edge é instável.\n\n💡 Dica: Excelente. Seu sistema é robusto e escalável.'
               : stats.sqn.value < 1.6
-                ? 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.\n\n💡 Dica: Difícil de operar. Resultados provavelmente aleatórios.'
-                : 'Qualidade do Sistema. Mede se o resultado é fruto de habilidade consistente ou sorte aleatória.'
+                ? 'Qualidade do sistema (Van Tharp): mede se seus resultados são consistentes ou aleatórios. √N × (média R ÷ desvio pop.). Acima de 2.5 é escalável; abaixo de 1.6, o edge é instável.\n\n💡 Dica: Difícil de operar. Resultados provavelmente aleatórios.'
+                : 'Qualidade do sistema (Van Tharp): mede se seus resultados são consistentes ou aleatórios. √N × (média R ÷ desvio pop.). Acima de 2.5 é escalável; abaixo de 1.6, o edge é instável.'
           }
         />
 
@@ -401,8 +401,8 @@ function StatsMatrix({ stats }) {
           requiredTrades={MIN_TRADES_PER_INDICATOR.efficiency}
           tooltip={
             stats.efficiencyIndex.value < 30
-              ? 'O quanto do movimento planejado você capturou.\n\n💡 Dica: Você está saindo cedo demais (alface) ou entrando muito tarde.'
-              : 'O quanto do movimento planejado você capturou.'
+              ? '% do melhor cenário (MFE) que você capturou como resultado. 100% = saiu no topo; 0% = devolveu tudo. Saídas precoces e alvos curtos reduzem este índice.\n\n💡 Dica: Você está saindo cedo demais (alface) ou entrando muito tarde.'
+              : '% do melhor cenário (MFE) que você capturou como resultado. 100% = saiu no topo; 0% = devolveu tudo. Saídas precoces e alvos curtos reduzem este índice.'
           }
         />
 
