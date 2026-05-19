@@ -1,12 +1,28 @@
-import { useState, useEffect, useCallback, useMemo, Suspense, lazy, Fragment } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense, lazy, Fragment } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
-import { applyAllFilters, logger } from '../utils'
+import { applyAllFilters, logger, normalizeSetupName } from '../utils'
+import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
 import { useToast } from '../components/Toast'
 import { useTrades } from '../hooks/useTrades'
 import './DiaryPage.css'
+
+const DEFAULT_FILTERS = {
+  asset: '',
+  setup: '',
+  status: 'all',
+  date: {
+    range: 'all',
+    start: null,
+    end: null
+  },
+  onlyFavorites: false,
+  direction: 'all',
+  incompleteOnly: false
+}
 
 const TradeModal = lazy(() => import('../components/TradeModal'))
 const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
@@ -26,28 +42,78 @@ function ModalLoader() {
 
 function DiaryPage() {
   const toast = useToast()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const statsNavAppliedRef = useRef(false)
   const { trades, isLoading, error, refreshTrades, patchTrade } = useTrades()
   const [activeModal, setActiveModal] = useState(null)
   const [selectedTrade, setSelectedTrade] = useState(null)
   const [isEditingFromDetail, setIsEditingFromDetail] = useState(false)
   const [isImportOpen, setIsImportOpen] = useState(false)
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [filterPresetVersion, setFilterPresetVersion] = useState(0)
+  const [filterPreset, setFilterPreset] = useState(null)
 
-  // Estado de filtros
-  const [filters, setFilters] = useState({
-    search: '',
-    status: 'all',
-    date: {
-      range: 'all',
-      start: null,
-      end: null
-    },
-    onlyFavorites: false
-  })
-
-  // Callback para atualizar filtros
-  const handleFilterChange = useCallback((newFilters) => {
-    setFilters(newFilters)
+  const handleFilterChange = useCallback((barFilters) => {
+    setFilters((prev) => ({
+      ...prev,
+      asset: barFilters.asset,
+      setup: barFilters.setup,
+      status: barFilters.status,
+      date: barFilters.date,
+      onlyFavorites: barFilters.onlyFavorites
+    }))
   }, [])
+
+  const handleClearFilters = useCallback(() => {
+    setFilters(DEFAULT_FILTERS)
+    setFilterPreset({})
+    setFilterPresetVersion((v) => v + 1)
+  }, [])
+
+  useEffect(() => {
+    const state = location.state
+    if (!state?.fromStatsPage) {
+      statsNavAppliedRef.current = false
+      return
+    }
+    if (statsNavAppliedRef.current) return
+    statsNavAppliedRef.current = true
+
+    const next = { ...DEFAULT_FILTERS }
+    const toastParts = []
+
+    if (state.filterSetup) {
+      next.setup = state.filterSetup
+      toastParts.push(`setup “${state.filterSetup}”`)
+    }
+    if (state.filterDirection === 'long') {
+      next.direction = 'long'
+      toastParts.push('compras')
+    } else if (state.filterDirection === 'short') {
+      next.direction = 'short'
+      toastParts.push('vendas')
+    }
+    if (state.focusOnIncomplete) {
+      next.incompleteOnly = true
+      toastParts.push('categorização incompleta')
+    }
+
+    setFilters(next)
+    setFilterPreset({
+      selectedSetup: next.setup || undefined,
+      status: next.status,
+      date: next.date,
+      onlyFavorites: next.onlyFavorites
+    })
+    setFilterPresetVersion((v) => v + 1)
+
+    if (toastParts.length > 0) {
+      toast.info(`Filtro da Performance: ${toastParts.join(' · ')}`, 4500)
+    }
+
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate, toast])
 
   // Computar lista filtrada de trades
   const filteredTrades = useMemo(() => {
@@ -63,12 +129,15 @@ function DiaryPage() {
   const filtersActive = useMemo(
     () =>
       Boolean(
-        filters.search ||
+        filters.asset ||
+        filters.setup ||
         filters.status !== 'all' ||
         filters.date.range !== 'all' ||
         filters.date.start ||
         filters.date.end ||
-        filters.onlyFavorites
+        filters.onlyFavorites ||
+        filters.direction !== 'all' ||
+        filters.incompleteOnly
       ),
     [filters]
   )
@@ -82,6 +151,17 @@ function DiaryPage() {
       }
     })
     return Object.entries(assetCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+  }, [trades])
+
+  const availableSetups = useMemo(() => {
+    const setupCounts = {}
+    trades.forEach((trade) => {
+      const name = normalizeSetupName(trade.setup)
+      setupCounts[name] = (setupCounts[name] || 0) + 1
+    })
+    return Object.entries(setupCounts)
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
   }, [trades])
@@ -242,10 +322,13 @@ function DiaryPage() {
           <FilterBar
             onFilterChange={handleFilterChange}
             availableAssets={availableAssets}
+            availableSetups={availableSetups}
             filteredCount={filteredTrades.length}
             totalTradeCount={trades.length}
             filtersActive={filtersActive}
             loading={isLoading}
+            filterPresetVersion={filterPresetVersion}
+            filterPreset={filterPreset}
           />
         </div>
         <div className="diary-header-actions">
@@ -254,6 +337,7 @@ function DiaryPage() {
             onClick={() => setIsImportOpen(true)}
             className="diary-import-csv"
             title="Importar trades de relatório CSV do Profit Pro"
+            aria-label="Importar trades do Profit Pro via arquivo CSV"
             disabled={isLoading}
           >
             <svg
@@ -280,6 +364,7 @@ function DiaryPage() {
             onClick={openNewForm}
             className="diary-new-trade"
             title={newTradeButtonTitle}
+            aria-label="Registrar novo trade no diário"
             disabled={isLoading}
           >
             <svg
@@ -327,8 +412,16 @@ function DiaryPage() {
               alimentam a Performance e o IRPF.
             </p>
             <p className="empty-state-subtext">
-              Use &quot;Novo Trade&quot; no canto superior para registrar.
+              Registre manualmente ou importe do Profit para começar a revisar com dados reais.
             </p>
+            <button
+              type="button"
+              className="diary-empty-cta"
+              onClick={openNewForm}
+              disabled={isLoading}
+            >
+              + Novo Trade
+            </button>
           </div>
         )}
 
@@ -336,9 +429,16 @@ function DiaryPage() {
           <div className="empty-filtered-container">
             <p className="empty-state-title">Nenhum trade corresponde aos filtros</p>
             <p className="empty-state-body">
-              Ajuste o ativo no seletor, o período no calendário ou desative &quot;Somente
-              favoritos&quot; para voltar a ver a lista completa.
+              Ajuste o ativo, o setup, o período ou desative &quot;Somente favoritos&quot; para voltar
+              a ver a lista completa.
             </p>
+            <button
+              type="button"
+              className="diary-empty-cta diary-empty-cta--secondary"
+              onClick={handleClearFilters}
+            >
+              Limpar filtros
+            </button>
           </div>
         )}
 
@@ -347,9 +447,16 @@ function DiaryPage() {
             {tradeGroups.map((group) => {
               const count = group.trades.length
               const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
+              const daySummary = formatDaySummaryLabel(group.trades)
+              const { totalLiquido, closed } = summarizeTradesForDay(group.trades)
+              const summaryTone =
+                closed > 0 ? (totalLiquido >= 0 ? 'gain' : 'loss') : 'neutral'
+              const separatorAria = daySummary
+                ? `${group.dateLabel}, ${countLabel}, ${daySummary}`
+                : `${group.dateLabel}, ${countLabel}`
               return (
                 <Fragment key={group.dateLabel}>
-                  <div className="date-separator" aria-label={`${group.dateLabel}, ${countLabel}`}>
+                  <div className="date-separator" aria-label={separatorAria}>
                     <span className="date-separator-icon" aria-hidden="true">
                       <svg
                         width="16"
@@ -369,6 +476,14 @@ function DiaryPage() {
                     <span className="date-separator-count" aria-hidden="true">
                       {countLabel}
                     </span>
+                    {daySummary ? (
+                      <span
+                        className={`date-separator-summary date-separator-summary--${summaryTone}`}
+                        aria-hidden="true"
+                      >
+                        {daySummary}
+                      </span>
+                    ) : null}
                     <div className="date-separator-line" />
                   </div>
                   {group.trades.map((trade) => (

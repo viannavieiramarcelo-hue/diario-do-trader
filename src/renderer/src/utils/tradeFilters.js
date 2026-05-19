@@ -1,4 +1,5 @@
 import { calculateTradeResult } from './math'
+import { getMissingBehavioralFields } from './behavioralCategorization'
 
 /**
  * Determina o status de um trade (gain, loss, open)
@@ -36,6 +37,65 @@ export const matchSearchFilter = (trade, searchText) => {
   const setup = (trade.setup || '').toLowerCase()
 
   return ticker.includes(searchLower) || setup.includes(searchLower)
+}
+
+/** Nome canônico do setup para filtros e agrupamentos. */
+export const normalizeSetupName = (setup) => {
+  const trimmed = (setup || '').trim()
+  return trimmed || 'Sem Setup'
+}
+
+/**
+ * Filtra trade por ativo (match exato, usado pelo dropdown do Diário).
+ * @param {object} trade
+ * @param {string} assetFilter
+ */
+export const matchAssetFilter = (trade, assetFilter) => {
+  if (!assetFilter || assetFilter.trim() === '') return true
+  return (trade.ativo || '').toLowerCase() === assetFilter.trim().toLowerCase()
+}
+
+/**
+ * Filtra trade por setup (match exato, usado pelo dropdown do Diário).
+ * @param {object} trade
+ * @param {string} setupFilter
+ */
+export const matchSetupFilter = (trade, setupFilter) => {
+  if (!setupFilter || setupFilter.trim() === '') return true
+  return normalizeSetupName(trade.setup).toLowerCase() === setupFilter.trim().toLowerCase()
+}
+
+/**
+ * Trade com categorização incompleta (setup ou dimensões comportamentais).
+ * @param {object} trade
+ * @returns {boolean}
+ */
+export const isTradeIncomplete = (trade) => {
+  const setup = (trade.setup || '').trim()
+  const hasSetup = setup && setup.toLowerCase() !== 'sem setup'
+  if (!hasSetup) return true
+  return getMissingBehavioralFields(trade).length > 0
+}
+
+/**
+ * Filtra por direção (long = Compra, short = Venda).
+ * @param {object} trade
+ * @param {'all'|'long'|'short'} directionFilter
+ */
+export const matchDirectionFilter = (trade, directionFilter) => {
+  if (!directionFilter || directionFilter === 'all') return true
+  if (directionFilter === 'long') return trade.tipo_operacao === 'Compra'
+  if (directionFilter === 'short') return trade.tipo_operacao === 'Venda'
+  return true
+}
+
+/**
+ * @param {object} trade
+ * @param {boolean} incompleteOnly
+ */
+export const matchIncompleteFilter = (trade, incompleteOnly) => {
+  if (!incompleteOnly) return true
+  return isTradeIncomplete(trade)
 }
 
 /**
@@ -113,14 +173,25 @@ export const matchDateFilter = (trade, dateFilter) => {
  * @param {object} trade - Objeto do trade
  * @param {object} filters - Objeto com todos os filtros
  * @param {string} filters.status - Filtro de status
- * @param {string} filters.search - Texto de busca
+ * @param {string} [filters.search] - Legado (Performance); equivale a asset se asset ausente
+ * @param {string} [filters.asset] - Ativo selecionado no dropdown
+ * @param {string} [filters.setup] - Setup selecionado no dropdown
  * @param {object} filters.date - Configuração de data
  * @returns {boolean}
  */
 export const applyAllFilters = (trade, filters) => {
-  const matchStatus = matchStatusFilter(trade, filters.status)
-  const matchSearch = matchSearchFilter(trade, filters.search)
-  const matchDate = matchDateFilter(trade, filters.date)
+  const asset =
+    filters.asset !== undefined && filters.asset !== null
+      ? filters.asset
+      : filters.search || ''
+  const setup = filters.setup || ''
 
-  return matchStatus && matchSearch && matchDate
+  const matchStatus = matchStatusFilter(trade, filters.status)
+  const matchAsset = matchAssetFilter(trade, asset)
+  const matchSetup = matchSetupFilter(trade, setup)
+  const matchDate = matchDateFilter(trade, filters.date)
+  const matchDirection = matchDirectionFilter(trade, filters.direction)
+  const matchIncomplete = matchIncompleteFilter(trade, filters.incompleteOnly)
+
+  return matchStatus && matchAsset && matchSetup && matchDate && matchDirection && matchIncomplete
 }

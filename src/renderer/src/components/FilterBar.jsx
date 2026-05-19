@@ -2,29 +2,59 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import './FilterBar.css'
 
+const DEFAULT_UI_FILTERS = {
+  selectedAsset: 'all',
+  selectedSetup: 'all',
+  activeTab: 'all',
+  dateRange: 'all',
+  dateStart: '',
+  dateEnd: '',
+  onlyFavorites: false,
+  isDateDropdownOpen: false,
+  isAssetDropdownOpen: false,
+  isSetupDropdownOpen: false
+}
+
+function mapPresetToUi(preset) {
+  if (!preset) return {}
+  const next = {}
+  if (preset.selectedAsset) {
+    next.selectedAsset = preset.selectedAsset
+  }
+  if (preset.selectedSetup || preset.setup) {
+    next.selectedSetup = preset.selectedSetup || preset.setup
+  }
+  if (preset.status) next.activeTab = preset.status
+  if (preset.date) {
+    next.dateRange = preset.date.range ?? 'all'
+    next.dateStart = preset.date.start ?? ''
+    next.dateEnd = preset.date.end ?? ''
+  }
+  if (typeof preset.onlyFavorites === 'boolean') {
+    next.onlyFavorites = preset.onlyFavorites
+  }
+  return next
+}
+
 const FilterBar = ({
   onFilterChange,
   availableAssets = [],
+  availableSetups = [],
   filteredCount = 0,
   totalTradeCount = 0,
   filtersActive = false,
-  loading = false
+  loading = false,
+  filterPresetVersion = 0,
+  filterPreset = null
 }) => {
-  const [filters, setFilters] = useState({
-    selectedAsset: 'all',
-    activeTab: 'all',
-    dateRange: 'all',
-    dateStart: '',
-    dateEnd: '',
-    onlyFavorites: false,
-    isDateDropdownOpen: false,
-    isAssetDropdownOpen: false
-  })
+  const [filters, setFilters] = useState(DEFAULT_UI_FILTERS)
 
   const dateDropdownRef = useRef(null)
   const dateButtonRef = useRef(null)
   const assetDropdownRef = useRef(null)
   const assetButtonRef = useRef(null)
+  const setupDropdownRef = useRef(null)
+  const setupButtonRef = useRef(null)
   const tablistRef = useRef(null)
 
   // Fechar dropdowns ao clicar fora
@@ -46,6 +76,14 @@ const FilterBar = ({
       ) {
         setFilters((prev) => ({ ...prev, isAssetDropdownOpen: false }))
       }
+      if (
+        setupDropdownRef.current &&
+        !setupDropdownRef.current.contains(event.target) &&
+        setupButtonRef.current &&
+        !setupButtonRef.current.contains(event.target)
+      ) {
+        setFilters((prev) => ({ ...prev, isSetupDropdownOpen: false }))
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
@@ -53,8 +91,20 @@ const FilterBar = ({
   }, [])
 
   useEffect(() => {
+    if (!filterPresetVersion) return
+    setFilters({
+      ...DEFAULT_UI_FILTERS,
+      ...mapPresetToUi(filterPreset),
+      isDateDropdownOpen: false,
+      isAssetDropdownOpen: false,
+      isSetupDropdownOpen: false
+    })
+  }, [filterPresetVersion, filterPreset])
+
+  useEffect(() => {
     onFilterChange({
-      search: filters.selectedAsset === 'all' ? '' : filters.selectedAsset,
+      asset: filters.selectedAsset === 'all' ? '' : filters.selectedAsset,
+      setup: filters.selectedSetup === 'all' ? '' : filters.selectedSetup,
       status: filters.activeTab,
       date: {
         range: filters.dateRange,
@@ -65,6 +115,7 @@ const FilterBar = ({
     })
   }, [
     filters.selectedAsset,
+    filters.selectedSetup,
     filters.activeTab,
     filters.dateRange,
     filters.dateStart,
@@ -81,6 +132,14 @@ const FilterBar = ({
     }))
   }
 
+  const handleSetupSelect = (setup) => {
+    setFilters((prev) => ({
+      ...prev,
+      selectedSetup: setup,
+      isSetupDropdownOpen: false
+    }))
+  }
+
   const handleTabClick = (tab) => {
     setFilters((prev) => ({ ...prev, activeTab: tab }))
   }
@@ -91,6 +150,7 @@ const FilterBar = ({
 
   const isDateFilterActive = filters.dateRange !== 'all'
   const isAssetFilterActive = filters.selectedAsset !== 'all'
+  const isSetupFilterActive = filters.selectedSetup !== 'all'
 
   const summaryParts = useMemo(() => {
     if (totalTradeCount <= 0) return null
@@ -104,10 +164,17 @@ const FilterBar = ({
 
   const assetButtonLabel =
     filters.selectedAsset === 'all'
-      ? 'Filtrar lista por ativo'
+      ? 'Abrir lista de ativos'
       : `Ativo selecionado: ${filters.selectedAsset}`
 
   const assetAriaLabel = `${assetButtonLabel}. ${totalTradeCount} ${totalTradeCount === 1 ? 'trade no diário' : 'trades no diário'}. Lista atual: ${filteredCount} ${filteredCount === 1 ? 'trade visível' : 'trades visíveis'}.`
+
+  const setupButtonLabel =
+    filters.selectedSetup === 'all'
+      ? 'Abrir lista de setups'
+      : `Setup selecionado: ${filters.selectedSetup}`
+
+  const setupAriaLabel = `${setupButtonLabel}. ${totalTradeCount} ${totalTradeCount === 1 ? 'trade no diário' : 'trades no diário'}. Lista atual: ${filteredCount} ${filteredCount === 1 ? 'trade visível' : 'trades visíveis'}.`
 
   const statusTabs = [
     { id: 'all', label: 'Todos', dataFilter: 'all', title: undefined },
@@ -180,15 +247,16 @@ const FilterBar = ({
               strokeWidth="2"
               aria-hidden="true"
             >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.35-4.35" />
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="14" y2="18" />
             </svg>
             <span
               className={`asset-filter-label ${
                 isAssetFilterActive ? 'asset-filter-label--ticker' : ''
               }`}
             >
-              {filters.selectedAsset === 'all' ? 'Ativo' : filters.selectedAsset}
+              {filters.selectedAsset === 'all' ? 'Filtrar ativo' : filters.selectedAsset}
             </span>
             {isAssetFilterActive && totalTradeCount > 0 && (
               <span className="asset-filter-count-pill" aria-hidden="true">
@@ -248,6 +316,100 @@ const FilterBar = ({
                   <span className="asset-option-bullet">•</span>
                   <span className="asset-option-name">{asset.name}</span>
                   <span className="asset-option-count">{asset.count}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="divider" aria-hidden="true" />
+
+        <div className="asset-filter-container">
+          <button
+            ref={setupButtonRef}
+            type="button"
+            className={`asset-filter-btn ${isSetupFilterActive ? 'active' : ''}`}
+            aria-expanded={filters.isSetupDropdownOpen}
+            aria-haspopup="listbox"
+            aria-label={setupAriaLabel}
+            disabled={loading}
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, isSetupDropdownOpen: !prev.isSetupDropdownOpen }))
+            }
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="14" y2="18" />
+            </svg>
+            <span
+              className={`asset-filter-label ${
+                isSetupFilterActive ? 'asset-filter-label--ticker' : ''
+              }`}
+            >
+              {filters.selectedSetup === 'all' ? 'Filtrar setup' : filters.selectedSetup}
+            </span>
+            <svg
+              className={`asset-filter-chevron ${filters.isSetupDropdownOpen ? 'open' : ''}`}
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          <div
+            ref={setupDropdownRef}
+            className={`asset-dropdown ${filters.isSetupDropdownOpen ? 'show' : ''}`}
+            role="listbox"
+            aria-label="Setups com trades registrados"
+          >
+            <div className="asset-dropdown-header">SETUPS DISPONÍVEIS</div>
+            <button
+              type="button"
+              role="option"
+              aria-selected={filters.selectedSetup === 'all'}
+              className={`asset-option ${filters.selectedSetup === 'all' ? 'selected' : ''}`}
+              disabled={loading}
+              onClick={() => handleSetupSelect('all')}
+            >
+              <span className="asset-option-bullet all">•</span>
+              <span className="asset-option-name">Todos os Setups</span>
+              <span className="asset-option-count">{totalTradeCount}</span>
+            </button>
+            {availableSetups.length === 0 ? (
+              totalTradeCount > 0 ? (
+                <p className="asset-dropdown-empty">
+                  Nenhum setup cadastrado nos trades. Preencha o campo setup para usar este filtro.
+                </p>
+              ) : null
+            ) : (
+              availableSetups.map((item) => (
+                <button
+                  type="button"
+                  key={item.name}
+                  role="option"
+                  aria-selected={filters.selectedSetup === item.name}
+                  className={`asset-option ${filters.selectedSetup === item.name ? 'selected' : ''}`}
+                  disabled={loading}
+                  onClick={() => handleSetupSelect(item.name)}
+                >
+                  <span className="asset-option-bullet">•</span>
+                  <span className="asset-option-name">{item.name}</span>
+                  <span className="asset-option-count">{item.count}</span>
                 </button>
               ))
             )}
@@ -466,10 +628,29 @@ FilterBar.propTypes = {
       count: PropTypes.number.isRequired
     })
   ),
+  availableSetups: PropTypes.arrayOf(
+    PropTypes.shape({
+      name: PropTypes.string.isRequired,
+      count: PropTypes.number.isRequired
+    })
+  ),
   filteredCount: PropTypes.number,
   totalTradeCount: PropTypes.number,
   filtersActive: PropTypes.bool,
-  loading: PropTypes.bool
+  loading: PropTypes.bool,
+  filterPresetVersion: PropTypes.number,
+  filterPreset: PropTypes.shape({
+    selectedAsset: PropTypes.string,
+    selectedSetup: PropTypes.string,
+    setup: PropTypes.string,
+    status: PropTypes.string,
+    date: PropTypes.shape({
+      range: PropTypes.string,
+      start: PropTypes.string,
+      end: PropTypes.string
+    }),
+    onlyFavorites: PropTypes.bool
+  })
 }
 
 export default FilterBar
