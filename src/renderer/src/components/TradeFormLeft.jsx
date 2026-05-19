@@ -41,6 +41,15 @@ export default function TradeFormLeft({
         {errors[field]}
       </span>
     ) : null
+
+  const isCompra = form.tipo_operacao === OP_BUY
+  const mfeFieldTitle = isCompra
+    ? 'Maior preço atingido durante o trade. Use o mesmo formato do preço de entrada (ex.: 200500).'
+    : 'Menor preço atingido durante o trade. Use o mesmo formato do preço de entrada.'
+  const maeFieldTitle = isCompra
+    ? 'Menor preço atingido durante o trade. Use o mesmo formato do preço de entrada (ex.: 200130).'
+    : 'Maior preço atingido durante o trade. Use o mesmo formato do preço de entrada.'
+
   return (
     <aside className="modal-left-panel">
       <div className="left-panel-scroll custom-scrollbar">
@@ -331,7 +340,8 @@ export default function TradeFormLeft({
           <div className="grid-2" style={{ marginTop: '12px' }}>
             <div className="input-box">
               <label>
-                MFE — máx. a favor <span className="label-optional">(opcional, em pontos)</span>
+                MFE — máx. a favor{' '}
+                <span className="label-optional">(opcional, preço do ativo)</span>
               </label>
               <input
                 type="number"
@@ -340,12 +350,14 @@ export default function TradeFormLeft({
                 value={form.mfe}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                placeholder="Ex.: 35 pts"
+                placeholder={form.preco_entrada ? String(form.preco_entrada) : 'Ex.: 200500'}
+                title={mfeFieldTitle}
               />
             </div>
             <div className="input-box">
               <label>
-                MAE — máx. contra <span className="label-optional">(opcional, em pontos)</span>
+                MAE — máx. contra{' '}
+                <span className="label-optional">(opcional, preço do ativo)</span>
               </label>
               <input
                 type="number"
@@ -354,10 +366,24 @@ export default function TradeFormLeft({
                 value={form.mae}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                placeholder="Ex.: 12 pts"
+                placeholder={form.preco_entrada ? String(form.preco_entrada) : 'Ex.: 200130'}
+                title={maeFieldTitle}
               />
             </div>
           </div>
+          <p
+            className="excursion-price-hint"
+            style={{
+              marginTop: '8px',
+              fontSize: '12px',
+              lineHeight: 1.45,
+              color: 'var(--cor-texto-secundario, #8b949e)'
+            }}
+          >
+            {isCompra
+              ? 'Compra: MFE = maior preço no trade; MAE = menor preço. Não use só a distância em pontos — informe o preço como na entrada.'
+              : 'Venda: MFE = menor preço no trade; MAE = maior preço. Não use só a distância em pontos — informe o preço como na entrada.'}
+          </p>
         </div>
 
         {/* 6. Disciplina & Estado Emocional */}

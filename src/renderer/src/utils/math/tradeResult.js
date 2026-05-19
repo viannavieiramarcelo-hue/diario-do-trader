@@ -138,7 +138,8 @@ export const calculateRMultiple = (trade) => {
 }
 
 /**
- * Calcula o valor financeiro do MFE e MAE com base no preço de entrada e excursão.
+ * Calcula o valor financeiro do MFE e MAE.
+ * Os campos trade.mfe e trade.mae armazenam preços do ativo (mesma escala da entrada), não pontos.
  * @param {Object} trade
  * @returns {{ mfeFinancial: number, maeFinancial: number }}
  */
