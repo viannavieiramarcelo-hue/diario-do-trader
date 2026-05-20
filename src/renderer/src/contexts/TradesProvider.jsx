@@ -24,7 +24,9 @@ export default function TradesProvider({ children }) {
       if (!res.success) {
         throw new Error(res.message || 'Falha ao carregar operações.')
       }
-      setTrades(res.data || [])
+      const data = res.data || []
+      setTrades(data)
+      return data
     } catch (err) {
       const msg = err?.message || 'Erro desconhecido ao carregar operações.'
       logger.error('TradesProvider: erro ao carregar trades', err)
@@ -32,6 +34,7 @@ export default function TradesProvider({ children }) {
       if (notifyOnError) {
         toastRef.current?.error(`Erro ao carregar operações: ${msg}`, 7000)
       }
+      return null
     } finally {
       if (showLoading) setIsLoading(false)
     }

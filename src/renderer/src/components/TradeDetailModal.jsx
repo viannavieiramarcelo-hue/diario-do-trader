@@ -29,29 +29,33 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
     }
 
     const items = []
+    const cacheBust = Date.now()
 
-    // Load image if trade has one
-    if (trade.has_image) {
-      try {
-        const result = await window.api.getTradeMedia(trade.id, 'image')
-        if (result.success && result.data) {
-          items.push({ type: 'image', src: result.data })
-        }
-      } catch (error) {
-        console.error('Erro ao carregar imagem:', error)
+    // Sempre consulta o backend — has_image/has_video podem estar desatualizados após edição
+    try {
+      const result = await window.api.getTradeMedia(trade.id, 'image')
+      if (result.success && result.data) {
+        items.push({
+          type: 'image',
+          src: result.data,
+          key: `image-${trade.id}-${cacheBust}`
+        })
       }
+    } catch (error) {
+      console.error('Erro ao carregar imagem:', error)
     }
 
-    // Load video if trade has one
-    if (trade.has_video) {
-      try {
-        const result = await window.api.getTradeMedia(trade.id, 'video')
-        if (result.success && result.data) {
-          items.push({ type: 'video', src: result.data })
-        }
-      } catch (error) {
-        console.error('Erro ao carregar vídeo:', error)
+    try {
+      const result = await window.api.getTradeMedia(trade.id, 'video')
+      if (result.success && result.data) {
+        items.push({
+          type: 'video',
+          src: result.data,
+          key: `video-${trade.id}-${cacheBust}`
+        })
       }
+    } catch (error) {
+      console.error('Erro ao carregar vídeo:', error)
     }
 
     setMediaList(items)
@@ -83,12 +87,20 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
       }
       if (e.key === 'Escape') {
         onClose()
+        return
+      }
+      if ((e.key === 'e' || e.key === 'E') && trade && !showDeleteConfirm) {
+        const tag = e.target?.tagName
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !e.target?.isContentEditable) {
+          e.preventDefault()
+          onEdit(trade)
+        }
       }
     }
 
     window.addEventListener('keydown', handleKeyPress)
     return () => window.removeEventListener('keydown', handleKeyPress)
-  }, [isOpen, mediaList, onClose])
+  }, [isOpen, mediaList, onClose, trade, onEdit, showDeleteConfirm])
 
   // Limpeza de vídeo para evitar memory leaks
   useEffect(() => {
@@ -214,6 +226,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                   mediaIndex={mediaIndex}
                   setMediaIndex={setMediaIndex}
                   trade={trade}
+                  onEdit={onEdit}
                   onMediaRefresh={loadMedia}
                 />
 
@@ -228,7 +241,12 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                     setActiveTab={setActiveTab}
                   />
 
-                  <TradeDetailBody activeTab={activeTab} trade={trade} metrics={metrics} />
+                  <TradeDetailBody
+                    activeTab={activeTab}
+                    trade={trade}
+                    metrics={metrics}
+                    onEdit={onEdit}
+                  />
                 </div>
               </>
             ) : null}

@@ -1,12 +1,27 @@
 .metrics-container {
-  padding: 24px;
+  padding: 0;
   font-family: 'Inter', sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.metrics-hero-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--cor-fundo-modal);
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.metrics-scroll-body {
+  padding: 24px;
 }
 
 /* HERO SECTION */
 .metrics-hero {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 0;
 }
 
 .hero-label {
@@ -194,6 +209,14 @@
 
 .metric-card-value.danger {
   color: var(--cor-danger);
+}
+
+.metric-card-value--muted {
+  color: var(--cor-texto-secundario);
+}
+
+.stat-value--neutral {
+  color: var(--cor-texto);
 }
 
 /* RESPONSIVE */

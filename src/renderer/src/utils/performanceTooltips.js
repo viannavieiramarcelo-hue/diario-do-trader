@@ -33,6 +33,12 @@ export const KPI_TOOLTIPS = {
   payoff:
     'Ganho médio ÷ perda média em R$. Acima de 1,0 o ganho cobre a perda.',
   maxDrawdown: 'Maior queda do pico ao fundo no período, em R$ e % do pico.',
+  maxDrawdownRecoveryInProgress:
+    'Ainda abaixo do último pico.\nD+N: há quantos dias estou neste drawdown em relação ao último pico.',
+  maxDrawdownRecoveryDuration:
+    'Dias entre o vale do maior drawdown e o retorno ao pico daquele tombo.',
+  maxDrawdownRecoveryRecovered: 'Saldo voltou ao pico do maior drawdown histórico.',
+  maxDrawdownRecoveryNone: 'Nenhuma queda do pico ao fundo no recorte filtrado.',
   comparePeriod: 'Comparação com o período do mesmo tamanho imediatamente anterior.'
 }
 

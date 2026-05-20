@@ -28,9 +28,6 @@ import {
   dispatchMediaFile,
   logger
 } from '../utils'
-import { sumRiskBrlForDay, calculateTradeResult } from '../utils/math/tradeResult'
-import { calculateDayTradeIrrf, isDayTrade } from '../utils/math/fiscal'
-import { toLocalDateKey, getLocalDateKeyToday, formatDateKeyPt } from '../utils/date'
 import { useTradeDraft, readTradeDraft, clearTradeDraft } from '../hooks/useTradeDraft'
 import { useFieldErrors } from '../hooks/useFieldErrors'
 import {
@@ -86,11 +83,8 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   const [isSaving, setIsSaving] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [uploadProgress, setUploadProgress] = useState({ imagem: 0, video: 0 })
-  const [riskSettings, setRiskSettings] = useState({ capital: 0, dailyLimitPct: 0, trades: [] })
-
   // Wizard state — substitui as duas tabs por um fluxo linear de 2 estágios
   const [wizardStage, setWizardStage] = useState(STAGE_NARRATIVE)
-  const [saveAndNew, setSaveAndNew] = useState(false)
 
   // ATLAS
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -131,7 +125,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       valor_tick: editData.valor_tick || '',
       qtd_contratos: editData.qtd_contratos || '',
       custo_operacional: editData.custo_operacional || '',
-      irrf_descontado: editData.irrf_descontado || '',
+      irrf_descontado: 0,
       path_imagem: null,
       path_video: null
     }
@@ -201,93 +195,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     if (isOpen) return
     setCategorizeHint(null)
   }, [isOpen])
-
-  useEffect(() => {
-    if (!isOpen) return
-    let cancelled = false
-    ;(async () => {
-      try {
-        const [cRes, dRes, tRes] = await Promise.all([
-          window.api.settings.get('account_capital'),
-          window.api.settings.get('daily_risk_limit_pct'),
-          window.api.getTrades()
-        ])
-        if (cancelled) return
-        const capital = cRes?.success && cRes.data != null ? Number(cRes.data) : 0
-        const dailyLimitPct = dRes?.success && dRes.data != null ? Number(dRes.data) : 0
-        const trades = tRes?.success && Array.isArray(tRes.data) ? tRes.data : []
-        setRiskSettings({ capital, dailyLimitPct, trades })
-      } catch (err) {
-        logger.warn('TradeModal: carregar contexto de risco', err)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [isOpen])
-
-  const riskDayKey = useMemo(
-    () => toLocalDateKey(form.datetime_entrada) || getLocalDateKeyToday(),
-    [form.datetime_entrada]
-  )
-
-  const otherDayRiskBrl = useMemo(
-    () => sumRiskBrlForDay(riskSettings.trades, riskDayKey, editData?.id ?? null),
-    [riskSettings.trades, riskDayKey, editData?.id]
-  )
-
-  const riskDayLabel = useMemo(() => formatDateKeyPt(riskDayKey), [riskDayKey])
-
-  // Auto-infere o IRRF (Day Trade: 1% × max(0, bruto − custo)) sempre que os
-  // campos de cálculo mudarem. Trades importados via CSV chegam com IRRF
-  // estimado assumindo custo zero; ao editar o custo operacional, o IRRF
-  // precisa ser recomputado automaticamente para refletir a regra da Receita.
-  // O usuário ainda pode sobrescrever manualmente o valor — o override só vale
-  // até a próxima alteração em algum campo de cálculo (a próxima execução do
-  // effect convergirá para o valor inferido).
-  const {
-    preco_entrada: precoEntradaForm,
-    preco_saida: precoSaidaForm,
-    qtd_contratos: qtdContratosForm,
-    valor_tick: valorTickForm,
-    tipo_operacao: tipoOperacaoForm,
-    custo_operacional: custoOperacionalForm,
-    datetime_entrada: dtEntradaForm,
-    datetime_saida: dtSaidaForm,
-    irrf_descontado: irrfForm
-  } = form
-  useEffect(() => {
-    if (!isOpen) return
-    const tradeView = {
-      preco_entrada: precoEntradaForm,
-      preco_saida: precoSaidaForm,
-      qtd_contratos: qtdContratosForm,
-      valor_tick: valorTickForm,
-      tipo_operacao: tipoOperacaoForm,
-      custo_operacional: custoOperacionalForm,
-      datetime_entrada: dtEntradaForm,
-      datetime_saida: dtSaidaForm
-    }
-    if (!isDayTrade(tradeView)) return
-    const result = calculateTradeResult(tradeView)
-    if (!result.isFechado) return
-    const newIrrf = calculateDayTradeIrrf(result.bruto, custoOperacionalForm)
-    const currentIrrf = parseFloat(irrfForm) || 0
-    if (Math.abs(currentIrrf - newIrrf) > 0.005) {
-      setForm((prev) => ({ ...prev, irrf_descontado: newIrrf }))
-    }
-  }, [
-    isOpen,
-    precoEntradaForm,
-    precoSaidaForm,
-    qtdContratosForm,
-    valorTickForm,
-    tipoOperacaoForm,
-    custoOperacionalForm,
-    dtEntradaForm,
-    dtSaidaForm,
-    irrfForm
-  ])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -510,9 +417,8 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     setPendingDraft(null)
   }
 
-  const executeSave = async (openNew) => {
+  const executeSave = async () => {
     setIsSaving(true)
-    setSaveAndNew(openNew)
     try {
       const payload = {
         ...form,
@@ -547,33 +453,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
         setTimeout(() => {
           setIsSuccess(false)
           setIsSaving(false)
-          if (openNew && !editData) {
-            // Preserva ativo / TF / setup / tipo para registrar o próximo trade
-            // da mesma sessão de revisão pós-pregão.
-            const carryOver = {
-              ativo: form.ativo,
-              tipo_ativo: form.tipo_ativo,
-              tempo_grafico: form.tempo_grafico,
-              valor_tick: form.valor_tick,
-              setup: form.setup,
-              tipo_operacao: form.tipo_operacao
-            }
-            setForm({
-              ...DEFAULT_TRADE_VALUES,
-              ...carryOver,
-              datetime_entrada: getCurrentDateTimeISO()
-            })
-            setNarrativaInput('')
-            setNarrativaOriginal('')
-            setAtlasData(null)
-            setPendingDraft(null)
-            resetErrors()
-            setWizardStage(STAGE_NARRATIVE)
-            setSaveAndNew(false)
-            // Notifica o pai para atualizar a lista, sem fechar o modal
-            if (onTradeSaved) onTradeSaved({ keepOpen: true })
-            return
-          }
           if (onTradeSaved) {
             onTradeSaved()
           } else {
@@ -596,7 +475,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     }
   }
 
-  const performSubmit = async ({ openNew }) => {
+  const performSubmit = async () => {
     if (wizardStage !== STAGE_CONFIRM) {
       setWizardStage(STAGE_CONFIRM)
     }
@@ -614,12 +493,12 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     if (isTradeClosedForCategorization(form) && missing.length > 0) {
       const dismissed = await isCategorizeHintDismissed()
       if (!dismissed) {
-        setCategorizeHint({ missing, openNew })
+        setCategorizeHint({ missing })
         return
       }
     }
 
-    await executeSave(openNew)
+    await executeSave()
   }
 
   const handleCategorizeFill = () => {
@@ -641,19 +520,14 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   }
 
   const handleCategorizeSaveAnyway = async (dismissFor7Days) => {
-    const openNew = categorizeHint?.openNew ?? false
     setCategorizeHint(null)
     if (dismissFor7Days) await dismissCategorizeHintForDays(7)
-    await executeSave(openNew)
+    await executeSave()
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await performSubmit({ openNew: false })
-  }
-
-  const handleSubmitAndNew = async () => {
-    await performSubmit({ openNew: true })
+    await performSubmit()
   }
 
   // Paste global de imagens (Ctrl+V em qualquer lugar do modal) — útil
@@ -858,11 +732,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                           handleChange={handleChange}
                           handleAssetBlur={handleAssetBlur}
                           setForm={setForm}
-                          accountCapital={riskSettings.capital}
-                          dailyRiskLimitPct={riskSettings.dailyLimitPct}
-                          otherDayRiskBrl={otherDayRiskBrl}
-                          riskDayKey={riskDayKey}
-                          riskDayLabel={riskDayLabel}
                           errors={errors}
                           onFieldBlur={(name, value) => validateField(name, value, form)}
                         />
@@ -875,8 +744,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                           isSaving={isSaving}
                           editData={editData}
                           onClose={onClose}
-                          onSubmitAndNew={editData ? null : handleSubmitAndNew}
-                          isSubmittingAndNew={saveAndNew}
                         />
                       </div>
                     )}

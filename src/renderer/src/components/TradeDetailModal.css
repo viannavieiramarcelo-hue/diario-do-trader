@@ -125,45 +125,140 @@
   padding-right: 4px;
 }
 
-/* Chips de Detalhes (Sidebar) */
+/* Badges sobre a mídia — cantos superior e inferior direitos */
 .detail-chips {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.detail-chips__corner {
+  position: absolute;
+  right: 0;
+  display: flex;
+  justify-content: flex-end;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.detail-chips__corner--top {
+  top: 0;
+  left: 0;
+  padding: 16px 20px 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 17, 21, 0.92) 0%,
+    rgba(15, 17, 21, 0.45) 55%,
+    transparent 100%
+  );
+}
+
+.detail-chips__corner--bottom {
+  bottom: 0;
+  left: 0;
+  padding: 28px 20px 18px;
+  background: linear-gradient(
+    0deg,
+    rgba(15, 17, 21, 0.92) 0%,
+    rgba(15, 17, 21, 0.45) 55%,
+    transparent 100%
+  );
+}
+
+.detail-chips__group {
+  pointer-events: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  z-index: 10;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 100%;
 }
 
-.chip-asset {
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  color: white;
+/* Carrossel de mídia: sobe os dots quando há badges no rodapé */
+.detail-hero:has(.detail-chips__corner--bottom) .media-carousel-dots {
+  bottom: 56px !important;
+}
+
+.detail-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-claro);
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px);
+}
+
+/* Direção — alinhado ao TradeCard */
+.detail-chip--direction {
   font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cor-texto-suave);
 }
 
-.chip-info {
-  background-color: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(4px);
-  color: white;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.75rem;
+.detail-chip--compra {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.detail-chip--venda {
+  color: #fdba74;
+  border-color: rgba(249, 115, 22, 0.32);
+}
+
+/* Setup — destaque principal */
+.detail-chip--setup {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: var(--cor-acao-tinta-10);
+  border-color: var(--cor-acao-borda);
+  color: var(--cor-acao-em-texto);
+}
+
+.detail-chip--setup-action {
+  cursor: pointer;
+  border-style: dashed;
+  background: rgba(24, 27, 32, 0.75);
+  color: var(--cor-texto-suave);
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-transform: none;
 }
 
-/* Ajuste para tags dentro do sidebar */
-.detail-chips .tag {
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  font-size: 0.75rem;
-  padding: 4px 8px;
+.detail-chip--setup-action:hover {
+  color: var(--cor-acao-em-texto);
+  border-color: var(--cor-acao-borda);
+  background: var(--cor-acao-tinta-15);
+}
+
+/* Meta (tipo de ativo, timeframe) */
+.detail-chip--meta {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(32, 36, 43, 0.85);
+  color: var(--cor-texto-suave);
+}
+
+/* Comportamento — alinhado ao card-contexto */
+.detail-chip--behavior {
+  font-weight: 600;
+  text-transform: capitalize;
+  border-radius: var(--radius-sm);
+  background: var(--cor-fundo-hover);
+  color: var(--cor-texto-secundario);
+  letter-spacing: 0.02em;
 }
 
 /* Header Right Side */
@@ -188,6 +283,9 @@
 }
 
 .header-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 0;
   font-size: 0.9rem;
   font-weight: 500;
@@ -222,4 +320,88 @@
   height: 2px;
   background-color: var(--cor-primaria);
   border-radius: 2px;
+}
+
+.header-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.journal-title {
+  line-height: 1.25;
+  font-size: 1.15rem;
+}
+
+/* Narrativa — empty states */
+.narrative-empty-block {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--cor-borda);
+  background: var(--cor-fundo-claro);
+}
+
+.narrative-empty-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--cor-texto-secundario);
+}
+
+.narrative-complete-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.narrative-complete-banner .narrative-empty-hint strong {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+button.narrative-complete-cta {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  min-height: unset;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--cor-texto-suave) 55%, transparent);
+  box-shadow: none;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+button.narrative-complete-cta:hover {
+  color: var(--cor-texto);
+  text-decoration-color: var(--cor-acao-em-texto);
+  background: transparent;
+  border-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+button.narrative-complete-cta:focus-visible {
+  outline: 2px solid var(--cor-acao-anel-fino);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+button.narrative-complete-cta:active {
+  color: var(--cor-acao-em-texto);
+  background: transparent;
+  transform: none;
+  box-shadow: none;
 }

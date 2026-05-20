@@ -43,14 +43,6 @@
   padding-bottom: 20px;
 }
 
-.chart-r-dd-note {
-  margin: 10px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--cor-texto-secundario);
-  font-weight: 400;
-}
-
 /* Bento Card Base */
 .bento-card {
   background-color: var(--cor-fundo-claro);
@@ -764,13 +756,46 @@
   align-self: stretch;
 }
 
-/* Taxa de Acerto — alinhado aos KPIs (bento-card-value + dd-card rows) */
+/* Taxa de Acerto — hero compacto com tinta no topo */
 .winrate-kpi-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: 14px 16px;
-  gap: var(--space-2);
+  gap: 10px;
+}
+
+.winrate-kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.winrate-kpi-card[data-winrate-tone='strong']::before {
+  background: radial-gradient(ellipse 115% 90% at 50% 0%, rgba(34, 197, 94, 0.16), transparent 68%);
+}
+
+.winrate-kpi-card[data-winrate-tone='mid']::before {
+  background: radial-gradient(ellipse 115% 90% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 68%);
+}
+
+.winrate-kpi-card[data-winrate-tone='weak']::before {
+  background: radial-gradient(
+    ellipse 115% 90% at 50% 0%,
+    color-mix(in srgb, var(--cor-texto-muted) 22%, transparent),
+    transparent 68%
+  );
+}
+
+.winrate-kpi-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .winrate-kpi-card .bento-card-header {
@@ -778,27 +803,49 @@
   flex-shrink: 0;
 }
 
-.winrate-kpi-core {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 0;
-  width: 100%;
+.winrate-kpi-card .bento-card-header svg,
+.winrate-kpi-card .bento-card-header .winrate-kpi-card__icon {
+  display: none;
 }
 
-.winrate-kpi-value.bento-card-value {
+.winrate-kpi-core {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 0 0;
+}
+
+.winrate-kpi-value {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1) var(--space-2);
+  gap: 2px 10px;
   margin: 0;
-  line-height: 1.15;
+  line-height: 1;
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-feature-settings: 'tnum';
+}
+
+.winrate-kpi-value__num {
+  font-size: 2.85rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  letter-spacing: -0.03em;
+}
+
+.winrate-kpi-value__sym {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  transform: translateY(-0.12em);
 }
 
 .winrate-kpi-value .bento-kpi-compare {
   margin-left: 0;
+  align-self: center;
 }
 
 .winrate-kpi-bar {
@@ -841,28 +888,44 @@
 }
 
 .winrate-kpi-metrics {
-  flex-shrink: 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-top: auto;
-  padding-top: var(--space-1);
+  min-height: 0;
+  margin-top: 6px;
+  padding-top: 0;
   cursor: help;
+}
+
+/* Empurra payoff + separador + amostra para a base do card; o vão fica acima do payoff */
+.winrate-kpi-metrics::before {
+  content: '';
+  display: block;
+  flex: 1 1 auto;
+  min-height: 12px;
 }
 
 .winrate-kpi-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) 0;
-  border-top: 1px solid var(--cor-borda);
+  padding: 0;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .winrate-kpi-row:first-child {
-  margin-top: var(--space-1);
-  padding-top: var(--space-2);
+  padding-top: 0;
+  padding-bottom: 6px;
+}
+
+.winrate-kpi-row + .winrate-kpi-row {
+  margin-top: 0;
+  border-top: 1px solid color-mix(in srgb, var(--cor-borda) 90%, transparent);
+  padding-top: 7px;
+  padding-bottom: 0;
 }
 
 .winrate-kpi-row__label {
@@ -882,6 +945,13 @@
   color: var(--cor-texto);
 }
 
+.winrate-kpi-row:first-child .winrate-kpi-row__value {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-feature-settings: 'tnum';
+}
+
 .winrate-kpi-row__value--ok {
   color: var(--cor-success-light);
 }
@@ -894,37 +964,55 @@
   color: var(--cor-texto-secundario);
 }
 
-.winrate-kpi-dist {
+.winrate-kpi-badges {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 2px 4px;
-  font-size: 0.78rem;
-  font-weight: 600;
+  gap: 6px;
 }
 
-.winrate-kpi-dist__win {
-  color: var(--cor-success);
+.winrate-kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
-.winrate-kpi-dist__be {
-  color: var(--cor-warning);
+.winrate-kpi-badge--win {
+  color: color-mix(in srgb, var(--cor-success) 82%, var(--cor-texto));
+  border-color: color-mix(in srgb, var(--cor-success) 32%, transparent);
+  background: color-mix(in srgb, var(--cor-success) 12%, transparent);
 }
 
-.winrate-kpi-dist__loss {
-  color: var(--cor-danger);
+.winrate-kpi-badge--be {
+  color: color-mix(in srgb, var(--cor-warning) 88%, var(--cor-texto));
+  border-color: color-mix(in srgb, var(--cor-warning) 35%, transparent);
+  background: color-mix(in srgb, var(--cor-warning) 10%, transparent);
 }
 
-.winrate-kpi-dist__sep {
-  color: var(--cor-texto-muted);
-  font-weight: 500;
-  user-select: none;
+.winrate-kpi-badge--loss {
+  color: color-mix(in srgb, var(--cor-danger) 85%, var(--cor-texto));
+  border-color: color-mix(in srgb, var(--cor-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--cor-danger) 10%, transparent);
 }
 
 @media (max-width: 1200px) {
-  .winrate-kpi-value.bento-card-value {
-    font-size: 1.6rem;
+  .winrate-kpi-value__num {
+    font-size: 2.35rem;
+  }
+
+  .winrate-kpi-value__sym {
+    font-size: 1.05rem;
   }
 
   .winrate-kpi-row {
@@ -932,9 +1020,13 @@
     row-gap: var(--space-1);
   }
 
-  .winrate-kpi-row__value,
-  .winrate-kpi-dist {
-    font-size: 0.72rem;
+  .winrate-kpi-row:first-child .winrate-kpi-row__value {
+    font-size: 0.84rem;
+  }
+
+  .winrate-kpi-badge {
+    font-size: 0.64rem;
+    padding: 2px 7px;
   }
 }
 
@@ -1143,11 +1235,43 @@
   }
 }
 
-/* P1.3 — Drawdown enriquecido */
+/* P1.3 — Drawdown enriquecido (tinta no topo, como Taxa de Acerto) */
 .dd-card {
+  position: relative;
+  overflow: hidden;
   gap: 6px;
-  overflow: visible;
   max-height: none !important;
+}
+
+.dd-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.dd-card[data-dd-tone='elevated']::before {
+  background: radial-gradient(ellipse 115% 90% at 50% 0%, rgba(239, 68, 68, 0.18), transparent 68%);
+}
+
+.dd-card[data-dd-tone='moderate']::before {
+  background: radial-gradient(ellipse 115% 90% at 50% 0%, rgba(239, 68, 68, 0.14), transparent 68%);
+}
+
+.dd-card[data-dd-tone='contained']::before {
+  background: radial-gradient(
+    ellipse 115% 90% at 50% 0%,
+    rgba(239, 68, 68, 0.09),
+    transparent 68%
+  );
+}
+
+.dd-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .dd-card .bento-card-header {
@@ -1199,6 +1323,10 @@
 
 .dd-card__row:first-of-type {
   margin-top: 6px;
+}
+
+.dd-card__row--hint {
+  cursor: help;
 }
 
 .dd-card__row-label {

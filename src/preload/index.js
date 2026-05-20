@@ -27,6 +27,16 @@ const api = {
     stats: () => ipcRenderer.invoke('backup-stats')
   },
 
+  // IRRF por pregão (dia)
+  pregaoFiscal: {
+    getAll: () => ipcRenderer.invoke('pregao-fiscal-get-all'),
+    get: (dateKey) => ipcRenderer.invoke('pregao-fiscal-get', dateKey),
+    recalculate: (dateKey) => ipcRenderer.invoke('pregao-fiscal-recalculate', dateKey),
+    setManual: (dateKey, irrfRetido) =>
+      ipcRenderer.invoke('pregao-fiscal-set-manual', { dateKey, irrfRetido }),
+    resetAuto: (dateKey) => ipcRenderer.invoke('pregao-fiscal-reset-auto', dateKey)
+  },
+
   // Sistema Fiscal (DARF)
   fiscal: {
     getAll: () => ipcRenderer.invoke('darf-get-all'),

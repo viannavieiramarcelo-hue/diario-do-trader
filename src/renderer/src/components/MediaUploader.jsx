@@ -10,7 +10,7 @@ import {
 
 const getPreview = (path) => {
   if (!path) return null
-  if (path.startsWith('data:')) return path
+  if (path.startsWith('data:') || path.startsWith('local-media://')) return path
   return `local-media://${path.replace(/\\/g, '/')}`
 }
 

@@ -1,0 +1,121 @@
+.day-irrf-chip-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.day-irrf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-claro);
+  color: var(--cor-texto-secundario);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.day-irrf-chip:hover {
+  border-color: var(--cor-primaria);
+  background: var(--cor-fundo-hover);
+}
+
+.day-irrf-chip--manual {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.day-irrf-chip__label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.62rem;
+  color: var(--cor-texto-suave);
+}
+
+.day-irrf-chip__value {
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-irrf-chip__tag {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-warning-amber);
+}
+
+.day-irrf-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: min(280px, 90vw);
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-modal);
+  box-shadow: var(--shadow-elevacao);
+}
+
+.day-irrf-popover__hint {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.day-irrf-popover__meta {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--cor-texto-suave);
+}
+
+.day-irrf-popover__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+  margin-bottom: 12px;
+}
+
+.day-irrf-popover__field input {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+}
+
+.day-irrf-popover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day-irrf-popover__btn {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day-irrf-popover__btn--primary {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: white;
+}
+
+.day-irrf-popover__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

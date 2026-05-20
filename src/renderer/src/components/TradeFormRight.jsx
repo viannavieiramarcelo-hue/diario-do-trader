@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types'
-import { Plus } from 'lucide-react'
 import * as Icons from './Icons'
 import MarkdownTextarea from './MarkdownTextarea'
 import MediaUploader from './MediaUploader'
@@ -11,9 +10,7 @@ export default function TradeFormRight({
   uploadProgress,
   isSaving,
   editData,
-  onClose,
-  onSubmitAndNew = null,
-  isSubmittingAndNew = false
+  onClose
 }) {
   return (
     <main className="modal-right-panel">
@@ -26,21 +23,9 @@ export default function TradeFormRight({
             <Icons.X size={16} />
             Cancelar
           </button>
-          {onSubmitAndNew && (
-            <button
-              type="button"
-              className="btn-secundario"
-              onClick={onSubmitAndNew}
-              disabled={isSaving}
-              title="Salva e abre um novo registro mantendo ativo, setup e timeframe"
-            >
-              <Plus size={16} />
-              <span>{isSubmittingAndNew && isSaving ? 'Salvando...' : 'Salvar e novo'}</span>
-            </button>
-          )}
-          <button type="submit" className="btn-outline-primary" disabled={isSaving}>
+          <button type="submit" className="btn-primario btn-primario--glass" disabled={isSaving}>
             <span>
-              {isSaving && !isSubmittingAndNew
+              {isSaving
                 ? 'Salvando...'
                 : editData
                   ? 'Salvar Alterações'
@@ -120,7 +105,5 @@ TradeFormRight.propTypes = {
   }).isRequired,
   isSaving: PropTypes.bool.isRequired,
   editData: PropTypes.object,
-  onClose: PropTypes.func.isRequired,
-  onSubmitAndNew: PropTypes.func,
-  isSubmittingAndNew: PropTypes.bool
+  onClose: PropTypes.func.isRequired
 }

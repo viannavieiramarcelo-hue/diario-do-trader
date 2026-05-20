@@ -12,6 +12,7 @@ import { registerFiscalHandlers } from './fiscal.js'
 import { registerSettingsHandlers } from './settings.js'
 import { registerAtlasHandlers } from './atlas.js'
 import { registerImportHandlers } from './import.js'
+import { registerPregaoFiscalHandlers } from './pregaoFiscal.js'
 
 /**
  * Registers all IPC handlers
@@ -25,6 +26,7 @@ export function registerAllHandlers() {
   registerSettingsHandlers()
   registerAtlasHandlers()
   registerImportHandlers()
+  registerPregaoFiscalHandlers()
 }
 
 // Re-export individual registrations for selective use

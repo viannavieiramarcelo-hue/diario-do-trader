@@ -14,14 +14,14 @@ export function summarizeTradesForDay(trades) {
   let open = 0
 
   for (const trade of trades) {
-    const { liquido, isFechado } = calculateTradeResult(trade)
+    const { liquidoFiscal, isFechado } = calculateTradeResult(trade)
     if (!isFechado) {
       open++
       continue
     }
-    totalLiquido += liquido
-    if (liquido > 0) wins++
-    else if (liquido < 0) losses++
+    totalLiquido += liquidoFiscal
+    if (liquidoFiscal > 0) wins++
+    else if (liquidoFiscal < 0) losses++
     else breakeven++
   }
 

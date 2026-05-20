@@ -33,6 +33,14 @@ function formatDelta(current, previous, options = {}) {
   return { text: `${sign}${Math.abs(diff).toFixed(1)}${options.suffix ?? 'pp'}`, tone }
 }
 
+function maxDrawdownRecoveryTooltip(maxDrawdown) {
+  if (!maxDrawdown) return undefined
+  if (maxDrawdown.inDrawdown) return KPI_TOOLTIPS.maxDrawdownRecoveryInProgress
+  if (maxDrawdown.recoveryDays != null) return KPI_TOOLTIPS.maxDrawdownRecoveryDuration
+  if (maxDrawdown.value === 0) return KPI_TOOLTIPS.maxDrawdownRecoveryNone
+  return KPI_TOOLTIPS.maxDrawdownRecoveryRecovered
+}
+
 function CompareBadge({ delta, hint }) {
   if (!delta) return null
   return (
@@ -241,6 +249,7 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
 
       <div
         className="bento-card area-kpi-2 winrate-kpi-card"
+        data-winrate-tone={winRateProgressTone(winRatePct)}
         title={
           stats.winRate.percentage < 40
             ? `${KPI_TOOLTIPS.winRate}\nTaxa baixa: exige payoff alto (>2,0) para compensar.`
@@ -254,8 +263,11 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         </div>
 
         <div className="winrate-kpi-core">
-          <div className="bento-card-value winrate-kpi-value">
-            {formatWinRateValue(winRatePct)}%
+          <div className="winrate-kpi-value">
+            <span className="winrate-kpi-value__num">{formatWinRateValue(winRatePct)}</span>
+            <span className="winrate-kpi-value__sym" aria-hidden>
+              %
+            </span>
             {winRateDelta ? <CompareBadge delta={winRateDelta} hint={compareHint} /> : null}
           </div>
           <WinRateBar percentage={winRatePct} />
@@ -277,20 +289,14 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
             aria-label={`Distribuição: ${stats.winRate.wins} vitórias, ${stats.winRate.breakeven || 0} break-even, ${stats.winRate.losses} derrotas`}
           >
             <span className="winrate-kpi-row__label">Amostra</span>
-            <span className="winrate-kpi-row__value winrate-kpi-dist">
-              <span className="winrate-kpi-dist__win">{stats.winRate.wins}V</span>
+            <span className="winrate-kpi-badges">
+              <span className="winrate-kpi-badge winrate-kpi-badge--win">{stats.winRate.wins}V</span>
               {(stats.winRate.breakeven || 0) > 0 && (
-                <>
-                  <span className="winrate-kpi-dist__sep" aria-hidden>
-                    ·
-                  </span>
-                  <span className="winrate-kpi-dist__be">{stats.winRate.breakeven}BE</span>
-                </>
+                <span className="winrate-kpi-badge winrate-kpi-badge--be">
+                  {stats.winRate.breakeven}BE
+                </span>
               )}
-              <span className="winrate-kpi-dist__sep" aria-hidden>
-                ·
-              </span>
-              <span className="winrate-kpi-dist__loss">{stats.winRate.losses}D</span>
+              <span className="winrate-kpi-badge winrate-kpi-badge--loss">{stats.winRate.losses}D</span>
             </span>
           </div>
         </div>
@@ -298,6 +304,13 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
 
       <div
         className="bento-card area-kpi-3 dd-card"
+        data-dd-tone={
+          stats.maxDrawdown.percentage > 30
+            ? 'elevated'
+            : stats.maxDrawdown.percentage <= 10
+              ? 'contained'
+              : 'moderate'
+        }
         title={
           stats.maxDrawdown.percentage > 30
             ? `${KPI_TOOLTIPS.maxDrawdown}\nDD elevado: revise tamanho de posição e volatilidade.`
@@ -333,7 +346,10 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           </div>
         ) : null}
 
-        <div className="dd-card__row">
+        <div
+          className="dd-card__row dd-card__row--hint"
+          title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}
+        >
           <span className="dd-card__row-label">Recuperação</span>
           <span
             className={`dd-card__row-value ${stats.maxDrawdown.inDrawdown ? 'dd-card__row-value--alert' : 'dd-card__row-value--ok'}`}

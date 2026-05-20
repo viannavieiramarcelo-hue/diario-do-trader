@@ -594,12 +594,6 @@ function StatsPage() {
                         MÚLTIPLOS (R)
                       </button>
                     </div>
-                    {chartMode === 'r' && (
-                      <p className="chart-r-dd-note">
-                        Linha cinza: drawdown em R desde o pico da curva acumulada (mesma ideia que
-                        em R$).
-                      </p>
-                    )}
                   </div>
                   <div className="chart-container-flex">
                     {chartMode === 'financial' ? (

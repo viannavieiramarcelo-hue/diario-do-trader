@@ -45,9 +45,9 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
   const cardRef = useRef(null)
 
   // Memoizamos o cálculo para evitar recálculo em re-renders de lista
-  const { pontos, liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
+  const { pontos, liquidoFiscal, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
 
-  const corValor = liquido >= 0 ? 'lucro' : 'prejuizo'
+  const corValor = liquidoFiscal >= 0 ? 'lucro' : 'prejuizo'
 
   /**
    * Sinal de resultado usado como hook do CSS para a faixa lateral.
@@ -55,7 +55,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
    * - loss  : trade fechado em prejuízo
    * - open  : trade ainda em curso (risco vivo)
    */
-  const resultSignal = !isFechado ? 'open' : liquido >= 0 ? 'gain' : 'loss'
+  const resultSignal = !isFechado ? 'open' : liquidoFiscal >= 0 ? 'gain' : 'loss'
 
   // Formatação de pontos
   const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
@@ -114,11 +114,11 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
     const setupTxt = setup ? `setup ${setup}` : 'sem setup definido'
     const dataTxt = datetime_entrada ? formatDateTime(datetime_entrada) : 'sem data'
     const resultadoTxt = isFechado
-      ? `resultado ${liquido >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(liquido)}`
+      ? `resultado ${liquidoFiscal >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(liquidoFiscal)}`
       : 'trade em aberto'
     const ativoTxt = `${ativo || 'ativo desconhecido'}${tempo_grafico ? ` ${tempo_grafico}` : ''}`
     return `Trade ${ativoTxt}, ${direcao}, ${dataTxt}, ${setupTxt}, ${resultadoTxt}. Pressione Enter para abrir.`
-  }, [ativo, tempo_grafico, tipo_operacao, datetime_entrada, setup, isFechado, liquido])
+  }, [ativo, tempo_grafico, tipo_operacao, datetime_entrada, setup, isFechado, liquidoFiscal])
 
   return (
     <article
@@ -198,7 +198,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
           <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
             {isFechado ? (
               <>
-                <span className="card-resultado__moeda">{formatCurrency(liquido)}</span>
+                <span className="card-resultado__moeda">{formatCurrency(liquidoFiscal)}</span>
                 <span className="card-resultado__pontos">({pontosTxt})</span>
               </>
             ) : (

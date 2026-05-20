@@ -37,13 +37,14 @@ export default function TradeResultKpiPanel({ form, accountCapital = 0 }) {
 
   // % do capital sobre o resultado líquido
   const pctOfCapital =
-    capital > 0 && result.isFechado && Math.abs(result.liquido) > 0
-      ? (result.liquido / capital) * 100
+    capital > 0 && result.isFechado && Math.abs(result.liquidoFiscal) > 0
+      ? (result.liquidoFiscal / capital) * 100
       : null
 
   // R-múltiplo planejado (alvo/stop) — útil para comparar com o realizado
   const riskBrl = hasStop ? calculateRiskValue(form) : 0
-  const showLiquido = result.isFechado && Math.abs(result.liquido - result.bruto) > 0.005 // só mostra se há diferença real (custos/IRRF)
+  const showLiquido =
+    result.isFechado && Math.abs(result.liquidoFiscal - result.bruto) > 0.005
 
   // Classes semânticas conforme sinal do resultado
   const resultTone = !result.isFechado
@@ -84,11 +85,11 @@ export default function TradeResultKpiPanel({ form, accountCapital = 0 }) {
         <>
           <div className="trade-result-panel__grid">
             <div className={`trade-result-kpi ${resultTone}`}>
-              <span className="trade-result-kpi__label">Resultado bruto</span>
-              <span className="trade-result-kpi__value">{formatCurrency(result.bruto)}</span>
+              <span className="trade-result-kpi__label">Líquido operacional</span>
+              <span className="trade-result-kpi__value">{formatCurrency(result.liquidoFiscal)}</span>
               {showLiquido && (
                 <span className="trade-result-kpi__sub">
-                  Líquido: {formatCurrency(result.liquido)}
+                  Bruto: {formatCurrency(result.bruto)} · IRRF do dia no Diário
                 </span>
               )}
             </div>

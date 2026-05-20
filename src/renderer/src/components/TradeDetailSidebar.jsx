@@ -1,12 +1,13 @@
 import PropTypes from 'prop-types'
 import MediaCarousel from './MediaCarousel'
-import { OP_BUY } from '../utils'
+import TradeDetailImageBadges from './TradeDetailImageBadges'
 
 export function TradeDetailSidebar({
   mediaList,
   mediaIndex,
   setMediaIndex,
   trade,
+  onEdit,
   onMediaRefresh
 }) {
   return (
@@ -19,19 +20,7 @@ export function TradeDetailSidebar({
         onMediaRefresh={onMediaRefresh}
       />
 
-      {/* Chips de Detalhes */}
-      {trade && (
-        <div className="detail-chips">
-          <span className="chip-asset">{trade.ativo}</span>
-          {trade.tipo_ativo && <span className="chip-asset">{trade.tipo_ativo}</span>}
-          {trade.tempo_grafico && <span className="chip-asset">{trade.tempo_grafico}</span>}
-          {trade.tipo_operacao && (
-            <span className={`tag ${trade.tipo_operacao === OP_BUY ? 'tag-compra' : 'tag-venda'}`}>
-              {trade.tipo_operacao.toUpperCase()}
-            </span>
-          )}
-        </div>
-      )}
+      <TradeDetailImageBadges trade={trade} onEdit={onEdit} />
     </div>
   )
 }
@@ -40,12 +29,7 @@ TradeDetailSidebar.propTypes = {
   mediaList: PropTypes.array.isRequired,
   mediaIndex: PropTypes.number.isRequired,
   setMediaIndex: PropTypes.func.isRequired,
-  trade: PropTypes.shape({
-    id: PropTypes.number,
-    ativo: PropTypes.string,
-    tipo_ativo: PropTypes.string,
-    tipo_operacao: PropTypes.string,
-    tempo_grafico: PropTypes.string
-  }),
+  trade: PropTypes.object,
+  onEdit: PropTypes.func.isRequired,
   onMediaRefresh: PropTypes.func
 }

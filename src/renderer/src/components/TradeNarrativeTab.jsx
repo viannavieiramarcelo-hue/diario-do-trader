@@ -1,53 +1,99 @@
 import PropTypes from 'prop-types'
 import { parseMarkdown } from '../utils'
-
 import * as Icons from './Icons'
 
-/**
- * TradeNarrativeTab - Aba de Narrativa do Trade Detail
- *
- * Exibe o contexto, execução e lições aprendidas do trade
- *
- * @component
- */
-function TradeNarrativeTab({ trade }) {
-  return (
-    <div className="journal-scroll-area">
-      <section>
-        <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
-          <Icons.Target /> <span>O Cenário (Contexto)</span>
-        </div>
-        <div
-          className="journal-text markdown-content"
-          dangerouslySetInnerHTML={{
-            __html: parseMarkdown(trade.contexto || 'Sem contexto registrado.')
-          }}
-        />
-      </section>
+function isFieldEmpty(value) {
+  return !value || !String(value).trim()
+}
 
-      <section>
-        <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
-          <Icons.Activity /> <span>A Ação (Execução)</span>
+function NarrativeSection({ title, icon: Icon, value, emptyHint, indented = false }) {
+  const empty = isFieldEmpty(value)
+
+  return (
+    <section>
+      <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
+        {Icon ? <Icon /> : null} <span>{title}</span>
+      </div>
+      {empty ? (
+        <div className="narrative-empty-block">
+          <p className="narrative-empty-hint">{emptyHint}</p>
         </div>
+      ) : (
         <div
-          className="journal-text indented markdown-content"
-          dangerouslySetInnerHTML={{
-            __html: parseMarkdown(trade.execucao || 'Sem detalhes de execução.')
-          }}
+          className={`journal-text markdown-content ${indented ? 'indented' : ''}`}
+          dangerouslySetInnerHTML={{ __html: parseMarkdown(value) }}
         />
-      </section>
+      )}
+    </section>
+  )
+}
+
+function TradeNarrativeTab({ trade, onEdit }) {
+  const showBanner =
+    isFieldEmpty(trade.contexto) &&
+    isFieldEmpty(trade.execucao) &&
+    isFieldEmpty(trade.aprendizado)
+
+  const handleEdit = () => {
+    if (typeof onEdit === 'function') onEdit(trade)
+  }
+
+  const aprendizadoFilled = !isFieldEmpty(trade.aprendizado)
+  const aprendizadoHtml = aprendizadoFilled
+    ? parseMarkdown(trade.aprendizado)
+    : null
+
+  return (
+    <div
+      id="trade-panel-narrativa"
+      role="tabpanel"
+      aria-labelledby="trade-tab-narrativa"
+      className="journal-scroll-area"
+    >
+      {showBanner ? (
+        <div className="narrative-empty-block narrative-complete-banner" role="status">
+          <p className="narrative-empty-hint">
+            Trade importado ou incompleto — a parte mais importante é o{' '}
+            <strong>porquê</strong> da operação.
+          </p>
+          <button type="button" className="narrative-complete-cta" onClick={handleEdit}>
+            Completar diário
+          </button>
+        </div>
+      ) : null}
+
+      <NarrativeSection
+        title="O Cenário (Contexto)"
+        icon={Icons.Target}
+        value={trade.contexto}
+        emptyHint="Conte o que o mercado mostrava antes do clique — tendência, região, gatilho."
+      />
+
+      <NarrativeSection
+        title="A Ação (Execução)"
+        icon={Icons.Activity}
+        value={trade.execucao}
+        emptyHint="Descreva como entrou, gerenciou e saiu — parciais, stop, improviso."
+        indented
+      />
 
       <section className="learning-box">
         <div className="journal-section-title" style={{ color: '#f59e0b' }}>
           <span>Lição do Dia</span>
         </div>
-        <div
-          className="journal-text markdown-content"
-          style={{ fontStyle: 'italic', color: '#f4f4f5' }}
-          dangerouslySetInnerHTML={{
-            __html: '"' + parseMarkdown(trade.aprendizado || 'Nenhuma lição registrada.') + '"'
-          }}
-        />
+        {aprendizadoFilled ? (
+          <div
+            className="journal-text markdown-content"
+            style={{ fontStyle: 'italic', color: '#f4f4f5' }}
+            dangerouslySetInnerHTML={{ __html: `"${aprendizadoHtml}"` }}
+          />
+        ) : (
+          <div className="narrative-empty-block">
+            <p className="narrative-empty-hint">
+              O que você leva para o próximo pregão? Uma regra, um alerta, um ajuste de setup.
+            </p>
+          </div>
+        )}
       </section>
     </div>
   )
@@ -58,7 +104,8 @@ TradeNarrativeTab.propTypes = {
     contexto: PropTypes.string,
     execucao: PropTypes.string,
     aprendizado: PropTypes.string
-  }).isRequired
+  }).isRequired,
+  onEdit: PropTypes.func.isRequired
 }
 
 export default TradeNarrativeTab

@@ -2,153 +2,147 @@ import PropTypes from 'prop-types'
 import { formatCurrency, toSafeNumber } from '../utils'
 import './TradeMetrics.css'
 
-/**
- * TradeMetricsTab - Aba de Métricas do Trade Detail
- *
- * Exibe informações financeiras e estatísticas do trade
- *
- * @component
- */
 function TradeMetricsTab({ trade, metrics }) {
   return (
-    <div className="metrics-container">
-      {/* HERO SECTION: Resultado Financeiro */}
-      <div className="metrics-hero">
-        <span className="hero-label">Resultado Líquido</span>
+    <div
+      id="trade-panel-metricas"
+      role="tabpanel"
+      aria-labelledby="trade-tab-metricas"
+      className="metrics-container"
+    >
+      <div className="metrics-hero-sticky">
+        <div className="metrics-hero">
+          <span className="hero-label">Resultado Líquido</span>
 
-        <div className={`hero-value ${metrics.isProfit ? 'profit' : 'loss'}`}>
-          {formatCurrency(metrics.liquido)}
-        </div>
-
-        {/* Secondary Stats */}
-        <div className="secondary-stats">
-          <div className="stat-item">
-            <span className="stat-label">Bruto</span>
-            <span className="stat-value">{formatCurrency(metrics.bruto)}</span>
+          <div className={`hero-value ${metrics.isProfit ? 'profit' : 'loss'}`}>
+            {formatCurrency(metrics.liquido)}
           </div>
 
-          <div className="stat-divider"></div>
-
-          <div className="stat-item">
-            <span className="stat-label">Pontos</span>
-            <span className={`stat-value ${metrics.isProfit ? 'profit' : 'loss'}`}>
-              {metrics.pontos > 0 ? '+' : ''}
-              {metrics.pontos}
-            </span>
-          </div>
-
-          <div className="stat-divider"></div>
-
-          <div className="stat-item">
-            <span className="stat-label">Contratos</span>
-            <span className="stat-value" style={{ color: 'var(--cor-texto)' }}>
-              {trade.qtd_contratos}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION: Níveis de Preço */}
-      <div className="metrics-section">
-        <h3 className="section-title">Níveis de Preço</h3>
-
-        <div className="price-levels-container">
-          {/* Alvo (Target) */}
-          <div className="price-level-row">
-            <div className="level-label-group">
-              <div className="level-dot target"></div>
-              <span className="level-label">Alvo (Target)</span>
+          <div className="secondary-stats">
+            <div className="stat-item">
+              <span className="stat-label">Bruto</span>
+              <span className="stat-value">{formatCurrency(metrics.bruto)}</span>
             </div>
-            <span className="level-value target">
-              {trade.preco_alvo ? toSafeNumber(trade.preco_alvo).toFixed(2) : '-'}
-            </span>
-          </div>
 
-          {/* Saída */}
-          <div className="price-level-row nested">
-            <div className="level-label-group nested">
-              <span className="level-label">Saída</span>
-            </div>
-            <span className="level-value">
-              {trade.preco_saida ? toSafeNumber(trade.preco_saida).toFixed(2) : '-'}
-            </span>
-          </div>
+            <div className="stat-divider" />
 
-          {/* Entrada */}
-          <div className="price-level-row">
-            <div className="level-label-group">
-              <div className="level-dot entry"></div>
-              <span className="level-label">Entrada</span>
+            <div className="stat-item">
+              <span className="stat-label">Pontos</span>
+              <span className={`stat-value ${metrics.isProfit ? 'profit' : 'loss'}`}>
+                {metrics.pontos > 0 ? '+' : ''}
+                {metrics.pontos}
+              </span>
             </div>
-            <span className="level-value">
-              {trade.preco_entrada ? toSafeNumber(trade.preco_entrada).toFixed(2) : '-'}
-            </span>
-          </div>
 
-          {/* Stop Loss */}
-          <div className="price-level-row">
-            <div className="level-label-group">
-              <div className="level-dot stop"></div>
-              <span className="level-label">Stop Loss</span>
+            <div className="stat-divider" />
+
+            <div className="stat-item">
+              <span className="stat-label">Contratos</span>
+              <span className="stat-value stat-value--neutral">{trade.qtd_contratos}</span>
             </div>
-            <span className="level-value stop">
-              {trade.preco_stop ? toSafeNumber(trade.preco_stop).toFixed(2) : '-'}
-            </span>
           </div>
         </div>
       </div>
 
-      {toSafeNumber(trade.risco_planejado_brl) > 0 && (
+      <div className="metrics-scroll-body">
         <div className="metrics-section">
-          <h3 className="section-title">Risco planejado (último save)</h3>
-          <div className="metrics-grid">
-            <div className="metric-card">
-              <span className="metric-card-label">1R registrado (R$)</span>
-              <span className="metric-card-value">{formatCurrency(toSafeNumber(trade.risco_planejado_brl))}</span>
+          <h3 className="section-title">Níveis de Preço</h3>
+
+          <div className="price-levels-container">
+            <div className="price-level-row">
+              <div className="level-label-group">
+                <div className="level-dot target" />
+                <span className="level-label">Alvo (Target)</span>
+              </div>
+              <span className="level-value target">
+                {trade.preco_alvo ? toSafeNumber(trade.preco_alvo).toFixed(2) : '-'}
+              </span>
             </div>
-            <div className="metric-card">
-              <span className="metric-card-label">Pts até stop (registo)</span>
-              <span className="metric-card-value">
-                {toSafeNumber(trade.risco_pts_ate_stop) > 0
-                  ? `${toSafeNumber(trade.risco_pts_ate_stop)} pts`
-                  : '—'}
+
+            <div className="price-level-row nested">
+              <div className="level-label-group nested">
+                <span className="level-label">Saída</span>
+              </div>
+              <span className="level-value">
+                {trade.preco_saida ? toSafeNumber(trade.preco_saida).toFixed(2) : '-'}
+              </span>
+            </div>
+
+            <div className="price-level-row">
+              <div className="level-label-group">
+                <div className="level-dot entry" />
+                <span className="level-label">Entrada</span>
+              </div>
+              <span className="level-value">
+                {trade.preco_entrada ? toSafeNumber(trade.preco_entrada).toFixed(2) : '-'}
+              </span>
+            </div>
+
+            <div className="price-level-row">
+              <div className="level-label-group">
+                <div className="level-dot stop" />
+                <span className="level-label">Stop Loss</span>
+              </div>
+              <span className="level-value stop">
+                {trade.preco_stop ? toSafeNumber(trade.preco_stop).toFixed(2) : '-'}
               </span>
             </div>
           </div>
-          <p className="metrics-footnote">
-            Valores gravados na última alteração do trade. Métricas em R usam sempre o cálculo atual (entrada, stop,
-            tick e quantidade).
-          </p>
         </div>
-      )}
 
-      {/* SECTION: Métricas da Operação */}
-      <div>
-        <h3 className="section-title">Métricas da Operação</h3>
-
-        <div className="metrics-grid">
-          {/* Risco : Retorno */}
-          <div className="metric-card">
-            <span className="metric-card-label">Risco : Retorno</span>
-            <span className="metric-card-value">{metrics.riskReward}</span>
+        {toSafeNumber(trade.risco_planejado_brl) > 0 && (
+          <div className="metrics-section">
+            <h3 className="section-title">Risco planejado (último save)</h3>
+            <div className="metrics-grid">
+              <div className="metric-card">
+                <span className="metric-card-label">1R registrado (R$)</span>
+                <span className="metric-card-value">
+                  {formatCurrency(toSafeNumber(trade.risco_planejado_brl))}
+                </span>
+              </div>
+              <div className="metric-card">
+                <span className="metric-card-label">Pts até stop (registro)</span>
+                <span className="metric-card-value">
+                  {toSafeNumber(trade.risco_pts_ate_stop) > 0
+                    ? `${toSafeNumber(trade.risco_pts_ate_stop)} pts`
+                    : '—'}
+                </span>
+              </div>
+            </div>
+            <p className="metrics-footnote">
+              Valores gravados na última alteração do trade. Métricas em R usam sempre o cálculo
+              atual (entrada, stop, tick e quantidade).
+            </p>
           </div>
+        )}
 
-          {/* Duração */}
-          <div className="metric-card">
-            <span className="metric-card-label">Duração</span>
-            <span className="metric-card-value">{metrics.duration}</span>
-          </div>
+        <div className="metrics-section">
+          <h3 className="section-title">Métricas da Operação</h3>
 
-          {/* Custo Operacional */}
-          <div className="metric-card">
-            <span className="metric-card-label">Custo Operacional</span>
-            <span className="metric-card-value danger">{formatCurrency(metrics.custosOp)}</span>
-          </div>
+          <div className="metrics-grid">
+            <div className="metric-card">
+              <span className="metric-card-label">R:R planejado (alvo)</span>
+              <span className="metric-card-value">{metrics.riskReward}</span>
+            </div>
 
-          {/* IRRF Retido */}
-          <div className="metric-card">
-            <span className="metric-card-label">IRRF Retido</span>
-            <span className="metric-card-value danger">{formatCurrency(metrics.irrf)}</span>
+            <div className="metric-card">
+              <span className="metric-card-label">Duração</span>
+              <span className="metric-card-value">{metrics.duration}</span>
+            </div>
+
+            <div className="metric-card">
+              <span className="metric-card-label">Custo Operacional</span>
+              <span className="metric-card-value metric-card-value--muted">
+                {formatCurrency(metrics.custosOp)}
+              </span>
+            </div>
+
+            <div className="metric-card">
+              <span className="metric-card-label">IRRF Retido</span>
+              <span className="metric-card-value metric-card-value--muted">
+                {formatCurrency(metrics.irrf)}
+              </span>
+            </div>
           </div>
         </div>
       </div>

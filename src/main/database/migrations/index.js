@@ -21,6 +21,7 @@ import migration011 from './011_add_atlas_fields.js'
 import migration015 from './015_add_missing_atlas_fields.js'
 import migration016 from './016_ensure_atlas_columns.js'
 import migration017 from './017_add_planned_risk_columns.js'
+import migration018 from './018_pregao_fiscal.js'
 
 /**
  * Array de migrations ordenadas por versão
@@ -42,7 +43,8 @@ export const migrations = [
   migration011,
   migration015,
   migration016,
-  migration017
+  migration017,
+  migration018
 ]
 
 export default migrations

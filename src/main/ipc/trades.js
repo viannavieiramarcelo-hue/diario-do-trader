@@ -9,7 +9,17 @@ import { PATHS } from '../mediaManager.js'
 import { join } from 'path'
 import { spawn } from 'child_process'
 import { validateTrade, validateTradeId } from '../validation/tradeValidator.js'
-import { saveMediaFile, loadMediaFile, markFileForDeletion } from '../mediaManager.js'
+import {
+  saveMediaFile,
+  markFileForDeletion,
+  toLocalMediaUrl,
+  normalizeMediaPathForDb
+} from '../mediaManager.js'
+import {
+  recalculatePregaoForTrade,
+  recalculatePregaoFiscal,
+  extractDateKeyFromTrade
+} from '../services/pregaoFiscalService.js'
 
 /**
  * Snapshot de 1R (R$) e pontos até o stop, alinhado ao renderer (|Δpreço| × tick × qtd).
@@ -70,16 +80,18 @@ export function registerTradeHandlers() {
         // Processa mídia antes de salvar
         if (tradeData.path_imagem && tradeData.path_imagem.startsWith('data:')) {
           const result = await saveMediaFile(tradeData.path_imagem, 'image')
-          if (result.success) {
-            processedData.path_imagem = result.path
+          if (!result.success) {
+            throw { message: result.error || 'Falha ao salvar a imagem do trade.' }
           }
+          processedData.path_imagem = result.path
         }
 
         if (tradeData.path_video && tradeData.path_video.startsWith('data:')) {
           const result = await saveMediaFile(tradeData.path_video, 'video')
-          if (result.success) {
-            processedData.path_video = result.path
+          if (!result.success) {
+            throw { message: result.error || 'Falha ao salvar o vídeo do trade.' }
           }
+          processedData.path_video = result.path
         }
 
         const sql = `
@@ -130,6 +142,7 @@ export function registerTradeHandlers() {
         ]
 
         const result = await dbRun(sql, params)
+        await recalculatePregaoForTrade(processedData)
         return { data: { id: result.lastID } }
       })()
     )
@@ -156,48 +169,68 @@ export function registerTradeHandlers() {
           }
         }
 
-        // Busca trade antigo para comparar paths de mídia
-        const oldTrade = await dbGet('SELECT path_imagem, path_video FROM trades WHERE id = ?', [
-          tradeData.id
-        ])
+        // Busca trade antigo para comparar paths de mídia e data do pregão
+        const oldTrade = await dbGet(
+          'SELECT path_imagem, path_video, datetime_entrada FROM trades WHERE id = ?',
+          [tradeData.id]
+        )
 
         const processedData = { ...validation.sanitized }
         const snap = computePlannedRiskSnapshot(processedData)
         processedData.risco_planejado_brl = snap.risco_planejado_brl
         processedData.risco_pts_ate_stop = snap.risco_pts_ate_stop
 
+        tradeData.path_imagem = normalizeMediaPathForDb(tradeData.path_imagem)
+        tradeData.path_video = normalizeMediaPathForDb(tradeData.path_video)
+        processedData.path_imagem = normalizeMediaPathForDb(processedData.path_imagem)
+        processedData.path_video = normalizeMediaPathForDb(processedData.path_video)
+
         // Processa imagem
         if (tradeData.path_imagem && tradeData.path_imagem.startsWith('data:')) {
           const result = await saveMediaFile(tradeData.path_imagem, 'image')
-          if (result.success) {
-            processedData.path_imagem = result.path
-            if (oldTrade?.path_imagem && !oldTrade.path_imagem.startsWith('data:')) {
-              await markFileForDeletion(oldTrade.path_imagem)
-            }
+          if (!result.success) {
+            throw { message: result.error || 'Falha ao salvar a imagem do trade.' }
           }
+          processedData.path_imagem = result.path
+          if (oldTrade?.path_imagem && !oldTrade.path_imagem.startsWith('data:')) {
+            await markFileForDeletion(oldTrade.path_imagem)
+          }
+        } else if (tradeData.path_imagem === '' || tradeData.path_imagem === false) {
+          if (oldTrade?.path_imagem && !oldTrade.path_imagem.startsWith('data:')) {
+            await markFileForDeletion(oldTrade.path_imagem)
+          }
+          processedData.path_imagem = null
+        } else if (tradeData.path_imagem && !tradeData.path_imagem.startsWith('data:')) {
+          processedData.path_imagem = tradeData.path_imagem
         } else if (
-          !tradeData.path_imagem &&
-          oldTrade?.path_imagem &&
-          !oldTrade.path_imagem.startsWith('data:')
+          (tradeData.path_imagem == null || tradeData.path_imagem === undefined) &&
+          oldTrade?.path_imagem
         ) {
-          await markFileForDeletion(oldTrade.path_imagem)
+          processedData.path_imagem = oldTrade.path_imagem
         }
 
         // Processa vídeo
         if (tradeData.path_video && tradeData.path_video.startsWith('data:')) {
           const result = await saveMediaFile(tradeData.path_video, 'video')
-          if (result.success) {
-            processedData.path_video = result.path
-            if (oldTrade?.path_video && !oldTrade.path_video.startsWith('data:')) {
-              await markFileForDeletion(oldTrade.path_video)
-            }
+          if (!result.success) {
+            throw { message: result.error || 'Falha ao salvar o vídeo do trade.' }
           }
+          processedData.path_video = result.path
+          if (oldTrade?.path_video && !oldTrade.path_video.startsWith('data:')) {
+            await markFileForDeletion(oldTrade.path_video)
+          }
+        } else if (tradeData.path_video === '' || tradeData.path_video === false) {
+          if (oldTrade?.path_video && !oldTrade.path_video.startsWith('data:')) {
+            await markFileForDeletion(oldTrade.path_video)
+          }
+          processedData.path_video = null
+        } else if (tradeData.path_video && !tradeData.path_video.startsWith('data:')) {
+          processedData.path_video = tradeData.path_video
         } else if (
-          !tradeData.path_video &&
-          oldTrade?.path_video &&
-          !oldTrade.path_video.startsWith('data:')
+          (tradeData.path_video == null || tradeData.path_video === undefined) &&
+          oldTrade?.path_video
         ) {
-          await markFileForDeletion(oldTrade.path_video)
+          processedData.path_video = oldTrade.path_video
         }
 
         const sql = `
@@ -250,6 +283,14 @@ export function registerTradeHandlers() {
         ]
 
         await dbRun(sql, params)
+
+        const oldDateKey = extractDateKeyFromTrade(oldTrade)
+        const newDateKey = extractDateKeyFromTrade(processedData)
+        await recalculatePregaoForTrade(processedData)
+        if (oldDateKey && oldDateKey !== newDateKey) {
+          await recalculatePregaoFiscal(oldDateKey)
+        }
+
         return { data: { id: tradeData.id } }
       })()
     )
@@ -297,18 +338,15 @@ export function registerTradeHandlers() {
           return { data: null }
         }
 
-        // Se for Base64 legado, retorna diretamente
-        if (trade[column].startsWith('data:')) {
-          return { data: trade[column] }
+        const stored = trade[column]
+
+        // Base64 legado (trades antigos)
+        if (stored.startsWith('data:')) {
+          return { data: stored }
         }
 
-        // Carrega do filesystem
-        const result = await loadMediaFile(trade[column])
-        if (result.success) {
-          return { data: result.data }
-        }
-
-        return { data: null }
+        // Arquivo no disco — usa protocolo local-media (evita data URLs gigantes)
+        return { data: toLocalMediaUrl(stored) }
       })()
     )
   })
@@ -325,10 +363,11 @@ export function registerTradeHandlers() {
           throw { message: validation.error }
         }
 
-        // Busca paths de mídia antes de deletar
-        const trade = await dbGet('SELECT path_imagem, path_video FROM trades WHERE id = ?', [
-          tradeId
-        ])
+        // Busca paths de mídia e data antes de deletar
+        const trade = await dbGet(
+          'SELECT path_imagem, path_video, datetime_entrada FROM trades WHERE id = ?',
+          [tradeId]
+        )
 
         // Marca arquivos para exclusão
         if (trade?.path_imagem && !trade.path_imagem.startsWith('data:')) {
@@ -338,8 +377,13 @@ export function registerTradeHandlers() {
           await markFileForDeletion(trade.path_video)
         }
 
+        const dateKey = extractDateKeyFromTrade(trade)
+
         // Deleta trade do banco
         await dbRun('DELETE FROM trades WHERE id = ?', [tradeId])
+
+        if (dateKey) await recalculatePregaoFiscal(dateKey)
+
         return { data: { deleted: tradeId } }
       })()
     )

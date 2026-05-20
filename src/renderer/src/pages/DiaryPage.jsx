@@ -6,6 +6,8 @@ import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
 import { applyAllFilters, logger, normalizeSetupName } from '../utils'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
+import { toLocalDateKey } from '../utils/date'
+import DayIrrfChip from '../components/DayIrrfChip'
 import { useToast } from '../components/Toast'
 import { useTrades } from '../hooks/useTrades'
 import './DiaryPage.css'
@@ -53,6 +55,7 @@ function DiaryPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [filterPresetVersion, setFilterPresetVersion] = useState(0)
   const [filterPreset, setFilterPreset] = useState(null)
+  const [pregaoFiscalByDate, setPregaoFiscalByDate] = useState({})
 
   const handleFilterChange = useCallback((barFilters) => {
     setFilters((prev) => ({
@@ -201,24 +204,21 @@ function DiaryPage() {
     setIsEditingFromDetail(false)
   }, [])
 
-  const onSaved = useCallback(
-    (opts) => {
-      // "Salvar e novo": apenas atualiza a lista mantendo o modal aberto
-      if (opts?.keepOpen) {
-        void refreshTrades({ notifyOnError: true, showLoading: false })
-        return
-      }
-      closeAll()
-      void refreshTrades({ notifyOnError: true, showLoading: false })
-    },
-    [closeAll, refreshTrades]
-  )
+  const onSaved = useCallback(() => {
+    closeAll()
+    void refreshTrades({ notifyOnError: true, showLoading: false })
+  }, [closeAll, refreshTrades])
 
   const onEditSaved = useCallback(async () => {
+    const editedId = selectedTrade?.id
     setIsEditingFromDetail(false)
-    await refreshTrades({ notifyOnError: true, showLoading: false })
+    const list = await refreshTrades({ notifyOnError: true, showLoading: false })
+    if (editedId && Array.isArray(list)) {
+      const fresh = list.find((t) => t.id === editedId)
+      if (fresh) setSelectedTrade(fresh)
+    }
     setActiveModal('detail')
-  }, [refreshTrades])
+  }, [refreshTrades, selectedTrade?.id])
 
   const handleCloseForm = useCallback(() => {
     if (isEditingFromDetail) {
@@ -281,7 +281,11 @@ function DiaryPage() {
     for (const trade of filteredTrades) {
       const label = formatHeaderDate(trade.datetime_entrada)
       if (!current || current.dateLabel !== label) {
-        current = { dateLabel: label, trades: [trade] }
+        current = {
+          dateLabel: label,
+          dateKey: toLocalDateKey(trade.datetime_entrada),
+          trades: [trade]
+        }
         groups.push(current)
       } else {
         current.trades.push(trade)
@@ -310,6 +314,47 @@ function DiaryPage() {
   const handleImported = useCallback(() => {
     void refreshTrades({ notifyOnError: true, showLoading: false })
   }, [refreshTrades])
+
+  const loadPregaoFiscal = useCallback(async () => {
+    try {
+      const res = await window.api.pregaoFiscal.getAll()
+      if (!res?.success || !Array.isArray(res.data)) return
+      const map = {}
+      for (const row of res.data) {
+        if (row?.date_key) map[row.date_key] = row
+      }
+      setPregaoFiscalByDate(map)
+    } catch (err) {
+      logger.warn('DiaryPage: falha ao carregar pregao fiscal', err)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!trades.length) {
+      setPregaoFiscalByDate({})
+      return
+    }
+    void loadPregaoFiscal()
+  }, [trades, loadPregaoFiscal])
+
+  const handlePregaoFiscalUpdated = useCallback(
+    async (saved) => {
+      if (saved?.dateKey) {
+        setPregaoFiscalByDate((prev) => ({
+          ...prev,
+          [saved.dateKey]: {
+            date_key: saved.dateKey,
+            irrf_retido: saved.irrfRetido,
+            liquido_fiscal_dia: saved.liquidoFiscalDia,
+            irrf_manual_override: saved.isManual ? 1 : 0
+          }
+        }))
+      }
+      await loadPregaoFiscal()
+      await refreshTrades({ notifyOnError: true, showLoading: false })
+    },
+    [loadPregaoFiscal, refreshTrades]
+  )
 
   return (
     <div className="app-container">
@@ -485,6 +530,14 @@ function DiaryPage() {
                       </span>
                     ) : null}
                     <div className="date-separator-line" />
+                    {group.dateKey ? (
+                      <DayIrrfChip
+                        trades={group.trades}
+                        dateKey={group.dateKey}
+                        pregaoRow={pregaoFiscalByDate[group.dateKey]}
+                        onUpdated={handlePregaoFiscalUpdated}
+                      />
+                    ) : null}
                   </div>
                   {group.trades.map((trade) => (
                     <TradeCard

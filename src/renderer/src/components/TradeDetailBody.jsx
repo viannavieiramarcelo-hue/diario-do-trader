@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import TradeNarrativeTab from './TradeNarrativeTab'
 import TradeMetricsTab from './TradeMetricsTab'
 
-export default function TradeDetailBody({ activeTab, trade, metrics }) {
+export default function TradeDetailBody({ activeTab, trade, metrics, onEdit }) {
   return (
     <div className="scroll-container custom-scrollbar">
       <AnimatePresence mode="wait">
@@ -15,7 +15,7 @@ export default function TradeDetailBody({ activeTab, trade, metrics }) {
             exit={{ opacity: 0, x: 20 }}
             transition={{ duration: 0.2 }}
           >
-            <TradeNarrativeTab trade={trade} />
+            <TradeNarrativeTab trade={trade} onEdit={onEdit} />
           </motion.div>
         ) : (
           <motion.div
@@ -36,5 +36,6 @@ export default function TradeDetailBody({ activeTab, trade, metrics }) {
 TradeDetailBody.propTypes = {
   activeTab: PropTypes.string.isRequired,
   trade: PropTypes.object.isRequired,
-  metrics: PropTypes.object.isRequired
+  metrics: PropTypes.object.isRequired,
+  onEdit: PropTypes.func.isRequired
 }

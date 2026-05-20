@@ -1,7 +1,5 @@
 import PropTypes from 'prop-types'
 import * as Icons from './Icons'
-import TradeRiskPanel from './TradeRiskPanel'
-import TradeResultKpiPanel from './TradeResultKpiPanel'
 import SetupAutocomplete from './SetupAutocomplete'
 import EmotionalStateChips from './EmotionalStateChips'
 
@@ -23,11 +21,6 @@ export default function TradeFormLeft({
   handleChange,
   handleAssetBlur,
   setForm,
-  accountCapital = 0,
-  dailyRiskLimitPct = 0,
-  otherDayRiskBrl = 0,
-  riskDayKey = '',
-  riskDayLabel = '',
   errors = {},
   onFieldBlur = NOOP
 }) {
@@ -193,7 +186,7 @@ export default function TradeFormLeft({
           <div className="section-header">
             <Icons.DollarSign /> Execução & Financeiro
           </div>
-          <div className="grid-2" style={{ marginBottom: '4px' }}>
+          <div className="grid-2">
             <div className={`input-box ${errorClass('qtd_contratos')}`}>
               <label>Quantidade</label>
               <input
@@ -205,6 +198,19 @@ export default function TradeFormLeft({
                 placeholder="1"
               />
               {renderError('qtd_contratos')}
+            </div>
+            <div className={`input-box ${errorClass('custo_operacional')}`}>
+              <label>Custos (R$)</label>
+              <input
+                type="number"
+                step="0.01"
+                name="custo_operacional"
+                value={form.custo_operacional}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="0.00"
+              />
+              {renderError('custo_operacional')}
             </div>
           </div>
           <div className="grid-2">
@@ -237,40 +243,6 @@ export default function TradeFormLeft({
               {renderError('preco_saida')}
             </div>
           </div>
-          <div className="grid-2">
-            <div className={`input-box ${errorClass('custo_operacional')}`}>
-              <label>Custos (R$)</label>
-              <input
-                type="number"
-                step="0.01"
-                name="custo_operacional"
-                value={form.custo_operacional}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="0.00"
-              />
-              {renderError('custo_operacional')}
-            </div>
-            <div className={`input-box ${errorClass('irrf_descontado')}`}>
-              <label>
-                IRRF (R$) <span className="label-optional">(auto)</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                name="irrf_descontado"
-                value={form.irrf_descontado}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="0.00"
-                title="Calculado automaticamente como 1% × max(0, bruto − custo) para Day Trade. Você pode sobrescrever manualmente."
-              />
-              {renderError('irrf_descontado')}
-            </div>
-          </div>
-
-          {/* Painel KPI em tempo real — aparece logo após preços */}
-          <TradeResultKpiPanel form={form} accountCapital={accountCapital} />
         </div>
 
         {/* 5. Risco */}
@@ -329,14 +301,6 @@ export default function TradeFormLeft({
               </span>
             </div>
           )}
-          <TradeRiskPanel
-            form={form}
-            accountCapital={accountCapital}
-            dailyRiskLimitPct={dailyRiskLimitPct}
-            otherDayRiskBrl={otherDayRiskBrl}
-            riskDayKey={riskDayKey}
-            riskDayLabel={riskDayLabel}
-          />
           <div className="grid-2" style={{ marginTop: '12px' }}>
             <div className="input-box">
               <label>
@@ -494,11 +458,6 @@ TradeFormLeft.propTypes = {
   handleChange: PropTypes.func.isRequired,
   handleAssetBlur: PropTypes.func.isRequired,
   setForm: PropTypes.func.isRequired,
-  accountCapital: PropTypes.number,
-  dailyRiskLimitPct: PropTypes.number,
-  otherDayRiskBrl: PropTypes.number,
-  riskDayKey: PropTypes.string,
-  riskDayLabel: PropTypes.string,
   errors: PropTypes.object,
   onFieldBlur: PropTypes.func
 }
