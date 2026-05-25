@@ -2,6 +2,7 @@
  * Adapter Supabase (Web) — trades, settings, fiscal, pregão, mídia, import e ATLAS.
  */
 
+import { exportWebBackupJson } from './backupService.js'
 import { emptyList, fail, ok } from './ipcResponse.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { atlasClient } from './atlasClient.js'
@@ -56,7 +57,7 @@ function createSupabaseAdapter() {
       confirmBackupFolder: ok,
       migrateBackups: ok,
       getBackupFolder: () => ok({ data: null }),
-      exportFull: () => fail('Export indisponível no modo web (stub).'),
+      exportFull: () => exportWebBackupJson(),
       importFull: () => fail('Import indisponível no modo web (stub).'),
       clearDatabase: () => fail('Indisponível no modo web (stub).'),
       createFullBackup: ok,

@@ -7,6 +7,7 @@ import { flattenSettingsResponse } from '../utils/settingsPreference'
 
 /**
  * Carrega e persiste preferências da SettingsPage (runtime Electron ou web).
+ * Campos de backup local (backup_location, backup_interval_hours) só são resolvidos no desktop.
  */
 export function useSettingsPage() {
   const isWeb = apiRuntime.isWeb

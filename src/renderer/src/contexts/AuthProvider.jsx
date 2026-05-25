@@ -5,6 +5,7 @@ import { AuthContext } from './authContext'
 import {
   assertSupabaseConfigured,
   formatSupabaseAuthError,
+  getSupabaseConfigHelpMessage,
   isSupabaseConfigured,
   supabase
 } from '../lib/supabaseClient'
@@ -40,7 +41,7 @@ export default function AuthProvider({ children }) {
 
     if (!isSupabaseConfigured) {
       setIsLoading(false)
-      setAuthError('Supabase não configurado. Verifique VITE_SUPABASE_* no .env.')
+      setAuthError(getSupabaseConfigHelpMessage())
       return undefined
     }
 

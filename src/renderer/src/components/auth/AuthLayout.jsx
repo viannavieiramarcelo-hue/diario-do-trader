@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 
+import { getSupabaseConfigHelpMessage } from '../lib/supabaseClient'
 import './AuthLayout.css'
 
 function AuthLayout({
@@ -29,10 +30,7 @@ function AuthLayout({
             <p className="auth-brand">Diário do Trader</p>
             <h1 className="auth-title">Configuração necessária</h1>
           </header>
-          <p className="auth-alert auth-alert--error">
-            Supabase não configurado. Defina <code>VITE_SUPABASE_URL</code> e{' '}
-            <code>VITE_SUPABASE_ANON_KEY</code> no arquivo <code>.env</code>.
-          </p>
+          <p className="auth-alert auth-alert--error">{getSupabaseConfigHelpMessage()}</p>
         </div>
       </div>
     )

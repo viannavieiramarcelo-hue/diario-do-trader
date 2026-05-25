@@ -41,6 +41,24 @@ const keyValid = isValidAnonKey(supabaseAnonKey)
 /** true quando URL e anon key estão definidos e parecem válidos. */
 export const isSupabaseConfigured = urlValid && keyValid
 
+/**
+ * Instruções contextuais quando Supabase não está configurado.
+ */
+export function getSupabaseConfigHelpMessage() {
+  if (import.meta.env.PROD) {
+    return (
+      'Supabase não configurado neste deploy. No painel da Vercel (ou do seu host), ' +
+      'adicione VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY em Environment Variables ' +
+      'e faça um novo deploy — o Vite só lê essas variáveis na hora do build.'
+    )
+  }
+
+  return (
+    'Supabase não configurado. Copie .env.example para .env na raiz do projeto e defina ' +
+    'VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (Dashboard Supabase → Project Settings → API).'
+  )
+}
+
 /** Metadados públicos (sem expor a anon key). */
 export const supabaseConfig = Object.freeze({
   url: urlValid ? supabaseUrl : null,
@@ -69,9 +87,7 @@ if (import.meta.env.DEV) {
 export function assertSupabaseConfigured(context = 'Supabase') {
   if (isSupabaseConfigured) return
 
-  throw new Error(
-    `${context} não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env.`
-  )
+  throw new Error(`${context} não configurado. ${getSupabaseConfigHelpMessage()}`)
 }
 
 /**

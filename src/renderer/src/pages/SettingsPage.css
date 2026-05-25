@@ -39,6 +39,19 @@
   gap: 1rem;
 }
 
+.settings-card-button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.settings-card-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
 /* Integrações Section */
 .import-card-header {
   display: flex;
@@ -215,6 +228,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
+}
+
+.settings-web-export-grid {
+  grid-template-columns: 1fr;
+  max-width: 520px;
 }
 
 .hover-card {
