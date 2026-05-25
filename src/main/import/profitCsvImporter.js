@@ -1,31 +1,22 @@
 /**
- * Importador em lote de trades parseados do Profit Pro.
- *
- * - Usa o mesmo validador server-side dos trades manuais (`validateTrade`)
- * - Insere tudo dentro de uma transação SQLite: se 1 trade falhar, nenhum é
- *   gravado (estado tudo-ou-nada).
- * - Detecta duplicatas antes de inserir e devolve um relatório detalhado.
+ * Importador em lote de trades parseados do Profit Pro (SQLite / Electron).
  *
  * @module import/profitCsvImporter
  */
 
 import { dbAll, dbRun } from '../utils/dbHelpers.js'
-import { validateTrade } from '../validation/tradeValidator.js'
+import { validateTrade } from '@shared/validation/tradeValidator.js'
+import {
+  annotateDuplicatesWithKeys,
+  duplicateKeysFromRows
+} from '@shared/import/profitCsvDuplicates.js'
 
-/**
- * Procura duplicatas no banco para um conjunto de trades a importar.
- * Considera duplicata: mesmo ativo + mesmo `datetime_entrada` + mesma qtd.
- *
- * @param {Array<Object>} trades - Trades parseados (com `_meta` ainda)
- * @returns {Promise<Set<string>>} Set de chaves "ativo|datetime_entrada|qtd" que já existem.
- */
 export async function findExistingMatches(trades) {
   if (!trades.length) return new Set()
 
   const placeholders = trades.map(() => '?').join(',')
   const datesParam = trades.map((t) => t.datetime_entrada)
 
-  // Filtra primeiro por datetime_entrada para reduzir o universo
   const rows = await dbAll(
     `SELECT ativo, datetime_entrada, qtd_contratos
        FROM trades
@@ -33,62 +24,25 @@ export async function findExistingMatches(trades) {
     datesParam
   )
 
-  const set = new Set()
-  for (const row of rows) {
-    set.add(`${row.ativo}|${row.datetime_entrada}|${row.qtd_contratos}`)
-  }
-  return set
+  return duplicateKeysFromRows(rows)
 }
 
-/**
- * Marca cada trade com a flag `_meta.isDuplicate` consultando o banco.
- * Não muta o array original; devolve novo array.
- *
- * @param {Array<Object>} trades
- * @returns {Promise<Array<Object>>}
- */
 export async function annotateDuplicates(trades) {
   const existing = await findExistingMatches(trades)
-  return trades.map((trade) => {
-    const key = `${trade.ativo}|${trade.datetime_entrada}|${trade.qtd_contratos}`
-    return {
-      ...trade,
-      _meta: {
-        ...(trade._meta || {}),
-        isDuplicate: existing.has(key)
-      }
-    }
-  })
+  return annotateDuplicatesWithKeys(trades, existing)
 }
 
-/**
- * Remove o objeto `_meta` e qualquer campo que o validador rejeite.
- *
- * @param {Object} trade
- * @returns {Object}
- */
 function stripMetaAndSanitize(trade) {
   // eslint-disable-next-line no-unused-vars
   const { _meta, ...rest } = trade
   return rest
 }
 
-/**
- * Insere os trades em uma única transação SQLite.
- *
- * @param {Array<Object>} trades - Trades já validados pelo parser (sem `_meta` será removido aqui)
- * @returns {Promise<{
- *   inserted: number,
- *   failed: Array<{ lineNumber: number, errors: object, trade: Object }>,
- *   ids: number[]
- * }>}
- */
 export async function bulkInsertTrades(trades) {
   if (!Array.isArray(trades) || trades.length === 0) {
     return { inserted: 0, failed: [], ids: [] }
   }
 
-  // 1) Valida todos antes de abrir transação
   const prepared = []
   const failed = []
   for (const raw of trades) {
@@ -108,12 +62,10 @@ export async function bulkInsertTrades(trades) {
     }
   }
 
-  // Se algum falhou, aborta antes de tocar o banco (princípio fail-fast).
   if (failed.length > 0) {
     return { inserted: 0, failed, ids: [] }
   }
 
-  // 2) Insere em transação
   const sql = `
     INSERT INTO trades (
       categoria, ativo, tipo_ativo, setup, tipo_operacao, tipo_ordem, tempo_grafico,
@@ -161,8 +113,8 @@ export async function bulkInsertTrades(trades) {
         sanitized.modelo_al_brooks ?? null,
         sanitized.mfe ?? null,
         sanitized.mae ?? null,
-        null, // risco_planejado_brl (Profit não traz stop)
-        null // risco_pts_ate_stop
+        null,
+        null
       ]
       const result = await dbRun(sql, params)
       ids.push(result.lastID)

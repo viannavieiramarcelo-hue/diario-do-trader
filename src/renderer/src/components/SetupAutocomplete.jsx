@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import PropTypes from 'prop-types'
+import { api } from '../services/apiClient'
 
 /**
  * Input de Setup com autocomplete baseado nos setups já registrados pelo
@@ -24,7 +25,7 @@ export default function SetupAutocomplete({
     if (hasLoaded) return
     setHasLoaded(true)
     try {
-      const res = await window.api?.getDistinctSetups?.()
+      const res = await api.getDistinctSetups()
       if (res?.success && Array.isArray(res.data)) {
         setOptions(res.data)
       }

@@ -3,6 +3,16 @@
  * @jest-environment jsdom
  */
 
+jest.mock('../../services/apiClient', () => ({
+  api: {
+    settings: {
+      get: jest.fn(),
+      set: jest.fn()
+    }
+  }
+}))
+
+import { api } from '../../services/apiClient'
 import {
   getMissingBehavioralFields,
   isTradeClosedForCategorization,
@@ -44,35 +54,28 @@ describe('behavioralCategorization', () => {
   })
 
   describe('preferências de lembrete', () => {
-    const originalApi = window.api
-
-    afterEach(() => {
-      window.api = originalApi
+    beforeEach(() => {
+      api.settings.get.mockReset()
+      api.settings.set.mockReset()
     })
 
-    it('isCategorizeHintDismissed retorna false sem API', async () => {
-      window.api = {}
+    it('isCategorizeHintDismissed retorna false sem valor persistido', async () => {
+      api.settings.get.mockResolvedValue({ data: null })
       await expect(isCategorizeHintDismissed()).resolves.toBe(false)
     })
 
     it('isCategorizeHintDismissed retorna true quando dismiss_until está no futuro', async () => {
       const future = new Date()
       future.setDate(future.getDate() + 3)
-      window.api = {
-        settings: {
-          get: jest.fn().mockResolvedValue({ data: future.toISOString() }),
-          set: jest.fn()
-        }
-      }
+      api.settings.get.mockResolvedValue({ data: future.toISOString() })
       await expect(isCategorizeHintDismissed()).resolves.toBe(true)
-      expect(window.api.settings.get).toHaveBeenCalledWith(CATEGORIZE_HINT_DISMISS_KEY)
+      expect(api.settings.get).toHaveBeenCalledWith(CATEGORIZE_HINT_DISMISS_KEY)
     })
 
     it('dismissCategorizeHintForDays persiste ISO no futuro', async () => {
-      const set = jest.fn().mockResolvedValue({})
-      window.api = { settings: { set, get: jest.fn() } }
+      api.settings.set.mockResolvedValue({})
       await dismissCategorizeHintForDays(7)
-      expect(set).toHaveBeenCalledWith(
+      expect(api.settings.set).toHaveBeenCalledWith(
         CATEGORIZE_HINT_DISMISS_KEY,
         expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/)
       )

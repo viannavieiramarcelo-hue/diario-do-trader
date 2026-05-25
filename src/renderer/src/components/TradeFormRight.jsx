@@ -94,14 +94,12 @@ TradeFormRight.propTypes = {
     contexto: PropTypes.string,
     execucao: PropTypes.string,
     aprendizado: PropTypes.string,
-    path_imagem: PropTypes.string,
-    path_video: PropTypes.string
+    path_imagem: PropTypes.string
   }).isRequired,
   handleChange: PropTypes.func.isRequired,
   handleFile: PropTypes.func.isRequired,
   uploadProgress: PropTypes.shape({
-    imagem: PropTypes.number,
-    video: PropTypes.number
+    imagem: PropTypes.number
   }).isRequired,
   isSaving: PropTypes.bool.isRequired,
   editData: PropTypes.object,

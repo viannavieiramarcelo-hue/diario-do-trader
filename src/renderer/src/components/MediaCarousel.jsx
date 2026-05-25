@@ -2,6 +2,7 @@ import PropTypes from 'prop-types'
 import { useState, useEffect, useRef } from 'react'
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
 import * as Icons from './Icons'
+import { api } from '../services/apiClient'
 
 function DetailZoomPan({ src, mediaKey, onError }) {
   return (
@@ -78,7 +79,7 @@ function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange, tradeId, onM
 
     setIsEditing(true)
     try {
-      const result = await window.api.openImageInEditor(tradeId)
+      const result = await api.openImageInEditor(tradeId)
       if (result.success && result.data?.closed && onMediaRefresh) {
         onMediaRefresh()
       } else if (!result.success) {

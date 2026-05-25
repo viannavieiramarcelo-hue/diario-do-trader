@@ -10,6 +10,7 @@ import * as Icons from './Icons'
 
 import { toSafeNumber, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
 import { useTradeMetrics } from '../hooks/useTradeMetrics'
+import { api } from '../services/apiClient'
 
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
@@ -33,7 +34,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
 
     // Sempre consulta o backend — has_image/has_video podem estar desatualizados após edição
     try {
-      const result = await window.api.getTradeMedia(trade.id, 'image')
+      const result = await api.getTradeMedia(trade.id, 'image')
       if (result.success && result.data) {
         items.push({
           type: 'image',
@@ -46,7 +47,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
     }
 
     try {
-      const result = await window.api.getTradeMedia(trade.id, 'video')
+      const result = await api.getTradeMedia(trade.id, 'video')
       if (result.success && result.data) {
         items.push({
           type: 'video',

@@ -9,6 +9,7 @@ import {
   DollarSign,
   Percent
 } from 'lucide-react'
+import { api } from '../services/apiClient'
 import './SettingsPage.css'
 
 function SettingsPage() {
@@ -95,7 +96,7 @@ function SettingsPage() {
     if (isActionLoading) return
     setIsActionLoading(true)
     try {
-      const result = await window.api.settings.exportFull()
+      const result = await api.settings.exportFull()
       if (result.success) {
         showNotification('Backup Exportado', `Arquivo salvo em:\n${result.path}`, 'success')
       } else if (!result.canceled) {
@@ -125,7 +126,7 @@ function SettingsPage() {
 
     setIsActionLoading(true)
     try {
-      const result = await window.api.settings.importFull()
+      const result = await api.settings.importFull()
       if (result.success) {
         showNotification(
           'Sucesso',
@@ -172,7 +173,7 @@ function SettingsPage() {
 
     setIsActionLoading(true)
     try {
-      const result = await window.api.settings.clearDatabase()
+      const result = await api.settings.clearDatabase()
       if (result.success) {
         showNotification(
           'Banco Limpo',
@@ -193,10 +194,10 @@ function SettingsPage() {
 
   const loadSettings = async () => {
     try {
-      const prefs = await window.api.settings.getAll()
+      const prefs = await api.settings.getAll()
       // Se backup_location for null, obter o padrão do backend (via getBackupFolder que retorna o resolvido)
       if (!prefs.backup_location) {
-        const res = await window.api.settings.getBackupFolder()
+        const res = await api.settings.getBackupFolder()
         prefs.backup_location = res.data
       }
       setSettings(prefs)
@@ -217,7 +218,7 @@ function SettingsPage() {
     const value = parseFloat(capitalInput) || 0
     if (value < 0) return
     try {
-      await window.api.settings.set('account_capital', value)
+      await api.settings.set('account_capital', value)
       setSettings((prev) => ({ ...prev, account_capital: value }))
       setCapitalSaved(true)
       setTimeout(() => setCapitalSaved(false), 2000)
@@ -237,7 +238,7 @@ function SettingsPage() {
     if (Number.isNaN(v) || v < 0) v = 0
     if (v > 100) v = 100
     try {
-      await window.api.settings.set('daily_risk_limit_pct', v)
+      await api.settings.set('daily_risk_limit_pct', v)
       setSettings((prev) => ({ ...prev, daily_risk_limit_pct: v }))
       setDailyLimitSaved(true)
       setTimeout(() => setDailyLimitSaved(false), 2000)
@@ -254,7 +255,7 @@ function SettingsPage() {
 
   const handleApiKeySave = async () => {
     try {
-      await window.api.settings.set('gemini_api_key', apiKeyInput.trim())
+      await api.settings.set('gemini_api_key', apiKeyInput.trim())
       setSettings((prev) => ({ ...prev, gemini_api_key: apiKeyInput.trim() }))
       setApiKeySaved(true)
       setTimeout(() => setApiKeySaved(false), 2000)
@@ -271,7 +272,7 @@ function SettingsPage() {
 
   const handleSelectBackupFolder = async () => {
     try {
-      const result = await window.api.settings.selectBackupFolder()
+      const result = await api.settings.selectBackupFolder()
 
       if (result.canceled) return
 
@@ -300,11 +301,11 @@ function SettingsPage() {
     try {
       // Perform migration action if needed
       if (action !== 'keep') {
-        await window.api.settings.migrateBackups(oldPath, newPath, action)
+        await api.settings.migrateBackups(oldPath, newPath, action)
       }
 
       // Confirm the folder change
-      await window.api.settings.confirmBackupFolder(newPath)
+      await api.settings.confirmBackupFolder(newPath)
 
       // Update local state
       setSettings((prev) => ({ ...prev, backup_location: newPath }))

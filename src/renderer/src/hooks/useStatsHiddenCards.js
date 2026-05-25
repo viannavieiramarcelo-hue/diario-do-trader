@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { api } from '../services/apiClient'
 
 const PREF_KEY = 'stats_hidden_cards'
 
@@ -29,7 +30,7 @@ export default function useStatsHiddenCards() {
           if (!cancelled) setLoaded(true)
           return
         }
-        const res = await window.api.settings.get(PREF_KEY)
+        const res = await api.settings.get(PREF_KEY)
         if (cancelled) return
         const raw = res?.data ?? res ?? []
         if (Array.isArray(raw)) {
@@ -50,7 +51,7 @@ export default function useStatsHiddenCards() {
   const persist = useCallback(async (next) => {
     try {
       if (window?.api?.settings?.set) {
-        await window.api.settings.set(PREF_KEY, next)
+        await api.settings.set(PREF_KEY, next)
       }
     } catch {
       // ignore

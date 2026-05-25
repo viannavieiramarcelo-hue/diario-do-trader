@@ -2,6 +2,8 @@
  * Helpers para categorização comportamental (Performance / TradeModal).
  */
 
+import { api } from '../services/apiClient'
+
 export const CATEGORIZE_HINT_DISMISS_KEY = 'categorize_hint_dismissed_until'
 
 export const BEHAVIORAL_FIELD_META = [
@@ -40,8 +42,7 @@ export function isTradeClosedForCategorization(form) {
 }
 
 function getSettingsApi() {
-  if (typeof window === 'undefined') return null
-  return window.api?.settings ?? null
+  return api.settings ?? null
 }
 
 /**

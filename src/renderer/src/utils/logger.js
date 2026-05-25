@@ -1,29 +1,30 @@
+import { api } from '../services/apiClient'
+
+const isDev = process.env.NODE_ENV !== 'production'
+
 const logger = {
   info: (message, meta = {}) => {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.log(`[INFO] ${message}`, meta)
     }
-    window.api?.log?.('info', message, meta)
+    api.log('info', message, meta)
   },
   warn: (message, meta = {}) => {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.warn(`[WARN] ${message}`, meta)
     }
-    window.api?.log?.('warn', message, meta)
+    api.log('warn', message, meta)
   },
   error: (message, meta = {}) => {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.error(`[ERROR] ${message}`, meta)
     }
-    window.api?.log?.('error', message, meta)
+    api.log('error', message, meta)
   },
   debug: (message, meta = {}) => {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.debug(`[DEBUG] ${message}`, meta)
-    }
-    // Debug logs might be verbose, maybe only send to main in DEV or if configured
-    if (import.meta.env.DEV) {
-      window.api?.log?.('debug', message, meta)
+      api.log('debug', message, meta)
     }
   }
 }

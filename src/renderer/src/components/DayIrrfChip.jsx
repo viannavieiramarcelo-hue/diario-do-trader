@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { formatCurrency } from '../utils'
 import { resolveDayIrrfDisplay } from '../utils/math/dayFiscal'
 import { useToast } from './Toast'
+import { api, apiRuntime } from '../services/apiClient'
 import './DayIrrfChip.css'
 
 function parseIrrfDraft(value) {
@@ -45,8 +46,8 @@ export default function DayIrrfChip({ trades, dateKey, pregaoRow, onUpdated }) {
 
   const handleSaveManual = async (e) => {
     e?.preventDefault?.()
-    if (!window.api?.pregaoFiscal?.setManual) {
-      toast.error('Reinicie o app para carregar o módulo de IRRF do pregão.')
+    if (!apiRuntime.isElectron()) {
+      toast.error('Edição manual de IRRF disponível apenas no app desktop por enquanto.')
       return
     }
     const irrfValue = parseIrrfDraft(draft)
@@ -56,7 +57,7 @@ export default function DayIrrfChip({ trades, dateKey, pregaoRow, onUpdated }) {
     }
     setSaving(true)
     try {
-      const res = await window.api.pregaoFiscal.setManual(dateKey, irrfValue)
+      const res = await api.pregaoFiscal.setManual(dateKey, irrfValue)
       if (res?.success) {
         await onUpdated?.(res.data)
         toast.success('IRRF manual salvo para o pregão.')
@@ -72,13 +73,13 @@ export default function DayIrrfChip({ trades, dateKey, pregaoRow, onUpdated }) {
   }
 
   const handleResetAuto = async () => {
-    if (!window.api?.pregaoFiscal?.resetAuto) {
-      toast.error('Reinicie o app para carregar o módulo de IRRF do pregão.')
+    if (!apiRuntime.isElectron()) {
+      toast.error('Restauração automática de IRRF disponível apenas no app desktop por enquanto.')
       return
     }
     setSaving(true)
     try {
-      const res = await window.api.pregaoFiscal.resetAuto(dateKey)
+      const res = await api.pregaoFiscal.resetAuto(dateKey)
       if (res?.success) {
         await onUpdated?.(res.data)
         toast.success('IRRF voltou ao cálculo automático.')

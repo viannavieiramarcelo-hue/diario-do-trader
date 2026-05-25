@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { api } from '../services/apiClient'
 
 const PREF_KEY = 'stats_last_reviewed_at'
 
@@ -11,7 +12,7 @@ const PREF_KEY = 'stats_last_reviewed_at'
  *  - clearReview: zera (útil para testes/configuração).
  *  - loaded: indica se já houve fetch inicial (evita flicker).
  *
- * Robusto a ambientes sem `window.api.settings` (storybook/jest) — degrada para
+ * Robusto a ambientes sem backend (jest com mock de `api`) — degrada para
  * estado em memória nesses casos.
  */
 export default function useStatsReview() {
@@ -22,11 +23,11 @@ export default function useStatsReview() {
     let cancelled = false
     const fetchPref = async () => {
       try {
-        if (!window?.api?.settings?.get) {
+        if (!api?.settings?.get) {
           if (!cancelled) setLoaded(true)
           return
         }
-        const res = await window.api.settings.get(PREF_KEY)
+        const res = await api.settings.get(PREF_KEY)
         if (cancelled) return
         const raw = res?.data ?? res ?? null
         if (raw) {
@@ -49,8 +50,8 @@ export default function useStatsReview() {
     const now = new Date()
     setLastReviewedAt(now)
     try {
-      if (window?.api?.settings?.set) {
-        await window.api.settings.set(PREF_KEY, now.toISOString())
+      if (api?.settings?.set) {
+        await api.settings.set(PREF_KEY, now.toISOString())
       }
     } catch {
       // Persistência opcional
@@ -60,8 +61,8 @@ export default function useStatsReview() {
   const clearReview = useCallback(async () => {
     setLastReviewedAt(null)
     try {
-      if (window?.api?.settings?.set) {
-        await window.api.settings.set(PREF_KEY, null)
+      if (api?.settings?.set) {
+        await api.settings.set(PREF_KEY, null)
       }
     } catch {
       // Persistência opcional

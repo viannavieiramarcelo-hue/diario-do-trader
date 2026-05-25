@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { X, Sparkles, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2 } from 'lucide-react'
 import { useToast } from '../components/Toast'
+import { api } from '../services/apiClient'
 import './AtlasReportModal.css'
 
 export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
@@ -26,7 +27,7 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
       delete sanitizedPayload.calculateRMultipleForTrade
       delete sanitizedPayload.statsBySetup // if it has too many
 
-      const res = await window.api.atlas.generateWeeklyReport(sanitizedPayload)
+      const res = await api.atlas.generateWeeklyReport(sanitizedPayload)
       if (res.success) {
         setReport(res.data)
       } else {

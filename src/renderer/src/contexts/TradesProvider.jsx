@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useToast } from '../components/Toast'
 import { logger } from '../utils'
 import { TradesContext } from './tradesContext'
+import { api } from '../services/apiClient'
 
 /**
  * Fonte única de trades para Diário, Performance e IRPF.
@@ -20,7 +21,7 @@ export default function TradesProvider({ children }) {
     if (showLoading) setIsLoading(true)
     setError(null)
     try {
-      const res = await window.api.getTrades()
+      const res = await api.getTrades()
       if (!res.success) {
         throw new Error(res.message || 'Falha ao carregar operações.')
       }

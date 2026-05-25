@@ -9,9 +9,13 @@ const rendererRoot = resolve(rootDir, 'src/renderer')
 export default defineConfig(({ mode }) => ({
   root: rendererRoot,
   envDir: rootDir,
+  define: {
+    'import.meta.env.VITE_APP_RUNTIME': JSON.stringify('web')
+  },
   resolve: {
     alias: {
-      '@renderer': resolve(rendererRoot, 'src')
+      '@renderer': resolve(rendererRoot, 'src'),
+      '@shared': resolve(rootDir, 'src/shared')
     }
   },
   plugins: [react()],

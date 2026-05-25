@@ -10,6 +10,7 @@ import { toLocalDateKey } from '../utils/date'
 import DayIrrfChip from '../components/DayIrrfChip'
 import { useToast } from '../components/Toast'
 import { useTrades } from '../hooks/useTrades'
+import { api } from '../services/apiClient'
 import './DiaryPage.css'
 
 const DEFAULT_FILTERS = {
@@ -232,7 +233,7 @@ function DiaryPage() {
   const handleDelete = useCallback(
     async (id) => {
       try {
-        const res = await window.api.deleteTrade(id)
+        const res = await api.deleteTrade(id)
         if (res.success) {
           onSaved()
           toast.success('Trade excluído com sucesso!')
@@ -249,7 +250,7 @@ function DiaryPage() {
   const handleToggleFavorite = useCallback(
     async (id, isFavorite) => {
       try {
-        const res = await window.api.toggleFavorite(id, isFavorite)
+        const res = await api.toggleFavorite(id, isFavorite)
         if (res.success) {
           patchTrade(id, { is_favorite: isFavorite })
         }
@@ -317,7 +318,7 @@ function DiaryPage() {
 
   const loadPregaoFiscal = useCallback(async () => {
     try {
-      const res = await window.api.pregaoFiscal.getAll()
+      const res = await api.pregaoFiscal.getAll()
       if (!res?.success || !Array.isArray(res.data)) return
       const map = {}
       for (const row of res.data) {

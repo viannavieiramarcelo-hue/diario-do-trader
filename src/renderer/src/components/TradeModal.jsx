@@ -19,9 +19,7 @@ import {
   formatToDatabase,
   DEFAULT_TRADE_VALUES,
   MAX_IMAGE_SIZE,
-  MAX_VIDEO_SIZE,
   ACCEPTED_IMAGE_TYPES,
-  ACCEPTED_VIDEO_TYPES,
   VALIDATION_MESSAGES,
   OP_BUY,
   OP_SELL,
@@ -36,6 +34,7 @@ import {
   isCategorizeHintDismissed,
   dismissCategorizeHintForDays
 } from '../utils/behavioralCategorization'
+import { api } from '../services/apiClient'
 
 const STAGE_NARRATIVE = 'narrative'
 const STAGE_CONFIRM = 'confirm'
@@ -82,7 +81,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   const [form, setForm] = useState(DEFAULT_TRADE_VALUES)
   const [isSaving, setIsSaving] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState({ imagem: 0, video: 0 })
+  const [uploadProgress, setUploadProgress] = useState({ imagem: 0 })
   // Wizard state — substitui as duas tabs por um fluxo linear de 2 estágios
   const [wizardStage, setWizardStage] = useState(STAGE_NARRATIVE)
 
@@ -134,22 +133,12 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     const loadExistingMedia = async () => {
       if (editData.has_image) {
         try {
-          const result = await window.api.getTradeMedia(editData.id, 'image')
+          const result = await api.getTradeMedia(editData.id, 'image')
           if (result.success && result.data) {
             setForm((prev) => ({ ...prev, path_imagem: result.data }))
           }
         } catch (error) {
           console.error('Erro ao carregar imagem existente:', error)
-        }
-      }
-      if (editData.has_video) {
-        try {
-          const result = await window.api.getTradeMedia(editData.id, 'video')
-          if (result.success && result.data) {
-            setForm((prev) => ({ ...prev, path_video: result.data }))
-          }
-        } catch (error) {
-          console.error('Erro ao carregar vídeo existente:', error)
         }
       }
     }
@@ -211,26 +200,16 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   }
 
   const handleFile = (e, field) => {
+    if (field !== 'path_imagem') return
     const file = e.target.files?.[0]
     if (file) {
-      if (field === 'path_imagem') {
-        if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-          toast.error(VALIDATION_MESSAGES.invalidImageFormat)
-          return
-        }
-        if (file.size > MAX_IMAGE_SIZE) {
-          toast.error(VALIDATION_MESSAGES.imageTooLarge)
-          return
-        }
-      } else if (field === 'path_video') {
-        if (!ACCEPTED_VIDEO_TYPES.includes(file.type)) {
-          toast.error(VALIDATION_MESSAGES.invalidVideoFormat)
-          return
-        }
-        if (file.size > MAX_VIDEO_SIZE) {
-          toast.error(VALIDATION_MESSAGES.videoTooLarge)
-          return
-        }
+      if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        toast.error(VALIDATION_MESSAGES.invalidImageFormat)
+        return
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        toast.error(VALIDATION_MESSAGES.imageTooLarge)
+        return
       }
 
       const reader = new FileReader()
@@ -238,24 +217,15 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       reader.onprogress = (ev) => {
         if (ev.lengthComputable) {
           const percentLoaded = Math.round((ev.loaded / ev.total) * 100)
-          setUploadProgress((prev) => ({
-            ...prev,
-            [field === 'path_imagem' ? 'imagem' : 'video']: percentLoaded
-          }))
+          setUploadProgress((prev) => ({ ...prev, imagem: percentLoaded }))
         }
       }
 
       reader.onload = (ev) => {
-        setForm((prev) => ({ ...prev, [field]: ev.target.result }))
-        setUploadProgress((prev) => ({
-          ...prev,
-          [field === 'path_imagem' ? 'imagem' : 'video']: 100
-        }))
+        setForm((prev) => ({ ...prev, path_imagem: ev.target.result }))
+        setUploadProgress((prev) => ({ ...prev, imagem: 100 }))
         setTimeout(() => {
-          setUploadProgress((prev) => ({
-            ...prev,
-            [field === 'path_imagem' ? 'imagem' : 'video']: 0
-          }))
+          setUploadProgress((prev) => ({ ...prev, imagem: 0 }))
         }, 1000)
       }
 
@@ -267,7 +237,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     setIsAnalyzing(true)
     setNarrativaOriginal(narrativa)
     try {
-      const response = await window.api.atlas.analyzeTrade(narrativa)
+      const response = await api.atlas.analyzeTrade(narrativa)
       if (response && response.success && response.data) {
         setAtlasData(response.data)
       } else {
@@ -443,7 +413,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       }
 
       if (editData?.id) payload.id = editData.id
-      const apiFunc = editData ? window.api.updateTrade : window.api.addTrade
+      const apiFunc = editData ? api.updateTrade : api.addTrade
       const res = await apiFunc(payload)
 
       if (res.success) {

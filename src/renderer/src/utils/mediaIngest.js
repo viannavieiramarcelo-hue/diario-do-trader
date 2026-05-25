@@ -1,19 +1,16 @@
 /**
- * Utilitários para ingestão de mídia (paste, drag-and-drop) — roteia
- * arquivos para o pipeline do `handleFile` do TradeModal, mantendo a mesma
- * validação e progresso usados pelo input file nativo.
+ * Utilitários para ingestão de mídia (paste, drag-and-drop) — apenas imagens.
  */
 
-import { ACCEPTED_IMAGE_TYPES, ACCEPTED_VIDEO_TYPES } from './constants'
+import { ACCEPTED_IMAGE_TYPES } from './constants'
 
 /**
  * Classifica um File no campo correspondente do form.
- * @returns {'path_imagem'|'path_video'|null}
+ * @returns {'path_imagem'|null}
  */
 export const classifyMediaFile = (file) => {
   if (!file) return null
   if (ACCEPTED_IMAGE_TYPES.includes(file.type)) return 'path_imagem'
-  if (ACCEPTED_VIDEO_TYPES.includes(file.type)) return 'path_video'
   return null
 }
 

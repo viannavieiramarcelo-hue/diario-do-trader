@@ -5,6 +5,7 @@ import { formatCurrency } from '../utils/math'
 import { RotateCcw } from '../components/Icons'
 import DataFetchError from '../components/DataFetchError'
 import { useTrades } from '../hooks/useTrades'
+import { api } from '../services/apiClient'
 import './TaxesPage.css'
 
 /**
@@ -53,7 +54,7 @@ function TaxesPage() {
   useEffect(() => {
     const fetchPayments = async () => {
       try {
-        const res = await window.api.fiscal.getByYear(selectedYear)
+        const res = await api.fiscal.getByYear(selectedYear)
         if (res.success) {
           setDarfPayments(res.data || [])
         }
@@ -189,7 +190,7 @@ function TaxesPage() {
     if (!paymentModal.data) return
 
     try {
-      const res = await window.api.fiscal.save({
+      const res = await api.fiscal.save({
         monthKey: paymentModal.data.monthKey,
         tipo: paymentModal.data.tipo,
         valorEsperado: paymentModal.data.valorEsperado,
@@ -201,7 +202,7 @@ function TaxesPage() {
 
       if (res.success) {
         // Refresh payments
-        const updated = await window.api.fiscal.getByYear(selectedYear)
+        const updated = await api.fiscal.getByYear(selectedYear)
         if (updated.success) {
           setDarfPayments(updated.data || [])
         }
@@ -225,7 +226,7 @@ function TaxesPage() {
     if (!confirmed) return
 
     try {
-      const res = await window.api.fiscal.save({
+      const res = await api.fiscal.save({
         monthKey: month.monthKey,
         tipo: 'DAY_TRADE',
         valorEsperado: month.darfAPagar,
@@ -237,7 +238,7 @@ function TaxesPage() {
 
       if (res.success) {
         // Refresh payments
-        const updated = await window.api.fiscal.getByYear(selectedYear)
+        const updated = await api.fiscal.getByYear(selectedYear)
         if (updated.success) {
           setDarfPayments(updated.data || [])
         }

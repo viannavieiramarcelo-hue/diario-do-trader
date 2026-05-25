@@ -4,6 +4,7 @@ import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
 import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
 import { Star } from './Icons'
+import { api } from '../services/apiClient'
 
 /**
  * Card compacto para exibição de trade na lista principal.
@@ -71,7 +72,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
           observer.disconnect()
           setImageLoading(true)
           try {
-            const result = await window.api.getTradeMedia(id, 'image')
+            const result = await api.getTradeMedia(id, 'image')
             if (result.success && result.data) {
               setImageSrc(result.data)
             }

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { MessageSquare, Send, X, Bot, User, Loader2 } from 'lucide-react'
+import { api } from '../services/apiClient'
 import './AtlasChat.css'
 
 export default function AtlasChat({ statsContext }) {
@@ -46,7 +47,7 @@ export default function AtlasChat({ statsContext }) {
       delete contextData.streaks
       delete contextData.calculateRMultipleForTrade
 
-      const res = await window.api.atlas.chat({
+      const res = await api.atlas.chat({
         message: userMsg,
         history: historyForApi,
         contextData

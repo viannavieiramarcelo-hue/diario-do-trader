@@ -1,0 +1,13 @@
+# Config mínima Supabase CLI (opcional — migrations podem rodar pelo SQL Editor)
+# Docs: https://supabase.com/docs/guides/cli/config
+
+project_id = "diario-do-trader"
+
+[api]
+enabled = true
+
+[db]
+major_version = 15
+
+[db.migrations]
+enabled = true

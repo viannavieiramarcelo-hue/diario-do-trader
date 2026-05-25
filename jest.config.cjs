@@ -50,7 +50,14 @@ module.exports = {
   // Mock de módulos CSS e assets
   moduleNameMapper: {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-    '^.*/utils/logger$': '<rootDir>/src/renderer/src/utils/__mocks__/logger.js'
+    '^.*/utils/logger$': '<rootDir>/src/renderer/src/utils/__mocks__/logger.js',
+    '<rootDir>/src/renderer/src/services/apiClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/apiClient.js',
+    '^.+/services/apiClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/apiClient.js',
+    '<rootDir>/src/renderer/src/lib/supabaseClient.js':
+      '<rootDir>/src/renderer/src/lib/__mocks__/supabaseClient.js',
+    '^.+/lib/supabaseClient(\\.js)?$': '<rootDir>/src/renderer/src/lib/__mocks__/supabaseClient.js',
+    '^@shared/(.*)$': '<rootDir>/src/shared/$1'
   },
 
   // Setup files after environment

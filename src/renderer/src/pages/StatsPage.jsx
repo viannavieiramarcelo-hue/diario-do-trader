@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useStatsData } from '../hooks/useStatsData'
 import { logger } from '../utils'
 import { useTrades } from '../hooks/useTrades'
+import { api } from '../services/apiClient'
 import {
   calculateTradeResult,
   calculateMaxDrawdown,
@@ -51,7 +52,7 @@ function StatsPage() {
 
   const fetchInitialCapital = useCallback(async () => {
     try {
-      const res = await window.api.settings.get('account_capital')
+      const res = await api.settings.get('account_capital')
       if (res && res.data != null) {
         setInitialCapital(parseFloat(res.data) || 0)
       }

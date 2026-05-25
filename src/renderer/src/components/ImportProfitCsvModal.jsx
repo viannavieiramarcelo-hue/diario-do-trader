@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import { Upload, FileText, X, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react'
 import { useToast } from './Toast'
 import { logger } from '../utils'
+import { api, apiRuntime } from '../services/apiClient'
 import './ImportProfitCsvModal.css'
 
 const STEP_SELECT = 'select'
@@ -69,16 +70,13 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
   }, [isOpen, isProcessing, onClose])
 
   const handleSelectFile = useCallback(async () => {
-    if (!window.api?.imports?.selectCsv) {
-      toast.error(
-        'API de importação indisponível. Feche e reabra o app (o preload precisa ser recarregado).',
-        8000
-      )
+    if (!apiRuntime.isElectron()) {
+      toast.error('Importação via CSV estará disponível na versão web em breve.', 8000)
       return
     }
     setIsProcessing(true)
     try {
-      const selection = await window.api.imports.selectCsv()
+      const selection = await api.imports.selectCsv()
       if (!selection.success) {
         toast.error(selection.message || 'Não foi possível abrir o seletor')
         return
@@ -89,7 +87,7 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
         return
       }
 
-      const parsed = await window.api.imports.parseProfitCsv(filePath)
+      const parsed = await api.imports.parseProfitCsv(filePath)
       if (!parsed.success) {
         toast.error(parsed.message || 'Falha ao processar o CSV')
         return
@@ -150,16 +148,13 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
       return
     }
 
-    if (!window.api?.imports?.bulkCreate) {
-      toast.error(
-        'API de importação indisponível. Feche e reabra o app (o preload precisa ser recarregado).',
-        8000
-      )
+    if (!apiRuntime.isElectron()) {
+      toast.error('Importação via CSV estará disponível na versão web em breve.', 8000)
       return
     }
     setIsProcessing(true)
     try {
-      const result = await window.api.imports.bulkCreate(tradesToImport)
+      const result = await api.imports.bulkCreate(tradesToImport)
       if (!result.success) {
         toast.error(result.message || 'Falha ao importar trades', 6000)
         return

@@ -1143,6 +1143,11 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   gap: 16px;
 }
 
+.media-grid-modern--single {
+  grid-template-columns: 1fr;
+  max-width: 280px;
+}
+
 .media-dropzone {
   position: relative;
   border-radius: 12px;
