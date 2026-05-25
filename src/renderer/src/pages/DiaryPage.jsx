@@ -4,13 +4,13 @@ import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
-import { applyAllFilters, logger, normalizeSetupName } from '../utils'
+import { applyAllFilters, normalizeSetupName } from '../utils'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
 import { toLocalDateKey } from '../utils/date'
 import DayIrrfChip from '../components/DayIrrfChip'
 import { useToast } from '../components/Toast'
 import { useTrades } from '../hooks/useTrades'
-import { api } from '../services/apiClient'
+import { usePregaoFiscalMap } from '../hooks/usePregaoFiscalMap'
 import './DiaryPage.css'
 
 const DEFAULT_FILTERS = {
@@ -48,7 +48,7 @@ function DiaryPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const statsNavAppliedRef = useRef(false)
-  const { trades, isLoading, error, refreshTrades, patchTrade } = useTrades()
+  const { trades, isLoading, error, refreshTrades, deleteTrade, toggleFavorite } = useTrades()
   const [activeModal, setActiveModal] = useState(null)
   const [selectedTrade, setSelectedTrade] = useState(null)
   const [isEditingFromDetail, setIsEditingFromDetail] = useState(false)
@@ -56,7 +56,9 @@ function DiaryPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [filterPresetVersion, setFilterPresetVersion] = useState(0)
   const [filterPreset, setFilterPreset] = useState(null)
-  const [pregaoFiscalByDate, setPregaoFiscalByDate] = useState({})
+  const { pregaoFiscalByDate, handlePregaoFiscalUpdated } = usePregaoFiscalMap(trades, {
+    refreshTrades
+  })
 
   const handleFilterChange = useCallback((barFilters) => {
     setFilters((prev) => ({
@@ -207,8 +209,7 @@ function DiaryPage() {
 
   const onSaved = useCallback(() => {
     closeAll()
-    void refreshTrades({ notifyOnError: true, showLoading: false })
-  }, [closeAll, refreshTrades])
+  }, [closeAll])
 
   const onEditSaved = useCallback(async () => {
     const editedId = selectedTrade?.id
@@ -232,34 +233,25 @@ function DiaryPage() {
 
   const handleDelete = useCallback(
     async (id) => {
-      try {
-        const res = await api.deleteTrade(id)
-        if (res.success) {
-          onSaved()
-          toast.success('Trade excluído com sucesso!')
-        } else {
-          toast.error('Erro ao excluir: ' + res.message, 6000)
-        }
-      } catch {
-        toast.error('Erro crítico ao tentar excluir.', 6000)
+      const res = await deleteTrade(id)
+      if (res.success) {
+        onSaved()
+        toast.success('Trade excluído com sucesso!')
+      } else {
+        toast.error(`Erro ao excluir: ${res.message}`, 6000)
       }
     },
-    [onSaved, toast]
+    [deleteTrade, onSaved, toast]
   )
 
   const handleToggleFavorite = useCallback(
     async (id, isFavorite) => {
-      try {
-        const res = await api.toggleFavorite(id, isFavorite)
-        if (res.success) {
-          patchTrade(id, { is_favorite: isFavorite })
-        }
-      } catch (err) {
-        logger.error('Erro ao favoritar trade:', err)
-        toast.error('Erro ao atualizar favorito')
+      const res = await toggleFavorite(id, isFavorite)
+      if (!res.success) {
+        toast.error(res.message || 'Erro ao atualizar favorito')
       }
     },
-    [patchTrade, toast]
+    [toggleFavorite, toast]
   )
 
   const formatHeaderDate = useCallback((isoString) => {
@@ -315,47 +307,6 @@ function DiaryPage() {
   const handleImported = useCallback(() => {
     void refreshTrades({ notifyOnError: true, showLoading: false })
   }, [refreshTrades])
-
-  const loadPregaoFiscal = useCallback(async () => {
-    try {
-      const res = await api.pregaoFiscal.getAll()
-      if (!res?.success || !Array.isArray(res.data)) return
-      const map = {}
-      for (const row of res.data) {
-        if (row?.date_key) map[row.date_key] = row
-      }
-      setPregaoFiscalByDate(map)
-    } catch (err) {
-      logger.warn('DiaryPage: falha ao carregar pregao fiscal', err)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!trades.length) {
-      setPregaoFiscalByDate({})
-      return
-    }
-    void loadPregaoFiscal()
-  }, [trades, loadPregaoFiscal])
-
-  const handlePregaoFiscalUpdated = useCallback(
-    async (saved) => {
-      if (saved?.dateKey) {
-        setPregaoFiscalByDate((prev) => ({
-          ...prev,
-          [saved.dateKey]: {
-            date_key: saved.dateKey,
-            irrf_retido: saved.irrfRetido,
-            liquido_fiscal_dia: saved.liquidoFiscalDia,
-            irrf_manual_override: saved.isManual ? 1 : 0
-          }
-        }))
-      }
-      await loadPregaoFiscal()
-      await refreshTrades({ notifyOnError: true, showLoading: false })
-    },
-    [loadPregaoFiscal, refreshTrades]
-  )
 
   return (
     <div className="app-container">

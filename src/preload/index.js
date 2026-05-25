@@ -12,7 +12,6 @@ const api = {
   toggleFavorite: (id, isFavorite) =>
     ipcRenderer.invoke('trade-toggle-favorite', { id, isFavorite }),
   getTradeMedia: (tradeId, type) => ipcRenderer.invoke('get-trade-media', { tradeId, type }),
-  openImageInEditor: (tradeId) => ipcRenderer.invoke('open-image-in-editor', tradeId),
 
   // Utilitários de Mídia
   runGarbageCollector: () => ipcRenderer.invoke('run-garbage-collector'),

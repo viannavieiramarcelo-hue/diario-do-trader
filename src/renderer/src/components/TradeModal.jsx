@@ -28,6 +28,7 @@ import {
 } from '../utils'
 import { useTradeDraft, readTradeDraft, clearTradeDraft } from '../hooks/useTradeDraft'
 import { useFieldErrors } from '../hooks/useFieldErrors'
+import { useTrades } from '../hooks/useTrades'
 import {
   getMissingBehavioralFields,
   isTradeClosedForCategorization,
@@ -35,6 +36,8 @@ import {
   dismissCategorizeHintForDays
 } from '../utils/behavioralCategorization'
 import { api } from '../services/apiClient'
+import { useTradeEditImage } from '../hooks/useTradeEditImage'
+import { normalizeSeguiuPlanoToForm } from '@shared/trade/seguiuPlano.js'
 
 const STAGE_NARRATIVE = 'narrative'
 const STAGE_CONFIRM = 'confirm'
@@ -78,6 +81,7 @@ const formatDraftSavedAt = (iso) => {
 
 export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) {
   const toast = useToast()
+  const { addTrade, updateTrade } = useTrades()
   const [form, setForm] = useState(DEFAULT_TRADE_VALUES)
   const [isSaving, setIsSaving] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -97,6 +101,11 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   const [categorizeHint, setCategorizeHint] = useState(null)
   const formRef = useRef(null)
   const editId = editData?.id ?? null
+
+  const { previewUrl: editImagePreviewUrl, isLoading: isEditImageLoading } = useTradeEditImage(
+    editData,
+    { enabled: isOpen && Boolean(editData?.has_image) }
+  )
 
   useTradeDraft({
     form,
@@ -126,24 +135,23 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       custo_operacional: editData.custo_operacional || '',
       irrf_descontado: 0,
       path_imagem: null,
-      path_video: null
+      path_video: null,
+      seguiu_plano: normalizeSeguiuPlanoToForm(editData.seguiu_plano)
     }
     setForm(newForm)
-
-    const loadExistingMedia = async () => {
-      if (editData.has_image) {
-        try {
-          const result = await api.getTradeMedia(editData.id, 'image')
-          if (result.success && result.data) {
-            setForm((prev) => ({ ...prev, path_imagem: result.data }))
-          }
-        } catch (error) {
-          console.error('Erro ao carregar imagem existente:', error)
-        }
-      }
-    }
-    loadExistingMedia()
   }, [editData])
+
+  useEffect(() => {
+    if (!isOpen || !editData || !editImagePreviewUrl) return
+
+    setForm((prev) => {
+      if (typeof prev.path_imagem === 'string' && prev.path_imagem.startsWith('data:')) {
+        return prev
+      }
+      if (prev.path_imagem === editImagePreviewUrl) return prev
+      return { ...prev, path_imagem: editImagePreviewUrl }
+    })
+  }, [isOpen, editData, editImagePreviewUrl])
 
   // Inicialização ao abrir o modal
   useEffect(() => {
@@ -187,7 +195,13 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    const nextValue =
+      name === 'contexto_mercado' && value === ''
+        ? null
+        : name === 'estado_emocional' && value === ''
+          ? null
+          : value
+    setForm((prev) => ({ ...prev, [name]: nextValue }))
   }
 
   const handleAssetBlur = (e) => {
@@ -314,9 +328,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       aprendizado: data.aprendizado_texto || prev.aprendizado,
       seguiu_plano:
         data.seguiu_plano !== undefined && data.seguiu_plano !== null
-          ? String(data.seguiu_plano).toLowerCase() === 'true' || data.seguiu_plano === 1
-            ? 1
-            : 0
+          ? normalizeSeguiuPlanoToForm(data.seguiu_plano)
           : prev.seguiu_plano
     }))
 
@@ -413,8 +425,8 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       }
 
       if (editData?.id) payload.id = editData.id
-      const apiFunc = editData ? api.updateTrade : api.addTrade
-      const res = await apiFunc(payload)
+      const saveTrade = editData ? updateTrade : addTrade
+      const res = await saveTrade(payload)
 
       if (res.success) {
         // Sucesso: limpa rascunho persistido (não queremos recuperar algo já salvo)
@@ -448,7 +460,10 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   const performSubmit = async () => {
     if (wizardStage !== STAGE_CONFIRM) {
       setWizardStage(STAGE_CONFIRM)
+      toast.info('Revise os dados na etapa «Números e diário» antes de salvar.', 4000)
+      return
     }
+
     const validation = validateAll(form)
     if (Object.keys(validation).length > 0) {
       toast.warning('Revise os campos destacados antes de salvar.', 5000)
@@ -713,6 +728,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                           uploadProgress={uploadProgress}
                           isSaving={isSaving}
                           editData={editData}
+                          isImagePreviewLoading={isEditImageLoading}
                           onClose={onClose}
                         />
                       </div>

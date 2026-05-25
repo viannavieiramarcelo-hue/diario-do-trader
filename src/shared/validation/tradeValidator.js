@@ -4,6 +4,8 @@
  * @module shared/validation/tradeValidator
  */
 
+import { normalizeSeguiuPlanoToForm } from '../trade/seguiuPlano.js'
+
 const VALIDATION_RULES = {
   ativo: {
     required: true,
@@ -272,6 +274,34 @@ function validateField(fieldName, value, rules) {
   }
 
   if (rules.type === 'number') {
+    if (fieldName === 'seguiu_plano') {
+      const formValue = normalizeSeguiuPlanoToForm(value)
+      if (formValue === null && value !== null && value !== undefined && value !== '') {
+        return {
+          valid: false,
+          error: rules.message || `${fieldName} deve ser 0 ou 1`
+        }
+      }
+
+      if (formValue !== null) {
+        if (rules.min !== undefined && formValue < rules.min) {
+          return {
+            valid: false,
+            error: rules.message || `${fieldName} deve ser maior ou igual a ${rules.min}`
+          }
+        }
+
+        if (rules.max !== undefined && formValue > rules.max) {
+          return {
+            valid: false,
+            error: rules.message || `${fieldName} deve ser menor ou igual a ${rules.max}`
+          }
+        }
+      }
+
+      return { valid: true }
+    }
+
     const num = typeof value === 'string' ? parseFloat(value) : value
 
     if (isNaN(num)) {
@@ -348,8 +378,23 @@ export function validateTrade(trade) {
       errors[fieldName] = result.error
     }
 
-    if (rules.type === 'string' && value) {
-      sanitized[fieldName] = sanitizeString(value)
+    if (rules.type === 'string') {
+      if (value === null || value === undefined || value === '') {
+        sanitized[fieldName] = rules.required ? value : null
+      } else {
+        sanitized[fieldName] = sanitizeString(value)
+      }
+    } else if (rules.type === 'number') {
+      if (value === null || value === undefined || value === '') {
+        sanitized[fieldName] = null
+      } else if (fieldName === 'seguiu_plano') {
+        sanitized[fieldName] = normalizeSeguiuPlanoToForm(value)
+      } else {
+        const num = typeof value === 'number' ? value : parseFloat(value)
+        sanitized[fieldName] = Number.isFinite(num) ? num : value
+      }
+    } else if (rules.type === 'datetime') {
+      sanitized[fieldName] = value === '' || value === null || value === undefined ? null : value
     } else {
       sanitized[fieldName] = value
     }
@@ -426,14 +471,26 @@ function validateBusinessLogic(trade) {
 }
 
 export function validateTradeId(id) {
-  const numId = parseInt(id)
-
-  if (isNaN(numId) || numId <= 0) {
+  if (id == null || id === '') {
     return {
       valid: false,
       error: 'ID do trade inválido'
     }
   }
 
-  return { valid: true }
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+  if (typeof id === 'string' && uuidRegex.test(id)) {
+    return { valid: true }
+  }
+
+  const numId = parseInt(id, 10)
+  if (!Number.isNaN(numId) && numId > 0) {
+    return { valid: true }
+  }
+
+  return {
+    valid: false,
+    error: 'ID do trade inválido'
+  }
 }

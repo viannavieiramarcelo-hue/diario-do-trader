@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { formatCurrency } from '../utils'
 import { resolveDayIrrfDisplay } from '../utils/math/dayFiscal'
 import { useToast } from './Toast'
-import { api, apiRuntime } from '../services/apiClient'
+import { usePregaoFiscalMutations } from '../hooks/usePregaoFiscalMutations'
 import './DayIrrfChip.css'
 
 function parseIrrfDraft(value) {
@@ -21,8 +21,8 @@ export default function DayIrrfChip({ trades, dateKey, pregaoRow, onUpdated }) {
   const toast = useToast()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
-  const [saving, setSaving] = useState(false)
   const popoverRef = useRef(null)
+  const { saving, setManual, resetAuto } = usePregaoFiscalMutations({ dateKey, onUpdated })
 
   const fiscal = resolveDayIrrfDisplay({ trades, pregaoRow })
   const { irrf, irrfAuto, liquidoFiscalDia, dayTradeCount, isManual } = fiscal
@@ -46,52 +46,18 @@ export default function DayIrrfChip({ trades, dateKey, pregaoRow, onUpdated }) {
 
   const handleSaveManual = async (e) => {
     e?.preventDefault?.()
-    if (!apiRuntime.isElectron()) {
-      toast.error('Edição manual de IRRF disponível apenas no app desktop por enquanto.')
-      return
-    }
     const irrfValue = parseIrrfDraft(draft)
     if (irrfValue == null) {
       toast.error('Informe um valor válido para o IRRF (≥ 0).')
       return
     }
-    setSaving(true)
-    try {
-      const res = await api.pregaoFiscal.setManual(dateKey, irrfValue)
-      if (res?.success) {
-        await onUpdated?.(res.data)
-        toast.success('IRRF manual salvo para o pregão.')
-        setOpen(false)
-        return
-      }
-      toast.error(res?.message || 'Não foi possível salvar o IRRF manual.')
-    } catch (err) {
-      toast.error(err?.message || 'Erro ao salvar o IRRF manual.')
-    } finally {
-      setSaving(false)
-    }
+    const ok = await setManual(irrfValue)
+    if (ok) setOpen(false)
   }
 
   const handleResetAuto = async () => {
-    if (!apiRuntime.isElectron()) {
-      toast.error('Restauração automática de IRRF disponível apenas no app desktop por enquanto.')
-      return
-    }
-    setSaving(true)
-    try {
-      const res = await api.pregaoFiscal.resetAuto(dateKey)
-      if (res?.success) {
-        await onUpdated?.(res.data)
-        toast.success('IRRF voltou ao cálculo automático.')
-        setOpen(false)
-        return
-      }
-      toast.error(res?.message || 'Não foi possível restaurar o IRRF automático.')
-    } catch (err) {
-      toast.error(err?.message || 'Erro ao restaurar o IRRF automático.')
-    } finally {
-      setSaving(false)
-    }
+    const ok = await resetAuto()
+    if (ok) setOpen(false)
   }
 
   return (
@@ -136,33 +102,33 @@ export default function DayIrrfChip({ trades, dateKey, pregaoRow, onUpdated }) {
             onSubmit={handleSaveManual}
             onMouseDown={(e) => e.stopPropagation()}
           >
-          <label className="day-irrf-popover__field">
-            IRRF retido (R$)
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-          </label>
-          <div className="day-irrf-popover__actions">
-            <button
-              type="submit"
-              className="day-irrf-popover__btn day-irrf-popover__btn--primary"
-              disabled={saving}
-            >
-              Salvar manual
-            </button>
-            <button
-              type="button"
-              className="day-irrf-popover__btn"
-              disabled={saving}
-              onClick={handleResetAuto}
-            >
-              Usar automático
-            </button>
-          </div>
+            <label className="day-irrf-popover__field">
+              IRRF retido (R$)
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+            </label>
+            <div className="day-irrf-popover__actions">
+              <button
+                type="submit"
+                className="day-irrf-popover__btn day-irrf-popover__btn--primary"
+                disabled={saving}
+              >
+                Salvar manual
+              </button>
+              <button
+                type="button"
+                className="day-irrf-popover__btn"
+                disabled={saving}
+                onClick={handleResetAuto}
+              >
+                Usar automático
+              </button>
+            </div>
           </form>
         </div>
       ) : null}

@@ -3,16 +3,7 @@
  * @jest-environment jsdom
  */
 
-jest.mock('../../services/apiClient', () => ({
-  api: {
-    settings: {
-      get: jest.fn(),
-      set: jest.fn()
-    }
-  }
-}))
-
-import { api } from '../../services/apiClient'
+import { getSetting, setSetting } from '../../services/settingsClient'
 import {
   getMissingBehavioralFields,
   isTradeClosedForCategorization,
@@ -55,27 +46,27 @@ describe('behavioralCategorization', () => {
 
   describe('preferências de lembrete', () => {
     beforeEach(() => {
-      api.settings.get.mockReset()
-      api.settings.set.mockReset()
+      getSetting.mockReset()
+      setSetting.mockReset()
     })
 
     it('isCategorizeHintDismissed retorna false sem valor persistido', async () => {
-      api.settings.get.mockResolvedValue({ data: null })
+      getSetting.mockResolvedValue({ success: true, data: null })
       await expect(isCategorizeHintDismissed()).resolves.toBe(false)
     })
 
     it('isCategorizeHintDismissed retorna true quando dismiss_until está no futuro', async () => {
       const future = new Date()
       future.setDate(future.getDate() + 3)
-      api.settings.get.mockResolvedValue({ data: future.toISOString() })
+      getSetting.mockResolvedValue({ success: true, data: future.toISOString() })
       await expect(isCategorizeHintDismissed()).resolves.toBe(true)
-      expect(api.settings.get).toHaveBeenCalledWith(CATEGORIZE_HINT_DISMISS_KEY)
+      expect(getSetting).toHaveBeenCalledWith(CATEGORIZE_HINT_DISMISS_KEY)
     })
 
     it('dismissCategorizeHintForDays persiste ISO no futuro', async () => {
-      api.settings.set.mockResolvedValue({})
+      setSetting.mockResolvedValue({ success: true })
       await dismissCategorizeHintForDays(7)
-      expect(api.settings.set).toHaveBeenCalledWith(
+      expect(setSetting).toHaveBeenCalledWith(
         CATEGORIZE_HINT_DISMISS_KEY,
         expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/)
       )

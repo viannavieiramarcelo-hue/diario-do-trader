@@ -9,6 +9,7 @@ import {
   supabase
 } from '../lib/supabaseClient'
 import { getAuthRedirectUrl } from '../lib/authRedirect'
+import { clearSignedUrlCache } from '../services/mediaService'
 import { isWebRuntime } from '../services/runtime'
 import { logger } from '../utils'
 
@@ -156,6 +157,7 @@ export default function AuthProvider({ children }) {
 
       setSession(null)
       setUser(null)
+      clearSignedUrlCache()
       return authOk()
     } catch (err) {
       const message = formatSupabaseAuthError(err)

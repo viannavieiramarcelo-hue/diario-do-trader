@@ -33,9 +33,6 @@ export const electronAdapter = {
   get getTradeMedia() {
     return requireWindowApi().getTradeMedia
   },
-  get openImageInEditor() {
-    return requireWindowApi().openImageInEditor
-  },
   get runGarbageCollector() {
     return requireWindowApi().runGarbageCollector
   },

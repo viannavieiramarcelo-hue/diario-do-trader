@@ -49,10 +49,10 @@ describe('MediaUploader', () => {
       expect(imageInput).toHaveAttribute('type', 'file')
     })
 
-    it('deve renderizar preview de imagem quando path_imagem existe', () => {
+    it('deve renderizar preview de imagem quando path_imagem é data URL', () => {
       const props = {
         ...defaultProps,
-        form: { path_imagem: 'path/to/image.jpg' }
+        form: { path_imagem: 'data:image/png;base64,iVBORw0KGgo=' }
       }
       const { container } = render(<MediaUploader {...props} />)
       const img = container.querySelector('img.media-preview-cover')
@@ -106,20 +106,30 @@ describe('MediaUploader', () => {
   })
 
   describe('Preview de Mídia', () => {
-    it('deve usar helper getPreview para path local', () => {
+    it('deve usar helper getPreview para URL https', () => {
       const props = {
         ...defaultProps,
-        form: { path_imagem: 'C:\\path\\to\\image.jpg' }
+        form: { path_imagem: 'https://example.com/chart.png' }
       }
       const { container } = render(<MediaUploader {...props} />)
       const img = container.querySelector('img.media-preview-cover')
-      expect(img.src).toContain('local-media://')
+      expect(img.src).toBe('https://example.com/chart.png')
+    })
+
+    it('não deve renderizar preview para path relativo sem resolver', () => {
+      const props = {
+        ...defaultProps,
+        form: { path_imagem: 'images/uuid.jpg' }
+      }
+      const { container } = render(<MediaUploader {...props} />)
+      expect(container.querySelector('img.media-preview-cover')).not.toBeInTheDocument()
+      expect(screen.getByText('Adicionar Imagem')).toBeInTheDocument()
     })
 
     it('imagem deve ter alt text "Gráfico"', () => {
       const props = {
         ...defaultProps,
-        form: { path_imagem: 'path/to/image.jpg' }
+        form: { path_imagem: 'data:image/png;base64,abc' }
       }
       const { container } = render(<MediaUploader {...props} />)
       const img = container.querySelector('img.media-preview-cover')

@@ -54,6 +54,22 @@ module.exports = {
     '<rootDir>/src/renderer/src/services/apiClient.js':
       '<rootDir>/src/renderer/src/services/__mocks__/apiClient.js',
     '^.+/services/apiClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/apiClient.js',
+    '<rootDir>/src/renderer/src/services/settingsClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/settingsClient.js',
+    '^.+/services/settingsClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/settingsClient.js',
+    '<rootDir>/src/renderer/src/services/fiscalClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/fiscalClient.js',
+    '^.+/services/fiscalClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/fiscalClient.js',
+    '<rootDir>/src/renderer/src/services/pregaoFiscalClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/pregaoFiscalClient.js',
+    '^.+/services/pregaoFiscalClient(\\.js)?$':
+      '<rootDir>/src/renderer/src/services/__mocks__/pregaoFiscalClient.js',
+    '<rootDir>/src/renderer/src/services/mediaService.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/mediaService.js',
+    '^.+/services/mediaService(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/mediaService.js',
+    '<rootDir>/src/renderer/src/services/mediaClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/mediaClient.js',
+    '^.+/services/mediaClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/mediaClient.js',
     '<rootDir>/src/renderer/src/lib/supabaseClient.js':
       '<rootDir>/src/renderer/src/lib/__mocks__/supabaseClient.js',
     '^.+/lib/supabaseClient(\\.js)?$': '<rootDir>/src/renderer/src/lib/__mocks__/supabaseClient.js',

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo, useCallback } from 'react'
+﻿import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
 
@@ -10,68 +10,17 @@ import * as Icons from './Icons'
 
 import { toSafeNumber, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
 import { useTradeMetrics } from '../hooks/useTradeMetrics'
-import { api } from '../services/apiClient'
+import { useTradeMedia } from '../hooks/useTradeMedia'
 
 import './TradeDetailModal.css'
 import './MarkdownContent.css'
 
 function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading }) {
-  const [mediaIndex, setMediaIndex] = useState(0)
-  const [mediaList, setMediaList] = useState([])
   const [activeTab, setActiveTab] = useState('narrativa')
-
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
-  // Função para carregar mídia - useCallback para poder chamar novamente
-  const loadMedia = useCallback(async () => {
-    if (!trade) {
-      setMediaList([])
-      return
-    }
-
-    const items = []
-    const cacheBust = Date.now()
-
-    // Sempre consulta o backend — has_image/has_video podem estar desatualizados após edição
-    try {
-      const result = await api.getTradeMedia(trade.id, 'image')
-      if (result.success && result.data) {
-        items.push({
-          type: 'image',
-          src: result.data,
-          key: `image-${trade.id}-${cacheBust}`
-        })
-      }
-    } catch (error) {
-      console.error('Erro ao carregar imagem:', error)
-    }
-
-    try {
-      const result = await api.getTradeMedia(trade.id, 'video')
-      if (result.success && result.data) {
-        items.push({
-          type: 'video',
-          src: result.data,
-          key: `video-${trade.id}-${cacheBust}`
-        })
-      }
-    } catch (error) {
-      console.error('Erro ao carregar vídeo:', error)
-    }
-
-    setMediaList(items)
-    setMediaIndex(0)
-  }, [trade])
-
-  // Load media when modal opens
-  useEffect(() => {
-    if (!isOpen || !trade) {
-      setMediaList([])
-      return
-    }
-
-    loadMedia()
-  }, [isOpen, trade, loadMedia])
+  const { mediaList, mediaIndex, setMediaIndex, isLoading: isMediaLoading, reloadMedia } =
+    useTradeMedia(trade, { enabled: isOpen && !!trade })
 
   // Navegação por teclado (Setas + Esc)
   useEffect(() => {
@@ -228,7 +177,8 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                   setMediaIndex={setMediaIndex}
                   trade={trade}
                   onEdit={onEdit}
-                  onMediaRefresh={loadMedia}
+                  onMediaRefresh={reloadMedia}
+                  isMediaLoading={isMediaLoading}
                 />
 
                 {/* --- COLUNA DIREITA: Conteúdo --- */}

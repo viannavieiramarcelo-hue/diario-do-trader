@@ -2,15 +2,25 @@
  * Helpers para categorização comportamental (Performance / TradeModal).
  */
 
-import { api } from '../services/apiClient'
+import { getSetting, setSetting } from '../services/settingsClient'
+import { unwrapSettingValue } from './settingsPreference'
 
 export const CATEGORIZE_HINT_DISMISS_KEY = 'categorize_hint_dismissed_until'
 
 export const BEHAVIORAL_FIELD_META = [
-  { key: 'contexto_mercado', label: 'contexto de mercado' },
+  {
+    key: 'contexto_mercado',
+    label: 'contexto de mercado (Tendência/Lateral/Abertura no painel esquerdo)'
+  },
   { key: 'estado_emocional', label: 'estado emocional' },
   { key: 'nota_execucao', label: 'nota de execução' }
 ]
+
+function hasBehavioralValue(value) {
+  if (value == null || value === '') return false
+  if (typeof value === 'string') return value.trim().length > 0
+  return true
+}
 
 /**
  * @param {object} form
@@ -19,10 +29,10 @@ export const BEHAVIORAL_FIELD_META = [
 export function getMissingBehavioralFields(form) {
   if (!form) return []
   const missing = []
-  if (!form.contexto_mercado) {
+  if (!hasBehavioralValue(form.contexto_mercado)) {
     missing.push(BEHAVIORAL_FIELD_META[0])
   }
-  if (!form.estado_emocional) {
+  if (!hasBehavioralValue(form.estado_emocional)) {
     missing.push(BEHAVIORAL_FIELD_META[1])
   }
   if (form.nota_execucao == null || form.nota_execucao === '') {
@@ -41,19 +51,10 @@ export function isTradeClosedForCategorization(form) {
   return exit !== null && exit !== undefined && exit !== ''
 }
 
-function getSettingsApi() {
-  return api.settings ?? null
-}
-
-/**
- * @returns {Promise<boolean>}
- */
 export async function isCategorizeHintDismissed() {
   try {
-    const settings = getSettingsApi()
-    if (!settings?.get) return false
-    const res = await settings.get(CATEGORIZE_HINT_DISMISS_KEY)
-    const until = res?.data
+    const res = await getSetting(CATEGORIZE_HINT_DISMISS_KEY)
+    const until = unwrapSettingValue(res)
     if (!until) return false
     return new Date(until).getTime() > Date.now()
   } catch {
@@ -66,11 +67,9 @@ export async function isCategorizeHintDismissed() {
  */
 export async function dismissCategorizeHintForDays(days = 7) {
   try {
-    const settings = getSettingsApi()
-    if (!settings?.set) return
     const until = new Date()
     until.setDate(until.getDate() + days)
-    await settings.set(CATEGORIZE_HINT_DISMISS_KEY, until.toISOString())
+    await setSetting(CATEGORIZE_HINT_DISMISS_KEY, until.toISOString())
   } catch {
     // preferência opcional — não bloqueia o save
   }

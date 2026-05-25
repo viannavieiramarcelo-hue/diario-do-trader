@@ -11,7 +11,6 @@ export const api = {
   deleteTrade: ok,
   toggleFavorite: ok,
   getTradeMedia: ok,
-  openImageInEditor: ok,
   runGarbageCollector: ok,
   getMediaStats: ok,
   backup: {
@@ -22,7 +21,7 @@ export const api = {
     stats: ok
   },
   pregaoFiscal: {
-    getAll: () => ok({}),
+    getAll: emptyList,
     get: ok,
     recalculate: ok,
     setManual: ok,

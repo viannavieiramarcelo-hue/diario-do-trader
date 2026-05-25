@@ -1,11 +1,12 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useFiscalData } from '../hooks/useFiscalData'
+import { useDarfPayments } from '../hooks/useDarfPayments'
 import { formatCurrency } from '../utils/math'
+import { formatFiscalDate, formatMonthName, getPaymentStatus } from '../utils/fiscalUi'
 import { RotateCcw } from '../components/Icons'
 import DataFetchError from '../components/DataFetchError'
 import { useTrades } from '../hooks/useTrades'
-import { api } from '../services/apiClient'
 import './TaxesPage.css'
 
 /**
@@ -15,9 +16,14 @@ import './TaxesPage.css'
  */
 function TaxesPage() {
   const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
-  const [darfPayments, setDarfPayments] = useState([])
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [paymentModal, setPaymentModal] = useState({ open: false, data: null })
+  const {
+    payments: darfPayments,
+    loaded: darfLoaded,
+    loadError: darfLoadError,
+    savePayment
+  } = useDarfPayments(selectedYear)
 
   // Confirmation modal state
   const [confirmModal, setConfirmModal] = useState({
@@ -50,22 +56,6 @@ function TaxesPage() {
     })
   }
 
-  // Fetch DARF payments
-  useEffect(() => {
-    const fetchPayments = async () => {
-      try {
-        const res = await api.fiscal.getByYear(selectedYear)
-        if (res.success) {
-          setDarfPayments(res.data || [])
-        }
-      } catch (error) {
-        console.error('Erro ao buscar pagamentos:', error)
-      }
-    }
-
-    fetchPayments()
-  }, [selectedYear])
-
   // Process fiscal data (consolidated: Day Trade + Swing Trade)
   const {
     fiscalHistory,
@@ -73,7 +63,7 @@ function TaxesPage() {
     isLoading: isFiscalLoading
   } = useFiscalData(trades, { year: selectedYear })
 
-  const isLoading = (tradesLoading && !tradesError) || isFiscalLoading
+  const isLoading = (tradesLoading && !tradesError) || isFiscalLoading || !darfLoaded
 
   // Available years for selector
   const currentYear = new Date().getFullYear()
@@ -136,42 +126,6 @@ function TaxesPage() {
     return { paid: totalPaid, saved: totalSaved }
   }, [fiscalHistory, darfPayments])
 
-  // Format month name
-  const formatMonthName = (monthKey) => {
-    const [year, month] = monthKey.split('-')
-    const months = [
-      'Janeiro',
-      'Fevereiro',
-      'Março',
-      'Abril',
-      'Maio',
-      'Junho',
-      'Julho',
-      'Agosto',
-      'Setembro',
-      'Outubro',
-      'Novembro',
-      'Dezembro'
-    ]
-    return `${months[parseInt(month, 10) - 1]} ${year}`
-  }
-
-  // Format date
-  const formatDate = (date) => {
-    if (!date) return '-'
-    const d = new Date(date)
-    return d.toLocaleDateString('pt-BR')
-  }
-
-  // Get payment status for a month
-  const getPaymentStatus = (monthKey, tipo = 'DAY_TRADE') => {
-    const payment = darfPayments.find((p) => p.month_key === monthKey && p.tipo === tipo)
-    if (payment) {
-      return payment.status
-    }
-    return 'PENDENTE'
-  }
-
   // Handle payment registration
   const handleRegisterPayment = (month) => {
     setPaymentModal({
@@ -190,22 +144,17 @@ function TaxesPage() {
     if (!paymentModal.data) return
 
     try {
-      const res = await api.fiscal.save({
+      const ok = await savePayment({
         monthKey: paymentModal.data.monthKey,
         tipo: paymentModal.data.tipo,
         valorEsperado: paymentModal.data.valorEsperado,
         valorPago: parseFloat(valorPago),
-        dataVencimento: formatDate(paymentModal.data.vencimento),
+        dataVencimento: formatFiscalDate(paymentModal.data.vencimento),
         dataPagamento,
         status: 'PAGO'
       })
 
-      if (res.success) {
-        // Refresh payments
-        const updated = await api.fiscal.getByYear(selectedYear)
-        if (updated.success) {
-          setDarfPayments(updated.data || [])
-        }
+      if (ok) {
         setPaymentModal({ open: false, data: null })
       }
     } catch (error) {
@@ -226,23 +175,15 @@ function TaxesPage() {
     if (!confirmed) return
 
     try {
-      const res = await api.fiscal.save({
+      await savePayment({
         monthKey: month.monthKey,
         tipo: 'DAY_TRADE',
         valorEsperado: month.darfAPagar,
         valorPago: null,
-        dataVencimento: formatDate(month.vencimentoDarf),
+        dataVencimento: formatFiscalDate(month.vencimentoDarf),
         dataPagamento: null,
         status: 'PENDENTE'
       })
-
-      if (res.success) {
-        // Refresh payments
-        const updated = await api.fiscal.getByYear(selectedYear)
-        if (updated.success) {
-          setDarfPayments(updated.data || [])
-        }
-      }
     } catch (error) {
       console.error('Erro ao desfazer pagamento:', error)
     }
@@ -269,6 +210,11 @@ function TaxesPage() {
       </header>
 
       <div className="taxes-content">
+        {darfLoadError && darfLoaded && (
+          <div className="taxes-load-error" role="alert">
+            {darfLoadError}
+          </div>
+        )}
         {tradesError && !tradesLoading ? (
           <DataFetchError
             title="Não foi possível carregar os dados fiscais"
@@ -304,7 +250,7 @@ function TaxesPage() {
                       <div className="deadline-detail-item">
                         <span className="deadline-detail-label">Vencimento</span>
                         <span className="deadline-detail-value highlight">
-                          {formatDate(nextPendingDarf.vencimentoDarf)}
+                          {formatFiscalDate(nextPendingDarf.vencimentoDarf)}
                         </span>
                       </div>
                     </div>
@@ -394,7 +340,7 @@ function TaxesPage() {
                         .filter((month) => month.darfAPagar > 0 || month.lucroLiquido !== 0)
                         .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
                         .map((month) => {
-                          const status = getPaymentStatus(month.monthKey)
+                          const status = getPaymentStatus(darfPayments, month.monthKey)
                           const isPaid = status === 'PAGO'
                           const isExempt = month.darfAPagar === 0 && month.lucroLiquido > 0
                           const isPending = status === 'PENDENTE' && month.darfAPagar > 0
@@ -406,7 +352,7 @@ function TaxesPage() {
                                 {month.darfAPagar > 0 ? formatCurrency(month.darfAPagar) : '-'}
                               </td>
                               <td className="table-vencimento">
-                                {month.darfAPagar > 0 ? formatDate(month.vencimentoDarf) : '-'}
+                                {month.darfAPagar > 0 ? formatFiscalDate(month.vencimentoDarf) : '-'}
                               </td>
                               <td>
                                 {isExempt ? (

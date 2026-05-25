@@ -1,28 +1,37 @@
 /**
- * Adapter Supabase (Web) — stubs até Fase 2+ substituir por @supabase/supabase-js.
+ * Adapter Supabase (Web) — trades, settings, fiscal e pregão reais; demais stub.
  */
 
-import { DEFAULT_PREFERENCES } from './defaultPreferences.js'
 import { emptyList, fail, ok } from './ipcResponse.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
+import { fiscalService } from './fiscalService.js'
+import { getAllFlat, getSetting, resetSettings, setFlat } from './settingsClient.js'
+import { pregaoFiscalService } from './pregaoFiscalService.js'
+import {
+  addTrade,
+  deleteTrade,
+  getDistinctSetups,
+  getTrades,
+  toggleFavorite,
+  updateTrade
+} from './tradesService.js'
 
 const WEB_STUB_MSG = 'Recurso ainda não migrado para Supabase.'
 
 function createSupabaseAdapter() {
   if (process.env.NODE_ENV === 'development' && isSupabaseConfigured) {
-    console.info('[api] Runtime web + Supabase configurado — stubs ativos até Fase 2+')
+    console.info(
+      '[api] Runtime web + Supabase — trades, settings, fiscal, pregaoFiscal e mídia ativos'
+    )
   }
 
   return {
-    addTrade: ok,
-    updateTrade: ok,
-    getTrades: emptyList,
-    getDistinctSetups: emptyList,
-    deleteTrade: ok,
-    toggleFavorite: ok,
-    getTradeMedia: () => fail('Mídia indisponível no modo web (stub).'),
-    openImageInEditor: ok,
-
+    addTrade,
+    updateTrade,
+    getTrades,
+    getDistinctSetups,
+    deleteTrade,
+    toggleFavorite,
     runGarbageCollector: ok,
     getMediaStats: ok,
 
@@ -34,35 +43,19 @@ function createSupabaseAdapter() {
       stats: ok
     },
 
-    pregaoFiscal: {
-      getAll: () => ok({}),
-      get: ok,
-      recalculate: ok,
-      setManual: ok,
-      resetAuto: ok
-    },
+    pregaoFiscal: pregaoFiscalService,
 
-    fiscal: {
-      getAll: emptyList,
-      get: ok,
-      getByYear: emptyList,
-      getPending: emptyList,
-      save: ok,
-      markPaid: ok,
-      updateOverdue: ok,
-      delete: ok,
-      summary: ok
-    },
+    fiscal: fiscalService,
 
     settings: {
-      get: (key) => ok(DEFAULT_PREFERENCES[key] ?? null),
-      set: ok,
-      getAll: () => ok({ ...DEFAULT_PREFERENCES }),
-      reset: ok,
+      get: getSetting,
+      set: setFlat,
+      getAll: getAllFlat,
+      reset: resetSettings,
       selectBackupFolder: () => ok({ canceled: true }),
       confirmBackupFolder: ok,
       migrateBackups: ok,
-      getBackupFolder: ok,
+      getBackupFolder: () => ok({ data: null }),
       exportFull: () => fail('Export indisponível no modo web (stub).'),
       importFull: () => fail('Import indisponível no modo web (stub).'),
       clearDatabase: () => fail('Indisponível no modo web (stub).'),

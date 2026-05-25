@@ -282,6 +282,56 @@
   color: var(--cor-danger);
 }
 
+.settings-load-error {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--cor-danger);
+  font-size: 0.9rem;
+}
+
+.settings-profile-card {
+  gap: 0.75rem;
+}
+
+.settings-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+
+.settings-profile-label {
+  color: var(--cor-texto-secundario);
+  font-size: 0.85rem;
+}
+
+.settings-profile-value {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+  text-align: right;
+  word-break: break-word;
+}
+
+.settings-profile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--cor-primaria-bg);
+  color: var(--cor-primaria);
+  border: 1px solid var(--cor-primaria-border);
+}
+
+.settings-cloud-card .backup-desc {
+  margin: 0;
+}
+
 .danger-card {
   border-color: var(--cor-danger-border);
   position: relative;

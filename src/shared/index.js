@@ -5,6 +5,12 @@
 
 export { validateTrade, validateTradeId } from './validation/tradeValidator.js'
 export {
+  normalizeSeguiuPlanoToForm,
+  normalizeSeguiuPlanoToDb,
+  isSeguiuPlanoSim,
+  isSeguiuPlanoNao
+} from './trade/seguiuPlano.js'
+export {
   decodeLatin1,
   parseBrNumber,
   parseBrDateTime,

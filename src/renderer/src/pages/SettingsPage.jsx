@@ -7,19 +7,18 @@ import {
   Trash2,
   AlertTriangle,
   DollarSign,
-  Percent
+  Percent,
+  User,
+  Cloud
 } from 'lucide-react'
 import { api } from '../services/apiClient'
+import { useSettingsPage } from '../hooks/useSettingsPage'
 import './SettingsPage.css'
 
 function SettingsPage() {
-  const [settings, setSettings] = useState({
-    backup_location: '',
-    backup_interval_hours: 8,
-    last_backup_time: null,
-    account_capital: 0,
-    daily_risk_limit_pct: 0
-  })
+  const { settings, profile, loaded, loadError, isWeb, isDesktop, savePreference } =
+    useSettingsPage()
+
   const [capitalInput, setCapitalInput] = useState('')
   const [capitalSaved, setCapitalSaved] = useState(false)
   const [dailyLimitInput, setDailyLimitInput] = useState('')
@@ -28,39 +27,46 @@ function SettingsPage() {
   const [apiKeySaved, setApiKeySaved] = useState(false)
   const [isActionLoading, setIsActionLoading] = useState(false)
 
-  // Migration modal state
   const [migrationModal, setMigrationModal] = useState({
     open: false,
     oldPath: '',
     newPath: ''
   })
 
-  // Confirmation modal state
   const [confirmModal, setConfirmModal] = useState({
     open: false,
     title: '',
     message: '',
-    type: 'info', // 'info', 'warning', 'danger', 'success'
+    type: 'info',
     confirmText: 'Confirmar',
     cancelText: 'Cancelar',
     onConfirm: null,
     showCancel: true
   })
 
-  // Notification modal state (for success/error messages)
   const [notifyModal, setNotifyModal] = useState({
     open: false,
     title: '',
     message: '',
-    type: 'success' // 'success', 'error', 'info'
+    type: 'success'
   })
 
-  // Helper to show notification
+  useEffect(() => {
+    if (!loaded) return
+
+    const capital = settings.account_capital || 0
+    setCapitalInput(capital > 0 ? capital.toString() : '')
+
+    const dlim = settings.daily_risk_limit_pct
+    setDailyLimitInput(dlim != null && dlim > 0 ? String(dlim) : '')
+
+    setApiKeyInput(settings.gemini_api_key || '')
+  }, [loaded, settings])
+
   const showNotification = (title, message, type = 'success') => {
     setNotifyModal({ open: true, title, message, type })
   }
 
-  // Helper to show confirmation
   const showConfirmation = (config) => {
     return new Promise((resolve) => {
       setConfirmModal({
@@ -83,15 +89,6 @@ function SettingsPage() {
     setConfirmModal((prev) => ({ ...prev, open: false }))
   }
 
-  // Carregar configurações ao montar
-  useEffect(() => {
-    loadSettings()
-  }, [])
-  // ... (loadSettings remain same)
-
-  // ... (useEffect timer remain same - I will keep it even though not visually used, or I can remove it if I want to clean up, but I'll stick to adding handlers here)
-
-  // Handlers para os botões manuais
   const handleExportBackup = async () => {
     if (isActionLoading) return
     setIsActionLoading(true)
@@ -192,36 +189,15 @@ function SettingsPage() {
     }
   }
 
-  const loadSettings = async () => {
-    try {
-      const prefs = await api.settings.getAll()
-      // Se backup_location for null, obter o padrão do backend (via getBackupFolder que retorna o resolvido)
-      if (!prefs.backup_location) {
-        const res = await api.settings.getBackupFolder()
-        prefs.backup_location = res.data
-      }
-      setSettings(prefs)
-      const capital = prefs.account_capital || 0
-      setCapitalInput(capital > 0 ? capital.toString() : '')
-
-      const dlim = prefs.daily_risk_limit_pct
-      setDailyLimitInput(dlim != null && dlim > 0 ? String(dlim) : '')
-
-      const apiKey = prefs.gemini_api_key || ''
-      setApiKeyInput(apiKey)
-    } catch (error) {
-      console.error('Erro ao carregar configurações:', error)
-    }
-  }
-
   const handleCapitalSave = async () => {
     const value = parseFloat(capitalInput) || 0
     if (value < 0) return
     try {
-      await api.settings.set('account_capital', value)
-      setSettings((prev) => ({ ...prev, account_capital: value }))
-      setCapitalSaved(true)
-      setTimeout(() => setCapitalSaved(false), 2000)
+      const ok = await savePreference('account_capital', value)
+      if (ok) {
+        setCapitalSaved(true)
+        setTimeout(() => setCapitalSaved(false), 2000)
+      }
     } catch (error) {
       console.error('Erro ao salvar capital:', error)
     }
@@ -238,10 +214,11 @@ function SettingsPage() {
     if (Number.isNaN(v) || v < 0) v = 0
     if (v > 100) v = 100
     try {
-      await api.settings.set('daily_risk_limit_pct', v)
-      setSettings((prev) => ({ ...prev, daily_risk_limit_pct: v }))
-      setDailyLimitSaved(true)
-      setTimeout(() => setDailyLimitSaved(false), 2000)
+      const ok = await savePreference('daily_risk_limit_pct', v)
+      if (ok) {
+        setDailyLimitSaved(true)
+        setTimeout(() => setDailyLimitSaved(false), 2000)
+      }
     } catch (error) {
       console.error('Erro ao salvar limite diário:', error)
     }
@@ -255,10 +232,12 @@ function SettingsPage() {
 
   const handleApiKeySave = async () => {
     try {
-      await api.settings.set('gemini_api_key', apiKeyInput.trim())
-      setSettings((prev) => ({ ...prev, gemini_api_key: apiKeyInput.trim() }))
-      setApiKeySaved(true)
-      setTimeout(() => setApiKeySaved(false), 2000)
+      const trimmed = apiKeyInput.trim()
+      const ok = await savePreference('gemini_api_key', trimmed)
+      if (ok) {
+        setApiKeySaved(true)
+        setTimeout(() => setApiKeySaved(false), 2000)
+      }
     } catch (error) {
       console.error('Erro ao salvar API Key:', error)
     }
@@ -277,12 +256,10 @@ function SettingsPage() {
       if (result.canceled) return
 
       if (result.noChange) {
-        // Same folder selected, no action needed
         return
       }
 
       if (result.needsMigration) {
-        // Open migration modal
         setMigrationModal({
           open: true,
           oldPath: result.oldPath,
@@ -299,21 +276,13 @@ function SettingsPage() {
     setIsActionLoading(true)
 
     try {
-      // Perform migration action if needed
       if (action !== 'keep') {
         await api.settings.migrateBackups(oldPath, newPath, action)
       }
 
-      // Confirm the folder change
       await api.settings.confirmBackupFolder(newPath)
-
-      // Update local state
-      setSettings((prev) => ({ ...prev, backup_location: newPath }))
-
-      // Close modal
       setMigrationModal({ open: false, oldPath: '', newPath: '' })
 
-      // Show success message
       const actionMsg =
         action === 'move' ? 'movidos' : action === 'delete' ? 'excluídos' : 'mantidos'
       alert(`Pasta alterada com sucesso!\nBackups antigos: ${actionMsg}`)
@@ -325,6 +294,13 @@ function SettingsPage() {
     }
   }
 
+  const planLabel =
+    profile?.plan === 'pro'
+      ? 'Pro'
+      : profile?.plan === 'free'
+        ? 'Gratuito'
+        : profile?.plan || 'Gratuito'
+
   return (
     <div className="settings-page-wrapper">
       <header className="app-header">
@@ -332,7 +308,38 @@ function SettingsPage() {
       </header>
 
       <div className="settings-content-centered">
-        {/* SEÇÃO 1: CAPITAL DA CONTA */}
+        {loadError && (
+          <div className="settings-load-error" role="alert">
+            {loadError}
+          </div>
+        )}
+
+        {isWeb && profile && (
+          <section className="settings-section">
+            <div className="settings-section-header">
+              <User size={16} />
+              <span>Conta</span>
+            </div>
+
+            <div className="settings-card settings-profile-card">
+              <div className="settings-profile-row">
+                <span className="settings-profile-label">E-mail</span>
+                <span className="settings-profile-value">{profile.email || '—'}</span>
+              </div>
+              <div className="settings-profile-row">
+                <span className="settings-profile-label">Plano</span>
+                <span className="settings-profile-badge">{planLabel}</span>
+              </div>
+              {profile.full_name && (
+                <div className="settings-profile-row">
+                  <span className="settings-profile-label">Nome</span>
+                  <span className="settings-profile-value">{profile.full_name}</span>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
         <section className="settings-section">
           <div className="settings-section-header">
             <DollarSign size={16} />
@@ -386,11 +393,13 @@ function SettingsPage() {
                     onChange={(e) => setCapitalInput(e.target.value)}
                     onKeyDown={handleCapitalKeyDown}
                     onBlur={handleCapitalSave}
+                    disabled={!loaded}
                     style={{ fontFamily: 'inherit' }}
                   />
                   <button
                     className={`btn-secundario small ${capitalSaved ? 'capital-saved' : ''}`}
                     onClick={handleCapitalSave}
+                    disabled={!loaded}
                     style={
                       capitalSaved
                         ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
@@ -409,8 +418,9 @@ function SettingsPage() {
                   <Percent size={12} /> Limite diário de risco (% do capital)
                 </label>
                 <p className="backup-desc" style={{ margin: '0 0 8px' }}>
-                  Soma dos riscos planejados (1R em R$) das operações com a <strong>mesma data de entrada</strong>.
-                  Use 0 para desligar o alerta no formulário de trade.
+                  Soma dos riscos planejados (1R em R$) das operações com a{' '}
+                  <strong>mesma data de entrada</strong>. Use 0 para desligar o alerta no formulário
+                  de trade.
                 </p>
                 <div className="folder-input-wrapper">
                   <input
@@ -423,11 +433,13 @@ function SettingsPage() {
                     onChange={(e) => setDailyLimitInput(e.target.value)}
                     onKeyDown={handleDailyLimitKeyDown}
                     onBlur={handleDailyLimitSave}
+                    disabled={!loaded}
                     style={{ fontFamily: 'inherit' }}
                   />
                   <button
                     className={`btn-secundario small ${dailyLimitSaved ? 'capital-saved' : ''}`}
                     onClick={handleDailyLimitSave}
+                    disabled={!loaded}
                     style={
                       dailyLimitSaved
                         ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
@@ -442,103 +454,125 @@ function SettingsPage() {
           </div>
         </section>
 
-        {/* SEÇÃO 2: BACKUP E RESTAURAÇÃO */}
-        <section className="settings-section">
-          <div className="settings-section-header">
-            <ShieldCheck size={16} />
-            <span>Backup e Restauração</span>
-          </div>
-
-          <div className="settings-card auto-backup-card">
-            <div className="backup-header-row">
-              <div className="icon-badge-box">
-                <ShieldCheck size={24} className="shield-icon" />
-              </div>
-              <div className="backup-info-col">
-                <div className="backup-title-row">
-                  <h3>Backup Automático Ativo</h3>
-                  <span className="badge-protected">Protegido</span>
-                </div>
-                <p className="backup-desc">
-                  O sistema verifica mudanças nos seus dados{' '}
-                  <strong>ao iniciar o aplicativo</strong> e a cada{' '}
-                  <strong>{settings.backup_interval_hours} horas</strong>. Um novo backup só é
-                  criado se houver alterações desde o último.
-                </p>
-              </div>
+        {isWeb && (
+          <section className="settings-section">
+            <div className="settings-section-header">
+              <Cloud size={16} />
+              <span>Dados na nuvem</span>
             </div>
 
-            <div className="backup-config-row">
-              <div className="input-group-folder">
-                <label>
-                  <FolderOpen size={12} /> LOCAL DE SALVAMENTO AUTOMÁTICO
-                </label>
-                <div className="folder-input-wrapper">
-                  <input type="text" readOnly value={settings.backup_location || 'Carregando...'} />
-                  <button className="btn-secundario small" onClick={handleSelectBackupFolder}>
-                    Alterar Pasta
+            <div className="settings-card settings-cloud-card">
+              <p className="backup-desc">
+                Seus trades e preferências são salvos automaticamente na sua conta. Backup local,
+                importação e exportação de arquivos .zip estão disponíveis apenas no app desktop.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {isDesktop && (
+          <>
+            <section className="settings-section">
+              <div className="settings-section-header">
+                <ShieldCheck size={16} />
+                <span>Backup e Restauração</span>
+              </div>
+
+              <div className="settings-card auto-backup-card">
+                <div className="backup-header-row">
+                  <div className="icon-badge-box">
+                    <ShieldCheck size={24} className="shield-icon" />
+                  </div>
+                  <div className="backup-info-col">
+                    <div className="backup-title-row">
+                      <h3>Backup Automático Ativo</h3>
+                      <span className="badge-protected">Protegido</span>
+                    </div>
+                    <p className="backup-desc">
+                      O sistema verifica mudanças nos seus dados{' '}
+                      <strong>ao iniciar o aplicativo</strong> e a cada{' '}
+                      <strong>{settings.backup_interval_hours} horas</strong>. Um novo backup só é
+                      criado se houver alterações desde o último.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="backup-config-row">
+                  <div className="input-group-folder">
+                    <label>
+                      <FolderOpen size={12} /> LOCAL DE SALVAMENTO AUTOMÁTICO
+                    </label>
+                    <div className="folder-input-wrapper">
+                      <input
+                        type="text"
+                        readOnly
+                        value={settings.backup_location || (loaded ? 'Não configurado' : 'Carregando...')}
+                      />
+                      <button className="btn-secundario small" onClick={handleSelectBackupFolder}>
+                        Alterar Pasta
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="settings-section">
+              <div className="manual-backup-grid">
+                <div className="settings-card hover-card" onClick={handleExportBackup}>
+                  <div className="manual-card-content">
+                    <div className="icon-box-blue">
+                      <Download size={24} />
+                    </div>
+                    <div className="manual-text">
+                      <h3>Gerar Backup Manual</h3>
+                      <p>Cria um arquivo .zip com todos os dados atuais.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="settings-card hover-card" onClick={handleImportBackup}>
+                  <div className="manual-card-content">
+                    <div className="icon-box-orange">
+                      <RefreshCw size={24} />
+                    </div>
+                    <div className="manual-text">
+                      <h3>Restaurar Backup</h3>
+                      <p>Restaura dados de um arquivo .zip (sobrescreve tudo).</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="settings-section danger-zone">
+              <div className="settings-section-header danger">
+                <AlertTriangle size={16} />
+                <span>Zona de Perigo</span>
+              </div>
+
+              <div className="settings-card danger-card">
+                <div className="danger-content">
+                  <div className="icon-box-red">
+                    <Trash2 size={24} />
+                  </div>
+                  <div className="danger-text">
+                    <h3>Resetar Banco de Dados</h3>
+                    <p>
+                      Apaga permanentemente todas as operações e configurações.
+                      <br />
+                      Esta ação é irreversível (mas cria um backup de segurança antes).
+                    </p>
+                  </div>
+                  <button className="btn-danger" onClick={handleClearDatabase}>
+                    Limpar Tudo
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
+            </section>
+          </>
+        )}
 
-        <section className="settings-section">
-          <div className="manual-backup-grid">
-            <div className="settings-card hover-card" onClick={handleExportBackup}>
-              <div className="manual-card-content">
-                <div className="icon-box-blue">
-                  <Download size={24} />
-                </div>
-                <div className="manual-text">
-                  <h3>Gerar Backup Manual</h3>
-                  <p>Cria um arquivo .zip com todos os dados atuais.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="settings-card hover-card" onClick={handleImportBackup}>
-              <div className="manual-card-content">
-                <div className="icon-box-orange">
-                  <RefreshCw size={24} />
-                </div>
-                <div className="manual-text">
-                  <h3>Restaurar Backup</h3>
-                  <p>Restaura dados de um arquivo .zip (sobrescreve tudo).</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="settings-section danger-zone">
-          <div className="settings-section-header danger">
-            <AlertTriangle size={16} />
-            <span>Zona de Perigo</span>
-          </div>
-
-          <div className="settings-card danger-card">
-            <div className="danger-content">
-              <div className="icon-box-red">
-                <Trash2 size={24} />
-              </div>
-              <div className="danger-text">
-                <h3>Resetar Banco de Dados</h3>
-                <p>
-                  Apaga permanentemente todas as operações e configurações.
-                  <br />
-                  Esta ação é irreversível (mas cria um backup de segurança antes).
-                </p>
-              </div>
-              <button className="btn-danger" onClick={handleClearDatabase}>
-                Limpar Tudo
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* SEÇÃO 1.5: MENTOR IA (ATLAS) */}
         <section className="settings-section">
           <div className="settings-section-header">
             <span role="img" aria-label="brain">
@@ -577,9 +611,18 @@ function SettingsPage() {
                   )}
                 </div>
                 <p className="backup-desc">
-                  Insira sua chave de API do Google Gemini. Esta chave fica salva apenas{' '}
-                  <strong>localmente</strong> no seu computador e é necessária para que o mentor
-                  ATLAS analise seus trades.
+                  Insira sua chave de API do Google Gemini. Esta chave fica salva{' '}
+                  {isWeb ? (
+                    <>
+                      na sua <strong>conta</strong> e é necessária para que o mentor ATLAS analise
+                      seus trades.
+                    </>
+                  ) : (
+                    <>
+                      apenas <strong>localmente</strong> no seu computador e é necessária para que o
+                      mentor ATLAS analise seus trades.
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -595,11 +638,13 @@ function SettingsPage() {
                     onChange={(e) => setApiKeyInput(e.target.value)}
                     onKeyDown={handleApiKeyKeyDown}
                     onBlur={handleApiKeySave}
+                    disabled={!loaded}
                     style={{ fontFamily: 'monospace' }}
                   />
                   <button
                     className={`btn-secundario small ${apiKeySaved ? 'capital-saved' : ''}`}
                     onClick={handleApiKeySave}
+                    disabled={!loaded}
                     style={
                       apiKeySaved
                         ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
@@ -615,8 +660,7 @@ function SettingsPage() {
         </section>
       </div>
 
-      {/* Migration Modal */}
-      {migrationModal.open && (
+      {isDesktop && migrationModal.open && (
         <div
           className="migration-modal-overlay"
           onClick={() => setMigrationModal({ open: false, oldPath: '', newPath: '' })}
@@ -660,7 +704,7 @@ function SettingsPage() {
           </div>
         </div>
       )}
-      {/* Confirmation Modal */}
+
       {confirmModal.open && (
         <div className="settings-modal-overlay" onClick={closeConfirmModal}>
           <div
@@ -707,7 +751,6 @@ function SettingsPage() {
         </div>
       )}
 
-      {/* Notification Modal */}
       {notifyModal.open && (
         <div
           className="settings-modal-overlay"

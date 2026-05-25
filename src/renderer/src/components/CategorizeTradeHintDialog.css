@@ -50,6 +50,13 @@
   font-weight: 600;
 }
 
+.categorize-hint-note {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--cor-warning-amber, #fbbf24);
+}
+
 .categorize-hint-dismiss {
   display: flex;
   align-items: center;

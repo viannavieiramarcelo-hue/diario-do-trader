@@ -2,7 +2,6 @@ import PropTypes from 'prop-types'
 import { useState, useEffect, useRef } from 'react'
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
 import * as Icons from './Icons'
-import { api } from '../services/apiClient'
 
 function DetailZoomPan({ src, mediaKey, onError }) {
   return (
@@ -19,12 +18,42 @@ function DetailZoomPan({ src, mediaKey, onError }) {
       panning={{ velocityDisabled: true }}
       doubleClick={{ mode: 'zoomIn', step: 0.7 }}
     >
-      {({ state }) => {
+      {({ zoomIn, zoomOut, resetTransform, state }) => {
         const scale = state?.scale ?? 1
         const isZoomed = scale > 1.01
 
         return (
           <>
+            <div className="media-carousel__toolbar" role="toolbar" aria-label="Controles de zoom">
+              <button
+                type="button"
+                className="media-carousel__toolbar-btn"
+                onClick={() => zoomIn()}
+                aria-label="Aumentar zoom"
+                title="Aumentar zoom"
+              >
+                <Icons.ZoomIn size={16} />
+              </button>
+              <button
+                type="button"
+                className="media-carousel__toolbar-btn"
+                onClick={() => zoomOut()}
+                aria-label="Diminuir zoom"
+                title="Diminuir zoom"
+              >
+                <Icons.ZoomOut size={16} />
+              </button>
+              <button
+                type="button"
+                className="media-carousel__toolbar-btn"
+                onClick={() => resetTransform()}
+                aria-label="Resetar zoom"
+                title="Resetar zoom"
+              >
+                <Icons.RotateCcw size={14} />
+              </button>
+            </div>
+
             <div
               className="media-carousel__stage-inner"
               style={{
@@ -51,7 +80,9 @@ function DetailZoomPan({ src, mediaKey, onError }) {
 
             {isZoomed ? (
               <div className="media-carousel__zoom-label">{Math.round(scale * 100)}%</div>
-            ) : null}
+            ) : (
+              <div className="media-carousel__zoom-hint">Scroll ou pinça para zoom • Arraste para mover</div>
+            )}
           </>
         )
       }}
@@ -65,31 +96,37 @@ DetailZoomPan.propTypes = {
   onError: PropTypes.func.isRequired
 }
 
-function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange, tradeId, onMediaRefresh }) {
+function MediaCarousel({
+  mediaList,
+  mediaIndex,
+  onMediaIndexChange,
+  onMediaRefresh,
+  isLoading = false
+}) {
   const currentMedia = mediaList[mediaIndex]
-  const [isEditing, setIsEditing] = useState(false)
   const [imageError, setImageError] = useState(false)
+  const retriedRef = useRef(false)
 
   useEffect(() => {
     setImageError(false)
+    retriedRef.current = false
   }, [currentMedia?.key, currentMedia?.src])
 
-  const handleEditInPaint = async () => {
-    if (!tradeId || isEditing) return
-
-    setIsEditing(true)
-    try {
-      const result = await api.openImageInEditor(tradeId)
-      if (result.success && result.data?.closed && onMediaRefresh) {
-        onMediaRefresh()
-      } else if (!result.success) {
-        console.error('Erro ao abrir imagem:', result.error)
-      }
-    } catch (error) {
-      console.error('Erro ao abrir imagem no editor:', error)
-    } finally {
-      setIsEditing(false)
+  const handleImageError = () => {
+    if (!retriedRef.current && typeof onMediaRefresh === 'function') {
+      retriedRef.current = true
+      onMediaRefresh({ forceRefresh: true })
+      return
     }
+    setImageError(true)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="media-carousel">
+        <div className="media-carousel__empty">Carregando mídia...</div>
+      </div>
+    )
   }
 
   if (!currentMedia) {
@@ -102,19 +139,6 @@ function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange, tradeId, onM
 
   return (
     <div className="media-carousel">
-      {currentMedia.type === 'image' && tradeId ? (
-        <button
-          type="button"
-          onClick={handleEditInPaint}
-          disabled={isEditing}
-          title="Editar imagem no Paint"
-          className="media-carousel__paint-btn"
-        >
-          <Icons.Edit size={14} />
-          {isEditing ? 'Abrindo...' : 'Editar no Paint'}
-        </button>
-      ) : null}
-
       <div className="media-carousel__stage">
         {currentMedia.type === 'image' ? (
           imageError ? (
@@ -123,7 +147,7 @@ function MediaCarousel({ mediaList, mediaIndex, onMediaIndexChange, tradeId, onM
             <DetailZoomPan
               src={currentMedia.src}
               mediaKey={currentMedia.key || currentMedia.src}
-              onError={() => setImageError(true)}
+              onError={handleImageError}
             />
           )
         ) : (
@@ -171,8 +195,8 @@ MediaCarousel.propTypes = {
   ).isRequired,
   mediaIndex: PropTypes.number.isRequired,
   onMediaIndexChange: PropTypes.func.isRequired,
-  tradeId: PropTypes.number,
-  onMediaRefresh: PropTypes.func
+  onMediaRefresh: PropTypes.func,
+  isLoading: PropTypes.bool
 }
 
 export default MediaCarousel

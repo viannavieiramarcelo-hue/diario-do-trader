@@ -10,6 +10,7 @@ export default function TradeFormRight({
   uploadProgress,
   isSaving,
   editData,
+  isImagePreviewLoading = false,
   onClose
 }) {
   return (
@@ -82,7 +83,12 @@ export default function TradeFormRight({
           </div>
 
           {/* Mídia */}
-          <MediaUploader form={form} handleFile={handleFile} uploadProgress={uploadProgress} />
+          <MediaUploader
+            form={form}
+            handleFile={handleFile}
+            uploadProgress={uploadProgress}
+            isPreviewLoading={isImagePreviewLoading}
+          />
         </div>
       </div>
     </main>
@@ -103,5 +109,6 @@ TradeFormRight.propTypes = {
   }).isRequired,
   isSaving: PropTypes.bool.isRequired,
   editData: PropTypes.object,
+  isImagePreviewLoading: PropTypes.bool,
   onClose: PropTypes.func.isRequired
 }

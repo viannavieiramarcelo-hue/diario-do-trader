@@ -4,6 +4,7 @@ import SetupAutocomplete from './SetupAutocomplete'
 import EmotionalStateChips from './EmotionalStateChips'
 
 import { ASSET_TYPES, CHART_TIMEFRAMES, MARKET_CONTEXT_OPTIONS, OP_BUY, OP_SELL } from '../utils'
+import { isSeguiuPlanoNao, isSeguiuPlanoSim } from '@shared/trade/seguiuPlano.js'
 
 const NOOP = () => {}
 
@@ -360,11 +361,11 @@ export default function TradeFormLeft({
             <div className="plan-toggle-buttons">
               <button
                 type="button"
-                className={`plan-toggle-btn sim ${form.seguiu_plano === 1 ? 'active' : ''}`}
+                className={`plan-toggle-btn sim ${isSeguiuPlanoSim(form.seguiu_plano) ? 'active' : ''}`}
                 onClick={() =>
                   setForm((prev) => ({
                     ...prev,
-                    seguiu_plano: prev.seguiu_plano === 1 ? null : 1
+                    seguiu_plano: isSeguiuPlanoSim(prev.seguiu_plano) ? null : 1
                   }))
                 }
               >
@@ -372,11 +373,11 @@ export default function TradeFormLeft({
               </button>
               <button
                 type="button"
-                className={`plan-toggle-btn nao ${form.seguiu_plano === 0 ? 'active' : ''}`}
+                className={`plan-toggle-btn nao ${isSeguiuPlanoNao(form.seguiu_plano) ? 'active' : ''}`}
                 onClick={() =>
                   setForm((prev) => ({
                     ...prev,
-                    seguiu_plano: prev.seguiu_plano === 0 ? null : 0
+                    seguiu_plano: isSeguiuPlanoNao(prev.seguiu_plano) ? null : 0
                   }))
                 }
               >

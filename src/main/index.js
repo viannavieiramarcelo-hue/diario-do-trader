@@ -9,34 +9,18 @@
  * - utils/dbHelpers.js - Database helpers
  */
 
-import { app, shell, BrowserWindow, ipcMain, protocol, session } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, session } from 'electron'
 import { join } from 'path'
 // Removed @electron-toolkit/utils - causes crash on import (evaluates app.isPackaged at module level)
 import iconPng from '../../resources/icon.png?asset'
 import iconIco from '../../resources/icon.ico?asset'
 import { closeDatabase, initializeDatabase } from './database.js'
 import logger from './logger.js'
-import { initializeMediaDirectories, runGarbageCollector, PATHS } from './mediaManager.js'
+import { initializeMediaDirectories, runGarbageCollector } from './mediaManager.js'
 import { runMigration, needsMigration } from './mediaMigration.js'
 import { initializeBackupSystem, scheduleAutoBackup } from './database/backupSystem.js'
 import { initializePreferencesTable } from './database/userPreferences.js'
 import { registerAllHandlers } from './ipc/index.js'
-import fs from 'fs'
-
-const LOCAL_MEDIA_SCHEME = 'local-media'
-
-protocol.registerSchemesAsPrivileged([
-  {
-    scheme: LOCAL_MEDIA_SCHEME,
-    privileges: {
-      standard: true,
-      secure: true,
-      supportFetchAPI: true,
-      bypassCSP: true,
-      corsEnabled: true
-    }
-  }
-])
 
 function createWindow() {
   // Use .ico for Windows, .png for other platforms
@@ -191,7 +175,7 @@ app.whenReady().then(async () => {
       responseHeaders: {
         ...details.responseHeaders,
         'Content-Security-Policy': [
-          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: local-media:; media-src 'self' data: blob: local-media:; connect-src 'self'"
+          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'"
         ]
       }
     })
@@ -211,47 +195,6 @@ app.whenReady().then(async () => {
           event.preventDefault()
         }
       })
-    }
-  })
-
-  // ========================================================================
-  // Protocolo local-media:// para servir arquivos de mídia
-  // ========================================================================
-
-  protocol.handle(LOCAL_MEDIA_SCHEME, async (request) => {
-    try {
-      const url = request.url
-      const relativePath = url.replace(`${LOCAL_MEDIA_SCHEME}://`, '')
-      const fullPath = join(PATHS.MEDIA_BASE_DIR, relativePath)
-
-      // Verifica se arquivo existe
-      if (!fs.existsSync(fullPath)) {
-        return new Response('File not found', { status: 404 })
-      }
-
-      const data = fs.readFileSync(fullPath)
-
-      // Detecta MIME type baseado na extensão
-      const ext = fullPath.split('.').pop().toLowerCase()
-      const mimeTypes = {
-        jpg: 'image/jpeg',
-        jpeg: 'image/jpeg',
-        png: 'image/png',
-        gif: 'image/gif',
-        webp: 'image/webp',
-        mp4: 'video/mp4',
-        webm: 'video/webm',
-        mov: 'video/quicktime'
-      }
-
-      const mimeType = mimeTypes[ext] || 'application/octet-stream'
-
-      return new Response(data, {
-        headers: { 'Content-Type': mimeType }
-      })
-    } catch (error) {
-      logger.error('Erro ao servir mídia:', error)
-      return new Response('Internal Server Error', { status: 500 })
     }
   })
 

@@ -4,6 +4,7 @@
  */
 
 import { toSafeNumber, roundFloat, MAX_SAMPLE_SIZE } from './core'
+import { isSeguiuPlanoNao, isSeguiuPlanoSim } from '@shared/trade/seguiuPlano.js'
 import {
   calculateTradeResult,
   calculateRiskValue,
@@ -575,8 +576,8 @@ export const calculatePlanAdherence = (trades) => {
     }
   }
 
-  const followed = withData.filter((t) => t.seguiu_plano === 1)
-  const notFollowed = withData.filter((t) => t.seguiu_plano === 0)
+  const followed = withData.filter((t) => isSeguiuPlanoSim(t.seguiu_plano))
+  const notFollowed = withData.filter((t) => isSeguiuPlanoNao(t.seguiu_plano))
 
   // % aderência
   const percentage = roundFloat((followed.length / withData.length) * 100, 1)

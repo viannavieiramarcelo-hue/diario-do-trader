@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useStatsData } from '../hooks/useStatsData'
-import { logger } from '../utils'
 import { useTrades } from '../hooks/useTrades'
-import { api } from '../services/apiClient'
+import { useAccountCapital } from '../hooks/useAccountCapital'
 import {
   calculateTradeResult,
   calculateMaxDrawdown,
@@ -34,7 +33,7 @@ import './StatsPageBento.css'
 
 function StatsPage() {
   const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
-  const [initialCapital, setInitialCapital] = useState(0)
+  const { accountCapital: initialCapital } = useAccountCapital()
   const [chartMode, setChartMode] = useState('financial') // 'financial' | 'r'
   const [compareToPrevious, setCompareToPrevious] = useState(false) // P2.2
 
@@ -49,21 +48,6 @@ function StatsPage() {
     date: { range: 'all', start: null, end: null }
   })
   const [isAtlasModalOpen, setIsAtlasModalOpen] = useState(false)
-
-  const fetchInitialCapital = useCallback(async () => {
-    try {
-      const res = await api.settings.get('account_capital')
-      if (res && res.data != null) {
-        setInitialCapital(parseFloat(res.data) || 0)
-      }
-    } catch (error) {
-      logger.warn('StatsPage: capital inicial indisponível', error)
-    }
-  }, [])
-
-  useEffect(() => {
-    void fetchInitialCapital()
-  }, [fetchInitialCapital])
 
   // Handler para mudanças no filtro
   const handleFilterChange = useCallback((newFilters) => {

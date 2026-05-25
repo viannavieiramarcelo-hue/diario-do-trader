@@ -21,27 +21,16 @@ import {
   getExtensionFromMimeType
 } from './utils/fileValidation.js'
 
-export const LOCAL_MEDIA_SCHEME = 'local-media'
+const LEGACY_LOCAL_MEDIA_PREFIX = 'local-media://'
 
 /**
- * Converte path relativo do banco em URL para o renderer (protocolo local-media://).
- */
-export function toLocalMediaUrl(relativePath) {
-  if (!relativePath || typeof relativePath !== 'string') return null
-  if (relativePath.startsWith('data:')) return relativePath
-  if (relativePath.startsWith(`${LOCAL_MEDIA_SCHEME}://`)) return relativePath
-  const normalized = relativePath.replace(/\\/g, '/')
-  return `${LOCAL_MEDIA_SCHEME}://${normalized}`
-}
-
-/**
- * Extrai path relativo a partir de data URL, local-media URL ou path cru.
+ * Extrai path relativo a partir de data URL, URL legada local-media ou path cru.
  */
 export function normalizeMediaPathForDb(value) {
   if (!value || typeof value !== 'string') return null
   if (value.startsWith('data:')) return value
-  if (value.startsWith(`${LOCAL_MEDIA_SCHEME}://`)) {
-    return value.replace(`${LOCAL_MEDIA_SCHEME}://`, '').replace(/\\/g, '/')
+  if (value.startsWith(LEGACY_LOCAL_MEDIA_PREFIX)) {
+    return value.slice(LEGACY_LOCAL_MEDIA_PREFIX.length).replace(/\\/g, '/')
   }
   return value.replace(/\\/g, '/')
 }

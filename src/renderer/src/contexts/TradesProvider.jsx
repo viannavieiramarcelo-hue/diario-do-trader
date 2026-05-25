@@ -1,9 +1,26 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import PropTypes from 'prop-types'
+
 import { useToast } from '../components/Toast'
+import { useAuth } from '../hooks/useAuth'
 import { logger } from '../utils'
+import {
+  addTrade as addTradeRequest,
+  deleteTrade as deleteTradeRequest,
+  getTrades as getTradesRequest,
+  toggleFavorite as toggleFavoriteRequest,
+  updateTrade as updateTradeRequest
+} from '../services/tradesClient'
 import { TradesContext } from './tradesContext'
-import { api } from '../services/apiClient'
+
+function unwrapResponse(res, fallbackMessage) {
+  if (!res?.success) {
+    const error = new Error(res?.message || fallbackMessage)
+    if (res?.errors) error.errors = res.errors
+    throw error
+  }
+  return res.data
+}
 
 /**
  * Fonte única de trades para Diário, Performance e IRPF.
@@ -13,51 +30,177 @@ export default function TradesProvider({ children }) {
   const toastRef = useRef(toast)
   toastRef.current = toast
 
+  const { requiresAuth, isAuthenticated, isLoading: isAuthLoading } = useAuth()
+
   const [trades, setTrades] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  const refreshTrades = useCallback(async ({ notifyOnError = true, showLoading = true } = {}) => {
-    if (showLoading) setIsLoading(true)
-    setError(null)
-    try {
-      const res = await api.getTrades()
-      if (!res.success) {
-        throw new Error(res.message || 'Falha ao carregar operações.')
+  const canLoadTrades = !requiresAuth || (isAuthenticated && !isAuthLoading)
+
+  const refreshTrades = useCallback(
+    async ({ notifyOnError = true, showLoading = true } = {}) => {
+      if (!canLoadTrades) {
+        if (showLoading) setIsLoading(false)
+        return null
       }
-      const data = res.data || []
-      setTrades(data)
-      return data
-    } catch (err) {
-      const msg = err?.message || 'Erro desconhecido ao carregar operações.'
-      logger.error('TradesProvider: erro ao carregar trades', err)
-      setError(msg)
-      if (notifyOnError) {
-        toastRef.current?.error(`Erro ao carregar operações: ${msg}`, 7000)
+
+      if (showLoading) setIsLoading(true)
+      setError(null)
+
+      try {
+        const data = unwrapResponse(
+          await getTradesRequest(),
+          'Falha ao carregar operações.'
+        )
+        const list = data || []
+        setTrades(list)
+        return list
+      } catch (err) {
+        const msg = err?.message || 'Erro desconhecido ao carregar operações.'
+        logger.error('TradesProvider: erro ao carregar trades', err)
+        setError(msg)
+        if (notifyOnError) {
+          toastRef.current?.error(`Erro ao carregar operações: ${msg}`, 7000)
+        }
+        return null
+      } finally {
+        if (showLoading) setIsLoading(false)
       }
-      return null
-    } finally {
-      if (showLoading) setIsLoading(false)
-    }
-  }, [])
+    },
+    [canLoadTrades]
+  )
 
   useEffect(() => {
+    if (!canLoadTrades) {
+      setTrades([])
+      setIsLoading(isAuthLoading)
+      setError(null)
+      return
+    }
+
     void refreshTrades({ notifyOnError: true, showLoading: true })
-  }, [refreshTrades])
+  }, [canLoadTrades, isAuthLoading, refreshTrades])
 
   const patchTrade = useCallback((id, partial) => {
     setTrades((prev) => prev.map((t) => (t.id === id ? { ...t, ...partial } : t)))
   }, [])
 
+  const addTrade = useCallback(
+    async (tradeData) => {
+      try {
+        const data = unwrapResponse(
+          await addTradeRequest(tradeData),
+          'Falha ao criar operação.'
+        )
+        await refreshTrades({ notifyOnError: false, showLoading: false })
+        return { success: true, data, message: null }
+      } catch (err) {
+        logger.error('TradesProvider: erro ao criar trade', err)
+        return {
+          success: false,
+          data: null,
+          message: err?.message || 'Falha ao criar operação.',
+          errors: err?.errors
+        }
+      }
+    },
+    [refreshTrades]
+  )
+
+  const updateTrade = useCallback(
+    async (tradeData) => {
+      try {
+        const data = unwrapResponse(
+          await updateTradeRequest(tradeData),
+          'Falha ao atualizar operação.'
+        )
+        await refreshTrades({ notifyOnError: false, showLoading: false })
+        return { success: true, data, message: null }
+      } catch (err) {
+        logger.error('TradesProvider: erro ao atualizar trade', err)
+        return {
+          success: false,
+          data: null,
+          message: err?.message || 'Falha ao atualizar operação.',
+          errors: err?.errors
+        }
+      }
+    },
+    [refreshTrades]
+  )
+
+  const deleteTrade = useCallback(
+    async (tradeId) => {
+      try {
+        const data = unwrapResponse(
+          await deleteTradeRequest(tradeId),
+          'Falha ao excluir operação.'
+        )
+        setTrades((prev) => prev.filter((t) => t.id !== tradeId))
+        return { success: true, data, message: null }
+      } catch (err) {
+        logger.error('TradesProvider: erro ao excluir trade', err)
+        return {
+          success: false,
+          data: null,
+          message: err?.message || 'Falha ao excluir operação.'
+        }
+      }
+    },
+    []
+  )
+
+  const toggleFavorite = useCallback(
+    async (id, isFavorite) => {
+      const previous = trades.find((t) => t.id === id)?.is_favorite
+      patchTrade(id, { is_favorite: isFavorite })
+
+      try {
+        const data = unwrapResponse(
+          await toggleFavoriteRequest(id, isFavorite),
+          'Falha ao atualizar favorito.'
+        )
+        patchTrade(id, { is_favorite: data?.isFavorite ?? isFavorite })
+        return { success: true, data, message: null }
+      } catch (err) {
+        patchTrade(id, { is_favorite: previous })
+        logger.error('TradesProvider: erro ao favoritar trade', err)
+        return {
+          success: false,
+          data: null,
+          message: err?.message || 'Falha ao atualizar favorito.'
+        }
+      }
+    },
+    [patchTrade, trades]
+  )
+
   const value = useMemo(
     () => ({
       trades,
-      isLoading,
+      isLoading: isLoading || (requiresAuth && isAuthLoading),
       error,
       refreshTrades,
-      patchTrade
+      patchTrade,
+      addTrade,
+      updateTrade,
+      deleteTrade,
+      toggleFavorite
     }),
-    [trades, isLoading, error, refreshTrades, patchTrade]
+    [
+      trades,
+      isLoading,
+      requiresAuth,
+      isAuthLoading,
+      error,
+      refreshTrades,
+      patchTrade,
+      addTrade,
+      updateTrade,
+      deleteTrade,
+      toggleFavorite
+    ]
   )
 
   return <TradesContext.Provider value={value}>{children}</TradesContext.Provider>

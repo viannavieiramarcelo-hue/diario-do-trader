@@ -46,6 +46,12 @@ function CategorizeTradeHintDialog({ isOpen, missingFields, onFill, onSaveAnyway
           Este trade está fechado, mas faltam: <strong>{labels}</strong>. Sem isso, os insights
           comportamentais na página Performance ficam limitados.
         </p>
+        {missingFields.some((f) => f.key === 'contexto_mercado') ? (
+          <p className="categorize-hint-note">
+            «Contexto de Mercado» é o menu no painel esquerdo (Tendência Alta, Lateral, etc.) — não
+            é o texto «Contexto & Gatilho» do diário à direita.
+          </p>
+        ) : null}
         <label className="categorize-hint-dismiss">
           <input
             type="checkbox"
