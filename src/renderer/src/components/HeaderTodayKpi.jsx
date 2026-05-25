@@ -12,7 +12,7 @@ import './HeaderTodayKpi.css'
  *
  * Estados:
  *   - sem trades hoje: linha discreta cinza ("Sem trades hoje")
- *   - com trades: valor + delta vs mesmo período (ontem) com seta
+ *   - com trades: valor + delta explícito "vs ontem" com seta e sinal
  *
  * @component
  */
@@ -38,22 +38,27 @@ const HeaderTodayKpi = ({ pnl, trades, prevPnl }) => {
   const negative = pnl < 0
   const tone = positive ? 'positive' : negative ? 'negative' : 'neutral'
 
-  // Δ vs ontem em valor absoluto (apenas quando há sinal de comparação:
-  // operou hoje E operou ontem). Caso contrário, omite o delta para evitar
-  // microcopy ambíguo ("vs R$ 0,00").
+  // Δ vs ontem — omitido quando hoje e ontem são exatamente R$ 0,00.
   const showDelta = Number.isFinite(prevPnl) && (prevPnl !== 0 || pnl !== 0)
   const deltaValue = pnl - (prevPnl || 0)
   const deltaUp = deltaValue > 0
   const deltaDown = deltaValue < 0
+  const deltaFlat = !deltaUp && !deltaDown
   const DeltaIcon = deltaUp ? ArrowUp : deltaDown ? ArrowDown : Minus
   const deltaTone = deltaUp ? 'positive' : deltaDown ? 'negative' : 'neutral'
+  const deltaSign = deltaUp ? '+' : deltaDown ? '−' : ''
+  const deltaAmount = `${deltaSign}${formatCurrency(Math.abs(deltaValue))}`
+  const prevPnlFormatted = formatCurrency(prevPnl || 0)
+  const prevPnlSign = (prevPnl || 0) > 0 ? '+' : (prevPnl || 0) < 0 ? '−' : ''
+
+  const deltaTooltip = deltaFlat
+    ? `Mesmo resultado de ontem (${prevPnlSign}${formatCurrency(Math.abs(prevPnl || 0))}).`
+    : `Resultado de ontem: ${prevPnlSign}${formatCurrency(Math.abs(prevPnl || 0))}. Hoje está ${deltaAmount} em relação a esse valor.`
 
   const ariaLabel = [
     `Resultado de hoje: ${formatCurrency(pnl)}`,
     `${trades} ${trades === 1 ? 'trade' : 'trades'}`,
-    showDelta
-      ? `Diferença vs ontem: ${deltaValue >= 0 ? 'mais' : 'menos'} ${formatCurrency(Math.abs(deltaValue))}`
-      : null
+    showDelta ? `Comparado com ontem (${prevPnlFormatted}): ${deltaAmount}` : null
   ]
     .filter(Boolean)
     .join('. ')
@@ -77,10 +82,11 @@ const HeaderTodayKpi = ({ pnl, trades, prevPnl }) => {
       {showDelta && (
         <span
           className={`header-today-kpi__delta header-today-kpi__delta--${deltaTone}`}
-          title={`Diferença em relação ao mesmo intervalo de ontem (${formatCurrency(prevPnl || 0)}).`}
+          title={deltaTooltip}
         >
-          <DeltaIcon size={11} aria-hidden />
-          {formatCurrency(Math.abs(deltaValue))}
+          <DeltaIcon size={11} className="header-today-kpi__delta-icon" aria-hidden />
+          <span className="header-today-kpi__delta-value">{deltaAmount}</span>
+          <span className="header-today-kpi__delta-label">vs ontem</span>
         </span>
       )}
     </div>

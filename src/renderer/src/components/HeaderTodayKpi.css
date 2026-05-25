@@ -69,28 +69,42 @@
 .header-today-kpi__delta {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   margin-left: 4px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   background: color-mix(in srgb, var(--cor-fundo) 60%, transparent);
   border: 1px solid color-mix(in srgb, var(--cor-borda) 70%, transparent);
+  color: var(--cor-texto-secundario);
 }
 
-.header-today-kpi__delta--positive {
+.header-today-kpi__delta-icon,
+.header-today-kpi__delta-value {
+  flex-shrink: 0;
+}
+
+.header-today-kpi__delta--positive .header-today-kpi__delta-icon,
+.header-today-kpi__delta--positive .header-today-kpi__delta-value {
   color: var(--priority-pnl);
-  border-color: color-mix(in srgb, var(--priority-pnl) 35%, transparent);
 }
 
-.header-today-kpi__delta--negative {
+.header-today-kpi__delta--negative .header-today-kpi__delta-icon,
+.header-today-kpi__delta--negative .header-today-kpi__delta-value {
   color: var(--priority-risk);
-  border-color: color-mix(in srgb, var(--priority-risk) 35%, transparent);
 }
 
-.header-today-kpi__delta--neutral {
+.header-today-kpi__delta--neutral .header-today-kpi__delta-icon,
+.header-today-kpi__delta--neutral .header-today-kpi__delta-value {
   color: var(--cor-texto-suave);
+}
+
+.header-today-kpi__delta-label {
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  letter-spacing: 0.01em;
 }
 
 /* Tonalização sutil do contorno conforme o tom — comunica o resultado sem
