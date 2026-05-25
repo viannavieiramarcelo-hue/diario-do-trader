@@ -10,7 +10,7 @@
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: local-media: blob:;
         font-src 'self' data:;
-        connect-src 'self';
+        connect-src 'self' https://*.supabase.co wss://*.supabase.co;
         media-src 'self' data: local-media: blob:;
         object-src 'none';
         base-uri 'self';

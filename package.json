@@ -10,7 +10,10 @@
     "lint": "eslint --cache .",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
+    "dev:web": "vite",
     "build": "electron-vite build",
+    "build:web": "vite build",
+    "preview:web": "vite preview",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
@@ -26,6 +29,7 @@
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@google/genai": "^2.1.0",
+    "@supabase/supabase-js": "^2.106.2",
     "chart.js": "^4.5.1",
     "electron-updater": "^6.3.9",
     "extract-zip": "^2.0.1",

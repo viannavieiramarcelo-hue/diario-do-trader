@@ -1,6 +1,12 @@
 node_modules
 dist
+dist-web
 out
+
+# Supabase / env (credenciais locais)
+.env
+.env.local
+.env.*.local
 .DS_Store
 .eslintcache
 *.log*
