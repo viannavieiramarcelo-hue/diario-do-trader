@@ -22,6 +22,7 @@ export {
   annotateDuplicatesWithKeys,
   duplicateKeysFromRows
 } from './import/profitCsvDuplicates.js'
+export { prepareProfitCsvTradesForInsert, stripImportMeta } from './import/profitCsvBulk.js'
 export {
   DAY_TRADE_IRRF_RATE,
   round2,
@@ -33,3 +34,27 @@ export {
   calculateDayIrrfFromNet,
   allocateDayIrrf
 } from './fiscal/pregaoFiscalCore.js'
+export {
+  ATLAS_DAILY_TIMEZONE,
+  ATLAS_FIELD_LIMITS,
+  ATLAS_GEMINI_KEY_PREF,
+  ATLAS_MODEL,
+  ATLAS_SETUP_VOCAB_KEY
+} from './atlas/constants.js'
+export {
+  ANALYZE_TRADE_RESPONSE_SCHEMA,
+  WEEKLY_REPORT_RESPONSE_SCHEMA
+} from './atlas/schemas.js'
+export {
+  buildAnalyzeTradePrompt,
+  buildChatSystemInstruction,
+  buildWeeklyReportPrompt,
+  CHAT_MODEL_ACK
+} from './atlas/prompts.js'
+export {
+  buildDailyContextBlock,
+  buildSetupStandardizationBlock,
+  mergeSetupIntoVocabulary,
+  stripAtlasInternalFields
+} from './atlas/setupMemory.js'
+export { truncateAtlasField } from './atlas/truncate.js'

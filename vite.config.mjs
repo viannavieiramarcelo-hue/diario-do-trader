@@ -1,8 +1,9 @@
-import { resolve } from 'path'
+import { dirname, resolve } from 'path'
+import { fileURLToPath } from 'url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const rootDir = resolve(import.meta.dirname)
+const rootDir = dirname(fileURLToPath(import.meta.url))
 const rendererRoot = resolve(rootDir, 'src/renderer')
 
 /** Build web-only do renderer (paralelo ao pipeline Electron). */

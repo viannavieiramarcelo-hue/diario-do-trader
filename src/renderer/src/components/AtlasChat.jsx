@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { MessageSquare, Send, X, Bot, User, Loader2 } from 'lucide-react'
-import { api } from '../services/apiClient'
+import { useAtlas } from '../hooks/useAtlas'
+import { getAtlasChatErrorMessage } from '../utils/atlasErrors'
 import './AtlasChat.css'
 
 export default function AtlasChat({ statsContext }) {
@@ -15,6 +16,7 @@ export default function AtlasChat({ statsContext }) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef(null)
+  const { chat } = useAtlas()
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -36,21 +38,15 @@ export default function AtlasChat({ statsContext }) {
     setIsLoading(true)
 
     try {
-      // O histórico enviado para a API não deve incluir a última mensagem que acabamos de adicionar,
-      // pois a API espera 'history' e a 'message' separadamente.
-      const historyForApi = messages.map((m) => ({ role: m.role, text: m.text }))
+      const historyForApi = messages.map((message) => ({
+        role: message.role,
+        text: message.text
+      }))
 
-      // Limpar o payload de contexto para evitar limite de tokens
-      const contextData = { ...statsContext }
-      delete contextData.equityCurve
-      delete contextData.equityCurveR
-      delete contextData.streaks
-      delete contextData.calculateRMultipleForTrade
-
-      const res = await api.atlas.chat({
+      const res = await chat({
         message: userMsg,
         history: historyForApi,
-        contextData
+        contextData: statsContext
       })
 
       if (res.success) {
@@ -60,13 +56,16 @@ export default function AtlasChat({ statsContext }) {
           ...prev,
           {
             role: 'model',
-            text: 'Desculpe, tive um problema de conexão com meus servidores (Quota excedida ou falha na rede).'
+            text: getAtlasChatErrorMessage(res.message)
           }
         ])
       }
     } catch (error) {
       console.error(error)
-      setMessages((prev) => [...prev, { role: 'model', text: 'Erro ao processar sua requisição.' }])
+      setMessages((prev) => [
+        ...prev,
+        { role: 'model', text: 'Erro ao processar sua requisição.' }
+      ])
     } finally {
       setIsLoading(false)
     }
@@ -74,7 +73,6 @@ export default function AtlasChat({ statsContext }) {
 
   return (
     <>
-      {/* Floating Button */}
       <button
         className={`atlas-chat-fab ${isOpen ? 'hidden' : ''}`}
         onClick={() => setIsOpen(true)}
@@ -83,7 +81,6 @@ export default function AtlasChat({ statsContext }) {
         <Bot size={24} />
       </button>
 
-      {/* Chat Window */}
       <div className={`atlas-chat-window ${isOpen ? 'open' : ''}`}>
         <div className="chat-header">
           <div className="chat-title">

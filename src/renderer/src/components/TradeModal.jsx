@@ -35,8 +35,9 @@ import {
   isCategorizeHintDismissed,
   dismissCategorizeHintForDays
 } from '../utils/behavioralCategorization'
-import { api } from '../services/apiClient'
+import { useAtlas } from '../hooks/useAtlas'
 import { useTradeEditImage } from '../hooks/useTradeEditImage'
+import { getAtlasErrorToastMessage } from '../utils/atlasErrors'
 import { normalizeSeguiuPlanoToForm } from '@shared/trade/seguiuPlano.js'
 
 const STAGE_NARRATIVE = 'narrative'
@@ -81,6 +82,7 @@ const formatDraftSavedAt = (iso) => {
 
 export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) {
   const toast = useToast()
+  const { analyzeTrade } = useAtlas()
   const { addTrade, updateTrade } = useTrades()
   const [form, setForm] = useState(DEFAULT_TRADE_VALUES)
   const [isSaving, setIsSaving] = useState(false)
@@ -251,26 +253,15 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
     setIsAnalyzing(true)
     setNarrativaOriginal(narrativa)
     try {
-      const response = await api.atlas.analyzeTrade(narrativa)
+      const response = await analyzeTrade(narrativa)
       if (response && response.success && response.data) {
         setAtlasData(response.data)
       } else {
-        const errorMsg = response?.message || 'O ATLAS retornou uma resposta inválida.'
-        if (errorMsg.includes('429') || errorMsg.includes('quota') || errorMsg.includes('Quota')) {
-          toast.error(
-            'Limite gratuito diário da API do Gemini atingido. Tente novamente amanhã ou cadastre um cartão de crédito no Google AI Studio.'
-          )
-        } else if (errorMsg.includes('503')) {
-          toast.error(
-            'Servidores do Google estão sobrecarregados no momento. Tente novamente em alguns instantes.'
-          )
-        } else {
-          toast.error(`Erro do ATLAS: ${errorMsg}`)
-        }
+        toast.error(getAtlasErrorToastMessage(response?.message))
       }
     } catch (error) {
-      toast.error('Falha de comunicação com o backend.')
-      console.error('Erro IPC ATLAS:', error)
+      toast.error('Falha de comunicação com o ATLAS.')
+      logger.error('Erro ATLAS:', error)
     } finally {
       setIsAnalyzing(false)
     }

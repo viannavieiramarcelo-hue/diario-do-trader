@@ -1,0 +1,75 @@
+/**
+ * ATLAS via Supabase Edge Functions (runtime web).
+ */
+
+import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
+import { mapAtlasInvokeError } from '../utils/atlasInvokeErrors'
+import { fail, ok } from './ipcResponse'
+
+async function invokeAtlasFunction(functionName, body) {
+  assertSupabaseConfigured('ATLAS')
+
+  const { data, error } = await supabase.functions.invoke(functionName, { body })
+
+  if (error) {
+    return fail(await mapAtlasInvokeError(error))
+  }
+
+  if (data && data.success === false) {
+    return fail(data.message || 'Erro no ATLAS.', data.errors ?? null)
+  }
+
+  return ok(data?.data ?? null)
+}
+
+async function runAtlasAction(action) {
+  if (!isSupabaseConfigured) {
+    return fail('Supabase não configurado.')
+  }
+
+  try {
+    return await action()
+  } catch (err) {
+    return fail(err?.message || 'Erro inesperado no ATLAS.')
+  }
+}
+
+export async function fetchAnalyzeTrade(narrativa) {
+  if (typeof narrativa !== 'string' || !narrativa.trim()) {
+    return fail('Narrativa vazia.')
+  }
+
+  return runAtlasAction(() =>
+    invokeAtlasFunction('atlas-analyze', { narrativa: narrativa.trim() })
+  )
+}
+
+export async function fetchGenerateWeeklyReport(statsPayload) {
+  if (!statsPayload || typeof statsPayload !== 'object') {
+    return fail('Payload de estatísticas inválido.')
+  }
+
+  return runAtlasAction(() =>
+    invokeAtlasFunction('atlas-report', { statsPayload })
+  )
+}
+
+export async function fetchAtlasChat({ message, history, contextData }) {
+  if (typeof message !== 'string' || !message.trim()) {
+    return fail('Mensagem vazia.')
+  }
+
+  return runAtlasAction(() =>
+    invokeAtlasFunction('atlas-chat', {
+      message: message.trim(),
+      history: Array.isArray(history) ? history : [],
+      contextData: contextData && typeof contextData === 'object' ? contextData : {}
+    })
+  )
+}
+
+export const atlasService = {
+  fetchAnalyzeTrade,
+  fetchGenerateWeeklyReport,
+  fetchAtlasChat
+}

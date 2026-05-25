@@ -60,8 +60,10 @@ function SettingsPage() {
     const dlim = settings.daily_risk_limit_pct
     setDailyLimitInput(dlim != null && dlim > 0 ? String(dlim) : '')
 
-    setApiKeyInput(settings.gemini_api_key || '')
-  }, [loaded, settings])
+    if (isDesktop) {
+      setApiKeyInput(settings.gemini_api_key || '')
+    }
+  }, [loaded, settings, isDesktop])
 
   const showNotification = (title, message, type = 'success') => {
     setNotifyModal({ open: true, title, message, type })
@@ -596,66 +598,89 @@ function SettingsPage() {
               </div>
               <div className="backup-info-col">
                 <div className="backup-title-row">
-                  <h3>Gemini API Key</h3>
-                  {settings.gemini_api_key && (
+                  <h3>{isWeb ? 'Mentor ATLAS' : 'Gemini API Key'}</h3>
+                  {isWeb ? (
                     <span
-                      className="badge-protected"
+                      className="badge-protected settings-atlas-platform-badge"
                       style={{
-                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
-                        color: '#22c55e',
-                        borderColor: 'rgba(34, 197, 94, 0.2)'
+                        backgroundColor: 'var(--cor-primaria-bg)',
+                        color: 'var(--cor-primaria)',
+                        borderColor: 'var(--cor-primaria-border)'
                       }}
                     >
-                      Configurada
+                      Chave da plataforma
                     </span>
+                  ) : (
+                    settings.gemini_api_key && (
+                      <span
+                        className="badge-protected"
+                        style={{
+                          backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                          color: '#22c55e',
+                          borderColor: 'rgba(34, 197, 94, 0.2)'
+                        }}
+                      >
+                        Configurada
+                      </span>
+                    )
                   )}
                 </div>
                 <p className="backup-desc">
-                  Insira sua chave de API do Google Gemini. Esta chave fica salva{' '}
                   {isWeb ? (
                     <>
-                      na sua <strong>conta</strong> e é necessária para que o mentor ATLAS analise
-                      seus trades.
+                      No app web, o ATLAS roda em servidores seguros do Diário do Trader — você{' '}
+                      <strong>não precisa cadastrar uma chave do Google</strong>. Análise de
+                      narrativa, revisão semanal e chat usam a infraestrutura da plataforma.
                     </>
                   ) : (
                     <>
-                      apenas <strong>localmente</strong> no seu computador e é necessária para que o
-                      mentor ATLAS analise seus trades.
+                      Insira sua chave de API do Google Gemini. Esta chave fica salva apenas{' '}
+                      <strong>localmente</strong> no seu computador e é necessária para que o mentor
+                      ATLAS analise seus trades.
                     </>
                   )}
                 </p>
               </div>
             </div>
 
-            <div className="backup-config-row">
-              <div className="input-group-folder">
-                <label>CHAVE DA API (GEMINI)</label>
-                <div className="folder-input-wrapper">
-                  <input
-                    type="password"
-                    placeholder="AIzaSy..."
-                    value={apiKeyInput}
-                    onChange={(e) => setApiKeyInput(e.target.value)}
-                    onKeyDown={handleApiKeyKeyDown}
-                    onBlur={handleApiKeySave}
-                    disabled={!loaded}
-                    style={{ fontFamily: 'monospace' }}
-                  />
-                  <button
-                    className={`btn-secundario small ${apiKeySaved ? 'capital-saved' : ''}`}
-                    onClick={handleApiKeySave}
-                    disabled={!loaded}
-                    style={
-                      apiKeySaved
-                        ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
-                        : {}
-                    }
-                  >
-                    {apiKeySaved ? '✓ Salva' : 'Salvar'}
-                  </button>
+            {isWeb ? (
+              <div className="settings-atlas-platform-note">
+                <p>
+                  Sua chave pessoal do Gemini <strong>não é armazenada</strong> na versão web. Se o
+                  ATLAS falhar, aguarde alguns minutos ou entre em contato com o suporte.
+                </p>
+              </div>
+            ) : (
+              <div className="backup-config-row">
+                <div className="input-group-folder">
+                  <label>CHAVE DA API (GEMINI)</label>
+                  <div className="folder-input-wrapper">
+                    <input
+                      type="password"
+                      placeholder="AIzaSy..."
+                      value={apiKeyInput}
+                      onChange={(e) => setApiKeyInput(e.target.value)}
+                      onKeyDown={handleApiKeyKeyDown}
+                      onBlur={handleApiKeySave}
+                      disabled={!loaded}
+                      style={{ fontFamily: 'monospace' }}
+                    />
+                    <button
+                      className={`btn-secundario small ${apiKeySaved ? 'capital-saved' : ''}`}
+                      onClick={handleApiKeySave}
+                      disabled={!loaded}
+                      style={
+                        apiKeySaved
+                          ? { borderColor: 'var(--cor-success)', color: 'var(--cor-success)' }
+                          : {}
+                      }
+                    >
+                      {apiKeySaved ? '✓ Salva' : 'Salvar'}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
       </div>

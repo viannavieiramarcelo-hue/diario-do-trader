@@ -1,37 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import PropTypes from 'prop-types'
 import { X, Sparkles, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2 } from 'lucide-react'
 import { useToast } from '../components/Toast'
-import { api } from '../services/apiClient'
+import { useAtlas } from '../hooks/useAtlas'
 import './AtlasReportModal.css'
 
 export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
   const [report, setReport] = useState(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const toast = useToast()
+  const { generateWeeklyReport } = useAtlas()
 
-  useEffect(() => {
-    if (isOpen && !report && !isGenerating) {
-      generateReport()
-    }
-  }, [isOpen])
-
-  const generateReport = async () => {
+  const generateReport = useCallback(async () => {
     setIsGenerating(true)
     try {
-      // Remove grandes arrays que estourariam o limite de tokens da API
-      const sanitizedPayload = { ...statsPayload }
-      delete sanitizedPayload.equityCurve
-      delete sanitizedPayload.equityCurveR
-      delete sanitizedPayload.streaks
-      delete sanitizedPayload.calculateRMultipleForTrade
-      delete sanitizedPayload.statsBySetup // if it has too many
-
-      const res = await api.atlas.generateWeeklyReport(sanitizedPayload)
+      const res = await generateWeeklyReport(statsPayload)
       if (res.success) {
         setReport(res.data)
       } else {
-        toast.error('Erro ao gerar relatório do ATLAS')
+        toast.error(res.message || 'Erro ao gerar relatório do ATLAS')
       }
     } catch (error) {
       toast.error('O ATLAS encontrou um erro. Verifique sua cota da API.')
@@ -39,7 +26,19 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
     } finally {
       setIsGenerating(false)
     }
-  }
+  }, [generateWeeklyReport, statsPayload, toast])
+
+  useEffect(() => {
+    if (isOpen && !report && !isGenerating) {
+      void generateReport()
+    }
+  }, [isOpen, report, isGenerating, generateReport])
+
+  useEffect(() => {
+    if (!isOpen) {
+      setReport(null)
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -126,7 +125,7 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
           ) : (
             <div className="atlas-loading-state">
               <p>Falha ao gerar relatório.</p>
-              <button className="btn btn-primary" onClick={generateReport}>
+              <button className="btn btn-primary" onClick={() => void generateReport()}>
                 Tentar Novamente
               </button>
             </div>

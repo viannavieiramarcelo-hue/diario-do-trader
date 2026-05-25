@@ -332,6 +332,25 @@
   margin: 0;
 }
 
+.settings-atlas-platform-note {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--cor-primaria-bg);
+  border: 1px solid var(--cor-primaria-border);
+}
+
+.settings-atlas-platform-note p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--cor-texto-secundario);
+}
+
+.settings-atlas-platform-badge {
+  white-space: nowrap;
+}
+
 .danger-card {
   border-color: var(--cor-danger-border);
   position: relative;

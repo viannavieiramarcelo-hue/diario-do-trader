@@ -70,6 +70,18 @@ module.exports = {
     '<rootDir>/src/renderer/src/services/mediaClient.js':
       '<rootDir>/src/renderer/src/services/__mocks__/mediaClient.js',
     '^.+/services/mediaClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/mediaClient.js',
+    '<rootDir>/src/renderer/src/services/importClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/importClient.js',
+    '^.+/services/importClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/importClient.js',
+    '<rootDir>/src/renderer/src/services/importService.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/importService.js',
+    '^.+/services/importService(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/importService.js',
+    '<rootDir>/src/renderer/src/services/atlasClient.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/atlasClient.js',
+    '^.+/services/atlasClient(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/atlasClient.js',
+    '<rootDir>/src/renderer/src/services/atlasService.js':
+      '<rootDir>/src/renderer/src/services/__mocks__/atlasService.js',
+    '^.+/services/atlasService(\\.js)?$': '<rootDir>/src/renderer/src/services/__mocks__/atlasService.js',
     '<rootDir>/src/renderer/src/lib/supabaseClient.js':
       '<rootDir>/src/renderer/src/lib/__mocks__/supabaseClient.js',
     '^.+/lib/supabaseClient(\\.js)?$': '<rootDir>/src/renderer/src/lib/__mocks__/supabaseClient.js',

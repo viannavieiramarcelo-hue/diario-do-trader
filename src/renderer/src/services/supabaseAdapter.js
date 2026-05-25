@@ -1,11 +1,13 @@
 /**
- * Adapter Supabase (Web) — trades, settings, fiscal e pregão reais; demais stub.
+ * Adapter Supabase (Web) — trades, settings, fiscal, pregão, mídia, import e ATLAS.
  */
 
 import { emptyList, fail, ok } from './ipcResponse.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
+import { atlasClient } from './atlasClient.js'
 import { fiscalService } from './fiscalService.js'
 import { getAllFlat, getSetting, resetSettings, setFlat } from './settingsClient.js'
+import { importClient } from './importClient.js'
 import { pregaoFiscalService } from './pregaoFiscalService.js'
 import {
   addTrade,
@@ -16,12 +18,10 @@ import {
   updateTrade
 } from './tradesService.js'
 
-const WEB_STUB_MSG = 'Recurso ainda não migrado para Supabase.'
-
 function createSupabaseAdapter() {
   if (process.env.NODE_ENV === 'development' && isSupabaseConfigured) {
     console.info(
-      '[api] Runtime web + Supabase — trades, settings, fiscal, pregaoFiscal e mídia ativos'
+      '[api] Runtime web + Supabase — trades, settings, fiscal, pregaoFiscal, mídia, import e ATLAS ativos'
     )
   }
 
@@ -68,17 +68,9 @@ function createSupabaseAdapter() {
       restart: ok
     },
 
-    atlas: {
-      analyzeTrade: () => fail(WEB_STUB_MSG),
-      generateWeeklyReport: () => fail(WEB_STUB_MSG),
-      chat: () => fail(WEB_STUB_MSG)
-    },
+    atlas: atlasClient,
 
-    imports: {
-      selectCsv: () => ok({ filePath: null }),
-      parseProfitCsv: emptyList,
-      bulkCreate: ok
-    },
+    imports: importClient,
 
     log: () => {}
   }

@@ -5,11 +5,11 @@
  */
 
 import { dbAll, dbRun } from '../utils/dbHelpers.js'
-import { validateTrade } from '@shared/validation/tradeValidator.js'
 import {
   annotateDuplicatesWithKeys,
   duplicateKeysFromRows
 } from '@shared/import/profitCsvDuplicates.js'
+import { prepareProfitCsvTradesForInsert } from '@shared/import/profitCsvBulk.js'
 
 export async function findExistingMatches(trades) {
   if (!trades.length) return new Set()
@@ -32,35 +32,8 @@ export async function annotateDuplicates(trades) {
   return annotateDuplicatesWithKeys(trades, existing)
 }
 
-function stripMetaAndSanitize(trade) {
-  // eslint-disable-next-line no-unused-vars
-  const { _meta, ...rest } = trade
-  return rest
-}
-
 export async function bulkInsertTrades(trades) {
-  if (!Array.isArray(trades) || trades.length === 0) {
-    return { inserted: 0, failed: [], ids: [] }
-  }
-
-  const prepared = []
-  const failed = []
-  for (const raw of trades) {
-    const trade = stripMetaAndSanitize(raw)
-    const validation = validateTrade(trade)
-    if (!validation.valid) {
-      failed.push({
-        lineNumber: raw._meta?.lineNumber ?? null,
-        errors: validation.errors,
-        trade
-      })
-    } else {
-      prepared.push({
-        sanitized: validation.sanitized,
-        lineNumber: raw._meta?.lineNumber ?? null
-      })
-    }
-  }
+  const { prepared, failed } = prepareProfitCsvTradesForInsert(trades)
 
   if (failed.length > 0) {
     return { inserted: 0, failed, ids: [] }
