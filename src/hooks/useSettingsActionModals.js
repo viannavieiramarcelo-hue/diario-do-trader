@@ -8,6 +8,7 @@ const INITIAL_CONFIRM = {
   confirmText: 'Confirmar',
   cancelText: 'Cancelar',
   onConfirm: null,
+  onCancel: null,
   showCancel: true
 }
 
@@ -35,6 +36,11 @@ export function useSettingsActionModals() {
 
   const showConfirmation = (config) => {
     return new Promise((resolve) => {
+      const finish = (result) => {
+        setConfirmModal((prev) => ({ ...prev, open: false }))
+        resolve(result)
+      }
+
       setConfirmModal({
         open: true,
         title: config.title || 'Confirmar',
@@ -43,16 +49,20 @@ export function useSettingsActionModals() {
         confirmText: config.confirmText || 'Confirmar',
         cancelText: config.cancelText || 'Cancelar',
         showCancel: config.showCancel !== false,
-        onConfirm: () => {
-          setConfirmModal((prev) => ({ ...prev, open: false }))
-          resolve(true)
-        }
+        onConfirm: () => finish(true),
+        onCancel: () => finish(false)
       })
     })
   }
 
   const closeConfirmModal = () => {
-    setConfirmModal((prev) => ({ ...prev, open: false }))
+    setConfirmModal((prev) => {
+      if (prev.open && typeof prev.onCancel === 'function') {
+        prev.onCancel()
+        return { ...prev, open: false }
+      }
+      return { ...prev, open: false }
+    })
   }
 
   return {

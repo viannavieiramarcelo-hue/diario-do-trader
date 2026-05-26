@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DollarSign, Percent, User } from 'lucide-react'
 
 import SettingsWebDataSection from '../components/settings/SettingsWebDataSection'
+import SettingsDataRetentionSection from '../components/settings/SettingsDataRetentionSection'
 import { useSettingsPage } from '../hooks/useSettingsPage'
 import './SettingsPage.css'
 
@@ -225,6 +226,8 @@ function SettingsPage() {
         </section>
 
         <SettingsWebDataSection loaded={loaded} />
+
+        <SettingsDataRetentionSection loaded={loaded} />
 
         <section className="settings-section">
           <div className="settings-section-header">

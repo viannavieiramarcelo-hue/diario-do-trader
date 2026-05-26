@@ -68,6 +68,7 @@ module.exports = {
     ...mockService('importService'),
     ...mockService('atlasClient'),
     ...mockService('atlasService'),
+    ...mockService('accountService'),
     '<rootDir>/src/lib/supabaseClient.js': '<rootDir>/src/lib/__mocks__/supabaseClient.js',
     '^.+[\\\\/]lib[\\\\/]supabaseClient(\\.js)?$': '<rootDir>/src/lib/__mocks__/supabaseClient.js',
     '<rootDir>/src/lib/monitoring.js': '<rootDir>/src/lib/__mocks__/monitoring.js',

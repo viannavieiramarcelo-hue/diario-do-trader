@@ -20,7 +20,7 @@
     "test:math": "jest math.test.js",
     "supabase:login": "npx supabase login",
     "supabase:link": "npx supabase link --project-ref xqkqndxiqiefwhkowhcx",
-    "supabase:deploy:atlas": "npx supabase functions deploy atlas-analyze atlas-report atlas-chat",
+    "supabase:deploy:atlas": "npx supabase functions deploy atlas-analyze atlas-report atlas-chat account-delete",
     "supabase:secrets:gemini": "npx supabase secrets set GEMINI_API_KEY"
   },
   "dependencies": {

@@ -20,6 +20,15 @@ export function createUserClient(authHeader: string | null): SupabaseClient {
   })
 }
 
+export function createServiceClient(): SupabaseClient {
+  return createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
+  })
+}
+
 export async function requireUserId(supabase: SupabaseClient): Promise<string> {
   const {
     data: { user },

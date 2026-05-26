@@ -350,6 +350,43 @@
   margin: 0;
 }
 
+.settings-retention-intro {
+  margin-bottom: 1rem;
+}
+
+.settings-retention-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.settings-retention-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.settings-retention-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.settings-retention-item strong {
+  color: var(--cor-texto);
+  font-size: 0.92rem;
+}
+
+.settings-retention-item span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .settings-atlas-platform-note {
   margin-top: 4px;
   padding: 12px 14px;
