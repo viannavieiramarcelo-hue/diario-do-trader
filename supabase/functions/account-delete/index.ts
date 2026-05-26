@@ -73,6 +73,14 @@ Deno.serve(async (req) => {
 
     const mediaRemoved = await removeUserStorage(serviceClient, userId)
 
+    await serviceClient.rpc('log_system_audit_event', {
+      p_user_id: userId,
+      p_action: 'account.deleted',
+      p_entity_type: 'account',
+      p_entity_id: userId,
+      p_metadata: { media_objects_removed: mediaRemoved }
+    })
+
     const { error: deleteError } = await serviceClient.auth.admin.deleteUser(userId)
     if (deleteError) {
       throw new Error(deleteError.message || 'Falha ao excluir conta.')

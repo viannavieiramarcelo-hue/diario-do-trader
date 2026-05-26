@@ -11,6 +11,7 @@ import { prepareProfitCsvTradesForInsert } from '@shared/import/profitCsvBulk'
 import { normalizeSeguiuPlanoToDb } from '@shared/trade/seguiuPlano.js'
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
+import { AUDIT_ACTIONS, logAuditEvent } from './auditService.js'
 import { fail, ok } from './ipcResponse'
 
 const HEADER_MISSING_MSG =
@@ -208,6 +209,12 @@ export async function fetchBulkCreateTrades(trades) {
       err.failed = result.failed
       throw err
     }
+
+    await logAuditEvent(AUDIT_ACTIONS.DATA_IMPORTED, {
+      entityType: 'import',
+      metadata: { inserted: result.inserted, source: 'profit_csv' }
+    })
+
     return {
       inserted: result.inserted,
       ids: result.ids

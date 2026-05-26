@@ -8,6 +8,7 @@ import {
 } from '@shared/backup/webExportCore.js'
 
 import { downloadJsonFile } from '../utils/downloadFile.js'
+import { AUDIT_ACTIONS, logAuditEvent } from './auditService.js'
 import { getAll, getProfile } from './settingsService.js'
 import { getTrades } from './tradesService.js'
 
@@ -48,6 +49,11 @@ export async function exportWebBackupJson() {
 
   const filename = buildWebBackupFilename()
   downloadJsonFile(filename, payload)
+
+  await logAuditEvent(AUDIT_ACTIONS.DATA_EXPORTED, {
+    entityType: 'backup',
+    metadata: { trade_count: trades.length, filename }
+  })
 
   return {
     success: true,

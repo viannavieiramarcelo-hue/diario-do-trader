@@ -33,6 +33,12 @@ export const DATA_RETENTION_ITEMS = [
     description: `Histórico agregado de uso apagado automaticamente após ${ATLAS_USAGE_RETENTION_DAYS} dias (métrica operacional, não o conteúdo do diário).`
   },
   {
+    id: 'audit_log',
+    title: 'Trilha de auditoria',
+    description:
+      'Registro de ações relevantes (operações, export/import, exclusão de conta) por 365 dias.'
+  },
+  {
     id: 'signed_urls',
     title: 'Links temporários de mídia',
     description: `URLs assinadas expiram em ${TRADE_MEDIA_SIGNED_URL_TTL_SEC / 60} minutos (acesso de leitura, não armazenamento permanente).`

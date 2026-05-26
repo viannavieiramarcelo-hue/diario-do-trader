@@ -398,6 +398,67 @@
   color: var(--cor-success);
 }
 
+.settings-audit-card {
+  gap: 1rem;
+}
+
+.settings-audit-intro {
+  margin: 0;
+}
+
+.settings-audit-empty {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9rem;
+}
+
+.settings-audit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.settings-audit-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.settings-audit-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.settings-audit-item__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.settings-audit-item__main strong {
+  color: var(--cor-texto);
+  font-size: 0.92rem;
+}
+
+.settings-audit-item__details {
+  color: var(--cor-texto-secundario);
+  font-size: 0.82rem;
+}
+
+.settings-audit-item__time {
+  flex-shrink: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
 .settings-cloud-card .backup-desc {
   margin: 0;
 }

@@ -4,6 +4,7 @@ import { DollarSign, Percent, User } from 'lucide-react'
 import SettingsWebDataSection from '../components/settings/SettingsWebDataSection'
 import SettingsPlanSection from '../components/settings/SettingsPlanSection'
 import SettingsDataRetentionSection from '../components/settings/SettingsDataRetentionSection'
+import SettingsAuditLogSection from '../components/settings/SettingsAuditLogSection'
 import { useSettingsPage } from '../hooks/useSettingsPage'
 import './SettingsPage.css'
 
@@ -220,6 +221,8 @@ function SettingsPage() {
         <SettingsWebDataSection loaded={loaded} />
 
         <SettingsDataRetentionSection loaded={loaded} />
+
+        <SettingsAuditLogSection loaded={loaded} />
 
         <section className="settings-section">
           <div className="settings-section-header">
