@@ -36,8 +36,10 @@ import {
   dismissCategorizeHintForDays
 } from '../utils/behavioralCategorization'
 import { useAtlas } from '../hooks/useAtlas'
+import { useAtlasAccess } from '../hooks/useAtlasAccess'
 import { useTradeEditImage } from '../hooks/useTradeEditImage'
 import { getAtlasErrorToastMessage } from '../utils/atlasErrors'
+import AtlasByokBanner from './AtlasByokBanner'
 import { normalizeSeguiuPlanoToForm } from '@shared/trade/seguiuPlano.js'
 
 const STAGE_NARRATIVE = 'narrative'
@@ -83,6 +85,7 @@ const formatDraftSavedAt = (iso) => {
 export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) {
   const toast = useToast()
   const { analyzeTrade } = useAtlas()
+  const { isAtlasConfigured, isCheckingAtlasAccess } = useAtlasAccess()
   const { addTrade, updateTrade } = useTrades()
   const [form, setForm] = useState(DEFAULT_TRADE_VALUES)
   const [isSaving, setIsSaving] = useState(false)
@@ -250,6 +253,7 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
   }
 
   const handleAnalyzeNarrative = async (narrativa) => {
+    if (!isAtlasConfigured) return
     setIsAnalyzing(true)
     setNarrativaOriginal(narrativa)
     try {
@@ -670,12 +674,14 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                   <div className="tab-content">
                     {wizardStage === STAGE_NARRATIVE && (
                       <div className="atlas-tab-wrapper">
+                        {!isCheckingAtlasAccess && !isAtlasConfigured && <AtlasByokBanner />}
                         <NarrativeInput
                           narrative={narrativaInput}
                           setNarrative={setNarrativaInput}
                           onAnalyze={handleAnalyzeNarrative}
                           isAnalyzing={isAnalyzing}
                           isEdit={Boolean(editData)}
+                          atlasBlocked={!isCheckingAtlasAccess && !isAtlasConfigured}
                         />
                         {atlasData ? (
                           <AtlasPreview

@@ -62,8 +62,8 @@ export default function SettingsPlanSection({ loaded }) {
 
         {isFree && loaded && !isLoading && (
           <p className="settings-plan-upgrade-note">
-            Upgrade para Pro em breve. A importação Profit CSV e os limites ampliados do ATLAS
-            serão ativados após a integração de pagamentos.
+            Upgrade para Pro em breve. A importação Profit CSV será ativada após a integração de
+            pagamentos. O ATLAS continua via sua chave Google em qualquer plano.
           </p>
         )}
 

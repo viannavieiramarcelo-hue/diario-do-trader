@@ -1,6 +1,5 @@
 import { handleCors } from '../_shared/cors.ts'
 import { handleAtlasFunctionError } from '../_shared/atlasHandler.ts'
-import { consumeAtlasQuotaIfPlatformKey } from '../_shared/atlasRateLimit.ts'
 import { fail, ok, readJsonBody } from '../_shared/response.ts'
 import { generateWeeklyReport } from '../_shared/atlasCore.ts'
 import { createUserClient, requireUserId, resolveGeminiApiKey } from '../_shared/supabase.ts'
@@ -28,8 +27,7 @@ Deno.serve(async (req) => {
       return fail('Payload de estatísticas inválido.', undefined, 400, req)
     }
 
-    const { apiKey, isPlatformKey } = await resolveGeminiApiKey(supabase, userId)
-    await consumeAtlasQuotaIfPlatformKey(supabase, 'report', isPlatformKey)
+    const { apiKey } = await resolveGeminiApiKey(supabase, userId)
     const result = await generateWeeklyReport(apiKey, body.statsPayload)
 
     return ok(result, req)

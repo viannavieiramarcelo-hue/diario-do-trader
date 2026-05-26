@@ -106,6 +106,13 @@ function SettingsPage() {
 
         <SettingsPlanSection loaded={loaded} />
 
+        <SettingsAtlasKeySection
+          loaded={loaded}
+          hasGeminiApiKey={Boolean(settings.has_gemini_api_key)}
+          onSaveGeminiApiKey={saveGeminiApiKey}
+          onClearGeminiApiKey={clearGeminiApiKey}
+        />
+
         <section className="settings-section">
           <div className="settings-section-header">
             <DollarSign size={16} />
@@ -225,13 +232,6 @@ function SettingsPage() {
         <SettingsDataRetentionSection loaded={loaded} />
 
         <SettingsAuditLogSection loaded={loaded} />
-
-        <SettingsAtlasKeySection
-          loaded={loaded}
-          hasGeminiApiKey={Boolean(settings.has_gemini_api_key)}
-          onSaveGeminiApiKey={saveGeminiApiKey}
-          onClearGeminiApiKey={clearGeminiApiKey}
-        />
       </div>
     </div>
   )

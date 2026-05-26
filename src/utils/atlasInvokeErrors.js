@@ -25,8 +25,8 @@ export function isAtlasEdgeFunctionUnavailable(message) {
 
 export function getAtlasEdgeFunctionUnavailableMessage() {
   return (
-    'O ATLAS ainda não está publicado no Supabase. ' +
-    'Execute o deploy das Edge Functions (atlas-analyze, atlas-report, atlas-chat) e configure GEMINI_API_KEY nos secrets do projeto.'
+    'Não foi possível contactar o ATLAS. Verifique sua conexão e se as Edge Functions ' +
+    '(atlas-analyze, atlas-report, atlas-chat) estão publicadas no Supabase.'
   )
 }
 

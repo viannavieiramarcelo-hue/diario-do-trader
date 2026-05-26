@@ -2,7 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { Send, X, Bot, User, Loader2 } from 'lucide-react'
 import { useAtlas } from '../hooks/useAtlas'
+import { useAtlasAccess } from '../hooks/useAtlasAccess'
 import { getAtlasChatErrorMessage } from '../utils/atlasErrors'
+import AtlasByokBanner from './AtlasByokBanner'
 import './AtlasChat.css'
 
 export default function AtlasChat({ statsContext }) {
@@ -17,6 +19,8 @@ export default function AtlasChat({ statsContext }) {
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef(null)
   const { chat } = useAtlas()
+  const { isAtlasConfigured, isCheckingAtlasAccess } = useAtlasAccess()
+  const atlasBlocked = !isCheckingAtlasAccess && !isAtlasConfigured
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -30,7 +34,7 @@ export default function AtlasChat({ statsContext }) {
 
   const handleSend = async (e) => {
     e.preventDefault()
-    if (!input.trim() || isLoading) return
+    if (!input.trim() || isLoading || atlasBlocked) return
 
     const userMsg = input.trim()
     setInput('')
@@ -93,6 +97,7 @@ export default function AtlasChat({ statsContext }) {
         </div>
 
         <div className="chat-messages">
+          {atlasBlocked && <AtlasByokBanner compact />}
           {messages.map((msg, idx) => (
             <div key={idx} className={`chat-message ${msg.role}`}>
               <div className="msg-avatar">
@@ -120,9 +125,9 @@ export default function AtlasChat({ statsContext }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Faça uma pergunta tática..."
-            disabled={isLoading}
+            disabled={isLoading || atlasBlocked}
           />
-          <button type="submit" disabled={!input.trim() || isLoading}>
+          <button type="submit" disabled={!input.trim() || isLoading || atlasBlocked}>
             <Send size={18} />
           </button>
         </form>

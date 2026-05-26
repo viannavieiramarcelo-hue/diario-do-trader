@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
-import { KeyRound, Trash2 } from 'lucide-react'
+import { ExternalLink, KeyRound, Trash2 } from 'lucide-react'
 
+import { GOOGLE_AI_STUDIO_API_KEYS_URL } from '@shared/atlas/atlasAccess.js'
 import { useToast } from '../Toast'
 
 export default function SettingsAtlasKeySection({
@@ -27,7 +28,7 @@ export default function SettingsAtlasKeySection({
       const ok = await onSaveGeminiApiKey(trimmed)
       if (ok) {
         setApiKeyInput('')
-        toast.success('Chave Gemini salva. O ATLAS usará sua chave (sem consumir cota da plataforma).')
+        toast.success('Chave Gemini salva. O ATLAS está pronto para usar.')
       } else {
         toast.error('Não foi possível salvar a chave Gemini.')
       }
@@ -44,7 +45,7 @@ export default function SettingsAtlasKeySection({
       const ok = await onClearGeminiApiKey()
       if (ok) {
         setApiKeyInput('')
-        toast.success('Chave Gemini removida. O ATLAS voltará a usar a chave da plataforma, se disponível.')
+        toast.success('Chave Gemini removida. O ATLAS ficará indisponível até configurar outra chave.')
       } else {
         toast.error('Não foi possível remover a chave Gemini.')
       }
@@ -59,25 +60,37 @@ export default function SettingsAtlasKeySection({
     <section className="settings-section">
       <div className="settings-section-header">
         <KeyRound size={16} />
-        <span>ATLAS — chave Gemini (opcional)</span>
+        <span>ATLAS — chave Gemini (obrigatória)</span>
       </div>
 
       <div className="settings-card">
         <p className="backup-desc">
-          Use sua própria API Key do Google AI Studio (BYOK). A chave fica criptografada no servidor e
-          nunca é exibida novamente neste dispositivo. Com chave própria, o ATLAS não consome a cota
-          diária do plano Free/Pro.
+          O mentor ATLAS usa <strong>sua</strong> API Key do Google AI Studio (BYOK). A chave fica
+          criptografada no servidor e nunca é exibida novamente neste dispositivo. O consumo de cota
+          é da sua conta Google — o app não subsidia chamadas de IA.
+        </p>
+
+        <p className="backup-desc">
+          <a
+            className="settings-atlas-key-external-link"
+            href={GOOGLE_AI_STUDIO_API_KEYS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalLink size={14} />
+            Criar chave no Google AI Studio
+          </a>
         </p>
 
         <div className="settings-profile-row">
           <span className="settings-profile-label">Status</span>
           <span className="settings-profile-badge">
-            {!loaded ? '…' : hasGeminiApiKey ? 'Chave configurada' : 'Usando plataforma'}
+            {!loaded ? '…' : hasGeminiApiKey ? 'Chave configurada' : 'Não configurada'}
           </span>
         </div>
 
         <label className="settings-atlas-key-label" htmlFor="gemini-api-key-input">
-          Nova API Key
+          API Key do Gemini
         </label>
         <input
           id="gemini-api-key-input"

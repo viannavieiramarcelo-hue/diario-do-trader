@@ -3,6 +3,9 @@ import PropTypes from 'prop-types'
 import { X, Sparkles, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2 } from 'lucide-react'
 import { useToast } from '../components/Toast'
 import { useAtlas } from '../hooks/useAtlas'
+import { useAtlasAccess } from '../hooks/useAtlasAccess'
+import { getAtlasErrorToastMessage } from '../utils/atlasErrors'
+import AtlasByokBanner from './AtlasByokBanner'
 import './AtlasReportModal.css'
 
 export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
@@ -10,29 +13,33 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
   const [isGenerating, setIsGenerating] = useState(false)
   const toast = useToast()
   const { generateWeeklyReport } = useAtlas()
+  const { isAtlasConfigured, isCheckingAtlasAccess } = useAtlasAccess()
+  const atlasBlocked = !isCheckingAtlasAccess && !isAtlasConfigured
 
   const generateReport = useCallback(async () => {
+    if (atlasBlocked) return
+
     setIsGenerating(true)
     try {
       const res = await generateWeeklyReport(statsPayload)
       if (res.success) {
         setReport(res.data)
       } else {
-        toast.error(res.message || 'Erro ao gerar relatório do ATLAS')
+        toast.error(getAtlasErrorToastMessage(res.message))
       }
     } catch (error) {
-      toast.error('O ATLAS encontrou um erro. Verifique sua cota da API.')
+      toast.error(getAtlasErrorToastMessage(error?.message))
       console.error(error)
     } finally {
       setIsGenerating(false)
     }
-  }, [generateWeeklyReport, statsPayload, toast])
+  }, [atlasBlocked, generateWeeklyReport, statsPayload, toast])
 
   useEffect(() => {
-    if (isOpen && !report && !isGenerating) {
+    if (isOpen && !report && !isGenerating && !isCheckingAtlasAccess && isAtlasConfigured) {
       void generateReport()
     }
-  }, [isOpen, report, isGenerating, generateReport])
+  }, [isOpen, report, isGenerating, isCheckingAtlasAccess, isAtlasConfigured, generateReport])
 
   useEffect(() => {
     if (!isOpen) {
@@ -56,7 +63,9 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
         </div>
 
         <div className="modal-body">
-          {isGenerating ? (
+          {atlasBlocked ? (
+            <AtlasByokBanner />
+          ) : isGenerating ? (
             <div className="atlas-loading-state">
               <Loader2 className="spinner" size={40} />
               <h3>Analisando seus dados...</h3>

@@ -42,7 +42,6 @@ export async function requireUserId(supabase: SupabaseClient): Promise<string> {
 
 export type GeminiKeyResolution = {
   apiKey: string
-  isPlatformKey: boolean
 }
 
 export async function resolveGeminiApiKey(
@@ -60,15 +59,11 @@ export async function resolveGeminiApiKey(
 
   const userKey = typeof data === 'string' ? data.trim() : ''
   if (userKey) {
-    return { apiKey: userKey, isPlatformKey: false }
-  }
-
-  const platformKey = Deno.env.get('GEMINI_API_KEY')?.trim() ?? ''
-  if (platformKey) {
-    return { apiKey: platformKey, isPlatformKey: true }
+    return { apiKey: userKey }
   }
 
   throw new Error(
-    'API Key do Gemini não configurada. Adicione em Configurações ou configure GEMINI_API_KEY no projeto Supabase.'
+    'Configure sua API Key do Gemini em Configurações → ATLAS antes de usar o mentor. ' +
+      'Crie uma chave gratuita no Google AI Studio.'
   )
 }

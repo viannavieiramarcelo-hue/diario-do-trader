@@ -1,6 +1,5 @@
 import { handleCors } from '../_shared/cors.ts'
 import { handleAtlasFunctionError } from '../_shared/atlasHandler.ts'
-import { consumeAtlasQuotaIfPlatformKey } from '../_shared/atlasRateLimit.ts'
 import { fail, ok, readJsonBody } from '../_shared/response.ts'
 import { analyzeTradeNarrative } from '../_shared/atlasCore.ts'
 import { createUserClient, requireUserId, resolveGeminiApiKey } from '../_shared/supabase.ts'
@@ -29,8 +28,7 @@ Deno.serve(async (req) => {
       return fail('Narrativa vazia.', undefined, 400, req)
     }
 
-    const { apiKey, isPlatformKey } = await resolveGeminiApiKey(supabase, userId)
-    await consumeAtlasQuotaIfPlatformKey(supabase, 'analyze', isPlatformKey)
+    const { apiKey } = await resolveGeminiApiKey(supabase, userId)
     const result = await analyzeTradeNarrative(supabase, userId, apiKey, narrativa)
 
     return ok(result, req)

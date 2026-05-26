@@ -3,6 +3,14 @@ import {
   isAtlasEdgeFunctionUnavailable,
   isAtlasPlanRateLimitMessage
 } from './atlasInvokeErrors.js'
+import { ATLAS_BYOK_REQUIRED_MESSAGE } from '@shared/atlas/atlasAccess.js'
+
+function isAtlasByokMissingMessage(message) {
+  if (!message || typeof message !== 'string') return false
+  return /configur.*api key|chave gemini|google ai studio|gemini_api_key|GEMINI_API_KEY|não configurad/i.test(
+    message
+  )
+}
 
 /**
  * Mensagem amigável para toasts quando o ATLAS falha.
@@ -19,16 +27,16 @@ export function getAtlasErrorToastMessage(message) {
     return errorMsg
   }
 
+  if (isAtlasByokMissingMessage(errorMsg)) {
+    return ATLAS_BYOK_REQUIRED_MESSAGE
+  }
+
   if (/429|quota/i.test(errorMsg)) {
-    return 'Limite gratuito diário da API do Gemini atingido. Tente novamente amanhã ou cadastre um cartão de crédito no Google AI Studio.'
+    return 'Limite diário da sua API Gemini atingido. Tente amanhã ou revise a cota no Google AI Studio.'
   }
 
   if (/503/.test(errorMsg)) {
     return 'Servidores do Google estão sobrecarregados no momento. Tente novamente em alguns instantes.'
-  }
-
-  if (/não configurad|gemini_api_key|GEMINI_API_KEY/i.test(errorMsg)) {
-    return 'O serviço ATLAS não está disponível no momento. Tente novamente mais tarde.'
   }
 
   return `Erro do ATLAS: ${errorMsg}`
@@ -47,12 +55,12 @@ export function getAtlasChatErrorMessage(message) {
     return message
   }
 
-  if (message && /429|quota/i.test(message)) {
-    return 'Limite de cota da API atingido. Tente novamente mais tarde.'
+  if (isAtlasByokMissingMessage(message)) {
+    return ATLAS_BYOK_REQUIRED_MESSAGE
   }
 
-  if (message && /não configurad|gemini_api_key|GEMINI_API_KEY/i.test(message)) {
-    return 'O chat ATLAS não está disponível no momento. Tente novamente mais tarde.'
+  if (message && /429|quota/i.test(message)) {
+    return 'Limite da sua API Gemini atingido. Tente novamente mais tarde.'
   }
 
   return message || 'Desculpe, tive um problema de conexão com meus servidores.'

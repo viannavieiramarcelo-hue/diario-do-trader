@@ -6,12 +6,12 @@ export default function NarrativeInput({
   setNarrative,
   onAnalyze,
   isAnalyzing,
-  isEdit = false
+  isEdit = false,
+  atlasBlocked = false
 }) {
   const handleAnalyze = () => {
-    if (narrative.trim().length > 10) {
-      onAnalyze(narrative)
-    }
+    if (atlasBlocked || narrative.trim().length <= 10) return
+    onAnalyze(narrative)
   }
 
   const handleKeyDown = (e) => {
@@ -58,7 +58,7 @@ export default function NarrativeInput({
           value={narrative}
           onChange={(e) => setNarrative(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={isAnalyzing}
+          disabled={isAnalyzing || atlasBlocked}
         />
       </div>
 
@@ -68,7 +68,7 @@ export default function NarrativeInput({
           type="button"
           className="btn-primario"
           onClick={handleAnalyze}
-          disabled={narrative.trim().length < 10 || isAnalyzing}
+          disabled={narrative.trim().length < 10 || isAnalyzing || atlasBlocked}
         >
           {isAnalyzing ? (
             <>
@@ -92,5 +92,6 @@ NarrativeInput.propTypes = {
   setNarrative: PropTypes.func.isRequired,
   onAnalyze: PropTypes.func.isRequired,
   isAnalyzing: PropTypes.bool.isRequired,
-  isEdit: PropTypes.bool
+  isEdit: PropTypes.bool,
+  atlasBlocked: PropTypes.bool
 }

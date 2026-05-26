@@ -25,13 +25,13 @@ const ALL_FEATURES_TRUE = Object.freeze({
 
 /**
  * Catálogo de planos — fonte única para UI e documentação.
- * Limites ATLAS espelham supabase/functions/_shared/plans/catalog.ts e get_atlas_daily_limit().
+ * Limites atlasDailyLimits: reservados para futuro Pro com IA hospedada na plataforma (pós-MVP).
  */
 export const PLAN_CATALOG = Object.freeze({
   [PLAN_IDS.FREE]: Object.freeze({
     id: PLAN_IDS.FREE,
     label: 'Gratuito',
-    description: 'Diário completo com ATLAS e exportação JSON.',
+    description: 'Diário completo com ATLAS via sua chave Google (AI Studio).',
     features: Object.freeze({
       [FEATURE_KEYS.ATLAS_ANALYZE]: true,
       [FEATURE_KEYS.ATLAS_CHAT]: true,
@@ -49,7 +49,7 @@ export const PLAN_CATALOG = Object.freeze({
   [PLAN_IDS.PRO]: Object.freeze({
     id: PLAN_IDS.PRO,
     label: 'Pro',
-    description: 'Limites ampliados do ATLAS e importação Profit CSV.',
+    description: 'Importação Profit CSV e recursos Pro (IA inclusa da plataforma em versões futuras).',
     features: ALL_FEATURES_TRUE,
     atlasDailyLimits: Object.freeze({
       analyze: 50,
@@ -63,20 +63,20 @@ export const PLAN_FEATURE_ROWS = Object.freeze([
   {
     key: FEATURE_KEYS.ATLAS_ANALYZE,
     label: 'Análise de narrativa (ATLAS)',
-    free: '5/dia',
-    pro: '50/dia'
+    free: 'Sua chave Google',
+    pro: 'Sua chave Google'
   },
   {
     key: FEATURE_KEYS.ATLAS_CHAT,
     label: 'Chat ATLAS',
-    free: '10/dia',
-    pro: '100/dia'
+    free: 'Sua chave Google',
+    pro: 'Sua chave Google'
   },
   {
     key: FEATURE_KEYS.ATLAS_REPORT,
     label: 'Relatório semanal ATLAS',
-    free: '2/dia',
-    pro: '10/dia'
+    free: 'Sua chave Google',
+    pro: 'Sua chave Google'
   },
   {
     key: FEATURE_KEYS.IMPORT_PROFIT_CSV,
