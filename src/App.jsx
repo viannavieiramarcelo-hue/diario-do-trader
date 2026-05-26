@@ -6,6 +6,7 @@ import Sidebar from './components/Sidebar'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import { ToastProvider } from './components/Toast'
 import AuthProvider from './contexts/AuthProvider'
+import PlanProvider from './contexts/PlanProvider'
 import TradesProvider from './contexts/TradesProvider'
 
 import DiaryPage from './pages/DiaryPage'
@@ -41,7 +42,8 @@ function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <AppRouter>
+        <PlanProvider>
+          <AppRouter>
           <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
@@ -64,7 +66,8 @@ function App() {
               </Route>
             </Routes>
           </Suspense>
-        </AppRouter>
+          </AppRouter>
+        </PlanProvider>
       </AuthProvider>
     </ToastProvider>
   )

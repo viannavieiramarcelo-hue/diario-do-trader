@@ -10,7 +10,9 @@ import { toLocalDateKey } from '../utils/date'
 import DayIrrfChip from '../components/DayIrrfChip'
 import { useToast } from '../components/Toast'
 import { useTrades } from '../hooks/useTrades'
+import { usePlan } from '../hooks/usePlan'
 import { usePregaoFiscalMap } from '../hooks/usePregaoFiscalMap'
+import { FEATURE_KEYS, getPlanFeatureLockMessage } from '@shared/plans/planCatalog.js'
 import './DiaryPage.css'
 
 const DEFAULT_FILTERS = {
@@ -59,6 +61,15 @@ function DiaryPage() {
   const { pregaoFiscalByDate, handlePregaoFiscalUpdated } = usePregaoFiscalMap(trades, {
     refreshTrades
   })
+  const { hasFeature, planId } = usePlan()
+
+  const handleOpenImport = useCallback(() => {
+    if (!hasFeature(FEATURE_KEYS.IMPORT_PROFIT_CSV)) {
+      toast.warning(getPlanFeatureLockMessage(planId, FEATURE_KEYS.IMPORT_PROFIT_CSV))
+      return
+    }
+    setIsImportOpen(true)
+  }, [hasFeature, planId, toast])
 
   const handleFilterChange = useCallback((barFilters) => {
     setFilters((prev) => ({
@@ -331,9 +342,13 @@ function DiaryPage() {
         <div className="diary-header-actions">
           <button
             type="button"
-            onClick={() => setIsImportOpen(true)}
-            className="diary-import-csv"
-            title="Importar trades de relatório CSV do Profit Pro"
+            onClick={handleOpenImport}
+            className={`diary-import-csv${hasFeature(FEATURE_KEYS.IMPORT_PROFIT_CSV) ? '' : ' diary-import-csv--locked'}`}
+            title={
+              hasFeature(FEATURE_KEYS.IMPORT_PROFIT_CSV)
+                ? 'Importar trades de relatório CSV do Profit Pro'
+                : getPlanFeatureLockMessage(planId, FEATURE_KEYS.IMPORT_PROFIT_CSV)
+            }
             aria-label="Importar trades do Profit Pro via arquivo CSV"
             disabled={isLoading}
           >

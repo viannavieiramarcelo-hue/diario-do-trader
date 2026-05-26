@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DollarSign, Percent, User } from 'lucide-react'
 
 import SettingsWebDataSection from '../components/settings/SettingsWebDataSection'
+import SettingsPlanSection from '../components/settings/SettingsPlanSection'
 import SettingsDataRetentionSection from '../components/settings/SettingsDataRetentionSection'
 import { useSettingsPage } from '../hooks/useSettingsPage'
 import './SettingsPage.css'
@@ -65,13 +66,6 @@ function SettingsPage() {
     }
   }
 
-  const planLabel =
-    profile?.plan === 'pro'
-      ? 'Pro'
-      : profile?.plan === 'free'
-        ? 'Gratuito'
-        : profile?.plan || 'Gratuito'
-
   return (
     <div className="settings-page-wrapper">
       <header className="app-header">
@@ -97,10 +91,6 @@ function SettingsPage() {
                 <span className="settings-profile-label">E-mail</span>
                 <span className="settings-profile-value">{profile.email || '—'}</span>
               </div>
-              <div className="settings-profile-row">
-                <span className="settings-profile-label">Plano</span>
-                <span className="settings-profile-badge">{planLabel}</span>
-              </div>
               {profile.full_name && (
                 <div className="settings-profile-row">
                   <span className="settings-profile-label">Nome</span>
@@ -110,6 +100,8 @@ function SettingsPage() {
             </div>
           </section>
         )}
+
+        <SettingsPlanSection loaded={loaded} />
 
         <section className="settings-section">
           <div className="settings-section-header">

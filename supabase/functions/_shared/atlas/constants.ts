@@ -12,7 +12,7 @@ export const MAX_ALIASES_PER_SETUP = 8
 export const MAX_SETUPS_FROM_HISTORY = 50
 export const ATLAS_DAILY_TIMEZONE = 'America/Sao_Paulo'
 
-/** Limites diários quando a chamada usa GEMINI_API_KEY da plataforma (espelham get_atlas_daily_limit). */
+/** @deprecated Preferir getAtlasDailyLimitsForPlan em ./_shared/plans/catalog.ts */
 export const ATLAS_PLATFORM_DAILY_LIMITS = {
   free: {
     analyze: 5,

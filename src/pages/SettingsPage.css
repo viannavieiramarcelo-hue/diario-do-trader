@@ -346,6 +346,58 @@
   border: 1px solid var(--cor-primaria-border);
 }
 
+.settings-plan-card {
+  gap: 1rem;
+}
+
+.settings-plan-description {
+  margin: 0;
+}
+
+.settings-plan-table-wrap {
+  overflow-x: auto;
+}
+
+.settings-plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.settings-plan-table th,
+.settings-plan-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+}
+
+.settings-plan-table thead th {
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.settings-plan-table tbody th {
+  font-weight: 500;
+  color: var(--cor-texto);
+}
+
+.settings-plan-row--highlight {
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.settings-plan-upgrade-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.settings-plan-upgrade-note--pro {
+  color: var(--cor-success);
+}
+
 .settings-cloud-card .backup-desc {
   margin: 0;
 }
