@@ -1,5 +1,5 @@
 /**
- * Código compartilhado entre Electron (main) e Web (renderer).
+ * Código compartilhado entre frontend web e Edge Functions Supabase.
  * Sem dependências de Electron, SQLite ou filesystem.
  */
 

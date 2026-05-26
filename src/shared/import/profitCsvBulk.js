@@ -7,7 +7,6 @@
 import { validateTrade } from '../validation/tradeValidator.js'
 
 export function stripImportMeta(trade) {
-  // eslint-disable-next-line no-unused-vars
   const { _meta, ...rest } = trade
   return rest
 }

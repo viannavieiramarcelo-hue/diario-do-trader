@@ -254,7 +254,7 @@ Ao criar novo código:
 
 ## 📚 Referências
 
-- Design Tokens: `src/renderer/src/tokens/`
+- Design Tokens: `src/tokens/`
   - `colors.css` - Todas as variáveis de cores
   - `spacing.css` - Espaçamentos e radius
   - `typography.css` - Fontes, tamanhos e pesos

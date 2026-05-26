@@ -1,6 +1,6 @@
 /**
  * Lógica pura de IRRF por pregão (sem I/O).
- * Espelha regras usadas no renderer (`dayFiscal.js`) e no main process.
+ * Espelha regras usadas no frontend (`dayFiscal.js`).
  *
  * @module shared/fiscal/pregaoFiscalCore
  */
