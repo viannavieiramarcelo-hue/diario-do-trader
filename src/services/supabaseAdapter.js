@@ -46,8 +46,7 @@ function createSupabaseAdapter() {
     },
 
     atlas: atlasClient,
-    imports: importClient,
-    log: () => {}
+    imports: importClient
   }
 }
 

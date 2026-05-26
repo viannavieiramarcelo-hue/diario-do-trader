@@ -10,6 +10,7 @@ import {
   supabase
 } from '../lib/supabaseClient'
 import { getAuthRedirectUrl } from '../lib/authRedirect'
+import { clearMonitoringUser, setMonitoringUser } from '../lib/monitoring'
 import { clearSignedUrlCache } from '../services/mediaService'
 import { logger } from '../utils'
 
@@ -72,6 +73,14 @@ export default function AuthProvider({ children }) {
       subscription.unsubscribe()
     }
   }, [])
+
+  useEffect(() => {
+    if (user?.id) {
+      setMonitoringUser(user)
+      return
+    }
+    clearMonitoringUser()
+  }, [user])
 
   const clearAuthError = useCallback(() => {
     setAuthError(null)

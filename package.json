@@ -24,6 +24,7 @@
     "supabase:secrets:gemini": "npx supabase secrets set GEMINI_API_KEY"
   },
   "dependencies": {
+    "@sentry/react": "^10.54.0",
     "@supabase/supabase-js": "^2.106.2",
     "chart.js": "^4.5.1",
     "framer-motion": "^12.23.24",

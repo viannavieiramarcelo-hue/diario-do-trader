@@ -1,5 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
+import { captureError } from '../lib/monitoring'
 import { logger } from '../utils'
 
 /**
@@ -47,9 +48,14 @@ class ErrorBoundary extends React.Component {
       errorInfo
     })
 
-    // Aqui você pode enviar o erro para um serviço de monitoramento
-    // como Sentry, LogRocket, etc.
-    // Example: logErrorToService(error, errorInfo)
+    captureError(error, {
+      extra: { source: 'ErrorBoundary' },
+      contexts: {
+        react: {
+          componentStack: errorInfo?.componentStack
+        }
+      }
+    })
   }
 
   /**

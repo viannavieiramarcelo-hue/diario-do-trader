@@ -1,22 +1,16 @@
 import { handleCors } from '../_shared/cors.ts'
-import { AtlasRateLimitError, consumeAtlasQuotaIfPlatformKey } from '../_shared/atlasRateLimit.ts'
+import { handleAtlasFunctionError } from '../_shared/atlasHandler.ts'
+import { consumeAtlasQuotaIfPlatformKey } from '../_shared/atlasRateLimit.ts'
 import { fail, ok, readJsonBody } from '../_shared/response.ts'
 import { chatWithAtlas } from '../_shared/atlasCore.ts'
 import { createUserClient, requireUserId, resolveGeminiApiKey } from '../_shared/supabase.ts'
+
+const FUNCTION_NAME = 'atlas-chat'
 
 type ChatBody = {
   message?: string
   history?: Array<{ role: 'user' | 'model'; text: string }>
   contextData?: Record<string, unknown>
-}
-
-function handleAtlasError(err: unknown): Response {
-  if (err instanceof AtlasRateLimitError) {
-    return fail(err.message, { code: err.code, ...err.quota }, 429)
-  }
-
-  const message = err instanceof Error ? err.message : 'Erro inesperado no ATLAS.'
-  return fail(message, undefined, 500)
 }
 
 Deno.serve(async (req) => {
@@ -48,6 +42,6 @@ Deno.serve(async (req) => {
 
     return ok(result)
   } catch (err) {
-    return handleAtlasError(err)
+    return handleAtlasFunctionError(FUNCTION_NAME, err)
   }
 })
