@@ -1,5 +1,6 @@
 /** Mock Jest — atlasService web stub. */
-import { ok } from '../ipcResponse.js'
+
+const ok = (data = null) => Promise.resolve({ success: true, data })
 
 export async function fetchAnalyzeTrade() {
   return ok({ atlas_analysis: 'mock' })

@@ -15,3 +15,5 @@ export const settingsClient = {
   getAll: getAllSettings,
   reset: resetSettings
 }
+
+export const settingsService = settingsClient

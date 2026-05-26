@@ -1,8 +1,9 @@
-/** Mock Jest — atlasClient web stub. */
-import { ok } from '../ipcResponse.js'
+/** Mock Jest — ATLAS sem Edge Functions. */
+
+const ok = (data = null) => Promise.resolve({ success: true, data })
 
 export const atlasClient = {
-  analyzeTrade: () => ok({ atlas_analysis: 'mock' }),
-  generateWeeklyReport: () => ok({ title: 'mock' }),
-  chat: () => ok('mock')
+  analyzeTrade: jest.fn(() => ok({ atlas_analysis: 'mock' })),
+  generateWeeklyReport: jest.fn(() => ok({ title: 'mock' })),
+  chat: jest.fn(() => ok('mock'))
 }

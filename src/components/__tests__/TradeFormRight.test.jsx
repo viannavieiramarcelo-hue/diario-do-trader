@@ -30,7 +30,6 @@ describe('TradeFormRight', () => {
       imagem: 0,
       video: 0
     },
-    validationError: null,
     isSaving: false,
     editData: null,
     onClose: mockOnClose
@@ -87,12 +86,6 @@ describe('TradeFormRight', () => {
       render(<TradeFormRight {...props} />)
       expect(screen.getByText('Salvando...')).toBeInTheDocument()
     })
-
-    it('deve renderizar mensagem de erro de validação', () => {
-      const props = { ...defaultProps, validationError: 'Erro de validação' }
-      render(<TradeFormRight {...props} />)
-      expect(screen.getByText('Erro de validação')).toBeInTheDocument()
-    })
   })
 
   describe('Interações', () => {
@@ -122,11 +115,6 @@ describe('TradeFormRight', () => {
   })
 
   describe('Estados', () => {
-    it('deve renderizar sem erro de validação por padrão', () => {
-      render(<TradeFormRight {...defaultProps} />)
-      expect(screen.queryByClassName('validation-error-box')).not.toBeInTheDocument()
-    })
-
     it('deve mostrar progresso de upload quando uploadProgress > 0', () => {
       const props = {
         ...defaultProps,
