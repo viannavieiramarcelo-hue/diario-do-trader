@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (cors) return cors
 
   if (req.method !== 'POST') {
-    return fail('Método não permitido.', undefined, 405)
+    return fail('Método não permitido.', undefined, 405, req)
   }
 
   try {
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
 
     const message = body.message?.trim()
     if (!message) {
-      return fail('Mensagem vazia.')
+      return fail('Mensagem vazia.', undefined, 400, req)
     }
 
     const { apiKey, isPlatformKey } = await resolveGeminiApiKey(supabase, userId)
@@ -40,8 +40,8 @@ Deno.serve(async (req) => {
       body.contextData && typeof body.contextData === 'object' ? body.contextData : {}
     )
 
-    return ok(result)
+    return ok(result, req)
   } catch (err) {
-    return handleAtlasFunctionError(FUNCTION_NAME, err)
+    return handleAtlasFunctionError(FUNCTION_NAME, err, req)
   }
 })

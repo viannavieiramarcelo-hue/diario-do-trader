@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { api } from '../services/apiClient'
+import { clearGeminiApiKey, setGeminiApiKey } from '../services/atlasCredentialsService'
 import { DEFAULT_PREFERENCES } from '../services/defaultPreferences'
 import { getProfile } from '../services/settingsClient'
 import { flattenSettingsResponse } from '../utils/settingsPreference'
@@ -49,12 +50,31 @@ export function useSettingsPage() {
     return true
   }, [])
 
+  const saveGeminiApiKey = useCallback(
+    async (apiKey) => {
+      const res = await setGeminiApiKey(apiKey)
+      if (res?.success === false) return false
+      setSettings((prev) => ({ ...prev, has_gemini_api_key: true }))
+      return true
+    },
+    []
+  )
+
+  const clearGeminiApiKeyHandler = useCallback(async () => {
+    const res = await clearGeminiApiKey()
+    if (res?.success === false) return false
+    setSettings((prev) => ({ ...prev, has_gemini_api_key: false }))
+    return true
+  }, [])
+
   return {
     settings,
     profile,
     loaded,
     loadError,
     savePreference,
+    saveGeminiApiKey,
+    clearGeminiApiKey: clearGeminiApiKeyHandler,
     reloadSettings: loadSettings
   }
 }

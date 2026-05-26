@@ -4,5 +4,6 @@ export const DEFAULT_PREFERENCES = {
   daily_risk_limit_pct: 0,
   stats_last_reviewed_at: null,
   stats_hidden_cards: [],
-  atlas_setup_vocabulary: []
+  atlas_setup_vocabulary: [],
+  has_gemini_api_key: false
 }

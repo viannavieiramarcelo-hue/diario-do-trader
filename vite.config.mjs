@@ -24,7 +24,8 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: resolve(rootDir, 'dist-web'),
     emptyOutDir: true,
-    sourcemap: mode === 'production' ? 'hidden' : true
+    // Produção: sem source maps (evita vazamento de código no deploy).
+    sourcemap: mode !== 'production'
   }
 }))
 

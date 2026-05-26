@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_PREFERENCES } from './defaultPreferences.js'
+import { hasGeminiApiKey, isBlockedPreferenceKey } from './atlasCredentialsService.js'
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { fail, ok } from './ipcResponse'
 
@@ -23,10 +24,19 @@ function mergeWithDefaults(rows) {
 
   for (const row of rows ?? []) {
     if (!row?.key) continue
+    if (isBlockedPreferenceKey(row.key)) continue
     preferences[row.key] = row.value ?? DEFAULT_PREFERENCES[row.key] ?? null
   }
 
   return preferences
+}
+
+async function attachGeminiKeyStatus(preferences) {
+  const statusRes = await hasGeminiApiKey()
+  return {
+    ...preferences,
+    has_gemini_api_key: statusRes?.success ? Boolean(statusRes.data) : false
+  }
 }
 
 async function requireUserId() {
@@ -102,6 +112,9 @@ export async function getProfile() {
 export async function get(key) {
   return runSettingsAction(async () => {
     validatePreferenceKey(key)
+    if (isBlockedPreferenceKey(key)) {
+      throw new Error('Chave Gemini deve ser gerenciada em Configurações → ATLAS.')
+    }
     const userId = await requireUserId()
 
     const { data, error } = await supabase
@@ -126,6 +139,9 @@ export async function get(key) {
 export async function set(key, value) {
   return runSettingsAction(async () => {
     validatePreferenceKey(key)
+    if (isBlockedPreferenceKey(key)) {
+      throw new Error('Use a seção ATLAS em Configurações para salvar a chave Gemini.')
+    }
     const userId = await requireUserId()
     await ensureProfile(userId)
 
@@ -160,7 +176,8 @@ export async function getAll() {
       throw new Error(mapSupabaseError(error, 'Falha ao carregar preferências.'))
     }
 
-    return mergeWithDefaults(data)
+    const merged = mergeWithDefaults(data)
+    return attachGeminiKeyStatus(merged)
   })
 }
 

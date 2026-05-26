@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
   if (cors) return cors
 
   if (req.method !== 'POST') {
-    return fail('Método não permitido.', undefined, 405)
+    return fail('Método não permitido.', undefined, 405, req)
   }
 
   try {
@@ -91,13 +91,13 @@ Deno.serve(async (req) => {
       media_objects_removed: mediaRemoved
     })
 
-    return ok({ deleted: true, mediaObjectsRemoved: mediaRemoved })
+    return ok({ deleted: true, mediaObjectsRemoved: mediaRemoved }, req)
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro inesperado ao excluir conta.'
     logEdgeEvent('error', `${FUNCTION_NAME}.failure`, {
       function: FUNCTION_NAME,
       error: message
     })
-    return fail(message, undefined, 500)
+    return fail(message, undefined, 500, req)
   }
 })

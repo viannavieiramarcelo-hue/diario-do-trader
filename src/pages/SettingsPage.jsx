@@ -5,11 +5,13 @@ import SettingsWebDataSection from '../components/settings/SettingsWebDataSectio
 import SettingsPlanSection from '../components/settings/SettingsPlanSection'
 import SettingsDataRetentionSection from '../components/settings/SettingsDataRetentionSection'
 import SettingsAuditLogSection from '../components/settings/SettingsAuditLogSection'
+import SettingsAtlasKeySection from '../components/settings/SettingsAtlasKeySection'
 import { useSettingsPage } from '../hooks/useSettingsPage'
 import './SettingsPage.css'
 
 function SettingsPage() {
-  const { settings, profile, loaded, loadError, savePreference } = useSettingsPage()
+  const { settings, profile, loaded, loadError, savePreference, saveGeminiApiKey, clearGeminiApiKey } =
+    useSettingsPage()
 
   const [capitalInput, setCapitalInput] = useState('')
   const [capitalSaved, setCapitalSaved] = useState(false)
@@ -224,57 +226,12 @@ function SettingsPage() {
 
         <SettingsAuditLogSection loaded={loaded} />
 
-        <section className="settings-section">
-          <div className="settings-section-header">
-            <span role="img" aria-label="brain">
-              🧠
-            </span>
-            <span>Inteligência Artificial (ATLAS)</span>
-          </div>
-
-          <div className="settings-card">
-            <div className="backup-header-row">
-              <div
-                className="icon-badge-box"
-                style={{
-                  backgroundColor: 'var(--cor-acao-tinta-10)',
-                  color: 'var(--cor-acao-em-texto)'
-                }}
-              >
-                <span role="img" aria-label="robot" style={{ fontSize: '24px' }}>
-                  🤖
-                </span>
-              </div>
-              <div className="backup-info-col">
-                <div className="backup-title-row">
-                  <h3>Mentor ATLAS</h3>
-                  <span
-                    className="badge-protected settings-atlas-platform-badge"
-                    style={{
-                      backgroundColor: 'var(--cor-primaria-bg)',
-                      color: 'var(--cor-primaria)',
-                      borderColor: 'var(--cor-primaria-border)'
-                    }}
-                  >
-                    Chave da plataforma
-                  </span>
-                </div>
-                <p className="backup-desc">
-                  O ATLAS roda em servidores seguros do Diário do Trader — você{' '}
-                  <strong>não precisa cadastrar uma chave do Google</strong>. Análise de narrativa,
-                  revisão semanal e chat usam a infraestrutura da plataforma.
-                </p>
-              </div>
-            </div>
-
-            <div className="settings-atlas-platform-note">
-              <p>
-                Sua chave pessoal do Gemini <strong>não é armazenada</strong> nesta versão. Se o
-                ATLAS falhar, aguarde alguns minutos ou entre em contato com o suporte.
-              </p>
-            </div>
-          </div>
-        </section>
+        <SettingsAtlasKeySection
+          loaded={loaded}
+          hasGeminiApiKey={Boolean(settings.has_gemini_api_key)}
+          onSaveGeminiApiKey={saveGeminiApiKey}
+          onClearGeminiApiKey={clearGeminiApiKey}
+        />
       </div>
     </div>
   )

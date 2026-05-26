@@ -1,7 +1,5 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
-import { ATLAS_GEMINI_KEY_PREF } from './atlas/constants.ts'
-
 function requireEnv(name: string): string {
   const value = Deno.env.get(name)?.trim()
   if (!value) {
@@ -42,35 +40,25 @@ export async function requireUserId(supabase: SupabaseClient): Promise<string> {
   return user.id
 }
 
-function readPreferenceString(value: unknown): string {
-  if (typeof value === 'string') return value.trim()
-  if (value && typeof value === 'object' && 'value' in value && typeof (value as { value: unknown }).value === 'string') {
-    return ((value as { value: string }).value || '').trim()
-  }
-  return ''
-}
-
 export type GeminiKeyResolution = {
   apiKey: string
   isPlatformKey: boolean
 }
 
 export async function resolveGeminiApiKey(
-  supabase: SupabaseClient,
+  _supabase: SupabaseClient,
   userId: string
 ): Promise<GeminiKeyResolution> {
-  const { data, error } = await supabase
-    .from('user_preferences')
-    .select('value')
-    .eq('user_id', userId)
-    .eq('key', ATLAS_GEMINI_KEY_PREF)
-    .maybeSingle()
+  const serviceClient = createServiceClient()
+  const { data, error } = await serviceClient.rpc('get_user_gemini_api_key_for_service', {
+    p_user_id: userId
+  })
 
   if (error) {
-    throw new Error(error.message || 'Falha ao ler preferências.')
+    throw new Error(error.message || 'Falha ao ler chave Gemini do usuário.')
   }
 
-  const userKey = readPreferenceString(data?.value)
+  const userKey = typeof data === 'string' ? data.trim() : ''
   if (userKey) {
     return { apiKey: userKey, isPlatformKey: false }
   }

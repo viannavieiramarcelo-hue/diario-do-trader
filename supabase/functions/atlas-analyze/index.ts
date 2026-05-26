@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   if (cors) return cors
 
   if (req.method !== 'POST') {
-    return fail('Método não permitido.', undefined, 405)
+    return fail('Método não permitido.', undefined, 405, req)
   }
 
   try {
@@ -26,15 +26,15 @@ Deno.serve(async (req) => {
 
     const narrativa = body.narrativa?.trim()
     if (!narrativa) {
-      return fail('Narrativa vazia.')
+      return fail('Narrativa vazia.', undefined, 400, req)
     }
 
     const { apiKey, isPlatformKey } = await resolveGeminiApiKey(supabase, userId)
     await consumeAtlasQuotaIfPlatformKey(supabase, 'analyze', isPlatformKey)
     const result = await analyzeTradeNarrative(supabase, userId, apiKey, narrativa)
 
-    return ok(result)
+    return ok(result, req)
   } catch (err) {
-    return handleAtlasFunctionError(FUNCTION_NAME, err)
+    return handleAtlasFunctionError(FUNCTION_NAME, err, req)
   }
 })
