@@ -1,6 +1,7 @@
 import {
   getAtlasEdgeFunctionUnavailableMessage,
-  isAtlasEdgeFunctionUnavailable
+  isAtlasEdgeFunctionUnavailable,
+  isAtlasPlanRateLimitMessage
 } from './atlasInvokeErrors.js'
 
 /**
@@ -13,6 +14,10 @@ export function getAtlasErrorToastMessage(message) {
   }
 
   const errorMsg = message || 'O ATLAS retornou uma resposta inválida.'
+
+  if (isAtlasPlanRateLimitMessage(errorMsg)) {
+    return errorMsg
+  }
 
   if (/429|quota/i.test(errorMsg)) {
     return 'Limite gratuito diário da API do Gemini atingido. Tente novamente amanhã ou cadastre um cartão de crédito no Google AI Studio.'
@@ -36,6 +41,10 @@ export function getAtlasErrorToastMessage(message) {
 export function getAtlasChatErrorMessage(message) {
   if (isAtlasEdgeFunctionUnavailable(message)) {
     return getAtlasEdgeFunctionUnavailableMessage()
+  }
+
+  if (isAtlasPlanRateLimitMessage(message)) {
+    return message
   }
 
   if (message && /429|quota/i.test(message)) {

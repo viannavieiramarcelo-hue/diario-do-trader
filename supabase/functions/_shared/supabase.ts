@@ -41,10 +41,15 @@ function readPreferenceString(value: unknown): string {
   return ''
 }
 
+export type GeminiKeyResolution = {
+  apiKey: string
+  isPlatformKey: boolean
+}
+
 export async function resolveGeminiApiKey(
   supabase: SupabaseClient,
   userId: string
-): Promise<string> {
+): Promise<GeminiKeyResolution> {
   const { data, error } = await supabase
     .from('user_preferences')
     .select('value')
@@ -57,10 +62,14 @@ export async function resolveGeminiApiKey(
   }
 
   const userKey = readPreferenceString(data?.value)
-  if (userKey) return userKey
+  if (userKey) {
+    return { apiKey: userKey, isPlatformKey: false }
+  }
 
   const platformKey = Deno.env.get('GEMINI_API_KEY')?.trim() ?? ''
-  if (platformKey) return platformKey
+  if (platformKey) {
+    return { apiKey: platformKey, isPlatformKey: true }
+  }
 
   throw new Error(
     'API Key do Gemini não configurada. Adicione em Configurações ou configure GEMINI_API_KEY no projeto Supabase.'
