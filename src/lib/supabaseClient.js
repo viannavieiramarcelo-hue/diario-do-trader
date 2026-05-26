@@ -10,26 +10,16 @@
 
 import { createClient } from '@supabase/supabase-js'
 
+import {
+  isValidAnonKey,
+  isValidSupabaseUrl,
+  readSupabaseEnvValue
+} from '@shared/supabase/supabaseEnv.js'
+
 const AUTH_STORAGE_KEY = 'dtt-supabase-auth'
 
 function readEnvString(name) {
-  const value = import.meta.env[name]
-  if (typeof value !== 'string') return ''
-  return value.trim()
-}
-
-function isValidSupabaseUrl(url) {
-  if (!url) return false
-  try {
-    const parsed = new URL(url)
-    return parsed.protocol === 'https:' && parsed.hostname.endsWith('.supabase.co')
-  } catch {
-    return false
-  }
-}
-
-function isValidAnonKey(key) {
-  return Boolean(key && key.length > 20 && key.startsWith('eyJ'))
+  return readSupabaseEnvValue(import.meta.env[name])
 }
 
 const supabaseUrl = readEnvString('VITE_SUPABASE_URL')
