@@ -12,6 +12,16 @@ export default function SubscriptionGate() {
     return <AuthLayout title="Carregando" loading />
   }
 
+  if (
+    hasAppAccess &&
+    location.pathname === '/settings' &&
+    location.state?.paywall &&
+    location.state?.from &&
+    location.state.from !== '/settings'
+  ) {
+    return <Navigate to={location.state.from} replace />
+  }
+
   if (!hasAppAccess && location.pathname !== '/settings') {
     return (
       <Navigate

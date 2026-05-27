@@ -9,20 +9,25 @@ import { DEFAULT_ACCESS_SNAPSHOT, getSubscriptionStatusLabel } from '@shared/sub
 
 /** Carrega get_my_access() + perfil (e-mail) para paywall e Configurações. */
 export default function SubscriptionProvider({ children }) {
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated, user, isLoading: isAuthLoading } = useAuth()
   const [access, setAccess] = useState({ ...DEFAULT_ACCESS_SNAPSHOT })
   const [profile, setProfile] = useState(null)
-  const [isLoading, setIsLoading] = useState(false)
+  const [isFetchingAccess, setIsFetchingAccess] = useState(false)
+  /** UUID do usuário para o qual `access` já foi resolvido (evita redirect prematuro). */
+  const [accessUserId, setAccessUserId] = useState(null)
 
   const refreshSubscription = useCallback(async () => {
+    if (isAuthLoading) return
+
     if (!isAuthenticated || !user?.id) {
       setAccess({ ...DEFAULT_ACCESS_SNAPSHOT })
       setProfile(null)
-      setIsLoading(false)
+      setAccessUserId(null)
+      setIsFetchingAccess(false)
       return
     }
 
-    setIsLoading(true)
+    setIsFetchingAccess(true)
 
     try {
       const [accessRes, profileRes] = await Promise.all([getMyAccess(), getProfile()])
@@ -38,14 +43,19 @@ export default function SubscriptionProvider({ children }) {
       } else {
         setProfile(null)
       }
+
+      setAccessUserId(user.id)
     } finally {
-      setIsLoading(false)
+      setIsFetchingAccess(false)
     }
-  }, [isAuthenticated, user?.id])
+  }, [isAuthenticated, user?.id, isAuthLoading])
 
   useEffect(() => {
     void refreshSubscription()
   }, [refreshSubscription])
+
+  const isAccessReady = !isAuthenticated || !user?.id || accessUserId === user.id
+  const isLoading = isAuthLoading || isFetchingAccess || !isAccessReady
 
   const value = useMemo(() => {
     const hasAppAccess = access.has_access === true
