@@ -1,8 +1,7 @@
 import {
   getAtlasEdgeFunctionUnavailableMessage,
   isAppAccessDeniedMessage,
-  isAtlasEdgeFunctionUnavailable,
-  isAtlasPlanRateLimitMessage
+  isAtlasEdgeFunctionUnavailable
 } from './atlasInvokeErrors.js'
 import {
   ATLAS_BYOK_QUOTA_EXCEEDED_CHAT_MESSAGE,
@@ -28,10 +27,6 @@ export function getAtlasErrorToastMessage(message) {
   }
 
   const errorMsg = message || 'O ATLAS retornou uma resposta inválida.'
-
-  if (isAtlasPlanRateLimitMessage(errorMsg)) {
-    return errorMsg
-  }
 
   if (isAppAccessDeniedMessage(errorMsg)) {
     return APP_ACCESS_DENIED_MESSAGE
@@ -59,10 +54,6 @@ export function getAtlasErrorToastMessage(message) {
 export function getAtlasChatErrorMessage(message) {
   if (isAtlasEdgeFunctionUnavailable(message)) {
     return getAtlasEdgeFunctionUnavailableMessage()
-  }
-
-  if (isAtlasPlanRateLimitMessage(message)) {
-    return message
   }
 
   if (isAppAccessDeniedMessage(message)) {

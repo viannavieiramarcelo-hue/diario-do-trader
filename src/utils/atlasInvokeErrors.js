@@ -11,13 +11,6 @@ const EDGE_FUNCTION_UNAVAILABLE_PATTERNS = [
   /\bnot_found\b/i
 ]
 
-export function isAtlasRateLimitPayload(payload) {
-  return payload?.code === 'ATLAS_RATE_LIMIT' || payload?.errors?.code === 'ATLAS_RATE_LIMIT'
-}
-
-/** @deprecated Use isAtlasRateLimitPayload */
-export const isAtlasPlanRateLimitPayload = isAtlasRateLimitPayload
-
 export function isAppAccessDeniedPayload(payload) {
   if (!payload || typeof payload !== 'object') return false
   return (
@@ -34,14 +27,6 @@ export function isAppAccessDeniedMessage(message) {
     message === APP_ACCESS_DENIED_MESSAGE
   )
 }
-
-export function isAtlasRateLimitMessage(message) {
-  if (!message || typeof message !== 'string') return false
-  return /limite diário do atlas/i.test(message)
-}
-
-/** @deprecated Use isAtlasRateLimitMessage */
-export const isAtlasPlanRateLimitMessage = isAtlasRateLimitMessage
 
 export function isAtlasEdgeFunctionUnavailable(message) {
   if (!message || typeof message !== 'string') return false
@@ -81,10 +66,6 @@ export async function mapAtlasInvokeError(error) {
 
   if (isAppAccessDeniedPayload(payload) || isAppAccessDeniedMessage(message)) {
     return APP_ACCESS_DENIED_MESSAGE
-  }
-
-  if (isAtlasRateLimitPayload(payload) || isAtlasRateLimitMessage(message)) {
-    return message || 'Limite diário do ATLAS atingido. Tente novamente amanhã.'
   }
 
   if (message) return message

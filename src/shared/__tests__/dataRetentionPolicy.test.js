@@ -1,19 +1,19 @@
 import {
   ACCOUNT_DELETION_NOTICE,
-  ATLAS_USAGE_RETENTION_DAYS,
   DATA_RETENTION_ITEMS,
   TRADE_MEDIA_SIGNED_URL_TTL_SEC
 } from '@shared/dataRetentionPolicy.js'
 
 describe('dataRetentionPolicy', () => {
-  it('define retenção de atlas_usage em 90 dias', () => {
-    expect(ATLAS_USAGE_RETENTION_DAYS).toBe(90)
+  it('não documenta contadores legados atlas_usage (BYOK-only)', () => {
+    const ids = DATA_RETENTION_ITEMS.map((item) => item.id)
+    expect(ids).not.toContain('atlas_usage')
   })
 
   it('documenta categorias principais de dados', () => {
     const ids = DATA_RETENTION_ITEMS.map((item) => item.id)
     expect(ids).toEqual(
-      expect.arrayContaining(['trades', 'fiscal', 'media', 'atlas_usage', 'auth'])
+      expect.arrayContaining(['trades', 'fiscal', 'media', 'audit_log', 'auth'])
     )
   })
 

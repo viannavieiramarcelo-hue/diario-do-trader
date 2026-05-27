@@ -1,6 +1,3 @@
-/** Retenção de contadores ATLAS (dias) — espelha purge_operational_data no Postgres. */
-export const ATLAS_USAGE_RETENTION_DAYS = 90
-
 /** TTL de signed URLs de mídia (segundos) — espelha mediaService.SIGNED_URL_TTL_SEC. */
 export const TRADE_MEDIA_SIGNED_URL_TTL_SEC = 60 * 60
 
@@ -26,11 +23,6 @@ export const DATA_RETENTION_ITEMS = [
     title: 'Imagens de trades',
     description:
       'Armazenadas no Supabase Storage e removidas quando você exclui a operação correspondente.'
-  },
-  {
-    id: 'atlas_usage',
-    title: 'Contadores do ATLAS',
-    description: `Histórico agregado de uso apagado automaticamente após ${ATLAS_USAGE_RETENTION_DAYS} dias (métrica operacional, não o conteúdo do diário).`
   },
   {
     id: 'audit_log',
