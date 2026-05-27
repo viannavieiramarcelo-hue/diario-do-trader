@@ -1,18 +1,39 @@
 import PropTypes from 'prop-types'
-import { CheckCircle2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 
-export default function ImportProfitCsvResultStep({ importedCount, onClose, onImportMore }) {
+import { PROFIT_CSV_PARTIAL_ERROR_POLICY } from '@shared/import/profitCsvPolicy'
+
+export default function ImportProfitCsvResultStep({
+  importedCount,
+  failedCount,
+  isPartialImport,
+  onClose,
+  onImportMore
+}) {
+  const Icon = isPartialImport ? AlertTriangle : CheckCircle2
+  const iconClass = isPartialImport
+    ? 'import-csv-success-icon import-csv-success-icon--warning'
+    : 'import-csv-success-icon'
+
   return (
     <div className="import-csv-body import-csv-body--result">
-      <CheckCircle2 size={64} className="import-csv-success-icon" />
+      <Icon size={64} className={iconClass} />
       <h3>
-        {importedCount} {importedCount === 1 ? 'trade importado' : 'trades importados'} com sucesso
+        {importedCount} {importedCount === 1 ? 'trade importado' : 'trades importados'}
+        {isPartialImport ? ' (importação parcial)' : ' com sucesso'}
       </h3>
-      <p className="import-csv-help">
-        Os trades já aparecem no seu diário. Abra cada um para adicionar contexto, execução e
-        aprendizado pelo ATLAS, e para preencher os custos operacionais — o
-        <strong> IRRF é recalculado automaticamente</strong> conforme você ajusta os custos.
-      </p>
+      {isPartialImport ? (
+        <p className="import-csv-help">
+          {failedCount} {failedCount === 1 ? 'linha falhou' : 'linhas falharam'} na validação ou em
+          algum lote de gravação. {PROFIT_CSV_PARTIAL_ERROR_POLICY}
+        </p>
+      ) : (
+        <p className="import-csv-help">
+          Os trades já aparecem no seu diário. Abra cada um para adicionar contexto, execução e
+          aprendizado pelo ATLAS, e para preencher os custos operacionais — o
+          <strong> IRRF é recalculado automaticamente</strong> conforme você ajusta os custos.
+        </p>
+      )}
       <div className="import-csv-result-actions">
         <button type="button" className="btn-cancel" onClick={onImportMore}>
           Importar outro arquivo
@@ -27,6 +48,8 @@ export default function ImportProfitCsvResultStep({ importedCount, onClose, onIm
 
 ImportProfitCsvResultStep.propTypes = {
   importedCount: PropTypes.number.isRequired,
+  failedCount: PropTypes.number.isRequired,
+  isPartialImport: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   onImportMore: PropTypes.func.isRequired
 }

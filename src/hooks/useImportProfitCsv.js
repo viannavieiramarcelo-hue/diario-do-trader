@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useToast } from '../components/Toast'
 import { IMPORT_CSV_STEP } from '../components/importProfitCsv/constants'
+import {
+  formatProfitCsvImportLimitMessage,
+  PROFIT_CSV_MAX_IMPORT_ROWS
+} from '@shared/import/profitCsvPolicy'
 import { api } from '../services/apiClient'
 import { logger } from '../utils'
 
@@ -36,6 +40,8 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
   const [parseResult, setParseResult] = useState(null)
   const [selectedIds, setSelectedIds] = useState(new Set())
   const [importedCount, setImportedCount] = useState(0)
+  const [failedCount, setFailedCount] = useState(0)
+  const [isPartialImport, setIsPartialImport] = useState(false)
 
   const resetState = useCallback(() => {
     setStep(IMPORT_CSV_STEP.SELECT)
@@ -43,6 +49,8 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
     setParseResult(null)
     setSelectedIds(new Set())
     setImportedCount(0)
+    setFailedCount(0)
+    setIsPartialImport(false)
   }, [])
 
   useEffect(() => {
@@ -154,6 +162,11 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
       return
     }
 
+    if (tradesToImport.length > PROFIT_CSV_MAX_IMPORT_ROWS) {
+      toast.error(formatProfitCsvImportLimitMessage(tradesToImport.length), 7000)
+      return
+    }
+
     setIsProcessing(true)
     try {
       const result = await api.imports.bulkCreate(tradesToImport)
@@ -163,8 +176,18 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
       }
 
       setImportedCount(result.data.inserted)
+      setFailedCount(result.data.failed?.length ?? 0)
+      setIsPartialImport(Boolean(result.data.partial))
       setStep(IMPORT_CSV_STEP.RESULT)
-      toast.success(`${result.data.inserted} trade(s) importados com sucesso!`)
+
+      if (result.data.partial) {
+        toast.warning(
+          `${result.data.inserted} trade(s) importados; ${result.data.failed.length} falharam.`,
+          8000
+        )
+      } else {
+        toast.success(`${result.data.inserted} trade(s) importados com sucesso!`)
+      }
 
       if (typeof onImported === 'function') {
         onImported(result.data.ids)
@@ -189,6 +212,8 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
     parseResult,
     selectedIds,
     importedCount,
+    failedCount,
+    isPartialImport,
     previewStats,
     resetState,
     handleSelectFile,

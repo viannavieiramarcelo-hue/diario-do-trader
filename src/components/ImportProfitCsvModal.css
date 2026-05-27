@@ -417,6 +417,10 @@
   margin-bottom: 18px;
 }
 
+.import-csv-success-icon--warning {
+  color: var(--cor-warning, #f59e0b);
+}
+
 .import-csv-body--result h3 {
   font-size: 1.2rem;
   font-weight: 600;

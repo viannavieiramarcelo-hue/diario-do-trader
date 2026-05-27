@@ -8,6 +8,12 @@ import {
   duplicateKeysFromRows
 } from '@shared/import/profitCsvDuplicates'
 import { prepareProfitCsvTradesForInsert } from '@shared/import/profitCsvBulk'
+import {
+  chunkArray,
+  formatProfitCsvImportLimitMessage,
+  PROFIT_CSV_INSERT_BATCH_SIZE,
+  PROFIT_CSV_MAX_IMPORT_ROWS
+} from '@shared/import/profitCsvPolicy'
 import { normalizeSeguiuPlanoToDb } from '@shared/trade/seguiuPlano.js'
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
@@ -142,12 +148,17 @@ export async function parseProfitCsvFromFile(file) {
 
   const annotated = await annotateDuplicates(parseResult.trades)
 
+  if (annotated.length > PROFIT_CSV_MAX_IMPORT_ROWS) {
+    throw new Error(formatProfitCsvImportLimitMessage(annotated.length))
+  }
+
   return {
     trades: annotated,
     skipped: parseResult.skipped,
     accountMeta: parseResult.accountMeta,
     totalDetected: parseResult.trades.length,
-    totalSkipped: parseResult.skipped.length
+    totalSkipped: parseResult.skipped.length,
+    importLimit: PROFIT_CSV_MAX_IMPORT_ROWS
   }
 }
 
@@ -156,25 +167,56 @@ export async function bulkCreateTrades(trades) {
     throw new Error('Nenhum trade fornecido para importação.')
   }
 
-  const userId = await requireUserId()
-  const { prepared, failed } = prepareProfitCsvTradesForInsert(trades)
-
-  if (failed.length > 0) {
-    return { inserted: 0, failed, ids: [] }
+  if (trades.length > PROFIT_CSV_MAX_IMPORT_ROWS) {
+    throw new Error(formatProfitCsvImportLimitMessage(trades.length))
   }
 
-  const rows = prepared.map(({ sanitized }) => buildTradeInsertRow(userId, sanitized))
+  const userId = await requireUserId()
+  const { prepared, failed: validationFailed } = prepareProfitCsvTradesForInsert(trades)
 
-  const { data, error } = await supabase.from('trades').insert(rows).select('id')
+  if (prepared.length === 0) {
+    return {
+      inserted: 0,
+      failed: validationFailed,
+      ids: [],
+      batchesAttempted: 0,
+      batchesFailed: 0
+    }
+  }
 
-  if (error) {
-    throw new Error(mapSupabaseError(error, 'Falha ao importar trades.'))
+  const ids = []
+  const failed = [...validationFailed]
+  const batches = chunkArray(prepared, PROFIT_CSV_INSERT_BATCH_SIZE)
+  let batchesFailed = 0
+
+  for (const batch of batches) {
+    const rows = batch.map(({ sanitized }) => buildTradeInsertRow(userId, sanitized))
+
+    const { data, error } = await supabase.from('trades').insert(rows).select('id')
+
+    if (error) {
+      batchesFailed += 1
+      const message = mapSupabaseError(error, 'Falha ao importar lote.')
+
+      for (const item of batch) {
+        failed.push({
+          lineNumber: item.lineNumber,
+          errors: { _insert: message },
+          trade: item.sanitized
+        })
+      }
+      continue
+    }
+
+    ids.push(...(data ?? []).map((row) => row.id))
   }
 
   return {
-    inserted: data?.length ?? 0,
-    failed: [],
-    ids: (data ?? []).map((row) => row.id)
+    inserted: ids.length,
+    failed,
+    ids,
+    batchesAttempted: batches.length,
+    batchesFailed
   }
 }
 
@@ -201,22 +243,35 @@ export async function fetchParseProfitCsv(file) {
 export async function fetchBulkCreateTrades(trades) {
   return runImportAction(async () => {
     const result = await bulkCreateTrades(trades)
-    if (result.failed.length > 0) {
+
+    if (result.inserted === 0 && result.failed.length > 0) {
       const err = new Error(
-        `${result.failed.length} trade(s) falharam na validação. Nada foi importado.`
+        `${result.failed.length} trade(s) falharam. Nenhum registro foi importado.`
       )
       err.failed = result.failed
       throw err
     }
 
-    await logAuditEvent(AUDIT_ACTIONS.DATA_IMPORTED, {
-      entityType: 'import',
-      metadata: { inserted: result.inserted, source: 'profit_csv' }
-    })
+    if (result.inserted > 0) {
+      await logAuditEvent(AUDIT_ACTIONS.DATA_IMPORTED, {
+        entityType: 'import',
+        metadata: {
+          inserted: result.inserted,
+          failed: result.failed.length,
+          batches_attempted: result.batchesAttempted,
+          batches_failed: result.batchesFailed,
+          source: 'profit_csv'
+        }
+      })
+    }
 
     return {
       inserted: result.inserted,
-      ids: result.ids
+      ids: result.ids,
+      failed: result.failed,
+      partial: result.failed.length > 0,
+      batchesAttempted: result.batchesAttempted,
+      batchesFailed: result.batchesFailed
     }
   })
 }

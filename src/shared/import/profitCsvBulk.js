@@ -1,6 +1,9 @@
 /**
  * Preparação de trades parseados do CSV para inserção em lote.
  *
+ * Linhas inválidas entram em `failed`; as válidas seguem para insert chunked
+ * (ver {@link PROFIT_CSV_PARTIAL_ERROR_POLICY} em profitCsvPolicy.js).
+ *
  * @module shared/import/profitCsvBulk
  */
 
@@ -12,7 +15,7 @@ export function stripImportMeta(trade) {
 }
 
 /**
- * Valida trades importados; falha o lote inteiro se algum registro for inválido.
+ * Valida trades importados; inválidos vão para `failed` (import parcial).
  *
  * @returns {{ prepared: Array<{ sanitized: object, lineNumber: number|null }>, failed: Array<object> }}
  */

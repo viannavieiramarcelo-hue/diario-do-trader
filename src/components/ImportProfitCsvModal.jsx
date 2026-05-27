@@ -17,6 +17,8 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
     parseResult,
     selectedIds,
     importedCount,
+    failedCount,
+    isPartialImport,
     previewStats,
     resetState,
     handleSelectFile,
@@ -76,6 +78,8 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
         {step === IMPORT_CSV_STEP.RESULT && (
           <ImportProfitCsvResultStep
             importedCount={importedCount}
+            failedCount={failedCount}
+            isPartialImport={isPartialImport}
             onClose={onClose}
             onImportMore={resetState}
           />

@@ -19,6 +19,9 @@ describe('auditActions', () => {
     expect(
       summarizeAuditMetadata({ ativo: 'WINJ26', inserted: 12, plan: 'pro' })
     ).toContain('12 importadas')
+    expect(summarizeAuditMetadata({ inserted: 48, failed: 2, source: 'profit_csv' })).toContain(
+      '2 falharam'
+    )
   })
 
   it('formata timestamps em pt-BR', () => {

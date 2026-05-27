@@ -1,6 +1,8 @@
 import PropTypes from 'prop-types'
 import { Upload, Loader2 } from 'lucide-react'
 
+import { PROFIT_CSV_MAX_IMPORT_ROWS } from '@shared/import/profitCsvPolicy'
+
 export default function ImportProfitCsvSelectStep({ onSelectFile, isProcessing }) {
   return (
     <div className="import-csv-body">
@@ -9,7 +11,8 @@ export default function ImportProfitCsvSelectStep({ onSelectFile, isProcessing }
         <h3>Selecione o relatório CSV do Profit Pro</h3>
         <p className="import-csv-help">
           Aceitamos o relatório padrão exportado pela plataforma Profit. Os trades aparecerão em uma
-          tela de pré-visualização para você confirmar antes de importar.
+          tela de pré-visualização para você confirmar antes de importar. Limite de{' '}
+          <strong>{PROFIT_CSV_MAX_IMPORT_ROWS} trades</strong> por arquivo.
         </p>
         <button
           type="button"

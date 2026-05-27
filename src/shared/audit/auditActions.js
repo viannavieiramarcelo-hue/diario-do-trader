@@ -41,6 +41,9 @@ export function summarizeAuditMetadata(metadata) {
   if (metadata.ativo) parts.push(String(metadata.ativo))
   if (metadata.trade_count != null) parts.push(`${metadata.trade_count} operações`)
   if (metadata.inserted != null) parts.push(`${metadata.inserted} importadas`)
+  if (metadata.failed != null && Number(metadata.failed) > 0) {
+    parts.push(`${metadata.failed} falharam`)
+  }
   if (metadata.plan) parts.push(`plano ${metadata.plan}`)
   if (metadata.media_objects_removed != null) {
     parts.push(`${metadata.media_objects_removed} mídia(s)`)
