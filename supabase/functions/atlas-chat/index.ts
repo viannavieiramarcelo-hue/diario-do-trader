@@ -1,8 +1,9 @@
 import { handleCors } from '../_shared/cors.ts'
 import { handleAtlasFunctionError } from '../_shared/atlasHandler.ts'
+import { requireAtlasAuthedContext } from '../_shared/atlasRequest.ts'
 import { fail, ok, readJsonBody } from '../_shared/response.ts'
 import { chatWithAtlas } from '../_shared/atlasCore.ts'
-import { createUserClient, requireUserId, resolveGeminiApiKey } from '../_shared/supabase.ts'
+import { resolveGeminiApiKey } from '../_shared/supabase.ts'
 
 const FUNCTION_NAME = 'atlas-chat'
 
@@ -21,8 +22,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabase = createUserClient(req.headers.get('Authorization'))
-    const userId = await requireUserId(supabase)
+    const { supabase, userId } = await requireAtlasAuthedContext(req)
     const body = await readJsonBody<ChatBody>(req)
 
     const message = body.message?.trim()

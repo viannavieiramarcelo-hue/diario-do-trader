@@ -4,9 +4,10 @@ import { Routes, Route, Outlet } from 'react-router-dom'
 import AppRouter from './components/AppRouter'
 import Sidebar from './components/Sidebar'
 import ProtectedRoute from './components/auth/ProtectedRoute'
+import SubscriptionGate from './components/auth/SubscriptionGate'
 import { ToastProvider } from './components/Toast'
 import AuthProvider from './contexts/AuthProvider'
-import PlanProvider from './contexts/PlanProvider'
+import SubscriptionProvider from './contexts/SubscriptionProvider'
 import TradesProvider from './contexts/TradesProvider'
 
 import DiaryPage from './pages/DiaryPage'
@@ -42,7 +43,7 @@ function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <PlanProvider>
+        <SubscriptionProvider>
           <AppRouter>
           <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
             <Routes>
@@ -51,23 +52,21 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
               <Route element={<ProtectedRoute />}>
-                <Route
-                  element={
-                    <TradesProvider>
-                      <MainLayout />
-                    </TradesProvider>
-                  }
-                >
-                  <Route path="/" element={<DiaryPage />} />
-                  <Route path="/stats" element={<StatsPage />} />
-                  <Route path="/taxes" element={<TaxesPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
+                <Route element={<SubscriptionGate />}>
+                  <Route element={<MainLayout />}>
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route element={<TradesProvider><Outlet /></TradesProvider>}>
+                      <Route path="/" element={<DiaryPage />} />
+                      <Route path="/stats" element={<StatsPage />} />
+                      <Route path="/taxes" element={<TaxesPage />} />
+                    </Route>
+                  </Route>
                 </Route>
               </Route>
             </Routes>
           </Suspense>
           </AppRouter>
-        </PlanProvider>
+        </SubscriptionProvider>
       </AuthProvider>
     </ToastProvider>
   )

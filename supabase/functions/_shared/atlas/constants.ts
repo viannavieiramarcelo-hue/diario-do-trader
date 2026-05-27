@@ -6,25 +6,12 @@ export const ATLAS_FIELD_LIMITS = {
 
 export const ATLAS_SETUP_VOCAB_KEY = 'atlas_setup_vocabulary'
 export const ATLAS_GEMINI_KEY_PREF = 'gemini_api_key'
+/** BYOK — tier gratuito AI Studio: ~20 requisições/dia (ver ATLAS_BYOK_* no frontend). */
 export const ATLAS_MODEL = 'gemini-2.5-flash'
 export const MAX_VOCAB_ENTRIES = 80
 export const MAX_ALIASES_PER_SETUP = 8
 export const MAX_SETUPS_FROM_HISTORY = 50
 export const ATLAS_DAILY_TIMEZONE = 'America/Sao_Paulo'
-
-/** @deprecated Preferir getAtlasDailyLimitsForPlan em ./_shared/plans/catalog.ts */
-export const ATLAS_PLATFORM_DAILY_LIMITS = {
-  free: {
-    analyze: 5,
-    chat: 10,
-    report: 2
-  },
-  pro: {
-    analyze: 50,
-    chat: 100,
-    report: 10
-  }
-} as const
 
 export type SetupVocabEntry = {
   canonical: string

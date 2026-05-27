@@ -7,7 +7,7 @@ export type AtlasQuotaSnapshot = {
   limit: number
   used: number
   remaining: number
-  plan: string
+  subscription_status: string
   usage_date?: string
 }
 
@@ -30,15 +30,15 @@ function parseQuotaSnapshot(value: unknown): AtlasQuotaSnapshot {
     limit: typeof row.limit === 'number' ? row.limit : 0,
     used: typeof row.used === 'number' ? row.used : 0,
     remaining: typeof row.remaining === 'number' ? row.remaining : 0,
-    plan: typeof row.plan === 'string' ? row.plan : 'free',
+    subscription_status:
+      typeof row.subscription_status === 'string' ? row.subscription_status : 'expired',
     usage_date: typeof row.usage_date === 'string' ? row.usage_date : undefined
   }
 }
 
 export function buildAtlasRateLimitMessage(quota: AtlasQuotaSnapshot): string {
-  const planLabel = quota.plan === 'pro' ? 'Pro' : 'Free'
   return (
-    `Limite diário do ATLAS atingido (${quota.used}/${quota.limit} no plano ${planLabel}). ` +
+    `Limite diário do ATLAS atingido (${quota.used}/${quota.limit}). ` +
     'Renova amanhã (horário de Brasília).'
   )
 }

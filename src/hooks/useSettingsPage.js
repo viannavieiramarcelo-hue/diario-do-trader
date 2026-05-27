@@ -3,45 +3,46 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../services/apiClient'
 import { clearGeminiApiKey, setGeminiApiKey } from '../services/atlasCredentialsService'
 import { DEFAULT_PREFERENCES } from '../services/defaultPreferences'
-import { getProfile } from '../services/settingsClient'
 import { flattenSettingsResponse } from '../utils/settingsPreference'
+import { useSubscription } from './useSubscription'
 
 /**
  * Carrega e persiste preferências da SettingsPage (Supabase).
  */
 export function useSettingsPage() {
+  const { hasAppAccess, isLoading: isAccessLoading, profile } = useSubscription()
   const [settings, setSettings] = useState({ ...DEFAULT_PREFERENCES })
-  const [profile, setProfile] = useState(null)
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(null)
 
   const loadSettings = useCallback(async () => {
     setLoadError(null)
+    setLoaded(false)
 
     try {
-      const res = await api.settings.getAll()
-      const flat = flattenSettingsResponse(res)
+      if (hasAppAccess) {
+        const res = await api.settings.getAll()
+        const flat = flattenSettingsResponse(res)
 
-      if (flat) {
-        setSettings((prev) => ({ ...prev, ...flat }))
-      } else if (res?.message) {
-        setLoadError(res.message)
-      }
-
-      const profileRes = await getProfile()
-      if (profileRes?.success) {
-        setProfile(profileRes.data)
+        if (flat) {
+          setSettings((prev) => ({ ...prev, ...flat }))
+        } else if (res?.message) {
+          setLoadError(res.message)
+        }
+      } else {
+        setSettings({ ...DEFAULT_PREFERENCES })
       }
     } catch (err) {
       setLoadError(err?.message || 'Erro ao carregar configurações.')
     } finally {
       setLoaded(true)
     }
-  }, [])
+  }, [hasAppAccess])
 
   useEffect(() => {
+    if (isAccessLoading) return
     void loadSettings()
-  }, [loadSettings])
+  }, [loadSettings, isAccessLoading])
 
   const savePreference = useCallback(async (key, value) => {
     const res = await api.settings.set(key, value)
@@ -72,6 +73,7 @@ export function useSettingsPage() {
     profile,
     loaded,
     loadError,
+    hasAppAccess,
     savePreference,
     saveGeminiApiKey,
     clearGeminiApiKey: clearGeminiApiKeyHandler,

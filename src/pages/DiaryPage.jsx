@@ -5,7 +5,6 @@ import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
-import { FEATURE_KEYS, getPlanFeatureLockMessage } from '@shared/plans/planCatalog.js'
 import { useDiaryPage } from '../hooks/useDiaryPage'
 import './DiaryPage.css'
 
@@ -42,8 +41,6 @@ function DiaryPage() {
     filterPreset,
     pregaoFiscalByDate,
     handlePregaoFiscalUpdated,
-    hasFeature,
-    planId,
     handleOpenImport,
     handleFilterChange,
     handleClearFilters,
@@ -90,12 +87,8 @@ function DiaryPage() {
           <button
             type="button"
             onClick={handleOpenImport}
-            className={`diary-import-csv${hasFeature(FEATURE_KEYS.IMPORT_PROFIT_CSV) ? '' : ' diary-import-csv--locked'}`}
-            title={
-              hasFeature(FEATURE_KEYS.IMPORT_PROFIT_CSV)
-                ? 'Importar trades de relatório CSV do Profit Pro'
-                : getPlanFeatureLockMessage(planId, FEATURE_KEYS.IMPORT_PROFIT_CSV)
-            }
+            className="diary-import-csv"
+            title="Importar trades de relatório CSV do Profit Pro"
             aria-label="Importar trades do Profit Pro via arquivo CSV"
             disabled={isLoading}
           >

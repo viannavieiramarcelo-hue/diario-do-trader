@@ -14,14 +14,15 @@ describe('auditActions', () => {
 
   it('resume metadados para exibição', () => {
     expect(
-      summarizeAuditMetadata({ ativo: 'WINJ26', inserted: 12, plan: 'pro' })
+      summarizeAuditMetadata({ ativo: 'WINJ26', inserted: 12, subscription_status: 'active' })
     ).toContain('WINJ26')
     expect(
-      summarizeAuditMetadata({ ativo: 'WINJ26', inserted: 12, plan: 'pro' })
+      summarizeAuditMetadata({ ativo: 'WINJ26', inserted: 12, subscription_status: 'active' })
     ).toContain('12 importadas')
     expect(summarizeAuditMetadata({ inserted: 48, failed: 2, source: 'profit_csv' })).toContain(
       '2 falharam'
     )
+    expect(summarizeAuditMetadata({ plan: 'pro' })).toContain('plano pro')
   })
 
   it('formata timestamps em pt-BR', () => {

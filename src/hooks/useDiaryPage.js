@@ -3,11 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useToast } from '../components/Toast'
 import { useTrades } from './useTrades'
-import { usePlan } from './usePlan'
 import { usePregaoFiscalMap } from './usePregaoFiscalMap'
 import { applyAllFilters, normalizeSetupName } from '../utils/tradeFilters'
 import { toLocalDateKey } from '../utils/date'
-import { FEATURE_KEYS, getPlanFeatureLockMessage } from '@shared/plans/planCatalog.js'
 import { DIARY_DEFAULT_FILTERS } from '../pages/diary/constants'
 
 /**
@@ -29,15 +27,10 @@ export function useDiaryPage() {
   const { pregaoFiscalByDate, handlePregaoFiscalUpdated } = usePregaoFiscalMap(trades, {
     refreshTrades
   })
-  const { hasFeature, planId } = usePlan()
 
   const handleOpenImport = useCallback(() => {
-    if (!hasFeature(FEATURE_KEYS.IMPORT_PROFIT_CSV)) {
-      toast.warning(getPlanFeatureLockMessage(planId, FEATURE_KEYS.IMPORT_PROFIT_CSV))
-      return
-    }
     setIsImportOpen(true)
-  }, [hasFeature, planId, toast])
+  }, [])
 
   const handleFilterChange = useCallback((barFilters) => {
     setFilters((prev) => ({
@@ -291,8 +284,6 @@ export function useDiaryPage() {
     filterPreset,
     pregaoFiscalByDate,
     handlePregaoFiscalUpdated,
-    hasFeature,
-    planId,
     handleOpenImport,
     handleFilterChange,
     handleClearFilters,

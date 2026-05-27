@@ -2,7 +2,7 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { ExternalLink, KeyRound, Trash2 } from 'lucide-react'
 
-import { GOOGLE_AI_STUDIO_API_KEYS_URL } from '@shared/atlasAccess.js'
+import { ATLAS_BYOK_QUOTA_HINT, GOOGLE_AI_STUDIO_API_KEYS_URL } from '@shared/atlasAccess.js'
 import { useToast } from '../Toast'
 
 export default function SettingsAtlasKeySection({
@@ -69,6 +69,8 @@ export default function SettingsAtlasKeySection({
           criptografada no servidor e nunca é exibida novamente neste dispositivo. O consumo de cota
           é da sua conta Google — o app não subsidia chamadas de IA.
         </p>
+
+        <p className="backup-desc settings-atlas-key-quota-hint">{ATLAS_BYOK_QUOTA_HINT}</p>
 
         <p className="backup-desc">
           <a

@@ -89,16 +89,6 @@
   opacity: 0.4;
 }
 
-.diary-import-csv--locked {
-  opacity: 0.72;
-  border-style: dashed;
-}
-
-.diary-import-csv--locked:hover:not(:disabled) {
-  border-color: var(--cor-warning);
-  color: var(--cor-warning);
-}
-
 @media (max-width: 1024px) {
   .app-header.app-header--diary {
     grid-template-columns: 1fr;

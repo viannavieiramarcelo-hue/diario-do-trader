@@ -57,7 +57,7 @@ async function requireUserId() {
 async function ensureProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, email, full_name, plan, created_at, updated_at')
+    .select('id, email, full_name, created_at, updated_at')
     .eq('id', userId)
     .maybeSingle()
 
@@ -74,7 +74,7 @@ async function ensureProfile(userId) {
   const { data: created, error: insertError } = await supabase
     .from('profiles')
     .insert({ id: userId, email: user?.email ?? null })
-    .select('id, email, full_name, plan, created_at, updated_at')
+    .select('id, email, full_name, created_at, updated_at')
     .single()
 
   if (insertError) {

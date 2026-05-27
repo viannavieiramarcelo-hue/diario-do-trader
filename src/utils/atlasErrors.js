@@ -1,9 +1,15 @@
 import {
   getAtlasEdgeFunctionUnavailableMessage,
+  isAppAccessDeniedMessage,
   isAtlasEdgeFunctionUnavailable,
   isAtlasPlanRateLimitMessage
 } from './atlasInvokeErrors.js'
-import { ATLAS_BYOK_REQUIRED_MESSAGE } from '@shared/atlasAccess.js'
+import {
+  ATLAS_BYOK_QUOTA_EXCEEDED_CHAT_MESSAGE,
+  ATLAS_BYOK_QUOTA_EXCEEDED_MESSAGE,
+  ATLAS_BYOK_REQUIRED_MESSAGE
+} from '@shared/atlasAccess.js'
+import { APP_ACCESS_DENIED_MESSAGE } from '@shared/subscription/subscriptionAccessCore.js'
 
 function isAtlasByokMissingMessage(message) {
   if (!message || typeof message !== 'string') return false
@@ -27,12 +33,16 @@ export function getAtlasErrorToastMessage(message) {
     return errorMsg
   }
 
+  if (isAppAccessDeniedMessage(errorMsg)) {
+    return APP_ACCESS_DENIED_MESSAGE
+  }
+
   if (isAtlasByokMissingMessage(errorMsg)) {
     return ATLAS_BYOK_REQUIRED_MESSAGE
   }
 
   if (/429|quota/i.test(errorMsg)) {
-    return 'Limite diário da sua API Gemini atingido. Tente amanhã ou revise a cota no Google AI Studio.'
+    return ATLAS_BYOK_QUOTA_EXCEEDED_MESSAGE
   }
 
   if (/503/.test(errorMsg)) {
@@ -55,12 +65,16 @@ export function getAtlasChatErrorMessage(message) {
     return message
   }
 
+  if (isAppAccessDeniedMessage(message)) {
+    return APP_ACCESS_DENIED_MESSAGE
+  }
+
   if (isAtlasByokMissingMessage(message)) {
     return ATLAS_BYOK_REQUIRED_MESSAGE
   }
 
   if (message && /429|quota/i.test(message)) {
-    return 'Limite da sua API Gemini atingido. Tente novamente mais tarde.'
+    return ATLAS_BYOK_QUOTA_EXCEEDED_CHAT_MESSAGE
   }
 
   return message || 'Desculpe, tive um problema de conexão com meus servidores.'

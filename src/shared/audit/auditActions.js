@@ -6,7 +6,9 @@ export const AUDIT_ACTIONS = Object.freeze({
   DATA_EXPORTED: 'data.exported',
   DATA_IMPORTED: 'data.imported',
   ACCOUNT_DELETED: 'account.deleted',
-  PLAN_CHANGED: 'plan.changed'
+  /** Legado — apenas leitura de registros antigos. */
+  PLAN_CHANGED: 'plan.changed',
+  SUBSCRIPTION_CHANGED: 'subscription.changed'
 })
 
 /** Retenção padrão do audit log (dias) — espelha purge_audit_log no Postgres. */
@@ -20,7 +22,8 @@ export const AUDIT_ACTION_LABELS = Object.freeze({
   [AUDIT_ACTIONS.DATA_EXPORTED]: 'Backup JSON exportado',
   [AUDIT_ACTIONS.DATA_IMPORTED]: 'Trades importados (CSV)',
   [AUDIT_ACTIONS.ACCOUNT_DELETED]: 'Conta excluída',
-  [AUDIT_ACTIONS.PLAN_CHANGED]: 'Plano alterado'
+  [AUDIT_ACTIONS.PLAN_CHANGED]: 'Plano alterado (legado)',
+  [AUDIT_ACTIONS.SUBSCRIPTION_CHANGED]: 'Assinatura alterada'
 })
 
 /**
@@ -44,7 +47,11 @@ export function summarizeAuditMetadata(metadata) {
   if (metadata.failed != null && Number(metadata.failed) > 0) {
     parts.push(`${metadata.failed} falharam`)
   }
-  if (metadata.plan) parts.push(`plano ${metadata.plan}`)
+  if (metadata.subscription_status) {
+    parts.push(`status ${metadata.subscription_status}`)
+  } else if (metadata.plan) {
+    parts.push(`plano ${metadata.plan}`)
+  }
   if (metadata.media_objects_removed != null) {
     parts.push(`${metadata.media_objects_removed} mídia(s)`)
   }
