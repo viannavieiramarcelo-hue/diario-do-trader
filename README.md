@@ -1,5 +1,7 @@
 # Diário do Trader
 
+[![CI](https://github.com/viannavieiramarcelo-hue/diario-do-trader/actions/workflows/ci.yml/badge.svg)](https://github.com/viannavieiramarcelo-hue/diario-do-trader/actions/workflows/ci.yml)
+
 Aplicação **web/SaaS** para registro, análise fiscal (IRPF/DARF) e estatísticas de operações na B3 (Day Trade e Swing Trade).
 
 **Stack:** React 19 · Vite 5 · Supabase (Auth, Postgres, Storage, Edge Functions) · deploy na [Vercel](https://vercel.com).
@@ -172,7 +174,32 @@ npm test
 npm run build
 ```
 
-Antes de abrir PR, garanta que os três comandos passam.
+Antes de abrir PR, garanta que os três comandos passam localmente.
+
+---
+
+## CI (GitHub Actions)
+
+Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — dispara em push/PR para `main`.
+
+| Job | O que faz |
+|-----|-----------|
+| **Lint & test** | `npm run lint` + `npm test` |
+| **Build env gate** | `npm run build` **sem** `VITE_SUPABASE_*` — deve **falhar** (gate Fase 5) |
+| **Build production** | `npm run build` com secrets — deve **passar** |
+
+### Secrets obrigatórios no GitHub
+
+Em **Settings → Secrets and variables → Actions**, crie:
+
+| Secret | Valor |
+|--------|-------|
+| `VITE_SUPABASE_URL` | URL do projeto Supabase (dev ou prod) |
+| `VITE_SUPABASE_ANON_KEY` | anon public key do mesmo projeto |
+
+Sem esses secrets, o job **Build production** falha de propósito (mesmo gate do `npm run build` local sem `.env`).
+
+O job **Build env gate** não usa secrets: valida que o build de produção não roda “vazio”.
 
 ---
 
@@ -186,6 +213,7 @@ Antes de abrir PR, garanta que os três comandos passam.
 | ATLAS: Edge Function error | `npm run supabase:deploy:atlas` + `CORS_ALLOWED_ORIGINS` |
 | Imagens não carregam | Migration `20260525120600_storage_trade_media.sql` aplicada; bucket `trade-media` existe |
 | Login não redireciona | Redirect URLs do Auth incluem a origem exata (localhost ou Vercel) |
+| CI: Build production falha | Secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no GitHub Actions |
 
 ---
 
