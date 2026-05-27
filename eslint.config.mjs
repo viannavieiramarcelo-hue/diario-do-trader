@@ -11,7 +11,7 @@ const browserAppFiles = [
   'eslint.config.mjs'
 ]
 
-const nodeFiles = ['jest.config.cjs', 'jest.setup.js']
+const nodeFiles = ['jest.config.cjs', 'jest.setup.js', 'scripts/**/*.mjs']
 
 const testFiles = [
   '**/*.{test,spec}.{js,jsx}',
