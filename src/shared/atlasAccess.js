@@ -1,9 +1,10 @@
 /** ATLAS no MVP — mentor via chave Gemini do próprio usuário (BYOK). App web/SaaS only. */
 
-export const GOOGLE_AI_STUDIO_API_KEYS_URL = 'https://aistudio.google.com/apikey'
+import { ATLAS_GEMINI_MODEL } from './atlas/atlasModel.js'
 
-/** Modelo fixo nas Edge Functions ATLAS (supabase/functions/_shared/atlas/constants.ts). */
-export const ATLAS_GEMINI_MODEL = 'gemini-2.5-flash'
+export { ATLAS_GEMINI_MODEL }
+
+export const GOOGLE_AI_STUDIO_API_KEYS_URL = 'https://aistudio.google.com/apikey'
 
 /** Cota diária aproximada no tier gratuito do Google AI Studio para o modelo acima. */
 export const ATLAS_BYOK_DAILY_REQUEST_LIMIT = 20

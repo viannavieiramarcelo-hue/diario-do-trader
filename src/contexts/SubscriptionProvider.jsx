@@ -7,7 +7,7 @@ import { getProfile } from '../services/settingsClient'
 import { getMyAccess } from '../services/subscriptionAccessService'
 import {
   DEFAULT_ACCESS_SNAPSHOT,
-  getSubscriptionStatusLabel
+  deriveSubscriptionFlags
 } from '@shared/subscription/subscriptionAccessCore.js'
 
 /** Carrega get_my_access() + perfil (e-mail) para paywall e Configurações. */
@@ -64,18 +64,16 @@ export default function SubscriptionProvider({ children }) {
   const isLoading = isAuthLoading || isFetchingAccess || !isAccessReady
 
   const value = useMemo(() => {
-    const hasAppAccess = access.has_access === true
-    const isTrialing = hasAppAccess && access.subscription_status === 'trialing'
-    const isExpired = !hasAppAccess
+    const flags = deriveSubscriptionFlags(access)
 
     return {
-      access,
+      access: flags.access,
       profile,
-      hasAppAccess,
-      isTrialing,
-      isExpired,
-      trialDaysRemaining: access.trial_days_remaining ?? 0,
-      subscriptionStatusLabel: getSubscriptionStatusLabel(access),
+      hasAppAccess: flags.hasAppAccess,
+      isTrialing: flags.isTrialing,
+      isExpired: flags.isExpired,
+      trialDaysRemaining: flags.trialDaysRemaining,
+      subscriptionStatusLabel: flags.subscriptionStatusLabel,
       isLoading,
       refreshSubscription
     }

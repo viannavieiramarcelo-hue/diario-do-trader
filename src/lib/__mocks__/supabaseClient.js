@@ -7,7 +7,7 @@ export const supabaseConfig = Object.freeze({
 })
 
 export function assertSupabaseConfigured() {
-  throw new Error('Supabase não configurado (mock).')
+  // noop — testes de serviço sobrepõem via mockImplementation quando necessário
 }
 
 export function formatSupabaseAuthError(error) {
@@ -35,5 +35,6 @@ export const supabase = {
       upload: () => Promise.resolve({ data: null, error: null }),
       createSignedUrl: () => Promise.resolve({ data: null, error: null })
     })
-  }
+  },
+  rpc: jest.fn(async () => ({ data: null, error: null }))
 }

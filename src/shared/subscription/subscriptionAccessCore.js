@@ -60,3 +60,21 @@ export function getSubscriptionStatusLabel(access) {
       return 'Acesso expirado'
   }
 }
+
+/**
+ * Flags de UI derivadas do snapshot de get_my_access().
+ * @param {unknown} access
+ */
+export function deriveSubscriptionFlags(access) {
+  const snapshot = normalizeAccessSnapshot(access)
+  const hasAppAccess = snapshot.has_access === true
+
+  return {
+    access: snapshot,
+    hasAppAccess,
+    isTrialing: hasAppAccess && snapshot.subscription_status === 'trialing',
+    isExpired: !hasAppAccess,
+    trialDaysRemaining: snapshot.trial_days_remaining,
+    subscriptionStatusLabel: getSubscriptionStatusLabel(snapshot)
+  }
+}

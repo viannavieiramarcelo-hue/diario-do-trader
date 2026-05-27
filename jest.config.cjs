@@ -28,6 +28,7 @@ module.exports = {
   testMatch: ['**/__tests__/**/*.test.js', '**/__tests__/**/*.test.jsx', '**/*.test.js'],
 
   collectCoverageFrom: [
+    'src/shared/atlas/atlasModel.js',
     'src/shared/atlasAccess.js',
     'src/shared/audit/auditActions.js',
     'src/shared/backup/webExportCore.js',
