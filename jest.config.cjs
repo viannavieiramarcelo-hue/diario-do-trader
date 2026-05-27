@@ -50,6 +50,7 @@ module.exports = {
 
   moduleNameMapper: {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '^.+\\?worker$': '<rootDir>/src/workers/__mocks__/statsWorker.js',
     '^.*/utils/logger$': '<rootDir>/src/utils/__mocks__/logger.js',
     ...mockService('apiClient'),
     ...mockService('supabaseAdapter'),
