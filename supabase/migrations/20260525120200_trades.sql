@@ -29,9 +29,8 @@ CREATE TABLE public.trades (
   datetime_entrada TEXT NOT NULL,
   datetime_saida TEXT,
 
-  -- Mídia (paths no Supabase Storage — Fase 5)
+  -- Mídia (path relativo no bucket trade-media — somente imagem)
   path_imagem TEXT,
-  path_video TEXT,
 
   -- Diário / narrativa
   contexto TEXT,

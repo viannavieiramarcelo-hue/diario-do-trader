@@ -223,29 +223,6 @@ export async function resolveImagePathForSave({ incoming, existing, userId, trad
   return { path: null, removeOld: null }
 }
 
-export function resolveVideoPathForSave(incoming, existing) {
-  if (isDataUrl(incoming)) {
-    throw new Error('Upload de vídeo no web ainda não está disponível.')
-  }
-
-  if (incoming === '' || incoming === false) {
-    return { path: null }
-  }
-
-  if (typeof incoming === 'string' && incoming.length > 0) {
-    if (isHttpUrl(incoming)) {
-      return { path: existing ?? null }
-    }
-    return { path: incoming }
-  }
-
-  if ((incoming == null || incoming === undefined) && existing) {
-    return { path: existing }
-  }
-
-  return { path: null }
-}
-
 /**
  * Resolve URL de imagem a partir do trade (usa storage_path_imagem — sem query extra).
  */
@@ -259,31 +236,13 @@ export async function resolveTradeImageUrl(trade, options = {}) {
 
   if (!trade.id) return null
 
-  return loadTradeMediaFromDb(trade.id, 'image', options)
+  return loadTradeImageFromDb(trade.id, options)
 }
 
-/**
- * Vídeo ainda não migrado para Storage web.
- */
-export async function resolveTradeVideoUrl(trade, options = {}) {
-  if (!trade?.has_video) return null
-
-  const stored = trade.storage_path_video
-  if (stored) {
-    return resolveStoredMediaToUrl(stored, options)
-  }
-
-  if (!trade.id) return null
-
-  return loadTradeMediaFromDb(trade.id, 'video', options)
-}
-
-async function loadTradeMediaFromDb(tradeId, type, options = {}) {
-  const column = type === 'image' ? 'path_imagem' : 'path_video'
-
+async function loadTradeImageFromDb(tradeId, options = {}) {
   const { data: trade, error } = await supabase
     .from('trades')
-    .select(column)
+    .select('path_imagem')
     .eq('id', tradeId)
     .maybeSingle()
 
@@ -291,7 +250,7 @@ async function loadTradeMediaFromDb(tradeId, type, options = {}) {
     throw new Error(mapStorageError(error, 'Falha ao carregar mídia.'))
   }
 
-  const stored = trade?.[column]
+  const stored = trade?.path_imagem
   if (!stored) return null
 
   return resolveStoredMediaToUrl(stored, options)
@@ -310,20 +269,13 @@ export async function fetchTradeImageUrl(trade, options = {}) {
   return runMediaAction(() => resolveTradeImageUrl(trade, options))
 }
 
-export async function fetchTradeVideoUrl(trade, options = {}) {
-  return runMediaAction(() => resolveTradeVideoUrl(trade, options))
-}
-
 export const mediaService = {
   uploadTradeImageDataUrl,
   removeTradeMediaAtPath,
   resolveImagePathForSave,
-  resolveVideoPathForSave,
   resolveStoredMediaToUrl,
   resolveTradeImageUrl,
-  resolveTradeVideoUrl,
   fetchTradeImageUrl,
-  fetchTradeVideoUrl,
   invalidateSignedUrlForPath,
   clearSignedUrlCache
 }

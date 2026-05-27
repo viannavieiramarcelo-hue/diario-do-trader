@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { buildTradeMediaList } from '../services/mediaClient'
 
 /**
- * Carrega imagem/vídeo do trade para o MediaCarousel (detalhes).
+ * Carrega imagem do trade para o MediaCarousel (detalhes).
  */
 export function useTradeMedia(trade, { enabled = true } = {}) {
   const [mediaList, setMediaList] = useState([])

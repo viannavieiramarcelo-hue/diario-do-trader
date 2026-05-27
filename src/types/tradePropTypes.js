@@ -59,7 +59,6 @@ export const tradePropType = PropTypes.shape({
   datetime_entrada: PropTypes.string,
   datetime_saida: PropTypes.string,
   path_imagem: PropTypes.string,
-  path_video: PropTypes.string,
   observacoes: PropTypes.string,
   contexto: PropTypes.string,
   execucao: PropTypes.string,

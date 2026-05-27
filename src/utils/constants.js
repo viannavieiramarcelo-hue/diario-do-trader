@@ -32,7 +32,6 @@ export const DEFAULT_TRADE_VALUES = {
   custo_operacional: 0,
   irrf_descontado: 0,
   path_imagem: '',
-  path_video: '',
   setup: '',
   contexto: '',
   execucao: '',
@@ -135,19 +134,9 @@ export const CHART_TIMEFRAMES = [
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
 /**
- * Tamanho máximo para upload de vídeo (50MB em bytes)
- */
-export const MAX_VIDEO_SIZE = 50 * 1024 * 1024
-
-/**
  * Tipos MIME aceitos para imagens
  */
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
-
-/**
- * Tipos MIME aceitos para vídeos
- */
-export const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
 
 // ============================================================================
 // CONFIGURAÇÕES DE UX
@@ -195,9 +184,7 @@ export const VALIDATION_MESSAGES = {
   positiveNumber: 'Deve ser maior que zero',
   invalidDate: 'Data inválida',
   imageTooLarge: `Imagem muito grande. Máximo: ${MAX_IMAGE_SIZE / (1024 * 1024)}MB`,
-  videoTooLarge: `Vídeo muito grande. Máximo: ${MAX_VIDEO_SIZE / (1024 * 1024)}MB`,
-  invalidImageFormat: 'Formato inválido. Use apenas: JPEG, PNG, GIF ou WebP',
-  invalidVideoFormat: 'Formato inválido. Use apenas: MP4, WebM ou MOV'
+  invalidImageFormat: 'Formato inválido. Use apenas: JPEG, PNG, GIF ou WebP'
 }
 
 /**

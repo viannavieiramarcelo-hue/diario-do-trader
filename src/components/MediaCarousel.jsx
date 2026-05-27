@@ -140,22 +140,13 @@ function MediaCarousel({
   return (
     <div className="media-carousel">
       <div className="media-carousel__stage">
-        {currentMedia.type === 'image' ? (
-          imageError ? (
-            <p className="media-carousel__empty">Imagem não encontrada</p>
-          ) : (
-            <DetailZoomPan
-              src={currentMedia.src}
-              mediaKey={currentMedia.key || currentMedia.src}
-              onError={handleImageError}
-            />
-          )
+        {imageError ? (
+          <p className="media-carousel__empty">Imagem não encontrada</p>
         ) : (
-          <video
+          <DetailZoomPan
             src={currentMedia.src}
-            controls
-            className="detail-media-img detail-media-img--video"
-            preload="metadata"
+            mediaKey={currentMedia.key || currentMedia.src}
+            onError={handleImageError}
           />
         )}
       </div>
@@ -188,7 +179,7 @@ function MediaCarousel({
 MediaCarousel.propTypes = {
   mediaList: PropTypes.arrayOf(
     PropTypes.shape({
-      type: PropTypes.oneOf(['image', 'video']).isRequired,
+      type: PropTypes.oneOf(['image']).isRequired,
       src: PropTypes.string.isRequired,
       key: PropTypes.string
     })

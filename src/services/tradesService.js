@@ -14,8 +14,7 @@ import {
   isHttpUrl,
   isStorageObjectPath,
   removeTradeMediaAtPath,
-  resolveImagePathForSave,
-  resolveVideoPathForSave
+  resolveImagePathForSave
 } from './mediaService.js'
 import { fail, ok } from './ipcResponse'
 
@@ -38,7 +37,6 @@ const WRITABLE_FIELDS = [
   'datetime_entrada',
   'datetime_saida',
   'path_imagem',
-  'path_video',
   'contexto',
   'execucao',
   'aprendizado',
@@ -120,7 +118,7 @@ function toDbValue(field, value) {
   return value ?? null
 }
 
-function buildWritableRow(sanitized, { path_imagem, path_video }) {
+function buildWritableRow(sanitized, { path_imagem }) {
   const row = {}
 
   for (const field of WRITABLE_FIELDS) {
@@ -128,11 +126,6 @@ function buildWritableRow(sanitized, { path_imagem, path_video }) {
 
     if (field === 'path_imagem') {
       row.path_imagem = path_imagem ?? null
-      continue
-    }
-
-    if (field === 'path_video') {
-      row.path_video = path_video ?? null
       continue
     }
 
@@ -158,11 +151,9 @@ function normalizeTradeRow(row) {
   }
 
   const rawImagePath = row.path_imagem
-  const rawVideoPath = row.path_video
 
   normalized.is_favorite = Boolean(normalized.is_favorite)
   normalized.has_image = !!(rawImagePath && String(rawImagePath).length > 0)
-  normalized.has_video = !!(rawVideoPath && String(rawVideoPath).length > 0)
 
   normalized.storage_path_imagem =
     rawImagePath &&
@@ -170,16 +161,10 @@ function normalizeTradeRow(row) {
       ? rawImagePath
       : null
 
-  normalized.storage_path_video =
-    rawVideoPath &&
-    (isStorageObjectPath(rawVideoPath) || isDataUrl(rawVideoPath) || isHttpUrl(rawVideoPath))
-      ? rawVideoPath
-      : null
-
   normalized.path_imagem = null
-  normalized.path_video = null
 
   delete normalized.user_id
+  delete normalized.path_video
 
   return normalized
 }
@@ -255,8 +240,7 @@ export async function addTrade(tradeData) {
     const row = {
       user_id: userId,
       ...buildWritableRow(processedData, {
-        path_imagem: null,
-        path_video: null
+        path_imagem: null
       })
     }
 
@@ -273,18 +257,15 @@ export async function addTrade(tradeData) {
       tradeId: data.id
     })
 
-    const video = resolveVideoPathForSave(tradeData.path_video, null)
-
     if (image.removeOld) {
       await removeTradeMediaAtPath(image.removeOld)
     }
 
-    if (image.path !== null || video.path !== null) {
+    if (image.path !== null) {
       const { error: mediaUpdateError } = await supabase
         .from('trades')
         .update({
-          path_imagem: image.path,
-          path_video: video.path
+          path_imagem: image.path
         })
         .eq('id', data.id)
 
@@ -313,7 +294,7 @@ export async function updateTrade(tradeData) {
 
     const { data: oldTrade, error: fetchError } = await supabase
       .from('trades')
-      .select('path_imagem, path_video')
+      .select('path_imagem')
       .eq('id', tradeData.id)
       .maybeSingle()
 
@@ -337,15 +318,12 @@ export async function updateTrade(tradeData) {
       tradeId: tradeData.id
     })
 
-    const video = resolveVideoPathForSave(tradeData.path_video, oldTrade.path_video)
-
     if (image.removeOld) {
       await removeTradeMediaAtPath(image.removeOld)
     }
 
     const row = buildWritableRow(processedData, {
-      path_imagem: image.path,
-      path_video: video.path
+      path_imagem: image.path
     })
 
     const { error } = await supabase.from('trades').update(row).eq('id', tradeData.id)

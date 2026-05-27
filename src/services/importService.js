@@ -64,7 +64,6 @@ function buildTradeInsertRow(userId, sanitized) {
     datetime_entrada: sanitized.datetime_entrada,
     datetime_saida: sanitized.datetime_saida ?? null,
     path_imagem: null,
-    path_video: null,
     contexto: sanitized.contexto ?? null,
     execucao: sanitized.execucao ?? null,
     aprendizado: sanitized.aprendizado ?? null,

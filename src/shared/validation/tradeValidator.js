@@ -151,12 +151,6 @@ const VALIDATION_RULES = {
     maxLength: 1000
   },
 
-  path_video: {
-    required: false,
-    type: 'string',
-    maxLength: 1000
-  },
-
   seguiu_plano: {
     required: false,
     type: 'number',
@@ -240,7 +234,7 @@ function validateField(fieldName, value, rules) {
       }
     }
 
-    const isBase64Media = value.startsWith('data:image/') || value.startsWith('data:video/')
+    const isBase64Media = value.startsWith('data:image/')
 
     if (!isBase64Media) {
       if (rules.minLength && value.length < rules.minLength) {

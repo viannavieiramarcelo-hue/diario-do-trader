@@ -52,20 +52,6 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
     return () => window.removeEventListener('keydown', handleKeyPress)
   }, [isOpen, mediaList, onClose, trade, onEdit, showDeleteConfirm])
 
-  // Limpeza de vídeo para evitar memory leaks
-  useEffect(() => {
-    return () => {
-      const videos = document.querySelectorAll('.detail-media-img')
-      videos.forEach((v) => {
-        if (v.tagName === 'VIDEO') {
-          v.pause()
-          v.src = ''
-          v.load()
-        }
-      })
-    }
-  }, [isOpen])
-
   // Usa hook com caching para métricas básicas
   const baseMetrics = useTradeMetrics(trade)
 

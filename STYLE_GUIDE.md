@@ -175,7 +175,6 @@ Estilos inline são aceitáveis quando:
 trade.datetime_entrada
 trade.datetime_saida
 trade.path_imagem
-trade.path_video
 trade.preco_entrada
 trade.preco_saida
 trade.tipo_operacao

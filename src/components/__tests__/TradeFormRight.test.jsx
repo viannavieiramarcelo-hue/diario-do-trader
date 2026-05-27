@@ -21,14 +21,12 @@ describe('TradeFormRight', () => {
       contexto: 'Análise do contexto',
       execucao: 'Execução do trade',
       aprendizado: 'Lição aprendida',
-      path_imagem: '',
-      path_video: ''
+      path_imagem: ''
     },
     handleChange: mockHandleChange,
     handleFile: mockHandleFile,
     uploadProgress: {
-      imagem: 0,
-      video: 0
+      imagem: 0
     },
     isSaving: false,
     editData: null,
@@ -118,7 +116,7 @@ describe('TradeFormRight', () => {
     it('deve mostrar progresso de upload quando uploadProgress > 0', () => {
       const props = {
         ...defaultProps,
-        uploadProgress: { imagem: 50, video: 0 }
+        uploadProgress: { imagem: 50 }
       }
       render(<TradeFormRight {...props} />)
       // MediaUploader deve renderizar progress bar

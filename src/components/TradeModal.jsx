@@ -140,7 +140,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
       custo_operacional: editData.custo_operacional || '',
       irrf_descontado: 0,
       path_imagem: null,
-      path_video: null,
       seguiu_plano: normalizeSeguiuPlanoToForm(editData.seguiu_plano)
     }
     setForm(newForm)
@@ -766,7 +765,6 @@ TradeModal.propTypes = {
     qtd_contratos: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     custo_operacional: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     irrf_descontado: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    has_image: PropTypes.oneOfType([PropTypes.bool, PropTypes.number]),
-    has_video: PropTypes.oneOfType([PropTypes.bool, PropTypes.number])
+    has_image: PropTypes.oneOfType([PropTypes.bool, PropTypes.number])
   })
 }

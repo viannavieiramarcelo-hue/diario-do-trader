@@ -4,7 +4,7 @@
  * Persiste o formulário de trade no localStorage com debounce, permitindo
  * recuperar rascunhos quando o modal é fechado por acidente (Esc, clique fora,
  * recarregar a janela). Não persiste mídias em base64 para evitar estourar
- * o limite de armazenamento.
+ * o limite de armazenamento (~5 MB por imagem).
  */
 
 import { useEffect, useRef } from 'react'
@@ -16,13 +16,12 @@ const isBase64DataUrl = (value) => typeof value === 'string' && value.startsWith
 const buildKey = (editId) => `${DRAFT_PREFIX}${editId || 'new'}`
 
 /**
- * Remove mídias base64 (podem chegar a 50MB e estouram localStorage).
+ * Remove mídias base64 (podem estourar localStorage).
  * Preserva paths persistidos (não-base64) para edição posterior.
  */
 const sanitizeFormForDraft = (form) => {
   const copy = { ...form }
   if (isBase64DataUrl(copy.path_imagem)) copy.path_imagem = null
-  if (isBase64DataUrl(copy.path_video)) copy.path_video = null
   return copy
 }
 
