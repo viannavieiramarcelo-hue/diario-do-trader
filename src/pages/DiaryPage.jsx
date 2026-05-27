@@ -222,16 +222,15 @@ function DiaryPage() {
     closeAll()
   }, [closeAll])
 
-  const onEditSaved = useCallback(async () => {
+  const onEditSaved = useCallback(() => {
     const editedId = selectedTrade?.id
     setIsEditingFromDetail(false)
-    const list = await refreshTrades({ notifyOnError: true, showLoading: false })
-    if (editedId && Array.isArray(list)) {
-      const fresh = list.find((t) => t.id === editedId)
+    if (editedId) {
+      const fresh = trades.find((t) => t.id === editedId)
       if (fresh) setSelectedTrade(fresh)
     }
     setActiveModal('detail')
-  }, [refreshTrades, selectedTrade?.id])
+  }, [trades, selectedTrade?.id])
 
   const handleCloseForm = useCallback(() => {
     if (isEditingFromDetail) {

@@ -69,6 +69,46 @@ const NUMERIC_FIELDS = [
   'nota_execucao'
 ]
 
+/** Colunas usadas pela UI — evita select('*') e payload desnecessário. */
+const TRADE_SELECT_COLUMNS = [
+  'id',
+  'categoria',
+  'ativo',
+  'tipo_ativo',
+  'setup',
+  'tipo_operacao',
+  'tipo_ordem',
+  'tempo_grafico',
+  'preco_entrada',
+  'preco_saida',
+  'preco_stop',
+  'preco_alvo',
+  'qtd_contratos',
+  'valor_tick',
+  'custo_operacional',
+  'irrf_descontado',
+  'datetime_entrada',
+  'datetime_saida',
+  'path_imagem',
+  'contexto',
+  'execucao',
+  'aprendizado',
+  'seguiu_plano',
+  'estado_emocional',
+  'nota_execucao',
+  'contexto_mercado',
+  'narrativa_bruta',
+  'atlas_analysis',
+  'modelo_al_brooks',
+  'mfe',
+  'mae',
+  'risco_planejado_brl',
+  'risco_pts_ate_stop',
+  'is_favorite',
+  'created_at',
+  'updated_at'
+].join(', ')
+
 function toNumber(value) {
   if (value == null || value === '') return null
   const num = Number(value)
@@ -206,13 +246,31 @@ async function runTradeAction(action) {
   }
 }
 
+async function fetchTradeById(tradeId) {
+  const { data, error } = await supabase
+    .from('trades')
+    .select(TRADE_SELECT_COLUMNS)
+    .eq('id', tradeId)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(mapSupabaseError(error, 'Falha ao carregar operação.'))
+  }
+
+  if (!data) {
+    throw new Error('Operação não encontrada.')
+  }
+
+  return normalizeTradeRow(data)
+}
+
 export async function getTrades() {
   return runTradeAction(async () => {
     await requireUserId()
 
     const { data, error } = await supabase
       .from('trades')
-      .select('*')
+      .select(TRADE_SELECT_COLUMNS)
       .order('datetime_entrada', { ascending: false })
 
     if (error) {
@@ -274,7 +332,7 @@ export async function addTrade(tradeData) {
       }
     }
 
-    return { id: data.id }
+    return fetchTradeById(data.id)
   })
 }
 
@@ -332,7 +390,7 @@ export async function updateTrade(tradeData) {
       throw new Error(mapSupabaseError(error, 'Falha ao atualizar operação.'))
     }
 
-    return { id: tradeData.id }
+    return fetchTradeById(tradeData.id)
   })
 }
 

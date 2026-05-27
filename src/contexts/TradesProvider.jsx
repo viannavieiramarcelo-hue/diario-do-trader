@@ -13,6 +13,15 @@ import {
 } from '../services/tradesClient'
 import { TradesContext } from './tradesContext'
 
+function mergeTradeIntoList(prev, trade) {
+  if (!trade?.id) return prev
+
+  const next = prev.filter((t) => t.id !== trade.id)
+  next.push(trade)
+  next.sort((a, b) => (b.datetime_entrada || '').localeCompare(a.datetime_entrada || ''))
+  return next
+}
+
 function unwrapResponse(res, fallbackMessage) {
   if (!res?.success) {
     const error = new Error(res?.message || fallbackMessage)
@@ -86,49 +95,43 @@ export default function TradesProvider({ children }) {
     setTrades((prev) => prev.map((t) => (t.id === id ? { ...t, ...partial } : t)))
   }, [])
 
-  const addTrade = useCallback(
-    async (tradeData) => {
-      try {
-        const data = unwrapResponse(
-          await addTradeRequest(tradeData),
-          'Falha ao criar operação.'
-        )
-        await refreshTrades({ notifyOnError: false, showLoading: false })
-        return { success: true, data, message: null }
-      } catch (err) {
-        logger.error('TradesProvider: erro ao criar trade', err)
-        return {
-          success: false,
-          data: null,
-          message: err?.message || 'Falha ao criar operação.',
-          errors: err?.errors
-        }
+  const addTrade = useCallback(async (tradeData) => {
+    try {
+      const trade = unwrapResponse(
+        await addTradeRequest(tradeData),
+        'Falha ao criar operação.'
+      )
+      setTrades((prev) => mergeTradeIntoList(prev, trade))
+      return { success: true, data: trade, message: null }
+    } catch (err) {
+      logger.error('TradesProvider: erro ao criar trade', err)
+      return {
+        success: false,
+        data: null,
+        message: err?.message || 'Falha ao criar operação.',
+        errors: err?.errors
       }
-    },
-    [refreshTrades]
-  )
+    }
+  }, [])
 
-  const updateTrade = useCallback(
-    async (tradeData) => {
-      try {
-        const data = unwrapResponse(
-          await updateTradeRequest(tradeData),
-          'Falha ao atualizar operação.'
-        )
-        await refreshTrades({ notifyOnError: false, showLoading: false })
-        return { success: true, data, message: null }
-      } catch (err) {
-        logger.error('TradesProvider: erro ao atualizar trade', err)
-        return {
-          success: false,
-          data: null,
-          message: err?.message || 'Falha ao atualizar operação.',
-          errors: err?.errors
-        }
+  const updateTrade = useCallback(async (tradeData) => {
+    try {
+      const trade = unwrapResponse(
+        await updateTradeRequest(tradeData),
+        'Falha ao atualizar operação.'
+      )
+      setTrades((prev) => mergeTradeIntoList(prev, trade))
+      return { success: true, data: trade, message: null }
+    } catch (err) {
+      logger.error('TradesProvider: erro ao atualizar trade', err)
+      return {
+        success: false,
+        data: null,
+        message: err?.message || 'Falha ao atualizar operação.',
+        errors: err?.errors
       }
-    },
-    [refreshTrades]
-  )
+    }
+  }, [])
 
   const deleteTrade = useCallback(
     async (tradeId) => {
