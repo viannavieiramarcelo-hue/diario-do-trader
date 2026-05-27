@@ -8,6 +8,11 @@ import { usePregaoFiscalMap } from './usePregaoFiscalMap'
 import { applyAllFilters, normalizeSetupName } from '../utils/tradeFilters'
 import { toLocalDateKey } from '../utils/date'
 import { DIARY_DEFAULT_FILTERS } from '../pages/diary/constants'
+import {
+  DIARY_LIST_INITIAL_LIMIT,
+  DIARY_LIST_LOAD_MORE_STEP,
+  sliceTradeGroups
+} from '@shared/diary/diaryListPolicy.js'
 
 /**
  * Estado, filtros e ações do Diário (DiaryPage).
@@ -27,6 +32,7 @@ export function useDiaryPage() {
   const [filters, setFilters] = useState(DIARY_DEFAULT_FILTERS)
   const [filterPresetVersion, setFilterPresetVersion] = useState(0)
   const [filterPreset, setFilterPreset] = useState(null)
+  const [visibleTradeLimit, setVisibleTradeLimit] = useState(DIARY_LIST_INITIAL_LIMIT)
   const { pregaoFiscalByDate, handlePregaoFiscalUpdated } = usePregaoFiscalMap(trades, {
     refreshTrades
   })
@@ -50,6 +56,7 @@ export function useDiaryPage() {
     setFilters(DIARY_DEFAULT_FILTERS)
     setFilterPreset({})
     setFilterPresetVersion((v) => v + 1)
+    setVisibleTradeLimit(DIARY_LIST_INITIAL_LIMIT)
   }, [])
 
   useEffect(() => {
@@ -88,6 +95,7 @@ export function useDiaryPage() {
       onlyFavorites: next.onlyFavorites
     })
     setFilterPresetVersion((v) => v + 1)
+    setVisibleTradeLimit(DIARY_LIST_INITIAL_LIMIT)
 
     if (toastParts.length > 0) {
       toast.info(`Filtro da Performance: ${toastParts.join(' · ')}`, 4500)
@@ -105,6 +113,10 @@ export function useDiaryPage() {
 
     return result
   }, [trades, filters])
+
+  useEffect(() => {
+    setVisibleTradeLimit(DIARY_LIST_INITIAL_LIMIT)
+  }, [filters])
 
   const filtersActive = useMemo(
     () =>
@@ -285,6 +297,15 @@ export function useDiaryPage() {
     return groups
   }, [filteredTrades, formatHeaderDate])
 
+  const diaryListSlice = useMemo(
+    () => sliceTradeGroups(tradeGroups, visibleTradeLimit),
+    [tradeGroups, visibleTradeLimit]
+  )
+
+  const loadMoreDiaryTrades = useCallback(() => {
+    setVisibleTradeLimit((prev) => prev + DIARY_LIST_LOAD_MORE_STEP)
+  }, [])
+
   const diaryHeaderDateLine = useMemo(() => {
     const raw = new Date().toLocaleDateString('pt-BR', {
       weekday: 'long',
@@ -339,6 +360,11 @@ export function useDiaryPage() {
     handleDelete,
     handleToggleFavorite,
     tradeGroups,
+    visibleTradeGroups: diaryListSlice.groups,
+    hasMoreDiaryTrades: diaryListSlice.hasMore,
+    shownDiaryTradeCount: diaryListSlice.shownCount,
+    totalDiaryTradeCount: diaryListSlice.totalCount,
+    loadMoreDiaryTrades,
     diaryHeaderDateLine,
     newTradeButtonTitle,
     handleImported

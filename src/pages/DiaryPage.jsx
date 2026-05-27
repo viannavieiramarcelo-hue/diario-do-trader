@@ -58,7 +58,11 @@ function DiaryPage() {
     handleCloseForm,
     handleDelete,
     handleToggleFavorite,
-    tradeGroups,
+    visibleTradeGroups,
+    hasMoreDiaryTrades,
+    shownDiaryTradeCount,
+    totalDiaryTradeCount,
+    loadMoreDiaryTrades,
     diaryHeaderDateLine,
     newTradeButtonTitle,
     handleImported
@@ -196,8 +200,9 @@ function DiaryPage() {
         )}
 
         {!isLoading && !error && trades.length > 0 && filteredTrades.length > 0 && (
-          <div className="trade-list">
-            {tradeGroups.map((group) => {
+          <>
+            <div className="trade-list">
+              {visibleTradeGroups.map((group) => {
               const count = group.trades.length
               const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
               const daySummary = formatDaySummaryLabel(group.trades)
@@ -260,7 +265,24 @@ function DiaryPage() {
                 </Fragment>
               )
             })}
-          </div>
+            </div>
+
+            {hasMoreDiaryTrades && (
+              <div className="diary-list-footer">
+                <p className="diary-list-footer__meta">
+                  Mostrando <strong>{shownDiaryTradeCount}</strong> de{' '}
+                  <strong>{totalDiaryTradeCount}</strong> trades
+                </p>
+                <button
+                  type="button"
+                  className="diary-list-footer__load-more"
+                  onClick={loadMoreDiaryTrades}
+                >
+                  Carregar mais
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
 
