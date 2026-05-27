@@ -3,10 +3,7 @@ import { AlertTriangle, Loader2 } from 'lucide-react'
 
 import { formatCurrency } from '../../utils/math/core'
 import { formatDate, formatTime } from '../../utils/date'
-import {
-  importCsvParseResultShape,
-  importCsvPreviewStatsShape
-} from './propTypes'
+import { importCsvParseResultShape, importCsvPreviewStatsShape } from './propTypes'
 
 const PRICE_FORMAT = {
   minimumFractionDigits: 2,

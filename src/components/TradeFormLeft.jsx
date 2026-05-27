@@ -331,8 +331,7 @@ export default function TradeFormLeft({
             </div>
             <div className="input-box">
               <label>
-                MAE — máx. contra{' '}
-                <span className="label-optional">(opcional, preço do ativo)</span>
+                MAE — máx. contra <span className="label-optional">(opcional, preço do ativo)</span>
               </label>
               <input
                 type="number"

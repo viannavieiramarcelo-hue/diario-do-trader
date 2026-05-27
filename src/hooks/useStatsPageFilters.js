@@ -1,10 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 
-import {
-  calculateTradeResult,
-  calculateMaxDrawdown,
-  calculateWinRate
-} from '../utils/math/index'
+import { calculateTradeResult, calculateMaxDrawdown, calculateWinRate } from '../utils/math/index'
 
 const DEFAULT_FILTERS = {
   search: '',

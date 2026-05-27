@@ -1,9 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import {
-  resetPregaoFiscalAuto,
-  setPregaoFiscalManual
-} from '../services/pregaoFiscalClient'
+import { resetPregaoFiscalAuto, setPregaoFiscalManual } from '../services/pregaoFiscalClient'
 import { useToast } from '../components/Toast'
 
 /**

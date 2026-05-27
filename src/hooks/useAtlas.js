@@ -7,10 +7,7 @@ import { sanitizeStatsPayloadForAtlas } from '../utils/atlasPayload'
  * Ações ATLAS via Supabase Edge Functions (atlasClient).
  */
 export function useAtlas() {
-  const analyzeTrade = useCallback(
-    (narrativa) => atlasClient.analyzeTrade(narrativa),
-    []
-  )
+  const analyzeTrade = useCallback((narrativa) => atlasClient.analyzeTrade(narrativa), [])
 
   const generateWeeklyReport = useCallback((statsPayload) => {
     return atlasClient.generateWeeklyReport(sanitizeStatsPayloadForAtlas(statsPayload))

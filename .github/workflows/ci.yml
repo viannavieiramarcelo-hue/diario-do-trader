@@ -1,4 +1,4 @@
-# CI mínimo — lint, test, build de produção + gate VITE_SUPABASE_* (Fase 5 / P2.5)
+# CI — lint, Prettier, testes com gate de cobertura, build de produção + gate VITE_SUPABASE_* (Fase 5 / D.2)
 name: CI
 
 on:
@@ -24,8 +24,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run format:check
       - run: npm run lint
-      - run: npm test
+      - run: npm run test:coverage
 
   build-env-gate:
     name: Build env gate

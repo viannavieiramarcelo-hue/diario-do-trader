@@ -12,9 +12,7 @@ describe('dataRetentionPolicy', () => {
 
   it('documenta categorias principais de dados', () => {
     const ids = DATA_RETENTION_ITEMS.map((item) => item.id)
-    expect(ids).toEqual(
-      expect.arrayContaining(['trades', 'fiscal', 'media', 'audit_log', 'auth'])
-    )
+    expect(ids).toEqual(expect.arrayContaining(['trades', 'fiscal', 'media', 'audit_log', 'auth']))
   })
 
   it('alinha TTL de signed URLs com mediaService', () => {

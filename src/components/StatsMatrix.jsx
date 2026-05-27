@@ -49,7 +49,7 @@ function getMatrixSampleCount(stats, indicatorKey) {
     case 'efficiency':
       return efficiencyN
     case 'discipline':
-      return stats.planAdherence?.hasData ? stats.planAdherence.totalWithData ?? 0 : closed
+      return stats.planAdherence?.hasData ? (stats.planAdherence.totalWithData ?? 0) : closed
     default:
       return closed
   }
@@ -444,9 +444,7 @@ function StatsMatrix({ stats }) {
           sampleHint={SAMPLE_HINT_BY_INDICATOR.reflection}
           tooltip={matrixTooltip(
             MATRIX_TOOLTIPS.reflection,
-            stats.reflectionIndex.ratio < 0.5
-              ? 'Ação: escreva mais sobre perdas no diário.'
-              : null
+            stats.reflectionIndex.ratio < 0.5 ? 'Ação: escreva mais sobre perdas no diário.' : null
           )}
         />
 

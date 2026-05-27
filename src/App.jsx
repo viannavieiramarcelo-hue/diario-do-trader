@@ -44,26 +44,32 @@ function App() {
       <AuthProvider>
         <SubscriptionProvider>
           <AppRouter>
-          <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Suspense fallback={<div className="suspense-fallback">Carregando...</div>}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-              <Route element={<ProtectedRoute />}>
-                <Route element={<SubscriptionGate />}>
-                  <Route element={<MainLayout />}>
-                    <Route path="/settings" element={<SettingsPage />} />
-                    <Route element={<TradesProvider><Outlet /></TradesProvider>}>
-                      <Route path="/" element={<DiaryPage />} />
-                      <Route path="/stats" element={<StatsPage />} />
-                      <Route path="/taxes" element={<TaxesPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<SubscriptionGate />}>
+                    <Route element={<MainLayout />}>
+                      <Route path="/settings" element={<SettingsPage />} />
+                      <Route
+                        element={
+                          <TradesProvider>
+                            <Outlet />
+                          </TradesProvider>
+                        }
+                      >
+                        <Route path="/" element={<DiaryPage />} />
+                        <Route path="/stats" element={<StatsPage />} />
+                        <Route path="/taxes" element={<TaxesPage />} />
+                      </Route>
                     </Route>
                   </Route>
                 </Route>
-              </Route>
-            </Routes>
-          </Suspense>
+              </Routes>
+            </Suspense>
           </AppRouter>
         </SubscriptionProvider>
       </AuthProvider>

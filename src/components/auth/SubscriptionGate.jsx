@@ -23,13 +23,7 @@ export default function SubscriptionGate() {
   }
 
   if (!hasAppAccess && location.pathname !== '/settings') {
-    return (
-      <Navigate
-        to="/settings"
-        replace
-        state={{ paywall: true, from: location.pathname }}
-      />
-    )
+    return <Navigate to="/settings" replace state={{ paywall: true, from: location.pathname }} />
   }
 
   return <Outlet />

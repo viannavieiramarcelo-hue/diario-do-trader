@@ -60,8 +60,7 @@ export default function SettingsSubscriptionSection({ loaded }) {
             {access.current_period_ends_at ? (
               <>
                 {' '}
-                Período atual até{' '}
-                <strong>{formatDateTime(access.current_period_ends_at)}</strong>.
+                Período atual até <strong>{formatDateTime(access.current_period_ends_at)}</strong>.
               </>
             ) : null}
           </p>

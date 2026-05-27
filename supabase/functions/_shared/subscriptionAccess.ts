@@ -3,9 +3,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 export class AppAccessError extends Error {
   readonly code = 'APP_ACCESS_DENIED'
 
-  constructor(
-    message = 'Assinatura ou trial expirado. Renove o acesso para continuar.'
-  ) {
+  constructor(message = 'Assinatura ou trial expirado. Renove o acesso para continuar.') {
     super(message)
     this.name = 'AppAccessError'
   }

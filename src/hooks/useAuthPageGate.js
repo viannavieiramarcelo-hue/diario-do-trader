@@ -9,8 +9,7 @@ export function useAuthPageGate({ redirectIfAuthenticated = true } = {}) {
 
   return {
     ...auth,
-    shouldRedirectHome:
-      !auth.requiresAuth || (redirectIfAuthenticated && auth.isAuthenticated),
+    shouldRedirectHome: !auth.requiresAuth || (redirectIfAuthenticated && auth.isAuthenticated),
     shouldShowLoading: auth.requiresAuth && auth.isLoading,
     shouldShowConfigError: auth.requiresAuth && !auth.isSupabaseConfigured
   }

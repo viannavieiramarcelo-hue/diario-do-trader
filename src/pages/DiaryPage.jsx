@@ -186,8 +186,8 @@ function DiaryPage() {
           <div className="empty-filtered-container">
             <p className="empty-state-title">Nenhum trade corresponde aos filtros</p>
             <p className="empty-state-body">
-              Ajuste o ativo, o setup, o período ou desative &quot;Somente favoritos&quot; para voltar
-              a ver a lista completa.
+              Ajuste o ativo, o setup, o período ou desative &quot;Somente favoritos&quot; para
+              voltar a ver a lista completa.
             </p>
             <button
               type="button"
@@ -203,68 +203,67 @@ function DiaryPage() {
           <>
             <div className="trade-list">
               {visibleTradeGroups.map((group) => {
-              const count = group.trades.length
-              const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
-              const daySummary = formatDaySummaryLabel(group.trades)
-              const { totalLiquido, closed } = summarizeTradesForDay(group.trades)
-              const summaryTone =
-                closed > 0 ? (totalLiquido >= 0 ? 'gain' : 'loss') : 'neutral'
-              const separatorAria = daySummary
-                ? `${group.dateLabel}, ${countLabel}, ${daySummary}`
-                : `${group.dateLabel}, ${countLabel}`
-              return (
-                <Fragment key={group.dateLabel}>
-                  <div className="date-separator" aria-label={separatorAria}>
-                    <span className="date-separator-icon" aria-hidden="true">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                      </svg>
-                    </span>
-                    <span className="date-separator-text">{group.dateLabel}</span>
-                    <span className="date-separator-count" aria-hidden="true">
-                      {countLabel}
-                    </span>
-                    {daySummary ? (
-                      <span
-                        className={`date-separator-summary date-separator-summary--${summaryTone}`}
-                        aria-hidden="true"
-                      >
-                        {daySummary}
+                const count = group.trades.length
+                const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
+                const daySummary = formatDaySummaryLabel(group.trades)
+                const { totalLiquido, closed } = summarizeTradesForDay(group.trades)
+                const summaryTone = closed > 0 ? (totalLiquido >= 0 ? 'gain' : 'loss') : 'neutral'
+                const separatorAria = daySummary
+                  ? `${group.dateLabel}, ${countLabel}, ${daySummary}`
+                  : `${group.dateLabel}, ${countLabel}`
+                return (
+                  <Fragment key={group.dateLabel}>
+                    <div className="date-separator" aria-label={separatorAria}>
+                      <span className="date-separator-icon" aria-hidden="true">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                          <line x1="16" y1="2" x2="16" y2="6" />
+                          <line x1="8" y1="2" x2="8" y2="6" />
+                          <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
                       </span>
-                    ) : null}
-                    <div className="date-separator-line" />
-                    {group.dateKey ? (
-                      <Suspense fallback={null}>
-                        <DayIrrfChip
-                          trades={group.trades}
-                          dateKey={group.dateKey}
-                          pregaoRow={pregaoFiscalByDate[group.dateKey]}
-                          onUpdated={handlePregaoFiscalUpdated}
-                        />
-                      </Suspense>
-                    ) : null}
-                  </div>
-                  {group.trades.map((trade) => (
-                    <TradeCard
-                      key={trade.id}
-                      trade={trade}
-                      onOpen={openDetails}
-                      onToggleFavorite={handleToggleFavorite}
-                    />
-                  ))}
-                </Fragment>
-              )
-            })}
+                      <span className="date-separator-text">{group.dateLabel}</span>
+                      <span className="date-separator-count" aria-hidden="true">
+                        {countLabel}
+                      </span>
+                      {daySummary ? (
+                        <span
+                          className={`date-separator-summary date-separator-summary--${summaryTone}`}
+                          aria-hidden="true"
+                        >
+                          {daySummary}
+                        </span>
+                      ) : null}
+                      <div className="date-separator-line" />
+                      {group.dateKey ? (
+                        <Suspense fallback={null}>
+                          <DayIrrfChip
+                            trades={group.trades}
+                            dateKey={group.dateKey}
+                            pregaoRow={pregaoFiscalByDate[group.dateKey]}
+                            onUpdated={handlePregaoFiscalUpdated}
+                          />
+                        </Suspense>
+                      ) : null}
+                    </div>
+                    {group.trades.map((trade) => (
+                      <TradeCard
+                        key={trade.id}
+                        trade={trade}
+                        onOpen={openDetails}
+                        onToggleFavorite={handleToggleFavorite}
+                      />
+                    ))}
+                  </Fragment>
+                )
+              })}
             </div>
 
             {hasMoreDiaryTrades && (

@@ -1,6 +1,10 @@
 /** Validação compartilhada de VITE_SUPABASE_* (runtime + gate de build). */
 
-const PLACEHOLDER_URL_MARKERS = ['seu-project-ref', 'placeholder.supabase.co', 'example.supabase.co']
+const PLACEHOLDER_URL_MARKERS = [
+  'seu-project-ref',
+  'placeholder.supabase.co',
+  'example.supabase.co'
+]
 
 const PLACEHOLDER_ANON_KEY_EXACT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
 

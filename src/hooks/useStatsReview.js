@@ -8,7 +8,12 @@ const PREF_KEY = 'stats_last_reviewed_at'
  * Persistência leve do "último marcado como revisado" na Página de Performance.
  */
 export default function useStatsReview() {
-  const { value: lastReviewedAt, setValue, persist, loaded } = useUserPreference(PREF_KEY, {
+  const {
+    value: lastReviewedAt,
+    setValue,
+    persist,
+    loaded
+  } = useUserPreference(PREF_KEY, {
     defaultValue: null,
     parse: (raw) => {
       if (!raw) return null

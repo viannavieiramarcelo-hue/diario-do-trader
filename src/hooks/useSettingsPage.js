@@ -51,15 +51,12 @@ export function useSettingsPage() {
     return true
   }, [])
 
-  const saveGeminiApiKey = useCallback(
-    async (apiKey) => {
-      const res = await setGeminiApiKey(apiKey)
-      if (res?.success === false) return false
-      setSettings((prev) => ({ ...prev, has_gemini_api_key: true }))
-      return true
-    },
-    []
-  )
+  const saveGeminiApiKey = useCallback(async (apiKey) => {
+    const res = await setGeminiApiKey(apiKey)
+    if (res?.success === false) return false
+    setSettings((prev) => ({ ...prev, has_gemini_api_key: true }))
+    return true
+  }, [])
 
   const clearGeminiApiKeyHandler = useCallback(async () => {
     const res = await clearGeminiApiKey()

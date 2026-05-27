@@ -264,7 +264,11 @@ function StatsPage() {
             <div className="stats-top-section">
               {/* Left Column: Small KPIs + Chart */}
               <div className="stats-left-col">
-                <StatsKPICards stats={stats} periodDeltas={periodDeltas} previousStats={previousStats} />
+                <StatsKPICards
+                  stats={stats}
+                  periodDeltas={periodDeltas}
+                  previousStats={previousStats}
+                />
 
                 {/* Gráfico de Patrimônio */}
                 <div className="bento-card chart-area area-chart">
@@ -344,11 +348,7 @@ function StatsPage() {
             )}
 
             {!isHidden('institutional') && (
-              <HidableStatsSection
-                id="institutional"
-                label="Métricas Institucionais"
-                onHide={hide}
-              >
+              <HidableStatsSection id="institutional" label="Métricas Institucionais" onHide={hide}>
                 <StatsInstitutionalPanel stats={stats} windowLabel={statsWindowLabel} />
               </HidableStatsSection>
             )}

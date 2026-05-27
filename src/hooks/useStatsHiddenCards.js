@@ -9,7 +9,12 @@ const PREF_KEY = 'stats_hidden_cards'
  * Performance. Armazena array de IDs em userPreferences.
  */
 export default function useStatsHiddenCards() {
-  const { value: hidden, setValue, persist, loaded } = useUserPreference(PREF_KEY, {
+  const {
+    value: hidden,
+    setValue,
+    persist,
+    loaded
+  } = useUserPreference(PREF_KEY, {
     defaultValue: [],
     parse: (raw) => (Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : [])
   })

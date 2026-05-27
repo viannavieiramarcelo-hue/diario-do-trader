@@ -66,9 +66,7 @@ export default function ForgotPasswordPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {formError ? <p className="auth-alert auth-alert--error">{formError}</p> : null}
-        {successMessage ? (
-          <p className="auth-alert auth-alert--success">{successMessage}</p>
-        ) : null}
+        {successMessage ? <p className="auth-alert auth-alert--success">{successMessage}</p> : null}
 
         <div className="form-group">
           <label htmlFor="forgot-email">E-mail</label>

@@ -782,7 +782,11 @@
 }
 
 .winrate-kpi-card[data-winrate-tone='mid']::before {
-  background: radial-gradient(ellipse 115% 90% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 68%);
+  background: radial-gradient(
+    ellipse 115% 90% at 50% 0%,
+    rgba(59, 130, 246, 0.14),
+    transparent 68%
+  );
 }
 
 .winrate-kpi-card[data-winrate-tone='weak']::before {
@@ -1262,11 +1266,7 @@
 }
 
 .dd-card[data-dd-tone='contained']::before {
-  background: radial-gradient(
-    ellipse 115% 90% at 50% 0%,
-    rgba(239, 68, 68, 0.09),
-    transparent 68%
-  );
+  background: radial-gradient(ellipse 115% 90% at 50% 0%, rgba(239, 68, 68, 0.09), transparent 68%);
 }
 
 .dd-card > * {
@@ -3312,7 +3312,9 @@ button.btn-cta-atlas--secondary:focus-visible {
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
   cursor: help;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
   border: 1px solid transparent;
 }
 
@@ -3430,7 +3432,9 @@ button.btn-cta-atlas--secondary:focus-visible {
   align-items: center;
   gap: 6px;
   width: fit-content;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .stats-timing-details__summary:hover {
@@ -3599,11 +3603,15 @@ button.btn-cta-atlas--secondary:focus-visible {
   color: var(--cor-texto-secundario);
 }
 
-.stats-insights-strip__item:not(.stats-insights-strip__item--timing).stats-insights-strip__item--high {
+.stats-insights-strip__item:not(
+    .stats-insights-strip__item--timing
+  ).stats-insights-strip__item--high {
   color: var(--cor-texto);
 }
 
-.stats-insights-strip__item:not(.stats-insights-strip__item--timing).stats-insights-strip__item--med {
+.stats-insights-strip__item:not(
+    .stats-insights-strip__item--timing
+  ).stats-insights-strip__item--med {
   color: var(--cor-texto-secundario);
 }
 
@@ -3738,7 +3746,10 @@ button.btn-cta-atlas--secondary:focus-visible {
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
   white-space: nowrap;
 }
 

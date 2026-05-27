@@ -40,11 +40,7 @@ export default function TradeDetailHeader({
           {headline}
         </h2>
 
-        <div
-          className="header-tab-selector"
-          role="tablist"
-          aria-label="Conteúdo do trade"
-        >
+        <div className="header-tab-selector" role="tablist" aria-label="Conteúdo do trade">
           <button
             type="button"
             role="tab"

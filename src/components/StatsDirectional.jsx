@@ -202,7 +202,9 @@ function StatsDirectional({ stats }) {
               title={payoffTooltip(longPayoff)}
             >
               <span className="pc3-m-label">Payoff</span>
-              <span className={`pc3-m-value pc3-payoff-value pc3-payoff-value--${longPayoffStatus}`}>
+              <span
+                className={`pc3-m-value pc3-payoff-value pc3-payoff-value--${longPayoffStatus}`}
+              >
                 {longPayoff.toFixed(2)}
               </span>
             </div>

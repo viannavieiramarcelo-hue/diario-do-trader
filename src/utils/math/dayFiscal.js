@@ -71,9 +71,7 @@ export function allocateDayIrrfToTrades(trades, irrfDia) {
     lf: calculateTradeResult(trade).liquidoFiscal
   }))
 
-  const positiveSum = eligible
-    .filter((x) => x.lf > 0)
-    .reduce((sum, x) => sum + x.lf, 0)
+  const positiveSum = eligible.filter((x) => x.lf > 0).reduce((sum, x) => sum + x.lf, 0)
 
   let assigned = 0
   const positiveRows = eligible.filter((x) => x.lf > 0)
@@ -110,9 +108,7 @@ export function allocateDayIrrfToTrades(trades, irrfDia) {
  */
 export function resolveDayIrrfDisplay({ trades, pregaoRow }) {
   const { liquidoFiscalDia, irrfAuto, dayTradeCount } = computeDayFiscalAuto(trades)
-  const manual =
-    pregaoRow?.irrf_manual_override === 1 ||
-    pregaoRow?.irrf_manual_override === true
+  const manual = pregaoRow?.irrf_manual_override === 1 || pregaoRow?.irrf_manual_override === true
   const irrf = manual ? roundFloat(parseFloat(pregaoRow?.irrf_retido) || 0, 2) : irrfAuto
 
   return {

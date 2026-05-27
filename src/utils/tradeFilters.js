@@ -181,9 +181,7 @@ export const matchDateFilter = (trade, dateFilter) => {
  */
 export const applyAllFilters = (trade, filters) => {
   const asset =
-    filters.asset !== undefined && filters.asset !== null
-      ? filters.asset
-      : filters.search || ''
+    filters.asset !== undefined && filters.asset !== null ? filters.asset : filters.search || ''
   const setup = filters.setup || ''
 
   const matchStatus = matchStatusFilter(trade, filters.status)

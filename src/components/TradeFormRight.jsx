@@ -1,11 +1,5 @@
 import PropTypes from 'prop-types'
-import {
-  Activity,
-  AlertTriangle,
-  ArrowRight,
-  Target,
-  X
-} from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, Target, X } from 'lucide-react'
 import MarkdownTextarea from './MarkdownTextarea'
 import MediaUploader from './MediaUploader'
 
@@ -32,11 +26,7 @@ export default function TradeFormRight({
           </button>
           <button type="submit" className="btn-primario btn-primario--glass" disabled={isSaving}>
             <span>
-              {isSaving
-                ? 'Salvando...'
-                : editData
-                  ? 'Salvar Alterações'
-                  : 'Registrar Trade'}
+              {isSaving ? 'Salvando...' : editData ? 'Salvar Alterações' : 'Registrar Trade'}
             </span>
             <ArrowRight size={16} />
           </button>

@@ -26,7 +26,9 @@ const UNCATEGORIZED_LABEL = 'Não Informado'
 const UNCATEGORIZED_THRESHOLD = 0.3
 
 const fmtBRL = (v) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Math.abs(Number(v) || 0))
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+    Math.abs(Number(v) || 0)
+  )
 
 function pushIfPositive(arr, item) {
   if (item && item.priority > 0) arr.push(item)

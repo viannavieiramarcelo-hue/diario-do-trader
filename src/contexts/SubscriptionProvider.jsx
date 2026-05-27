@@ -5,7 +5,10 @@ import { SubscriptionContext } from './subscriptionContext'
 import { useAuth } from '../hooks/useAuth'
 import { getProfile } from '../services/settingsClient'
 import { getMyAccess } from '../services/subscriptionAccessService'
-import { DEFAULT_ACCESS_SNAPSHOT, getSubscriptionStatusLabel } from '@shared/subscription/subscriptionAccessCore.js'
+import {
+  DEFAULT_ACCESS_SNAPSHOT,
+  getSubscriptionStatusLabel
+} from '@shared/subscription/subscriptionAccessCore.js'
 
 /** Carrega get_my_access() + perfil (e-mail) para paywall e Configurações. */
 export default function SubscriptionProvider({ children }) {

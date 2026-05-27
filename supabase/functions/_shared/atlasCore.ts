@@ -7,14 +7,8 @@ import {
   buildWeeklyReportPrompt,
   CHAT_MODEL_ACK
 } from './atlas/prompts.ts'
-import {
-  ANALYZE_TRADE_RESPONSE_SCHEMA,
-  WEEKLY_REPORT_RESPONSE_SCHEMA
-} from './atlas/schemas.ts'
-import {
-  mergeSetupIntoVocabulary,
-  stripAtlasInternalFields
-} from './atlas/setupMemory.ts'
+import { ANALYZE_TRADE_RESPONSE_SCHEMA, WEEKLY_REPORT_RESPONSE_SCHEMA } from './atlas/schemas.ts'
+import { mergeSetupIntoVocabulary, stripAtlasInternalFields } from './atlas/setupMemory.ts'
 import { truncateAtlasField } from './atlas/truncate.ts'
 import {
   getDailyContextForAtlas,
@@ -75,10 +69,7 @@ export async function analyzeTradeNarrative(
   return stripAtlasInternalFields(parsed)
 }
 
-export async function generateWeeklyReport(
-  apiKey: string,
-  statsPayload: Record<string, unknown>
-) {
+export async function generateWeeklyReport(apiKey: string, statsPayload: Record<string, unknown>) {
   const prompt = buildWeeklyReportPrompt(statsPayload)
   return generateJsonContent<Record<string, unknown>>({
     apiKey,

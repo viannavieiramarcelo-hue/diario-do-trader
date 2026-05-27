@@ -2,10 +2,7 @@
  * Export de backup JSON no runtime web (trades + preferências).
  */
 
-import {
-  buildWebBackupFilename,
-  buildWebBackupPayload
-} from '@shared/backup/webExportCore.js'
+import { buildWebBackupFilename, buildWebBackupPayload } from '@shared/backup/webExportCore.js'
 
 import { downloadJsonFile } from '../utils/downloadFile.js'
 import { AUDIT_ACTIONS, logAuditEvent } from './auditService.js'
@@ -39,7 +36,7 @@ export async function exportWebBackupJson() {
 
   const trades = tradesRes.data ?? []
   const settings = settingsRes.data ?? {}
-  const profileEmail = profileRes?.success ? profileRes.data?.email ?? null : null
+  const profileEmail = profileRes?.success ? (profileRes.data?.email ?? null) : null
 
   const payload = buildWebBackupPayload({
     trades,

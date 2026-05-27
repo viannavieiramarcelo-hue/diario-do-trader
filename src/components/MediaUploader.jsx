@@ -4,7 +4,12 @@ import { Image } from 'lucide-react'
 import { ACCEPTED_IMAGE_TYPES, classifyMediaFile, dispatchMediaFile } from '../utils'
 import { getMediaPreviewSrc } from '../utils/tradeMediaPreview'
 
-export default function MediaUploader({ form, handleFile, uploadProgress, isPreviewLoading = false }) {
+export default function MediaUploader({
+  form,
+  handleFile,
+  uploadProgress,
+  isPreviewLoading = false
+}) {
   const [isDragging, setIsDragging] = useState(false)
 
   const handleDragOver = useCallback((e) => {
@@ -102,4 +107,3 @@ MediaUploader.propTypes = {
   }).isRequired,
   isPreviewLoading: PropTypes.bool
 }
-

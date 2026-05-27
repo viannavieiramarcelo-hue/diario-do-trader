@@ -21,8 +21,7 @@ export const supabase = {
     getSession: () => Promise.resolve({ data: { session: null }, error: null }),
     getUser: () => Promise.resolve({ data: { user: null }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: noopSub } }),
-    signInWithPassword: () =>
-      Promise.resolve({ data: { session: null, user: null }, error: null }),
+    signInWithPassword: () => Promise.resolve({ data: { session: null, user: null }, error: null }),
     signUp: () => Promise.resolve({ data: { session: null, user: null }, error: null }),
     signOut: () => Promise.resolve({ error: null }),
     resetPasswordForEmail: () => Promise.resolve({ data: {}, error: null }),

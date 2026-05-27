@@ -199,7 +199,9 @@ function TaxesPage() {
                                 {month.darfAPagar > 0 ? formatCurrency(month.darfAPagar) : '-'}
                               </td>
                               <td className="table-vencimento">
-                                {month.darfAPagar > 0 ? formatFiscalDate(month.vencimentoDarf) : '-'}
+                                {month.darfAPagar > 0
+                                  ? formatFiscalDate(month.vencimentoDarf)
+                                  : '-'}
                               </td>
                               <td>
                                 {isExempt ? (

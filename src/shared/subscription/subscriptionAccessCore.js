@@ -29,8 +29,7 @@ export function normalizeAccessSnapshot(raw) {
   }
 
   const row = /** @type {Record<string, unknown>} */ (raw)
-  const status =
-    typeof row.subscription_status === 'string' ? row.subscription_status : 'expired'
+  const status = typeof row.subscription_status === 'string' ? row.subscription_status : 'expired'
 
   return {
     has_access: row.has_access === true,

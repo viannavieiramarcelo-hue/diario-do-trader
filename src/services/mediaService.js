@@ -3,10 +3,7 @@
  * Bucket privado com RLS — leitura via signed URLs (TTL + cache em memória).
  */
 
-import {
-  TRADE_MEDIA_BUCKET,
-  buildTradeImageStoragePath
-} from '../lib/tradeMediaStorage'
+import { TRADE_MEDIA_BUCKET, buildTradeImageStoragePath } from '../lib/tradeMediaStorage'
 import { assertSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { fail, ok } from './ipcResponse'
 

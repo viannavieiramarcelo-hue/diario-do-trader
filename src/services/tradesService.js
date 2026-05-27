@@ -3,10 +3,7 @@
  */
 
 import { validateTrade, validateTradeId } from '@shared/validation/tradeValidator'
-import {
-  normalizeSeguiuPlanoToDb,
-  normalizeSeguiuPlanoToForm
-} from '@shared/trade/seguiuPlano.js'
+import { normalizeSeguiuPlanoToDb, normalizeSeguiuPlanoToForm } from '@shared/trade/seguiuPlano.js'
 import {
   TRADE_DETAIL_SELECT,
   TRADE_LIST_SELECT,

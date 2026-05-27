@@ -38,7 +38,10 @@
   color: var(--cor-texto-suave);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
   backdrop-filter: blur(4px);
 }
 
@@ -90,7 +93,9 @@
   color: var(--cor-acao-em-texto);
   border: 1px solid var(--cor-acao-borda);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .stats-restore-chip__btn:hover {

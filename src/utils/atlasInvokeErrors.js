@@ -13,10 +13,7 @@ const EDGE_FUNCTION_UNAVAILABLE_PATTERNS = [
 
 export function isAppAccessDeniedPayload(payload) {
   if (!payload || typeof payload !== 'object') return false
-  return (
-    payload.code === 'APP_ACCESS_DENIED' ||
-    payload.errors?.code === 'APP_ACCESS_DENIED'
-  )
+  return payload.code === 'APP_ACCESS_DENIED' || payload.errors?.code === 'APP_ACCESS_DENIED'
 }
 
 export function isAppAccessDeniedMessage(message) {

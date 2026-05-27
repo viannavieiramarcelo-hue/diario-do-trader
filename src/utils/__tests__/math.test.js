@@ -484,7 +484,10 @@ describe('math.js - Utilitários Financeiros', () => {
     })
 
     it('calcula coeficiente para dois R distintos válidos', () => {
-      const trades = [{ ...base, preco_saida: 101 }, { ...base, preco_saida: 102 }]
+      const trades = [
+        { ...base, preco_saida: 101 },
+        { ...base, preco_saida: 102 }
+      ]
       const r = calculateSharpeLikeR(trades)
       expect(r.isValid).toBe(true)
       expect(r.n).toBe(2)
@@ -510,7 +513,9 @@ describe('math.js - Utilitários Financeiros', () => {
     it('destaca horário fraco vs benchmark', () => {
       const stats = {
         expectancyR: { value: 0.5 },
-        statsByHour: [{ name: '10h–11h', totalTrades: 8, expectancy: -0.1, winRate: 40, result: 0 }],
+        statsByHour: [
+          { name: '10h–11h', totalTrades: 8, expectancy: -0.1, winRate: 40, result: 0 }
+        ],
         statsByDayOfWeek: []
       }
       const lines = buildTimingInsights(stats)

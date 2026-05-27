@@ -30,18 +30,14 @@ function NarrativeSection({ title, icon: Icon, value, emptyHint, indented = fals
 
 function TradeNarrativeTab({ trade, onEdit }) {
   const showBanner =
-    isFieldEmpty(trade.contexto) &&
-    isFieldEmpty(trade.execucao) &&
-    isFieldEmpty(trade.aprendizado)
+    isFieldEmpty(trade.contexto) && isFieldEmpty(trade.execucao) && isFieldEmpty(trade.aprendizado)
 
   const handleEdit = () => {
     if (typeof onEdit === 'function') onEdit(trade)
   }
 
   const aprendizadoFilled = !isFieldEmpty(trade.aprendizado)
-  const aprendizadoHtml = aprendizadoFilled
-    ? parseMarkdown(trade.aprendizado)
-    : null
+  const aprendizadoHtml = aprendizadoFilled ? parseMarkdown(trade.aprendizado) : null
 
   return (
     <div
@@ -53,8 +49,8 @@ function TradeNarrativeTab({ trade, onEdit }) {
       {showBanner ? (
         <div className="narrative-empty-block narrative-complete-banner" role="status">
           <p className="narrative-empty-hint">
-            Trade importado ou incompleto — a parte mais importante é o{' '}
-            <strong>porquê</strong> da operação.
+            Trade importado ou incompleto — a parte mais importante é o <strong>porquê</strong> da
+            operação.
           </p>
           <button type="button" className="narrative-complete-cta" onClick={handleEdit}>
             Completar diário

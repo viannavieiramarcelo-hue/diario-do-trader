@@ -78,7 +78,8 @@ function StatsExecution({ stats }) {
     maeCount
   })
 
-  const ratioTone = ratio === 0 ? 'neutral' : ratio < 1.2 ? 'negative' : ratio < 1.8 ? 'neutral' : 'positive'
+  const ratioTone =
+    ratio === 0 ? 'neutral' : ratio < 1.2 ? 'negative' : ratio < 1.8 ? 'neutral' : 'positive'
 
   return (
     <section className="bento-card stats-execution" aria-labelledby="stats-execution-heading">
@@ -96,10 +97,7 @@ function StatsExecution({ stats }) {
       </div>
 
       <div className="stats-execution__grid">
-        <div
-          className="stats-exec-metric"
-          title={EXECUTION_TOOLTIPS.mfe(mfeCount)}
-        >
+        <div className="stats-exec-metric" title={EXECUTION_TOOLTIPS.mfe(mfeCount)}>
           <span className="stats-exec-metric__label">
             <TrendingUp size={12} aria-hidden /> MFE médio
           </span>
@@ -109,10 +107,7 @@ function StatsExecution({ stats }) {
           <span className="stats-exec-metric__sub">N = {mfeCount}</span>
         </div>
 
-        <div
-          className="stats-exec-metric"
-          title={EXECUTION_TOOLTIPS.mae(maeCount)}
-        >
+        <div className="stats-exec-metric" title={EXECUTION_TOOLTIPS.mae(maeCount)}>
           <span className="stats-exec-metric__label">
             <TrendingDown size={12} aria-hidden /> MAE médio
           </span>
@@ -139,10 +134,7 @@ function StatsExecution({ stats }) {
         </div>
 
         {efficiency != null && (
-          <div
-            className="stats-exec-metric"
-            title={EXECUTION_TOOLTIPS.efficiency}
-          >
+          <div className="stats-exec-metric" title={EXECUTION_TOOLTIPS.efficiency}>
             <span className="stats-exec-metric__label">
               <Target size={12} aria-hidden /> Eficiência
             </span>

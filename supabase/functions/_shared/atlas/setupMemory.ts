@@ -12,8 +12,7 @@ function formatVocabularyForPrompt(vocabulary: SetupVocabEntry[], setupsFromHist
   if (vocabulary.length > 0) {
     lines.push('Vocabulário ATLAS (nome canônico → como o trader já descreveu antes):')
     for (const entry of vocabulary) {
-      const aliases =
-        entry.aliases?.length > 0 ? ` | variações: ${entry.aliases.join('; ')}` : ''
+      const aliases = entry.aliases?.length > 0 ? ` | variações: ${entry.aliases.join('; ')}` : ''
       const modelo = entry.modelo_al_brooks ? ` [Brooks: ${entry.modelo_al_brooks}]` : ''
       lines.push(`- "${entry.canonical}"${modelo}${aliases}`)
     }

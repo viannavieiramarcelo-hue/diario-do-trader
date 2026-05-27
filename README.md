@@ -12,12 +12,12 @@ Aplicação **web/SaaS** para registro, análise fiscal (IRPF/DARF) e estatísti
 
 ## Pré-requisitos
 
-| Ferramenta | Versão |
-|------------|--------|
-| [Node.js](https://nodejs.org/) | ≥ 20 (`engines` em `package.json`) |
-| npm | incluído com Node |
-| Projeto [Supabase](https://supabase.com/) | dev (gratuito) |
-| Supabase CLI | via `npx` (scripts npm) |
+| Ferramenta                                | Versão                             |
+| ----------------------------------------- | ---------------------------------- |
+| [Node.js](https://nodejs.org/)            | ≥ 20 (`engines` em `package.json`) |
+| npm                                       | incluído com Node                  |
+| Projeto [Supabase](https://supabase.com/) | dev (gratuito)                     |
+| Supabase CLI                              | via `npx` (scripts npm)            |
 
 Opcional: conta Vercel para preview/produção; [Sentry](https://sentry.io) para monitoramento frontend.
 
@@ -43,11 +43,11 @@ cp .env.example .env
 
 Edite `.env` e preencha (Dashboard Supabase → **Project Settings**):
 
-| Variável | Onde obter |
-|----------|------------|
-| `SUPABASE_PROJECT_REF` | General → **Reference ID** (CLI) |
-| `VITE_SUPABASE_URL` | API → **Project URL** (`https://<ref>.supabase.co`) |
-| `VITE_SUPABASE_ANON_KEY` | API → **anon public** key |
+| Variável                 | Onde obter                                          |
+| ------------------------ | --------------------------------------------------- |
+| `SUPABASE_PROJECT_REF`   | General → **Reference ID** (CLI)                    |
+| `VITE_SUPABASE_URL`      | API → **Project URL** (`https://<ref>.supabase.co`) |
+| `VITE_SUPABASE_ANON_KEY` | API → **anon public** key                           |
 
 O build de produção (`npm run build`) **falha** se `VITE_SUPABASE_*` estiver ausente ou for placeholder do `.env.example`.
 
@@ -86,22 +86,22 @@ Abra [http://localhost:5173](http://localhost:5173), crie uma conta (**Sign up**
 
 Comandos definidos em `package.json`:
 
-| Script | Descrição |
-|--------|-----------|
-| `npm run dev` | Servidor Vite de desenvolvimento (porta 5173) |
-| `npm run build` | Build de produção em `dist-web/` (valida `VITE_SUPABASE_*`) |
-| `npm run preview` | Preview local do build (`dist-web/`, porta 4173) |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier em todo o repo |
-| `npm test` | Jest (unitários + componentes) |
-| `npm run test:watch` | Jest em modo watch |
-| `npm run test:coverage` | Jest com cobertura |
-| `npm run test:verbose` | Jest verboso |
-| `npm run test:math` | Subconjunto: utilitários financeiros |
-| `npm run supabase:login` | Login na Supabase CLI |
-| `npm run supabase:link` | Liga o repo ao projeto remoto (`SUPABASE_PROJECT_REF` no `.env`) |
-| `npm run supabase:deploy:atlas` | Deploy das Edge Functions ATLAS + `account-delete` |
-| `npm run supabase:secrets:gemini` | *(legado)* secret de plataforma — **não usado no MVP BYOK** |
+| Script                            | Descrição                                                        |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`                     | Servidor Vite de desenvolvimento (porta 5173)                    |
+| `npm run build`                   | Build de produção em `dist-web/` (valida `VITE_SUPABASE_*`)      |
+| `npm run preview`                 | Preview local do build (`dist-web/`, porta 4173)                 |
+| `npm run lint`                    | ESLint                                                           |
+| `npm run format`                  | Prettier em todo o repo                                          |
+| `npm test`                        | Jest (unitários + componentes)                                   |
+| `npm run test:watch`              | Jest em modo watch                                               |
+| `npm run test:coverage`           | Jest com cobertura                                               |
+| `npm run test:verbose`            | Jest verboso                                                     |
+| `npm run test:math`               | Subconjunto: utilitários financeiros                             |
+| `npm run supabase:login`          | Login na Supabase CLI                                            |
+| `npm run supabase:link`           | Liga o repo ao projeto remoto (`SUPABASE_PROJECT_REF` no `.env`) |
+| `npm run supabase:deploy:atlas`   | Deploy das Edge Functions ATLAS + `account-delete`               |
+| `npm run supabase:secrets:gemini` | _(legado)_ secret de plataforma — **não usado no MVP BYOK**      |
 
 ---
 
@@ -121,7 +121,6 @@ Para ATLAS funcionar no web:
    ```
 
 3. Secret **CORS** no Supabase (Dashboard → Edge Functions → Secrets):
-
    - `CORS_ALLOWED_ORIGINS` = URL do frontend (ex.: `https://seu-app.vercel.app`)
    - Várias origens separadas por vírgula.
 
@@ -136,10 +135,10 @@ Detalhes adicionais (retenção, audit log, planos): comentários em `.env.examp
 3. **Output directory:** `dist-web`
 4. **Environment variables** (Production + Preview):
 
-   | Nome | Valor |
-   |------|-------|
-   | `VITE_SUPABASE_URL` | URL do projeto Supabase de produção |
-   | `VITE_SUPABASE_ANON_KEY` | anon key de produção |
+   | Nome                     | Valor                               |
+   | ------------------------ | ----------------------------------- |
+   | `VITE_SUPABASE_URL`      | URL do projeto Supabase de produção |
+   | `VITE_SUPABASE_ANON_KEY` | anon key de produção                |
 
 5. Atualize `CORS_ALLOWED_ORIGINS` no Supabase com a URL `.vercel.app` (ou domínio customizado).
 6. Em Supabase Auth, adicione a URL de produção em **Site URL** e **Redirect URLs**.
@@ -182,20 +181,20 @@ Antes de abrir PR, garanta que os três comandos passam localmente.
 
 Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — dispara em push/PR para `main`.
 
-| Job | O que faz |
-|-----|-----------|
-| **Lint & test** | `npm run lint` + `npm test` |
-| **Build env gate** | `npm run build` **sem** `VITE_SUPABASE_*` — deve **falhar** (gate Fase 5) |
-| **Build production** | `npm run build` com secrets — deve **passar** |
+| Job                  | O que faz                                                                 |
+| -------------------- | ------------------------------------------------------------------------- |
+| **Lint & test**      | `npm run lint` + `npm test`                                               |
+| **Build env gate**   | `npm run build` **sem** `VITE_SUPABASE_*` — deve **falhar** (gate Fase 5) |
+| **Build production** | `npm run build` com secrets — deve **passar**                             |
 
 ### Secrets obrigatórios no GitHub
 
 Em **Settings → Secrets and variables → Actions**, crie:
 
-| Secret | Valor |
-|--------|-------|
-| `VITE_SUPABASE_URL` | URL do projeto Supabase (dev ou prod) |
-| `VITE_SUPABASE_ANON_KEY` | anon public key do mesmo projeto |
+| Secret                   | Valor                                 |
+| ------------------------ | ------------------------------------- |
+| `VITE_SUPABASE_URL`      | URL do projeto Supabase (dev ou prod) |
+| `VITE_SUPABASE_ANON_KEY` | anon public key do mesmo projeto      |
 
 Sem esses secrets, o job **Build production** falha de propósito (mesmo gate do `npm run build` local sem `.env`).
 
@@ -205,15 +204,15 @@ O job **Build env gate** não usa secrets: valida que o build de produção não
 
 ## Solução de problemas
 
-| Sintoma | Verificar |
-|---------|-----------|
-| Tela em branco / erro Supabase | `.env` com URL e anon key reais; reinicie `npm run dev` |
-| Build falha no CI/Vercel | `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no painel do host |
-| `supabase:link` falha | `SUPABASE_PROJECT_REF` no `.env`; rode `npm run supabase:login` antes |
-| ATLAS: Edge Function error | `npm run supabase:deploy:atlas` + `CORS_ALLOWED_ORIGINS` |
-| Imagens não carregam | Migration `20260525120600_storage_trade_media.sql` aplicada; bucket `trade-media` existe |
-| Login não redireciona | Redirect URLs do Auth incluem a origem exata (localhost ou Vercel) |
-| CI: Build production falha | Secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no GitHub Actions |
+| Sintoma                        | Verificar                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| Tela em branco / erro Supabase | `.env` com URL e anon key reais; reinicie `npm run dev`                                  |
+| Build falha no CI/Vercel       | `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no painel do host                         |
+| `supabase:link` falha          | `SUPABASE_PROJECT_REF` no `.env`; rode `npm run supabase:login` antes                    |
+| ATLAS: Edge Function error     | `npm run supabase:deploy:atlas` + `CORS_ALLOWED_ORIGINS`                                 |
+| Imagens não carregam           | Migration `20260525120600_storage_trade_media.sql` aplicada; bucket `trade-media` existe |
+| Login não redireciona          | Redirect URLs do Auth incluem a origem exata (localhost ou Vercel)                       |
+| CI: Build production falha     | Secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no GitHub Actions                 |
 
 ---
 

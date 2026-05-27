@@ -27,7 +27,9 @@ export function extractDateKeyFromTrade(trade) {
 }
 
 function isCompra(tipoOperacao) {
-  const t = String(tipoOperacao ?? '').trim().toLowerCase()
+  const t = String(tipoOperacao ?? '')
+    .trim()
+    .toLowerCase()
   return t === 'compra' || t === 'buy' || t === 'long'
 }
 

@@ -19,8 +19,13 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
   const [activeTab, setActiveTab] = useState('narrativa')
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
-  const { mediaList, mediaIndex, setMediaIndex, isLoading: isMediaLoading, reloadMedia } =
-    useTradeMedia(trade, { enabled: isOpen && !!trade })
+  const {
+    mediaList,
+    mediaIndex,
+    setMediaIndex,
+    isLoading: isMediaLoading,
+    reloadMedia
+  } = useTradeMedia(trade, { enabled: isOpen && !!trade })
 
   // Navegação por teclado (Setas + Esc)
   useEffect(() => {
@@ -41,7 +46,12 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
       }
       if ((e.key === 'e' || e.key === 'E') && trade && !showDeleteConfirm) {
         const tag = e.target?.tagName
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !e.target?.isContentEditable) {
+        if (
+          tag !== 'INPUT' &&
+          tag !== 'TEXTAREA' &&
+          tag !== 'SELECT' &&
+          !e.target?.isContentEditable
+        ) {
           e.preventDefault()
           onEdit(trade)
         }

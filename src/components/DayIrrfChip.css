@@ -15,7 +15,9 @@
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .day-irrf-chip:hover {

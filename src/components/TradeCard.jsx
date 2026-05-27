@@ -99,12 +99,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
     >
       <div className="card-image">
         {imageSrc ? (
-          <img
-            src={imageSrc}
-            alt={`Gráfico ${ativo}`}
-            loading="lazy"
-            onError={handleImageError}
-          />
+          <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" onError={handleImageError} />
         ) : has_image ? (
           <span className="loading-placeholder">
             {isLoading ? 'Carregando...' : hasError ? 'Erro ao carregar' : ''}
@@ -162,25 +157,23 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
         <div className="card-footer">
           <div className="card-footer-setup">
             <span className="card-setup">{setup || 'Sem Setup'}</span>
-            {contexto_mercado ? (
-              <span className="card-contexto">{contexto_mercado}</span>
-            ) : null}
+            {contexto_mercado ? <span className="card-contexto">{contexto_mercado}</span> : null}
           </div>
 
-        <div className="card-row card-row--resultado">
-          <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
-            {isFechado ? (
-              <>
-                <span className="card-resultado__moeda">{formatCurrency(liquidoFiscal)}</span>
-                <span className="card-resultado__pontos">({pontosTxt})</span>
-              </>
-            ) : (
-              <span className="card-resultado-em-andamento">
-                Em andamento — resultado após fechar
-              </span>
-            )}
+          <div className="card-row card-row--resultado">
+            <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
+              {isFechado ? (
+                <>
+                  <span className="card-resultado__moeda">{formatCurrency(liquidoFiscal)}</span>
+                  <span className="card-resultado__pontos">({pontosTxt})</span>
+                </>
+              ) : (
+                <span className="card-resultado-em-andamento">
+                  Em andamento — resultado após fechar
+                </span>
+              )}
+            </div>
           </div>
-        </div>
         </div>
       </div>
     </article>
@@ -205,4 +198,3 @@ TradeCard.propTypes = {
 
 // Otimização: Só re-renderiza se as props mudarem profundamente
 export default React.memo(TradeCard)
-

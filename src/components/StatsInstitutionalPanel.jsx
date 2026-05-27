@@ -93,7 +93,8 @@ function StatsInstitutionalPanel({ stats, windowLabel }) {
   if (institutionalR?.invalidReason === 'zero_variance') {
     sharpeFoot = 'Todos os R-múltiplos são iguais neste recorte (sem dispersão para normalizar).'
   } else if (institutionalR?.invalidReason === 'insufficient_sample' && institutionalR?.n === 1) {
-    sharpeFoot = 'Apenas 1 trade com R válido — agregue mais fechamentos para estimar o coeficiente.'
+    sharpeFoot =
+      'Apenas 1 trade com R válido — agregue mais fechamentos para estimar o coeficiente.'
   }
 
   const nRv = institutionalR?.n != null ? institutionalR.n : 0
@@ -129,7 +130,7 @@ function StatsInstitutionalPanel({ stats, windowLabel }) {
           Sharpe · SQN · dispersão da amostra
           <span className="stats-institutional-panel__coef-summary-meta">
             N (R válido) ={' '}
-            {institutionalR?.n != null ? institutionalR.n : expectancyR?.tradesAnalisados ?? '—'}
+            {institutionalR?.n != null ? institutionalR.n : (expectancyR?.tradesAnalisados ?? '—')}
           </span>
         </summary>
         <div className="stats-institutional-panel__grid">
@@ -146,7 +147,12 @@ function StatsInstitutionalPanel({ stats, windowLabel }) {
             <span className="stats-inst-sharpe-card__sub">{sharpeFoot}</span>
           </div>
 
-          <Metric label="SQN" value={sqn?.value != null ? sqn.value : '—'} title={TOOLTIP_SQN} badge={sqnBadge} />
+          <Metric
+            label="SQN"
+            value={sqn?.value != null ? sqn.value : '—'}
+            title={TOOLTIP_SQN}
+            badge={sqnBadge}
+          />
           <Metric
             label="Média R"
             value={institutionalR?.meanR != null ? `${institutionalR.meanR}R` : '—'}
@@ -159,7 +165,9 @@ function StatsInstitutionalPanel({ stats, windowLabel }) {
           />
           <Metric
             label="N (R válido)"
-            value={institutionalR?.n != null ? institutionalR.n : expectancyR?.tradesAnalisados ?? '—'}
+            value={
+              institutionalR?.n != null ? institutionalR.n : (expectancyR?.tradesAnalisados ?? '—')
+            }
             title={TOOLTIP_N}
           />
         </div>

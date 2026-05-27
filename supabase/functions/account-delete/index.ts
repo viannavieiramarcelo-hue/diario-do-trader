@@ -1,11 +1,7 @@
 import { handleCors } from '../_shared/cors.ts'
 import { logEdgeEvent } from '../_shared/logger.ts'
 import { fail, ok } from '../_shared/response.ts'
-import {
-  createServiceClient,
-  createUserClient,
-  requireUserId
-} from '../_shared/supabase.ts'
+import { createServiceClient, createUserClient, requireUserId } from '../_shared/supabase.ts'
 
 const FUNCTION_NAME = 'account-delete'
 const TRADE_MEDIA_BUCKET = 'trade-media'

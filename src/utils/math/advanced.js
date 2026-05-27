@@ -370,8 +370,7 @@ export const calculateSharpeLikeR = (trades) => {
   }
 
   const mean = rValues.reduce((s, v) => s + v, 0) / n
-  const variance =
-    n > 1 ? rValues.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) : 0
+  const variance = n > 1 ? rValues.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) : 0
   const std = Math.sqrt(variance)
 
   if (std < 1e-9) {

@@ -77,7 +77,9 @@ function SettingsAuditLogSection({ loaded }) {
                 <li key={entry.id} className="settings-audit-item">
                   <div className="settings-audit-item__main">
                     <strong>{getAuditActionLabel(entry.action)}</strong>
-                    {details ? <span className="settings-audit-item__details">{details}</span> : null}
+                    {details ? (
+                      <span className="settings-audit-item__details">{details}</span>
+                    ) : null}
                   </div>
                   <time className="settings-audit-item__time" dateTime={entry.created_at}>
                     {formatAuditTimestamp(entry.created_at)}

@@ -25,8 +25,7 @@ export default function TradeDetailImageBadges({ trade, onEdit }) {
 
   const setupTrimmed = trade.setup?.trim()
   const behaviorChips = buildBehaviorChips(trade)
-  const hasTop =
-    trade.tipo_ativo || trade.tempo_grafico || behaviorChips.length > 0
+  const hasTop = trade.tipo_ativo || trade.tempo_grafico || behaviorChips.length > 0
 
   return (
     <div className="detail-chips" aria-label="Detalhes do trade">
@@ -53,9 +52,7 @@ export default function TradeDetailImageBadges({ trade, onEdit }) {
           {trade.tipo_operacao ? (
             <span
               className={`detail-chip detail-chip--direction ${
-                trade.tipo_operacao === OP_BUY
-                  ? 'detail-chip--compra'
-                  : 'detail-chip--venda'
+                trade.tipo_operacao === OP_BUY ? 'detail-chip--compra' : 'detail-chip--venda'
               }`}
             >
               {trade.tipo_operacao.toUpperCase()}

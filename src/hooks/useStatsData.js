@@ -39,10 +39,7 @@ export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
     [trades, stableDateFilter]
   )
 
-  const tradesSignature = useMemo(
-    () => buildTradesSignature(filteredTrades),
-    [filteredTrades]
-  )
+  const tradesSignature = useMemo(() => buildTradesSignature(filteredTrades), [filteredTrades])
 
   const useWorker = canUseStatsWorker() && filteredTrades.length >= WORKER_THRESHOLD
 
@@ -76,9 +73,7 @@ export function useStatsData(trades = [], dateFilter, initialCapital = 0) {
 
     worker.onerror = () => {
       if (cancelled) return
-      setAsyncStats(
-        attachRuntimeHelpers(computeStatsData(filteredTrades, initialCapital))
-      )
+      setAsyncStats(attachRuntimeHelpers(computeStatsData(filteredTrades, initialCapital)))
       setIsWorkerLoading(false)
     }
 

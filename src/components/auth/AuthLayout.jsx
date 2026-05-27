@@ -4,14 +4,7 @@ import { Link } from 'react-router-dom'
 import { getSupabaseConfigHelpMessage } from '../../lib/supabaseClient.js'
 import './AuthLayout.css'
 
-function AuthLayout({
-  title,
-  subtitle,
-  children,
-  footer,
-  loading = false,
-  configError = false
-}) {
+function AuthLayout({ title, subtitle, children, footer, loading = false, configError = false }) {
   if (loading) {
     return (
       <div className="auth-page">

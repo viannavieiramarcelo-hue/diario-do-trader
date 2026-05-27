@@ -10,10 +10,7 @@ describe('sessionRequestCache', () => {
     clearSessionRequestCaches()
     const fetcher = jest.fn(async () => ({ success: true, data: 1 }))
 
-    const [a, b] = await Promise.all([
-      getCachedMyAccess(fetcher),
-      getCachedMyAccess(fetcher)
-    ])
+    const [a, b] = await Promise.all([getCachedMyAccess(fetcher), getCachedMyAccess(fetcher)])
 
     expect(a).toEqual(b)
     expect(fetcher).toHaveBeenCalledTimes(1)

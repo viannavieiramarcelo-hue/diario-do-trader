@@ -41,12 +41,7 @@ function validateTipo(tipo) {
 }
 
 function validateSavePayload(paymentData) {
-  const {
-    monthKey,
-    tipo,
-    valorEsperado,
-    dataVencimento
-  } = paymentData ?? {}
+  const { monthKey, tipo, valorEsperado, dataVencimento } = paymentData ?? {}
 
   if (!monthKey || !tipo || valorEsperado === undefined || !dataVencimento) {
     throw new Error('Campos obrigatórios: monthKey, tipo, valorEsperado, dataVencimento.')

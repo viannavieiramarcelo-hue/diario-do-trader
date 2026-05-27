@@ -12,7 +12,10 @@ import './AtlasByokBanner.css'
 
 export default function AtlasByokBanner({ compact = false }) {
   return (
-    <div className={`atlas-byok-banner${compact ? ' atlas-byok-banner--compact' : ''}`} role="status">
+    <div
+      className={`atlas-byok-banner${compact ? ' atlas-byok-banner--compact' : ''}`}
+      role="status"
+    >
       <div className="atlas-byok-banner__title">
         <KeyRound size={16} />
         <span>Chave Gemini necessária</span>

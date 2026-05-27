@@ -61,7 +61,11 @@ function CategorizeTradeHintDialog({ isOpen, missingFields, onFill, onSaveAnyway
           Não lembrar por 7 dias
         </label>
         <div className="categorize-hint-actions">
-          <button type="button" className="categorize-hint-btn categorize-hint-btn--ghost" onClick={handleCancel}>
+          <button
+            type="button"
+            className="categorize-hint-btn categorize-hint-btn--ghost"
+            onClick={handleCancel}
+          >
             Voltar
           </button>
           <button
@@ -71,7 +75,11 @@ function CategorizeTradeHintDialog({ isOpen, missingFields, onFill, onSaveAnyway
           >
             Salvar assim mesmo
           </button>
-          <button type="button" className="categorize-hint-btn categorize-hint-btn--primary" onClick={handleFill}>
+          <button
+            type="button"
+            className="categorize-hint-btn categorize-hint-btn--primary"
+            onClick={handleFill}
+          >
             Preencher agora
           </button>
         </div>

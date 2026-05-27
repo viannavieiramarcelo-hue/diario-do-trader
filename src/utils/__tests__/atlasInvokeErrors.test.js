@@ -28,8 +28,8 @@ describe('atlasInvokeErrors', () => {
   })
 
   it('isAppAccessDeniedMessage reconhece texto do backend', () => {
-    expect(isAppAccessDeniedMessage('Assinatura ou trial expirado. Renove o acesso para continuar.')).toBe(
-      true
-    )
+    expect(
+      isAppAccessDeniedMessage('Assinatura ou trial expirado. Renove o acesso para continuar.')
+    ).toBe(true)
   })
 })

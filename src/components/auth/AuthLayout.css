@@ -5,8 +5,7 @@
   justify-content: center;
   padding: 24px;
   background:
-    radial-gradient(circle at top, rgba(67, 56, 202, 0.12), transparent 55%),
-    var(--cor-fundo);
+    radial-gradient(circle at top, rgba(67, 56, 202, 0.12), transparent 55%), var(--cor-fundo);
 }
 
 .auth-card {

@@ -62,8 +62,7 @@ export default function SubscriptionPaywall({ emphasized = false }) {
 
         <p className="subscription-paywall__hint">
           A integração de pagamentos será disponibilizada em breve. Enquanto isso, um administrador
-          pode reativar seu acesso via{' '}
-          <code>set_user_subscription</code> no Supabase.
+          pode reativar seu acesso via <code>set_user_subscription</code> no Supabase.
         </p>
       </div>
     </section>

@@ -183,7 +183,11 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
 
   const payoffNum = Number(stats.riskReturnRatio)
   const payoffTone =
-    Number.isFinite(payoffNum) && payoffNum >= 1 ? 'ok' : Number.isFinite(payoffNum) ? 'low' : 'neutral'
+    Number.isFinite(payoffNum) && payoffNum >= 1
+      ? 'ok'
+      : Number.isFinite(payoffNum)
+        ? 'low'
+        : 'neutral'
 
   const winRatePct = Number(stats.winRate.percentage) || 0
 
@@ -290,13 +294,17 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           >
             <span className="winrate-kpi-row__label">Amostra</span>
             <span className="winrate-kpi-badges">
-              <span className="winrate-kpi-badge winrate-kpi-badge--win">{stats.winRate.wins}V</span>
+              <span className="winrate-kpi-badge winrate-kpi-badge--win">
+                {stats.winRate.wins}V
+              </span>
               {(stats.winRate.breakeven || 0) > 0 && (
                 <span className="winrate-kpi-badge winrate-kpi-badge--be">
                   {stats.winRate.breakeven}BE
                 </span>
               )}
-              <span className="winrate-kpi-badge winrate-kpi-badge--loss">{stats.winRate.losses}D</span>
+              <span className="winrate-kpi-badge winrate-kpi-badge--loss">
+                {stats.winRate.losses}D
+              </span>
             </span>
           </div>
         </div>

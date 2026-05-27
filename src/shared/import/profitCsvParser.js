@@ -263,7 +263,9 @@ export function parseProfitCsv(input) {
     const { valor_tick: tickInferido, tipo_ativo: tipoAtivo } = inferTickFromAsset(ativoRaw)
     const warnings = []
     if (tickInferido === null) {
-      warnings.push(`Valor do tick não inferido para ${ativoRaw} — defina manualmente após importar`)
+      warnings.push(
+        `Valor do tick não inferido para ${ativoRaw} — defina manualmente após importar`
+      )
     }
 
     const pontos = lado === 'C' ? precoSaida - precoEntrada : precoEntrada - precoSaida

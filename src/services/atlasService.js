@@ -39,9 +39,7 @@ export async function fetchAnalyzeTrade(narrativa) {
     return fail('Narrativa vazia.')
   }
 
-  return runAtlasAction(() =>
-    invokeAtlasFunction('atlas-analyze', { narrativa: narrativa.trim() })
-  )
+  return runAtlasAction(() => invokeAtlasFunction('atlas-analyze', { narrativa: narrativa.trim() }))
 }
 
 export async function fetchGenerateWeeklyReport(statsPayload) {
@@ -49,9 +47,7 @@ export async function fetchGenerateWeeklyReport(statsPayload) {
     return fail('Payload de estatísticas inválido.')
   }
 
-  return runAtlasAction(() =>
-    invokeAtlasFunction('atlas-report', { statsPayload })
-  )
+  return runAtlasAction(() => invokeAtlasFunction('atlas-report', { statsPayload }))
 }
 
 export async function fetchAtlasChat({ message, history, contextData }) {

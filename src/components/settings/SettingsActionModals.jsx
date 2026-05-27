@@ -1,29 +1,16 @@
 import PropTypes from 'prop-types'
 import { AlertTriangle, ShieldCheck } from 'lucide-react'
 
-export function SettingsConfirmModal({
-  modal,
-  onClose,
-  isActionLoading = false
-}) {
+export function SettingsConfirmModal({ modal, onClose, isActionLoading = false }) {
   if (!modal.open) return null
 
   return (
     <div className="settings-modal-overlay" onClick={onClose}>
-      <div
-        className={`settings-modal ${modal.type}`}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className={`settings-modal ${modal.type}`} onClick={(e) => e.stopPropagation()}>
         <div className="settings-modal-header">
-          {modal.type === 'danger' && (
-            <AlertTriangle size={24} className="modal-icon danger" />
-          )}
-          {modal.type === 'warning' && (
-            <AlertTriangle size={24} className="modal-icon warning" />
-          )}
-          {modal.type === 'info' && (
-            <ShieldCheck size={24} className="modal-icon info" />
-          )}
+          {modal.type === 'danger' && <AlertTriangle size={24} className="modal-icon danger" />}
+          {modal.type === 'warning' && <AlertTriangle size={24} className="modal-icon warning" />}
+          {modal.type === 'info' && <ShieldCheck size={24} className="modal-icon info" />}
           <h3>{modal.title}</h3>
         </div>
         <div className="settings-modal-body">
@@ -33,11 +20,7 @@ export function SettingsConfirmModal({
         </div>
         <div className="settings-modal-actions">
           {modal.showCancel && (
-            <button
-              className="btn-modal-cancel"
-              onClick={onClose}
-              disabled={isActionLoading}
-            >
+            <button className="btn-modal-cancel" onClick={onClose} disabled={isActionLoading}>
               {modal.cancelText}
             </button>
           )}
@@ -75,17 +58,10 @@ export function SettingsNotifyModal({ modal, onClose }) {
 
   return (
     <div className="settings-modal-overlay" onClick={onClose}>
-      <div
-        className={`settings-modal ${modal.type}`}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className={`settings-modal ${modal.type}`} onClick={(e) => e.stopPropagation()}>
         <div className="settings-modal-header">
-          {modal.type === 'success' && (
-            <ShieldCheck size={24} className="modal-icon success" />
-          )}
-          {modal.type === 'error' && (
-            <AlertTriangle size={24} className="modal-icon error" />
-          )}
+          {modal.type === 'success' && <ShieldCheck size={24} className="modal-icon success" />}
+          {modal.type === 'error' && <AlertTriangle size={24} className="modal-icon error" />}
           <h3>{modal.title}</h3>
         </div>
         <div className="settings-modal-body">
@@ -94,11 +70,7 @@ export function SettingsNotifyModal({ modal, onClose }) {
           ))}
         </div>
         <div className="settings-modal-actions">
-          <button
-            className={`btn-modal-confirm ${modal.type}`}
-            onClick={onClose}
-            autoFocus
-          >
+          <button className={`btn-modal-confirm ${modal.type}`} onClick={onClose} autoFocus>
             OK
           </button>
         </div>

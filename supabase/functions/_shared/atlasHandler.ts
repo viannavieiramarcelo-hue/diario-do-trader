@@ -2,7 +2,11 @@ import { logAtlasFailure } from './logger.ts'
 import { fail } from './response.ts'
 import { AppAccessError } from './subscriptionAccess.ts'
 
-export function handleAtlasFunctionError(functionName: string, err: unknown, req: Request): Response {
+export function handleAtlasFunctionError(
+  functionName: string,
+  err: unknown,
+  req: Request
+): Response {
   if (err instanceof AppAccessError) {
     logAtlasFailure(functionName, err, 403)
     return fail(err.message, { code: err.code }, 403, req)

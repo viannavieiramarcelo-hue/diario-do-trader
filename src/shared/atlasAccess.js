@@ -22,5 +22,4 @@ export const ATLAS_BYOK_QUOTA_EXCEEDED_MESSAGE =
   `Limite diário da sua API Gemini atingido (cerca de ${ATLAS_BYOK_DAILY_REQUEST_LIMIT} req/dia no tier gratuito do ${ATLAS_GEMINI_MODEL}). ` +
   'Tente amanhã ou revise a cota no Google AI Studio.'
 
-export const ATLAS_BYOK_QUOTA_EXCEEDED_CHAT_MESSAGE =
-  `Limite da sua API Gemini atingido (cerca de ${ATLAS_BYOK_DAILY_REQUEST_LIMIT} req/dia). Tente novamente amanhã.`
+export const ATLAS_BYOK_QUOTA_EXCEEDED_CHAT_MESSAGE = `Limite da sua API Gemini atingido (cerca de ${ATLAS_BYOK_DAILY_REQUEST_LIMIT} req/dia). Tente novamente amanhã.`

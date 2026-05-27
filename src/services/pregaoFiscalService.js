@@ -3,10 +3,7 @@
  * Recálculo/rateio delegado à RPC `recalculate_pregao_fiscal_for_date`.
  */
 
-import {
-  calculateDayIrrfFromNet,
-  round2
-} from '@shared/fiscal/pregaoFiscalCore.js'
+import { calculateDayIrrfFromNet, round2 } from '@shared/fiscal/pregaoFiscalCore.js'
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { fail, ok } from './ipcResponse'

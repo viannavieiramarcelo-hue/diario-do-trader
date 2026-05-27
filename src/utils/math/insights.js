@@ -55,13 +55,15 @@ export function buildBehavioralInsights(stats) {
   }
 
   rows.sort((a, b) => b.score - a.score)
-  return rows.slice(0, BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT).map(({ id, category, text, severity, totalTrades }) => ({
-    id,
-    category,
-    text,
-    severity,
-    totalTrades
-  }))
+  return rows
+    .slice(0, BEHAVIORAL_INSIGHTS_DISPLAY_LIMIT)
+    .map(({ id, category, text, severity, totalTrades }) => ({
+      id,
+      category,
+      text,
+      severity,
+      totalTrades
+    }))
 }
 
 const TIMING_ACTION_LINE =
@@ -115,31 +117,33 @@ export function buildTimingInsights(stats) {
   pushFrom(stats.statsByDayOfWeek, 'Dia da semana')
 
   rows.sort((a, b) => b.score - a.score)
-  return rows.slice(0, TIMING_INSIGHTS_DISPLAY_LIMIT).map(
-    ({
-      id,
-      category,
-      text,
-      severity,
-      kindLabel,
-      segmentName,
-      expectancyFormatted,
-      benchmarkFormatted,
-      totalTrades,
-      gapFormatted,
-      actionLine
-    }) => ({
-      id,
-      category,
-      text,
-      severity,
-      kindLabel,
-      segmentName,
-      expectancyFormatted,
-      benchmarkFormatted,
-      totalTrades,
-      gapFormatted,
-      actionLine
-    })
-  )
+  return rows
+    .slice(0, TIMING_INSIGHTS_DISPLAY_LIMIT)
+    .map(
+      ({
+        id,
+        category,
+        text,
+        severity,
+        kindLabel,
+        segmentName,
+        expectancyFormatted,
+        benchmarkFormatted,
+        totalTrades,
+        gapFormatted,
+        actionLine
+      }) => ({
+        id,
+        category,
+        text,
+        severity,
+        kindLabel,
+        segmentName,
+        expectancyFormatted,
+        benchmarkFormatted,
+        totalTrades,
+        gapFormatted,
+        actionLine
+      })
+    )
 }

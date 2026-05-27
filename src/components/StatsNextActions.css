@@ -75,7 +75,9 @@
   background: var(--cor-fundo);
   position: relative;
   overflow: hidden;
-  transition: border-color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .stats-next-actions__item::before {
@@ -175,7 +177,9 @@
   background: var(--cor-acao-tinta-15);
   color: var(--cor-acao-em-texto);
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
   white-space: nowrap;
 }
 

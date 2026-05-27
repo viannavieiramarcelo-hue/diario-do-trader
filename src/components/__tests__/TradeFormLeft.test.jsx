@@ -128,7 +128,6 @@ describe('TradeFormLeft', () => {
 
       expect(mockSetForm).toHaveBeenCalled()
     })
-
   })
 
   describe('Validação de Props', () => {

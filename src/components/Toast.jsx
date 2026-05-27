@@ -34,11 +34,7 @@ export const useToast = () => {
  */
 function Toast({ id, type, message, onClose }) {
   return (
-    <div
-      className={`toast-item toast-item--${type}`}
-      onClick={() => onClose(id)}
-      role="status"
-    >
+    <div className={`toast-item toast-item--${type}`} onClick={() => onClose(id)} role="status">
       <div className={`toast-item__icon toast-item__icon--${type}`}>
         {type === 'success' && <CheckCircle width="20" height="20" />}
         {type === 'error' && <XCircle width="20" height="20" />}

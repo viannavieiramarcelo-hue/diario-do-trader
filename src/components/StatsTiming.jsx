@@ -186,7 +186,9 @@ function HeatmapDayHour({ matrix }) {
         <span className="heatmap-legend__item">
           <span className="heatmap-legend__swatch heatmap-legend__swatch--pos" /> Positiva
         </span>
-        <span className="heatmap-legend__hint">Número = nº de trades · cor por expectativa em R.</span>
+        <span className="heatmap-legend__hint">
+          Número = nº de trades · cor por expectativa em R.
+        </span>
       </div>
     </div>
   )
@@ -318,18 +320,25 @@ export default function StatsTiming({ stats }) {
                           role="presentation"
                           aria-hidden
                         >
-                          <div className="stats-timing-mini-bar__fill" style={{ width: `${pct}%` }} />
+                          <div
+                            className="stats-timing-mini-bar__fill"
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
                       </div>
                     </td>
                     <td className="stats-timing-table__exp">
                       <div className="stats-timing-cell-shell stats-timing-cell-shell--exp">
-                        <span className={`stats-timing-exp-badge stats-timing-exp-badge--${expTone}`}>
+                        <span
+                          className={`stats-timing-exp-badge stats-timing-exp-badge--${expTone}`}
+                        >
                           {formatExpectancyDisplay(item.expectancy)}
                         </span>
                       </div>
                     </td>
-                    <td className={`stats-timing-table__result stats-timing-table__result--${resTone}`}>
+                    <td
+                      className={`stats-timing-table__result stats-timing-table__result--${resTone}`}
+                    >
                       <div className="stats-timing-cell-shell stats-timing-cell-shell--result">
                         {formatCurrency(item.result)}
                       </div>
@@ -354,12 +363,7 @@ export default function StatsTiming({ stats }) {
         >
           <div className="stats-insights-strip__head">
             <div className="stats-insights-strip__title-row">
-              <Clock
-                className="stats-insights-strip__icon"
-                size={18}
-                strokeWidth={2}
-                aria-hidden
-              />
+              <Clock className="stats-insights-strip__icon" size={18} strokeWidth={2} aria-hidden />
               <span className="stats-insights-strip__title">
                 Insights de timing (vs média global do recorte)
               </span>
@@ -394,7 +398,9 @@ export default function StatsTiming({ stats }) {
                 <div className="stats-insights-strip__metrics">
                   <span className="stats-insights-strip__metric">
                     <span className="stats-insights-strip__metric-key">Exp.</span>
-                    <span className="stats-insights-strip__metric-val">{item.expectancyFormatted}</span>
+                    <span className="stats-insights-strip__metric-val">
+                      {item.expectancyFormatted}
+                    </span>
                   </span>
                   <span className="stats-insights-strip__metric">
                     <span className="stats-insights-strip__metric-key">N</span>
@@ -402,7 +408,9 @@ export default function StatsTiming({ stats }) {
                   </span>
                   <span className="stats-insights-strip__metric">
                     <span className="stats-insights-strip__metric-key">vs média</span>
-                    <span className="stats-insights-strip__metric-val">{item.benchmarkFormatted}</span>
+                    <span className="stats-insights-strip__metric-val">
+                      {item.benchmarkFormatted}
+                    </span>
                   </span>
                   <span className="stats-insights-strip__metric">
                     <span className="stats-insights-strip__metric-key">Δ</span>

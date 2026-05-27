@@ -104,10 +104,14 @@ async function runSettingsAction(action) {
 }
 
 export async function getProfile(options = {}) {
-  return getCachedProfile(() => runSettingsAction(async () => {
-    const userId = await requireUserId()
-    return ensureProfile(userId)
-  }), options)
+  return getCachedProfile(
+    () =>
+      runSettingsAction(async () => {
+        const userId = await requireUserId()
+        return ensureProfile(userId)
+      }),
+    options
+  )
 }
 
 export async function get(key) {

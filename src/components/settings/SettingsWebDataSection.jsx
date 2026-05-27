@@ -8,11 +8,7 @@ import { SettingsNotifyModal } from './SettingsActionModals'
 
 function SettingsWebDataSection({ loaded }) {
   const [isActionLoading, setIsActionLoading] = useState(false)
-  const {
-    notifyModal,
-    showNotification,
-    closeNotifyModal
-  } = useSettingsActionModals()
+  const { notifyModal, showNotification, closeNotifyModal } = useSettingsActionModals()
 
   const handleExportBackup = async () => {
     if (isActionLoading) return

@@ -99,14 +99,15 @@ function StatsBehavioral({ stats }) {
             <span className="setup-stat-label">Tx. Acerto</span>
             <span className="setup-stat-value">{item.winRate}%</span>
             <div className="setup-winrate-bar">
-              <div className={`setup-winrate-fill ${wrClass}`} style={{ width: `${item.winRate}%` }} />
+              <div
+                className={`setup-winrate-fill ${wrClass}`}
+                style={{ width: `${item.winRate}%` }}
+              />
             </div>
           </div>
           <div className="setup-stat">
             <span className="setup-stat-label">Expectativa</span>
-            <span
-              className={`setup-stat-value ${item.expectancy >= 0 ? 'positive' : 'negative'}`}
-            >
+            <span className={`setup-stat-value ${item.expectancy >= 0 ? 'positive' : 'negative'}`}>
               {item.expectancy}R
             </span>
           </div>
@@ -136,7 +137,9 @@ function StatsBehavioral({ stats }) {
           <span className="bento-card-sub">{data?.length || 0} categorias</span>
         </div>
         {data && data.length > 0 ? (
-          <div className="setup-stats-content">{data.map((item, index) => renderSegmentCard(item, index))}</div>
+          <div className="setup-stats-content">
+            {data.map((item, index) => renderSegmentCard(item, index))}
+          </div>
         ) : (
           <div className="setup-empty-state">
             Preencha o campo correspondente nos trades (ex.: contexto de mercado ou humor) para ver
@@ -176,7 +179,8 @@ function StatsBehavioral({ stats }) {
                 </span>
               ))}
               {' — '}
-              preencha contexto, emoção e nota ao fechar trades no Diário (ou revise os antigos em lote).
+              preencha contexto, emoção e nota ao fechar trades no Diário (ou revise os antigos em
+              lote).
             </span>
           </div>
           <button
@@ -234,7 +238,11 @@ function StatsBehavioral({ stats }) {
               {renderSegmentCard(stats.statsByContextoMercado[0], 0)}
             </div>
             <div className="stats-behavioral-consolidated__footer">
-              <button type="button" className="stats-behavioral-consolidated__cta" onClick={handleNavigateToDiary}>
+              <button
+                type="button"
+                className="stats-behavioral-consolidated__cta"
+                onClick={handleNavigateToDiary}
+              >
                 Enriquecer no Diário
               </button>
             </div>

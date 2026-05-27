@@ -66,10 +66,7 @@ export default function AtlasChat({ statsContext }) {
       }
     } catch (error) {
       console.error(error)
-      setMessages((prev) => [
-        ...prev,
-        { role: 'model', text: 'Erro ao processar sua requisição.' }
-      ])
+      setMessages((prev) => [...prev, { role: 'model', text: 'Erro ao processar sua requisição.' }])
     } finally {
       setIsLoading(false)
     }

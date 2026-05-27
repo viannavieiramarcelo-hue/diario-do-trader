@@ -3,10 +3,7 @@ import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Shield } from 'lucide-react'
 
-import {
-  ACCOUNT_DELETION_NOTICE,
-  DATA_RETENTION_ITEMS
-} from '@shared/dataRetentionPolicy.js'
+import { ACCOUNT_DELETION_NOTICE, DATA_RETENTION_ITEMS } from '@shared/dataRetentionPolicy.js'
 import { useAuth } from '../../hooks/useAuth'
 import { useSettingsActionModals } from '../../hooks/useSettingsActionModals'
 import { deleteMyAccount } from '../../services/accountService'
@@ -30,8 +27,7 @@ function SettingsDataRetentionSection({ loaded }) {
 
     const firstConfirm = await showConfirmation({
       title: 'Excluir conta permanentemente?',
-      message:
-        `${ACCOUNT_DELETION_NOTICE}\n\nDeseja continuar?`,
+      message: `${ACCOUNT_DELETION_NOTICE}\n\nDeseja continuar?`,
       type: 'danger',
       confirmText: 'Continuar',
       cancelText: 'Cancelar'
@@ -56,11 +52,7 @@ function SettingsDataRetentionSection({ loaded }) {
       const result = await deleteMyAccount()
 
       if (!result.success) {
-        showNotification(
-          'Erro',
-          result.message || 'Não foi possível excluir a conta.',
-          'error'
-        )
+        showNotification('Erro', result.message || 'Não foi possível excluir a conta.', 'error')
         return
       }
 

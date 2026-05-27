@@ -205,9 +205,7 @@ const FilterBar = ({
     const i = ids.indexOf(filters.activeTab)
     if (i < 0) return
     const next =
-      e.key === 'ArrowRight'
-        ? ids[(i + 1) % ids.length]
-        : ids[(i - 1 + ids.length) % ids.length]
+      e.key === 'ArrowRight' ? ids[(i + 1) % ids.length] : ids[(i - 1 + ids.length) % ids.length]
     handleTabClick(next)
     requestAnimationFrame(() => {
       const root = tablistRef.current
@@ -222,9 +220,7 @@ const FilterBar = ({
       className={`filter-bar-row ${loading ? 'filter-bar-row--loading' : ''}`}
       aria-busy={loading}
     >
-      <div
-        className={`filter-capsule ${filtersActive ? 'filter-capsule--filtered' : ''}`}
-      >
+      <div className={`filter-capsule ${filtersActive ? 'filter-capsule--filtered' : ''}`}>
         <div className="asset-filter-container">
           <button
             ref={assetButtonRef}

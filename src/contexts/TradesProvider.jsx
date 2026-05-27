@@ -59,10 +59,7 @@ export default function TradesProvider({ children }) {
       setError(null)
 
       try {
-        const data = unwrapResponse(
-          await getTradesRequest(),
-          'Falha ao carregar operações.'
-        )
+        const data = unwrapResponse(await getTradesRequest(), 'Falha ao carregar operações.')
         const list = data || []
         setTrades(list)
         return list
@@ -98,10 +95,7 @@ export default function TradesProvider({ children }) {
 
   const addTrade = useCallback(async (tradeData) => {
     try {
-      const trade = unwrapResponse(
-        await addTradeRequest(tradeData),
-        'Falha ao criar operação.'
-      )
+      const trade = unwrapResponse(await addTradeRequest(tradeData), 'Falha ao criar operação.')
       setTrades((prev) => mergeTradeIntoList(prev, trade))
       return { success: true, data: trade, message: null }
     } catch (err) {
@@ -134,26 +128,20 @@ export default function TradesProvider({ children }) {
     }
   }, [])
 
-  const deleteTrade = useCallback(
-    async (tradeId) => {
-      try {
-        const data = unwrapResponse(
-          await deleteTradeRequest(tradeId),
-          'Falha ao excluir operação.'
-        )
-        setTrades((prev) => prev.filter((t) => t.id !== tradeId))
-        return { success: true, data, message: null }
-      } catch (err) {
-        logger.error('TradesProvider: erro ao excluir trade', err)
-        return {
-          success: false,
-          data: null,
-          message: err?.message || 'Falha ao excluir operação.'
-        }
+  const deleteTrade = useCallback(async (tradeId) => {
+    try {
+      const data = unwrapResponse(await deleteTradeRequest(tradeId), 'Falha ao excluir operação.')
+      setTrades((prev) => prev.filter((t) => t.id !== tradeId))
+      return { success: true, data, message: null }
+    } catch (err) {
+      logger.error('TradesProvider: erro ao excluir trade', err)
+      return {
+        success: false,
+        data: null,
+        message: err?.message || 'Falha ao excluir operação.'
       }
-    },
-    []
-  )
+    }
+  }, [])
 
   const toggleFavorite = useCallback(
     async (id, isFavorite) => {

@@ -45,7 +45,9 @@ export default function SettingsAtlasKeySection({
       const ok = await onClearGeminiApiKey()
       if (ok) {
         setApiKeyInput('')
-        toast.success('Chave Gemini removida. O ATLAS ficará indisponível até configurar outra chave.')
+        toast.success(
+          'Chave Gemini removida. O ATLAS ficará indisponível até configurar outra chave.'
+        )
       } else {
         toast.error('Não foi possível remover a chave Gemini.')
       }

@@ -81,7 +81,9 @@ function DetailZoomPan({ src, mediaKey, onError }) {
             {isZoomed ? (
               <div className="media-carousel__zoom-label">{Math.round(scale * 100)}%</div>
             ) : (
-              <div className="media-carousel__zoom-hint">Scroll ou pinça para zoom • Arraste para mover</div>
+              <div className="media-carousel__zoom-hint">
+                Scroll ou pinça para zoom • Arraste para mover
+              </div>
             )}
           </>
         )

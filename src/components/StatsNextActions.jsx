@@ -33,10 +33,7 @@ function StatsNextActions({ stats }) {
   }
 
   return (
-    <section
-      className="bento-card stats-next-actions"
-      aria-labelledby="stats-next-actions-heading"
-    >
+    <section className="bento-card stats-next-actions" aria-labelledby="stats-next-actions-heading">
       <div className="stats-next-actions__header">
         <div className="stats-next-actions__title-row">
           <Compass size={18} className="stats-next-actions__icon" aria-hidden />
