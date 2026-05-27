@@ -1,4 +1,4 @@
-import { ATLAS_BYOK_REQUIRED_MESSAGE } from '@shared/atlas/atlasAccess.js'
+import { ATLAS_BYOK_REQUIRED_MESSAGE } from '@shared/atlasAccess.js'
 import { getAtlasChatErrorMessage, getAtlasErrorToastMessage } from '../atlasErrors.js'
 
 describe('atlasErrors (BYOK-only)', () => {

@@ -4,7 +4,7 @@ import { atlasClient } from '../services/atlasClient'
 import { sanitizeStatsPayloadForAtlas } from '../utils/atlasPayload'
 
 /**
- * Ações ATLAS — Electron (IPC) ou Supabase Edge Functions (web via atlasClient).
+ * Ações ATLAS via Supabase Edge Functions (atlasClient).
  */
 export function useAtlas() {
   const analyzeTrade = useCallback(

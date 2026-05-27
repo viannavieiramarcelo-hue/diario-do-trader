@@ -18,8 +18,6 @@ import {
   updateTrade
 } from './tradesClient.js'
 
-const ok = (data = null) => Promise.resolve({ success: true, data })
-
 export const supabaseAdapter = {
   addTrade,
   updateTrade,
@@ -27,8 +25,6 @@ export const supabaseAdapter = {
   getDistinctSetups,
   deleteTrade,
   toggleFavorite,
-  runGarbageCollector: ok,
-  getMediaStats: ok,
   pregaoFiscal: pregaoFiscalService,
   fiscal: fiscalService,
   settings: {

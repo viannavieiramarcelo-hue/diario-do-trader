@@ -3,7 +3,6 @@
  */
 
 import { exportWebBackupJson } from './backupService.js'
-import { ok } from './ipcResponse.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { atlasClient } from './atlasClient.js'
 import { fiscalService } from './fiscalService.js'
@@ -31,8 +30,6 @@ function createSupabaseAdapter() {
     getDistinctSetups,
     deleteTrade,
     toggleFavorite,
-    runGarbageCollector: ok,
-    getMediaStats: ok,
 
     pregaoFiscal: pregaoFiscalService,
     fiscal: fiscalService,

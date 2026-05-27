@@ -2,9 +2,11 @@
  * Chave Gemini BYOK — write-only via RPC (vault criptografado no Postgres).
  */
 
-import { ATLAS_GEMINI_KEY_PREF } from '@shared/atlas/constants.js'
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { fail, ok } from './ipcResponse'
+
+/** Chave legada bloqueada em user_preferences (antes do vault BYOK). */
+export const ATLAS_GEMINI_KEY_PREF = 'gemini_api_key'
 
 async function runAtlasCredentialsAction(action) {
   if (!isSupabaseConfigured) {

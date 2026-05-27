@@ -12,8 +12,7 @@ export function stripImportMeta(trade) {
 }
 
 /**
- * Valida trades importados; falha o lote inteiro se algum registro for inválido
- * (mesmo comportamento do Electron).
+ * Valida trades importados; falha o lote inteiro se algum registro for inválido.
  *
  * @returns {{ prepared: Array<{ sanitized: object, lineNumber: number|null }>, failed: Array<object> }}
  */

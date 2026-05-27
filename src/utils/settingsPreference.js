@@ -1,5 +1,5 @@
 /**
- * Helpers para respostas de preferências (IPC flat ou settingsService `{ success, data }`).
+ * Helpers para respostas de preferências (`settingsService` `{ success, data }`).
  */
 
 export function unwrapSettingValue(res, fallback = null) {
@@ -15,7 +15,7 @@ export function unwrapSettingValue(res, fallback = null) {
   return res ?? fallback
 }
 
-/** Extrai chaves de preferência de `getAll` (flat IPC ou getAllFlat). */
+/** Extrai chaves de preferência de `getAll` / getAllFlat. */
 export function flattenSettingsResponse(res) {
   if (!res || res.success === false) return null
 

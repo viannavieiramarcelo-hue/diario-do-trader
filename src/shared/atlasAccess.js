@@ -1,4 +1,4 @@
-/** ATLAS no MVP — mentor via chave Gemini do próprio usuário (BYOK). */
+/** ATLAS no MVP — mentor via chave Gemini do próprio usuário (BYOK). App web/SaaS only. */
 
 export const GOOGLE_AI_STUDIO_API_KEYS_URL = 'https://aistudio.google.com/apikey'
 

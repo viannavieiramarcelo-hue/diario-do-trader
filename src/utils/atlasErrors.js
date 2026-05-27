@@ -3,7 +3,7 @@ import {
   isAtlasEdgeFunctionUnavailable,
   isAtlasPlanRateLimitMessage
 } from './atlasInvokeErrors.js'
-import { ATLAS_BYOK_REQUIRED_MESSAGE } from '@shared/atlas/atlasAccess.js'
+import { ATLAS_BYOK_REQUIRED_MESSAGE } from '@shared/atlasAccess.js'
 
 function isAtlasByokMissingMessage(message) {
   if (!message || typeof message !== 'string') return false

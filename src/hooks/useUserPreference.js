@@ -4,7 +4,7 @@ import { getSetting, setSetting } from '../services/settingsClient'
 import { unwrapSettingValue } from '../utils/settingsPreference'
 
 /**
- * Preferência única persistida (Electron SQLite ou Supabase user_preferences).
+ * Preferência única persistida em Supabase (`user_preferences`).
  *
  * @param {string} key
  * @param {{ defaultValue?: *, parse?: Function, serialize?: Function }} [options]

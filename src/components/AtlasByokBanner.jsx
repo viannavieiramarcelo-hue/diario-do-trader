@@ -6,7 +6,7 @@ import {
   ATLAS_BYOK_QUOTA_HINT,
   ATLAS_BYOK_REQUIRED_MESSAGE,
   GOOGLE_AI_STUDIO_API_KEYS_URL
-} from '@shared/atlas/atlasAccess.js'
+} from '@shared/atlasAccess.js'
 
 import './AtlasByokBanner.css'
 

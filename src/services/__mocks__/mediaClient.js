@@ -1,4 +1,4 @@
-/** Mock Jest — URLs de mídia sem IPC/Storage. */
+/** Mock Jest — URLs de mídia sem Storage. */
 
 export const resolveImageUrl = jest.fn().mockResolvedValue(null)
 export const resolveVideoUrl = jest.fn().mockResolvedValue(null)

@@ -1,5 +1,4 @@
-import { ATLAS_GEMINI_KEY_PREF } from '@shared/atlas/constants.js'
-import { isBlockedPreferenceKey } from '../atlasCredentialsService.js'
+import { ATLAS_GEMINI_KEY_PREF, isBlockedPreferenceKey } from '../atlasCredentialsService.js'
 import {
   SETTINGS_KEYS_OMITTED_FROM_EXPORT,
   sanitizeSettingsForExport

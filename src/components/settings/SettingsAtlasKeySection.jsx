@@ -2,7 +2,7 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { ExternalLink, KeyRound, Trash2 } from 'lucide-react'
 
-import { GOOGLE_AI_STUDIO_API_KEYS_URL } from '@shared/atlas/atlasAccess.js'
+import { GOOGLE_AI_STUDIO_API_KEYS_URL } from '@shared/atlasAccess.js'
 import { useToast } from '../Toast'
 
 export default function SettingsAtlasKeySection({
