@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
-import AuthLayout from './auth/AuthLayout'
-import { useSubscription } from '../hooks/useSubscription'
+import AuthLayout from './AuthLayout'
+import { useSubscription } from '../../hooks/useSubscription'
 
 /** Redireciona para Configurações quando trial/assinatura expirados (paywall). */
 export default function SubscriptionGate() {
