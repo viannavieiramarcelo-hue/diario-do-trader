@@ -12,6 +12,7 @@ import {
 import { getAuthRedirectUrl } from '../lib/authRedirect'
 import { clearMonitoringUser, setMonitoringUser } from '../lib/monitoring'
 import { clearSignedUrlCache } from '../services/mediaService'
+import { clearSessionRequestCaches } from '@shared/cache/sessionRequestCache.js'
 import { logger } from '../utils'
 
 function authOk(data = null) {
@@ -80,6 +81,7 @@ export default function AuthProvider({ children }) {
       return
     }
     clearMonitoringUser()
+    clearSessionRequestCaches()
   }, [user])
 
   const clearAuthError = useCallback(() => {
@@ -152,6 +154,7 @@ export default function AuthProvider({ children }) {
       setSession(null)
       setUser(null)
       clearSignedUrlCache()
+      clearSessionRequestCaches()
       return authOk()
     } catch (err) {
       const message = formatSupabaseAuthError(err)

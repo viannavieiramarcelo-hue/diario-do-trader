@@ -5,6 +5,7 @@
 
 import { DEFAULT_PREFERENCES } from './defaultPreferences.js'
 import { hasGeminiApiKey, isBlockedPreferenceKey } from './atlasCredentialsService.js'
+import { getCachedProfile } from '@shared/cache/sessionRequestCache.js'
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { fail, ok } from './ipcResponse'
 
@@ -102,11 +103,11 @@ async function runSettingsAction(action) {
   }
 }
 
-export async function getProfile() {
-  return runSettingsAction(async () => {
+export async function getProfile(options = {}) {
+  return getCachedProfile(() => runSettingsAction(async () => {
     const userId = await requireUserId()
     return ensureProfile(userId)
-  })
+  }), options)
 }
 
 export async function get(key) {

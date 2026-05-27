@@ -30,7 +30,10 @@ export default function SubscriptionProvider({ children }) {
     setIsFetchingAccess(true)
 
     try {
-      const [accessRes, profileRes] = await Promise.all([getMyAccess(), getProfile()])
+      const [accessRes, profileRes] = await Promise.all([
+        getMyAccess({ force: true }),
+        getProfile({ force: true })
+      ])
 
       if (accessRes?.success && accessRes.data) {
         setAccess(accessRes.data)

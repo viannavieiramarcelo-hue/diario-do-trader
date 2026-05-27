@@ -10,11 +10,10 @@ import AuthProvider from './contexts/AuthProvider'
 import SubscriptionProvider from './contexts/SubscriptionProvider'
 import TradesProvider from './contexts/TradesProvider'
 
-import DiaryPage from './pages/DiaryPage'
-import LoginPage from './pages/LoginPage'
-import SignupPage from './pages/SignupPage'
-import ForgotPasswordPage from './pages/ForgotPasswordPage'
-
+const DiaryPage = lazy(() => import('./pages/DiaryPage'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const SignupPage = lazy(() => import('./pages/SignupPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const StatsPage = lazy(() => import('./pages/StatsPage'))
 const TaxesPage = lazy(() => import('./pages/TaxesPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))

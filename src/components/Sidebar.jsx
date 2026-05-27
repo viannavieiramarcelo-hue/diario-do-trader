@@ -2,6 +2,17 @@ import { NavLink } from 'react-router-dom'
 import { BarChart3, BookOpen, FileText, Settings } from 'lucide-react'
 import './Sidebar.css'
 
+const ROUTE_PREFETCH = {
+  '/': () => import('../pages/DiaryPage'),
+  '/stats': () => import('../pages/StatsPage'),
+  '/taxes': () => import('../pages/TaxesPage'),
+  '/settings': () => import('../pages/SettingsPage')
+}
+
+function prefetchRoute(path) {
+  ROUTE_PREFETCH[path]?.()
+}
+
 const NAV_ITEMS = [
   {
     to: '/',
@@ -40,6 +51,8 @@ const Sidebar = () => {
           to={to}
           end={end}
           title={title}
+          onMouseEnter={() => prefetchRoute(to)}
+          onFocus={() => prefetchRoute(to)}
           className={({ isActive }) =>
             ['sidebar-item', isActive ? 'active' : null, className || null]
               .filter(Boolean)
