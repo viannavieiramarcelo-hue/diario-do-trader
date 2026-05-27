@@ -2,13 +2,9 @@
  * Facade de mídia — Supabase Storage (signed URLs + RLS).
  */
 
-import {
-  fetchTradeImageUrl,
-  fetchTradeVideoUrl,
-  invalidateSignedUrlForPath
-} from './mediaService.js'
+import { fetchTradeImageUrl, fetchTradeVideoUrl } from './mediaService.js'
 
-async function resolveImageUrl(trade, options = {}) {
+export async function resolveImageUrl(trade, options = {}) {
   const res = await fetchTradeImageUrl(trade, options)
   return res.success ? res.data : null
 }
@@ -21,12 +17,6 @@ async function resolveVideoUrl(trade, options = {}) {
 export const mediaClient = {
   resolveImageUrl,
   resolveVideoUrl
-}
-
-export { resolveImageUrl, resolveVideoUrl }
-
-export function invalidateTradeImageUrl(storagePath) {
-  invalidateSignedUrlForPath(storagePath)
 }
 
 /**

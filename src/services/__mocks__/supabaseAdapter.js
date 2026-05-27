@@ -5,10 +5,8 @@
 
 import { atlasClient } from './atlasClient.js'
 import { exportWebBackupJson } from './backupService.js'
-import { fiscalService } from './fiscalClient.js'
 import { importClient } from './importClient.js'
-import { pregaoFiscalService } from './pregaoFiscalClient.js'
-import { getAllFlat, getSetting, resetSettings, setFlat } from './settingsClient.js'
+import { getAllFlat, getSetting, setFlat } from './settingsClient.js'
 import {
   addTrade,
   deleteTrade,
@@ -25,13 +23,10 @@ export const supabaseAdapter = {
   getDistinctSetups,
   deleteTrade,
   toggleFavorite,
-  pregaoFiscal: pregaoFiscalService,
-  fiscal: fiscalService,
   settings: {
     get: getSetting,
     set: setFlat,
     getAll: getAllFlat,
-    reset: resetSettings,
     exportFull: exportWebBackupJson
   },
   atlas: atlasClient,

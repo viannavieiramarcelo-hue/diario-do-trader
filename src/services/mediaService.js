@@ -151,41 +151,6 @@ export async function resolveStoredMediaToUrl(stored, { forceRefresh = false } =
   return url
 }
 
-/**
- * Gera signed URLs em lote (ex.: cards visíveis no diário).
- */
-export async function createSignedUrlsForStoragePaths(storagePaths) {
-  const uniquePaths = [...new Set(storagePaths.filter(isStorageObjectPath))]
-  if (uniquePaths.length === 0) return new Map()
-
-  const pending = uniquePaths.filter((path) => !getCachedSignedUrl(path))
-  if (pending.length > 0) {
-    await requireUserId()
-
-    const { data, error } = await supabase.storage
-      .from(TRADE_MEDIA_BUCKET)
-      .createSignedUrls(pending, SIGNED_URL_TTL_SEC)
-
-    if (error) {
-      throw new Error(mapStorageError(error, 'Falha ao gerar URLs da mídia.'))
-    }
-
-    for (const item of data ?? []) {
-      if (item.path && item.signedUrl) {
-        cacheSignedUrl(item.path, item.signedUrl)
-      }
-    }
-  }
-
-  const result = new Map()
-  for (const path of uniquePaths) {
-    const url = getCachedSignedUrl(path)
-    if (url) result.set(path, url)
-  }
-
-  return result
-}
-
 export async function uploadTradeImageDataUrl(userId, tradeId, dataUrl) {
   const { mime, bytes } = parseDataUrl(dataUrl)
 
@@ -332,22 +297,6 @@ async function loadTradeMediaFromDb(tradeId, type, options = {}) {
   return resolveStoredMediaToUrl(stored, options)
 }
 
-/** @deprecated Preferir mediaClient.resolveImageUrl / resolveTradeImageUrl */
-export async function getTradeMedia(tradeId, type) {
-  assertSupabaseConfigured('Mídia')
-
-  if (!tradeId || !['image', 'video'].includes(type)) {
-    throw new Error('Parâmetros inválidos.')
-  }
-
-  if (type === 'video') {
-    return null
-  }
-
-  await requireUserId()
-  return loadTradeMediaFromDb(tradeId, type)
-}
-
 async function runMediaAction(action) {
   try {
     const data = await action()
@@ -365,24 +314,16 @@ export async function fetchTradeVideoUrl(trade, options = {}) {
   return runMediaAction(() => resolveTradeVideoUrl(trade, options))
 }
 
-/** @deprecated Preferir fetchTradeImageUrl */
-export async function fetchTradeMedia(tradeId, type) {
-  return runMediaAction(() => getTradeMedia(tradeId, type))
-}
-
 export const mediaService = {
   uploadTradeImageDataUrl,
   removeTradeMediaAtPath,
   resolveImagePathForSave,
   resolveVideoPathForSave,
   resolveStoredMediaToUrl,
-  createSignedUrlsForStoragePaths,
   resolveTradeImageUrl,
   resolveTradeVideoUrl,
-  getTradeMedia,
   fetchTradeImageUrl,
   fetchTradeVideoUrl,
-  fetchTradeMedia,
   invalidateSignedUrlForPath,
   clearSignedUrlCache
 }

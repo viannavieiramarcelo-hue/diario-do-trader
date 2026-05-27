@@ -1,14 +1,12 @@
 /**
- * Adapter Supabase — trades, settings, fiscal, pregão, mídia, import e ATLAS.
+ * Adapter Supabase — trades, settings, mídia, import e ATLAS.
  */
 
 import { exportWebBackupJson } from './backupService.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { atlasClient } from './atlasClient.js'
-import { fiscalService } from './fiscalService.js'
-import { getAllFlat, getSetting, resetSettings, setFlat } from './settingsClient.js'
+import { getAllFlat, getSetting, setFlat } from './settingsClient.js'
 import { importClient } from './importClient.js'
-import { pregaoFiscalService } from './pregaoFiscalService.js'
 import {
   addTrade,
   deleteTrade,
@@ -20,7 +18,7 @@ import {
 
 function createSupabaseAdapter() {
   if (import.meta.env.DEV && isSupabaseConfigured) {
-    console.info('[api] Supabase — trades, settings, fiscal, pregaoFiscal, mídia, import e ATLAS')
+    console.info('[api] Supabase — trades, settings, mídia, import e ATLAS')
   }
 
   return {
@@ -31,14 +29,10 @@ function createSupabaseAdapter() {
     deleteTrade,
     toggleFavorite,
 
-    pregaoFiscal: pregaoFiscalService,
-    fiscal: fiscalService,
-
     settings: {
       get: getSetting,
       set: setFlat,
       getAll: getAllFlat,
-      reset: resetSettings,
       exportFull: () => exportWebBackupJson()
     },
 

@@ -181,24 +181,9 @@ export async function getAll() {
   })
 }
 
-export async function reset() {
-  return runSettingsAction(async () => {
-    const userId = await requireUserId()
-
-    const { error } = await supabase.from('user_preferences').delete().eq('user_id', userId)
-
-    if (error) {
-      throw new Error(mapSupabaseError(error, 'Falha ao resetar preferências.'))
-    }
-
-    return { message: 'Preferências resetadas' }
-  })
-}
-
 export const settingsService = {
   getProfile,
   get,
   set,
-  getAll,
-  reset
+  getAll
 }

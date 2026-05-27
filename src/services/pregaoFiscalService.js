@@ -129,25 +129,6 @@ export async function getAll() {
   })
 }
 
-export async function get(dateKey) {
-  return runPregaoAction(async () => {
-    const userId = await requireUserId()
-    validateDateKey(dateKey)
-    return fetchPregaoRow(userId, dateKey)
-  })
-}
-
-export async function recalculate(dateKey) {
-  return runPregaoAction(async () => {
-    const userId = await requireUserId()
-    validateDateKey(dateKey)
-
-    await invokeRecalculate(dateKey)
-    const row = await fetchPregaoRow(userId, dateKey)
-    return toMutationResult(row)
-  })
-}
-
 export async function setManual(dateKey, irrfRetido) {
   return runPregaoAction(async () => {
     const userId = await requireUserId()
@@ -199,8 +180,6 @@ export async function resetAuto(dateKey) {
 
 export const pregaoFiscalService = {
   getAll,
-  get,
-  recalculate,
   setManual,
   resetAuto
 }
