@@ -10,7 +10,7 @@ import {
 import { downloadJsonFile } from '../utils/downloadFile.js'
 import { AUDIT_ACTIONS, logAuditEvent } from './auditService.js'
 import { getAll, getProfile } from './settingsService.js'
-import { getTrades } from './tradesService.js'
+import { getTradesForBackup } from './tradesService.js'
 
 /**
  * Exporta trades e settings da conta logada para download JSON.
@@ -18,7 +18,7 @@ import { getTrades } from './tradesService.js'
  */
 export async function exportWebBackupJson() {
   const [tradesRes, settingsRes, profileRes] = await Promise.all([
-    getTrades(),
+    getTradesForBackup(),
     getAll(),
     getProfile()
   ])

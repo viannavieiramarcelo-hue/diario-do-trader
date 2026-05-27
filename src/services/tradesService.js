@@ -7,6 +7,11 @@ import {
   normalizeSeguiuPlanoToDb,
   normalizeSeguiuPlanoToForm
 } from '@shared/trade/seguiuPlano.js'
+import {
+  TRADE_DETAIL_SELECT,
+  TRADE_LIST_SELECT,
+  markTradeDetailLoaded
+} from '@shared/trade/tradeColumns.js'
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import {
@@ -69,45 +74,7 @@ const NUMERIC_FIELDS = [
   'nota_execucao'
 ]
 
-/** Colunas usadas pela UI — evita select('*') e payload desnecessário. */
-const TRADE_SELECT_COLUMNS = [
-  'id',
-  'categoria',
-  'ativo',
-  'tipo_ativo',
-  'setup',
-  'tipo_operacao',
-  'tipo_ordem',
-  'tempo_grafico',
-  'preco_entrada',
-  'preco_saida',
-  'preco_stop',
-  'preco_alvo',
-  'qtd_contratos',
-  'valor_tick',
-  'custo_operacional',
-  'irrf_descontado',
-  'datetime_entrada',
-  'datetime_saida',
-  'path_imagem',
-  'contexto',
-  'execucao',
-  'aprendizado',
-  'seguiu_plano',
-  'estado_emocional',
-  'nota_execucao',
-  'contexto_mercado',
-  'narrativa_bruta',
-  'atlas_analysis',
-  'modelo_al_brooks',
-  'mfe',
-  'mae',
-  'risco_planejado_brl',
-  'risco_pts_ate_stop',
-  'is_favorite',
-  'created_at',
-  'updated_at'
-].join(', ')
+const TRADE_DETAIL_COLUMNS = TRADE_DETAIL_SELECT
 
 function toNumber(value) {
   if (value == null || value === '') return null
@@ -175,7 +142,7 @@ function buildWritableRow(sanitized, { path_imagem }) {
   return row
 }
 
-function normalizeTradeRow(row) {
+function normalizeTradeRow(row, { detail = false } = {}) {
   if (!row) return row
 
   const normalized = { ...row }
@@ -206,7 +173,7 @@ function normalizeTradeRow(row) {
   delete normalized.user_id
   delete normalized.path_video
 
-  return normalized
+  return detail ? markTradeDetailLoaded(normalized) : normalized
 }
 
 async function requireUserId() {
@@ -249,7 +216,7 @@ async function runTradeAction(action) {
 async function fetchTradeById(tradeId) {
   const { data, error } = await supabase
     .from('trades')
-    .select(TRADE_SELECT_COLUMNS)
+    .select(TRADE_DETAIL_COLUMNS)
     .eq('id', tradeId)
     .maybeSingle()
 
@@ -261,7 +228,19 @@ async function fetchTradeById(tradeId) {
     throw new Error('Operação não encontrada.')
   }
 
-  return normalizeTradeRow(data)
+  return normalizeTradeRow(data, { detail: true })
+}
+
+export async function getTradeById(tradeId) {
+  return runTradeAction(async () => {
+    const validation = validateTradeId(tradeId)
+    if (!validation.valid) {
+      throw new Error(validation.error)
+    }
+
+    await requireUserId()
+    return fetchTradeById(tradeId)
+  })
 }
 
 export async function getTrades() {
@@ -270,14 +249,32 @@ export async function getTrades() {
 
     const { data, error } = await supabase
       .from('trades')
-      .select(TRADE_SELECT_COLUMNS)
+      .select(TRADE_LIST_SELECT)
       .order('datetime_entrada', { ascending: false })
 
     if (error) {
       throw new Error(mapSupabaseError(error, 'Falha ao carregar operações.'))
     }
 
-    return (data ?? []).map(normalizeTradeRow)
+    return (data ?? []).map((row) => normalizeTradeRow(row))
+  })
+}
+
+/** Export/backup — payload completo por operação. */
+export async function getTradesForBackup() {
+  return runTradeAction(async () => {
+    await requireUserId()
+
+    const { data, error } = await supabase
+      .from('trades')
+      .select(TRADE_DETAIL_COLUMNS)
+      .order('datetime_entrada', { ascending: false })
+
+    if (error) {
+      throw new Error(mapSupabaseError(error, 'Falha ao carregar operações.'))
+    }
+
+    return (data ?? []).map((row) => normalizeTradeRow(row, { detail: true }))
   })
 }
 
@@ -505,6 +502,8 @@ export async function getDistinctSetups() {
 
 export const tradesService = {
   getTrades,
+  getTradeById,
+  getTradesForBackup,
   addTrade,
   updateTrade,
   deleteTrade,

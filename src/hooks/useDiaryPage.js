@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useToast } from '../components/Toast'
 import { useTrades } from './useTrades'
+import { isTradeDetailLoaded } from '@shared/trade/tradeColumns.js'
 import { usePregaoFiscalMap } from './usePregaoFiscalMap'
 import { applyAllFilters, normalizeSetupName } from '../utils/tradeFilters'
 import { toLocalDateKey } from '../utils/date'
@@ -16,9 +17,11 @@ export function useDiaryPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const statsNavAppliedRef = useRef(false)
-  const { trades, isLoading, error, refreshTrades, deleteTrade, toggleFavorite } = useTrades()
+  const { trades, isLoading, error, refreshTrades, deleteTrade, toggleFavorite, loadTradeDetail } =
+    useTrades()
   const [activeModal, setActiveModal] = useState(null)
   const [selectedTrade, setSelectedTrade] = useState(null)
+  const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [isEditingFromDetail, setIsEditingFromDetail] = useState(false)
   const [isImportOpen, setIsImportOpen] = useState(false)
   const [filters, setFilters] = useState(DIARY_DEFAULT_FILTERS)
@@ -143,32 +146,66 @@ export function useDiaryPage() {
   }, [trades])
 
   useEffect(() => {
-    if (selectedTrade && trades.length > 0) {
-      const updatedTrade = trades.find((t) => t.id === selectedTrade.id)
-      if (updatedTrade) {
-        const hasChanges = JSON.stringify(updatedTrade) !== JSON.stringify(selectedTrade)
-        if (hasChanges) {
-          setSelectedTrade(updatedTrade)
-        }
-      }
-    }
-  }, [trades, selectedTrade])
+    if (!selectedTrade?.id) return
 
-  const openDetails = useCallback((trade) => {
-    setSelectedTrade(trade)
-    setActiveModal('detail')
-  }, [])
+    const updated = trades.find((t) => t.id === selectedTrade.id)
+    if (!updated) return
+
+    setSelectedTrade((prev) => {
+      if (!prev || prev.id !== updated.id) return prev
+      if (isTradeDetailLoaded(prev)) {
+        return { ...prev, ...updated, _detailLoaded: true }
+      }
+      return updated
+    })
+  }, [trades, selectedTrade?.id])
+
+  const fetchTradeDetailIfNeeded = useCallback(
+    async (trade) => {
+      if (!trade?.id || isTradeDetailLoaded(trade)) {
+        return trade
+      }
+
+      setIsDetailLoading(true)
+      try {
+        const res = await loadTradeDetail(trade.id)
+        if (res.success && res.data) {
+          setSelectedTrade(res.data)
+          return res.data
+        }
+
+        toast.error(res.message || 'Erro ao carregar detalhes da operação.')
+        return trade
+      } finally {
+        setIsDetailLoading(false)
+      }
+    },
+    [loadTradeDetail, toast]
+  )
+
+  const openDetails = useCallback(
+    (trade) => {
+      setSelectedTrade(trade)
+      setActiveModal('detail')
+      void fetchTradeDetailIfNeeded(trade)
+    },
+    [fetchTradeDetailIfNeeded]
+  )
 
   const openNewForm = useCallback(() => {
     setSelectedTrade(null)
     setActiveModal('form')
   }, [])
 
-  const openEditForm = useCallback((trade) => {
-    setSelectedTrade(trade)
-    setIsEditingFromDetail(true)
-    setActiveModal('form')
-  }, [])
+  const openEditForm = useCallback(
+    async (trade) => {
+      const fullTrade = await fetchTradeDetailIfNeeded(trade)
+      setSelectedTrade(fullTrade)
+      setIsEditingFromDetail(true)
+      setActiveModal('form')
+    },
+    [fetchTradeDetailIfNeeded]
+  )
 
   const closeAll = useCallback(() => {
     setActiveModal(null)
@@ -276,6 +313,7 @@ export function useDiaryPage() {
     refreshTrades,
     activeModal,
     selectedTrade,
+    isDetailLoading,
     isEditingFromDetail,
     isImportOpen,
     setIsImportOpen,

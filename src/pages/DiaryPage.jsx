@@ -34,6 +34,7 @@ function DiaryPage() {
     refreshTrades,
     activeModal,
     selectedTrade,
+    isDetailLoading,
     isEditingFromDetail,
     isImportOpen,
     setIsImportOpen,
@@ -282,6 +283,7 @@ function DiaryPage() {
             trade={selectedTrade}
             onEdit={openEditForm}
             onDelete={handleDelete}
+            isLoading={isDetailLoading}
           />
         </Suspense>
       )}

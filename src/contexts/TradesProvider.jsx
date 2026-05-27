@@ -8,6 +8,7 @@ import {
   addTrade as addTradeRequest,
   deleteTrade as deleteTradeRequest,
   getTrades as getTradesRequest,
+  getTradeById as getTradeByIdRequest,
   toggleFavorite as toggleFavoriteRequest,
   updateTrade as updateTradeRequest
 } from '../services/tradesClient'
@@ -179,6 +180,24 @@ export default function TradesProvider({ children }) {
     [patchTrade, trades]
   )
 
+  const loadTradeDetail = useCallback(async (tradeId) => {
+    try {
+      const trade = unwrapResponse(
+        await getTradeByIdRequest(tradeId),
+        'Falha ao carregar detalhes da operação.'
+      )
+      setTrades((prev) => mergeTradeIntoList(prev, trade))
+      return { success: true, data: trade, message: null }
+    } catch (err) {
+      logger.error('TradesProvider: erro ao carregar detalhe do trade', err)
+      return {
+        success: false,
+        data: null,
+        message: err?.message || 'Falha ao carregar detalhes da operação.'
+      }
+    }
+  }, [])
+
   const value = useMemo(
     () => ({
       trades,
@@ -186,6 +205,7 @@ export default function TradesProvider({ children }) {
       error,
       refreshTrades,
       patchTrade,
+      loadTradeDetail,
       addTrade,
       updateTrade,
       deleteTrade,
@@ -199,6 +219,7 @@ export default function TradesProvider({ children }) {
       error,
       refreshTrades,
       patchTrade,
+      loadTradeDetail,
       addTrade,
       updateTrade,
       deleteTrade,
