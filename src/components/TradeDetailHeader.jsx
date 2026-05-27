@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import * as Icons from './Icons'
+import { Calendar, Clock, Pencil, Trash2, X } from 'lucide-react'
 import { getTimeFromDate, getDateFromDate } from '../utils'
 
 function buildHeadline(trade) {
@@ -82,7 +82,7 @@ export default function TradeDetailHeader({
             aria-label="Editar trade"
             onClick={() => onEdit(trade)}
           >
-            <Icons.Edit />
+            <Pencil />
           </button>
           <button
             type="button"
@@ -91,7 +91,7 @@ export default function TradeDetailHeader({
             aria-label="Excluir trade"
             onClick={onDeleteClick}
           >
-            <Icons.Trash />
+            <Trash2 />
           </button>
           <button
             type="button"
@@ -100,16 +100,16 @@ export default function TradeDetailHeader({
             aria-label="Fechar"
             onClick={onClose}
           >
-            <Icons.X />
+            <X />
           </button>
         </div>
 
         <div className="journal-meta">
           <span className="journal-meta__item">
-            <Icons.Calendar aria-hidden /> {getDateFromDate(trade.datetime_entrada)}
+            <Calendar aria-hidden /> {getDateFromDate(trade.datetime_entrada)}
           </span>
           <span className="journal-meta__item">
-            <Icons.Clock aria-hidden /> {getTimeFromDate(trade.datetime_entrada)}
+            <Clock aria-hidden /> {getTimeFromDate(trade.datetime_entrada)}
           </span>
         </div>
       </div>

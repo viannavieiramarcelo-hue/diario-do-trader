@@ -1,5 +1,15 @@
 import PropTypes from 'prop-types'
-import * as Icons from './Icons'
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  Layers,
+  Star,
+  TrendingDown,
+  TrendingUp
+} from 'lucide-react'
 import SetupAutocomplete from './SetupAutocomplete'
 import EmotionalStateChips from './EmotionalStateChips'
 
@@ -50,7 +60,7 @@ export default function TradeFormLeft({
         {/* 1. Header & Ativo */}
         <div>
           <div className="section-header section-header-mb-12">
-            <Icons.Activity /> Dados da Operação
+            <Activity /> Dados da Operação
           </div>
 
           <div className={`input-hero-wrapper ${errorClass('ativo')}`}>
@@ -76,14 +86,14 @@ export default function TradeFormLeft({
               className={`toggle-btn compra ${form.tipo_operacao === OP_BUY ? 'active' : ''}`}
               onClick={() => setForm((prev) => ({ ...prev, tipo_operacao: OP_BUY }))}
             >
-              <Icons.TrendingUp /> Compra
+              <TrendingUp /> Compra
             </button>
             <button
               type="button"
               className={`toggle-btn venda ${form.tipo_operacao === OP_SELL ? 'active' : ''}`}
               onClick={() => setForm((prev) => ({ ...prev, tipo_operacao: OP_SELL }))}
             >
-              <Icons.TrendingDown /> Venda
+              <TrendingDown /> Venda
             </button>
           </div>
         </div>
@@ -91,7 +101,7 @@ export default function TradeFormLeft({
         {/* 2. Configuração */}
         <div className="panel-section">
           <div className="section-header">
-            <Icons.Layers /> Configuração
+            <Layers /> Configuração
           </div>
           <div className="grid-3">
             <div className="input-box">
@@ -154,7 +164,7 @@ export default function TradeFormLeft({
         {/* 3. Timing */}
         <div className="panel-section">
           <div className="section-header">
-            <Icons.Clock /> Timing
+            <Clock /> Timing
           </div>
           <div className={`input-box ${errorClass('datetime_entrada')}`}>
             <label>Entrada (Data/Hora)</label>
@@ -185,7 +195,7 @@ export default function TradeFormLeft({
         {/* 4. Execução */}
         <div className="panel-section">
           <div className="section-header">
-            <Icons.DollarSign /> Execução & Financeiro
+            <DollarSign /> Execução & Financeiro
           </div>
           <div className="grid-2">
             <div className={`input-box ${errorClass('qtd_contratos')}`}>
@@ -252,7 +262,7 @@ export default function TradeFormLeft({
           style={{ borderTop: '1px solid var(--cor-borda)', paddingTop: '16px' }}
         >
           <div className="section-header">
-            <Icons.AlertTriangle /> Risco
+            <AlertTriangle /> Risco
           </div>
           <div className="grid-2">
             <div
@@ -292,7 +302,7 @@ export default function TradeFormLeft({
           </div>
           {(!form.preco_stop || !form.preco_alvo) && (
             <div className="risk-warning-hint" style={{ marginTop: '12px' }}>
-              <Icons.AlertTriangle />
+              <AlertTriangle />
               <span>
                 {!form.preco_stop && !form.preco_alvo
                   ? 'Sem Stop e Alvo, as métricas R-Múltiplo, Expectância, SQN e Eficiência não serão calculadas.'
@@ -354,7 +364,7 @@ export default function TradeFormLeft({
         {/* 6. Disciplina & Estado Emocional */}
         <div className="panel-section">
           <div className="section-header">
-            <Icons.CheckCircle /> Disciplina
+            <CheckCircle /> Disciplina
           </div>
           <div className="plan-toggle-row" data-atlas-field="seguiu_plano">
             <span className="plan-toggle-label">Seguiu o plano?</span>
@@ -414,7 +424,7 @@ export default function TradeFormLeft({
                   title={`${star} ★ — ${EXECUTION_QUALITY_ANCHORS[star]}`}
                   aria-label={`${star} estrela${star > 1 ? 's' : ''}: ${EXECUTION_QUALITY_ANCHORS[star]}`}
                 >
-                  <Icons.Star />
+                  <Star />
                 </button>
               ))}
             </div>

@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types'
 import { parseMarkdown } from '../utils'
-import * as Icons from './Icons'
+import { Activity, Target } from 'lucide-react'
 
 function isFieldEmpty(value) {
   return !value || !String(value).trim()
@@ -64,14 +64,14 @@ function TradeNarrativeTab({ trade, onEdit }) {
 
       <NarrativeSection
         title="O Cenário (Contexto)"
-        icon={Icons.Target}
+        icon={Target}
         value={trade.contexto}
         emptyHint="Conte o que o mercado mostrava antes do clique — tendência, região, gatilho."
       />
 
       <NarrativeSection
         title="A Ação (Execução)"
-        icon={Icons.Activity}
+        icon={Activity}
         value={trade.execucao}
         emptyHint="Descreva como entrou, gerenciou e saiu — parciais, stop, improviso."
         indented

@@ -1,5 +1,5 @@
 export function initMonitoring() {
-  return false
+  return Promise.resolve(false)
 }
 
 export function isMonitoringEnabled() {

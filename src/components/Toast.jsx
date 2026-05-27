@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PropTypes from 'prop-types'
+import { AlertTriangle, CheckCircle, Info, X, XCircle } from 'lucide-react'
 
 /**
  * Contexto de Toast Notifications
@@ -24,9 +25,8 @@ export const useToast = () => {
 }
 
 /**
- * Ícones SVG para cada tipo de toast
+ * Ícones para cada tipo de toast
  */
-import * as Icons from './Icons'
 
 /**
  * Componente individual de Toast
@@ -86,10 +86,10 @@ function Toast({ id, type, message, onClose }) {
     >
       {/* Ícone */}
       <div style={{ color: style.icon, flexShrink: 0, marginTop: '2px' }}>
-        {type === 'success' && <Icons.CheckCircle width="20" height="20" />}
-        {type === 'error' && <Icons.XCircle width="20" height="20" />}
-        {type === 'warning' && <Icons.AlertTriangle width="20" height="20" />}
-        {type === 'info' && <Icons.Info width="20" height="20" />}
+        {type === 'success' && <CheckCircle width="20" height="20" />}
+        {type === 'error' && <XCircle width="20" height="20" />}
+        {type === 'warning' && <AlertTriangle width="20" height="20" />}
+        {type === 'info' && <Info width="20" height="20" />}
       </div>
 
       {/* Mensagem */}
@@ -135,7 +135,7 @@ function Toast({ id, type, message, onClose }) {
         }}
         aria-label="Fechar notificação"
       >
-        <Icons.X width="16" height="16" />
+        <X width="16" height="16" />
       </button>
     </motion.div>
   )

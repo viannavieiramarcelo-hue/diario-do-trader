@@ -5,7 +5,7 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { initMonitoring } from './lib/monitoring'
 
-initMonitoring()
+initMonitoring().catch(() => {})
 
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary>

@@ -6,7 +6,7 @@ import { TradeDetailSidebar } from './TradeDetailSidebar'
 import TradeDetailHeader from './TradeDetailHeader'
 import TradeDetailBody from './TradeDetailBody'
 import TradeDetailSkeleton from './TradeDetailSkeleton'
-import * as Icons from './Icons'
+import { Trash2 } from 'lucide-react'
 
 import { toSafeNumber, MS_IN_MINUTE, MINUTES_IN_HOUR } from '../utils'
 import { useTradeMetrics } from '../hooks/useTradeMetrics'
@@ -138,7 +138,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                   <div className="settings-modal-overlay" onClick={cancelDelete}>
                     <div className="settings-modal danger" onClick={(e) => e.stopPropagation()}>
                       <div className="settings-modal-header">
-                        <Icons.Trash className="modal-icon danger" />
+                        <Trash2 className="modal-icon danger" />
                         <h3>Excluir Registro?</h3>
                       </div>
                       <div className="settings-modal-body">

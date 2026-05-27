@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import * as Icons from './Icons'
+import { BarChart3, BookOpen, FileText, Settings } from 'lucide-react'
 import './Sidebar.css'
 
 const NAV_ITEMS = [
@@ -8,25 +8,25 @@ const NAV_ITEMS = [
     end: true,
     label: 'Diário',
     title: 'Diário — registar e rever operações',
-    icon: Icons.Book
+    icon: BookOpen
   },
   {
     to: '/stats',
     label: 'Performance',
     title: 'Performance — métricas, curva e consistência',
-    icon: Icons.BarChart
+    icon: BarChart3
   },
   {
     to: '/taxes',
     label: 'IRPF',
     title: 'IRPF — DARF e controle fiscal',
-    icon: Icons.FileText
+    icon: FileText
   },
   {
     to: '/settings',
     label: 'Ajustes',
     title: 'Ajustes — backup, dados e preferências',
-    icon: Icons.Settings,
+    icon: Settings,
     className: 'settings-item'
   }
 ]

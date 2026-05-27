@@ -1,5 +1,11 @@
 import PropTypes from 'prop-types'
-import * as Icons from './Icons'
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Target,
+  X
+} from 'lucide-react'
 import MarkdownTextarea from './MarkdownTextarea'
 import MediaUploader from './MediaUploader'
 
@@ -21,7 +27,7 @@ export default function TradeFormRight({
 
         <div className="action-group">
           <button type="button" className="btn-cancel" onClick={onClose}>
-            <Icons.X size={16} />
+            <X size={16} />
             Cancelar
           </button>
           <button type="submit" className="btn-primario btn-primario--glass" disabled={isSaving}>
@@ -32,7 +38,7 @@ export default function TradeFormRight({
                   ? 'Salvar Alterações'
                   : 'Registrar Trade'}
             </span>
-            <Icons.ArrowRight size={16} />
+            <ArrowRight size={16} />
           </button>
         </div>
       </header>
@@ -43,7 +49,7 @@ export default function TradeFormRight({
           {/* Contexto */}
           <div className="journal-group" data-atlas-field="contexto">
             <div className="journal-label blue">
-              <Icons.Target /> Contexto & Gatilho
+              <Target /> Contexto & Gatilho
             </div>
             <MarkdownTextarea
               name="contexto"
@@ -57,7 +63,7 @@ export default function TradeFormRight({
           {/* Execução */}
           <div className="journal-group" data-atlas-field="execucao">
             <div className="journal-label purple">
-              <Icons.Activity /> Execução & Sentimento
+              <Activity /> Execução & Sentimento
             </div>
             <MarkdownTextarea
               name="execucao"
@@ -71,7 +77,7 @@ export default function TradeFormRight({
           {/* Aprendizado (Highlighted) */}
           <div className="journal-group" data-atlas-field="aprendizado">
             <div className="journal-label amber">
-              <Icons.AlertTriangle /> Lição Aprendida
+              <AlertTriangle /> Lição Aprendida
             </div>
             <MarkdownTextarea
               name="aprendizado"

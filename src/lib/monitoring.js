@@ -1,8 +1,11 @@
 /**
  * Monitoramento frontend (Sentry) — opt-in via VITE_SENTRY_DSN.
+ * @sentry/react é carregado sob demanda (dynamic import) quando o DSN está ativo.
  */
 
-import * as Sentry from '@sentry/react'
+let sentryModule = null
+let monitoringReady = false
+let initPromise = null
 
 function readEnvString(name) {
   const value = import.meta.env[name]
@@ -15,34 +18,46 @@ function shouldEnableMonitoring(dsn) {
   return readEnvString('VITE_SENTRY_ENABLED') === 'true'
 }
 
-let monitoringReady = false
+async function loadSentryModule() {
+  if (sentryModule) return sentryModule
+  sentryModule = await import('@sentry/react')
+  return sentryModule
+}
 
 export function initMonitoring() {
+  if (initPromise) return initPromise
+
   const dsn = readEnvString('VITE_SENTRY_DSN')
   if (!shouldEnableMonitoring(dsn)) {
     monitoringReady = false
-    return false
+    initPromise = Promise.resolve(false)
+    return initPromise
   }
 
-  const environment =
-    readEnvString('VITE_SENTRY_ENVIRONMENT') || import.meta.env.MODE || 'development'
+  initPromise = (async () => {
+    const Sentry = await loadSentryModule()
+    const environment =
+      readEnvString('VITE_SENTRY_ENVIRONMENT') || import.meta.env.MODE || 'development'
 
-  Sentry.init({
-    dsn,
-    environment,
-    integrations: [Sentry.browserTracingIntegration()],
-    tracesSampleRate: import.meta.env.PROD ? 0.1 : 1,
-    sendDefaultPii: false,
-    beforeSend(event) {
-      if (event.user?.email) {
-        delete event.user.email
+    Sentry.init({
+      dsn,
+      environment,
+      integrations: [Sentry.browserTracingIntegration()],
+      tracesSampleRate: import.meta.env.PROD ? 0.1 : 1,
+      sendDefaultPii: false,
+      beforeSend(event) {
+        if (event.user?.email) {
+          delete event.user.email
+        }
+        return event
       }
-      return event
-    }
-  })
+    })
 
-  monitoringReady = true
-  return true
+    monitoringReady = true
+    return true
+  })()
+
+  return initPromise
 }
 
 export function isMonitoringEnabled() {
@@ -50,13 +65,13 @@ export function isMonitoringEnabled() {
 }
 
 export function setMonitoringUser(user) {
-  if (!monitoringReady || !user?.id) return
-  Sentry.setUser({ id: user.id })
+  if (!monitoringReady || !sentryModule || !user?.id) return
+  sentryModule.setUser({ id: user.id })
 }
 
 export function clearMonitoringUser() {
-  if (!monitoringReady) return
-  Sentry.setUser(null)
+  if (!monitoringReady || !sentryModule) return
+  sentryModule.setUser(null)
 }
 
 function normalizeError(value, fallbackMessage) {
@@ -69,10 +84,10 @@ function normalizeError(value, fallbackMessage) {
 }
 
 export function captureError(error, context = {}) {
-  if (!monitoringReady) return
+  if (!monitoringReady || !sentryModule) return
 
   const normalized = normalizeError(error, 'Erro não identificado')
-  Sentry.captureException(normalized, {
+  sentryModule.captureException(normalized, {
     extra: context.extra,
     tags: context.tags,
     contexts: context.contexts
@@ -80,6 +95,6 @@ export function captureError(error, context = {}) {
 }
 
 export function captureMessage(message, level = 'info', extra = {}) {
-  if (!monitoringReady) return
-  Sentry.captureMessage(message, { level, extra })
+  if (!monitoringReady || !sentryModule) return
+  sentryModule.captureMessage(message, { level, extra })
 }

@@ -4,10 +4,9 @@ import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
-import { applyAllFilters, normalizeSetupName } from '../utils'
+import { applyAllFilters, normalizeSetupName } from '../utils/tradeFilters'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
 import { toLocalDateKey } from '../utils/date'
-import DayIrrfChip from '../components/DayIrrfChip'
 import { useToast } from '../components/Toast'
 import { useTrades } from '../hooks/useTrades'
 import { usePlan } from '../hooks/usePlan'
@@ -32,6 +31,7 @@ const DEFAULT_FILTERS = {
 const TradeModal = lazy(() => import('../components/TradeModal'))
 const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
 const ImportProfitCsvModal = lazy(() => import('../components/ImportProfitCsvModal'))
+const DayIrrfChip = lazy(() => import('../components/DayIrrfChip'))
 
 import TradeDetailLoader from '../components/TradeDetailLoader'
 function ModalLoader() {
@@ -498,12 +498,14 @@ function DiaryPage() {
                     ) : null}
                     <div className="date-separator-line" />
                     {group.dateKey ? (
-                      <DayIrrfChip
-                        trades={group.trades}
-                        dateKey={group.dateKey}
-                        pregaoRow={pregaoFiscalByDate[group.dateKey]}
-                        onUpdated={handlePregaoFiscalUpdated}
-                      />
+                      <Suspense fallback={null}>
+                        <DayIrrfChip
+                          trades={group.trades}
+                          dateKey={group.dateKey}
+                          pregaoRow={pregaoFiscalByDate[group.dateKey]}
+                          onUpdated={handlePregaoFiscalUpdated}
+                        />
+                      </Suspense>
                     ) : null}
                   </div>
                   {group.trades.map((trade) => (

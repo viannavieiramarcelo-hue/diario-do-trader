@@ -4,7 +4,7 @@ import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
 import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
 import { useLazyTradeImage } from '../hooks/useLazyTradeImage'
-import { Star } from './Icons'
+import { Star } from 'lucide-react'
 
 /**
  * Card compacto para exibição de trade na lista principal.

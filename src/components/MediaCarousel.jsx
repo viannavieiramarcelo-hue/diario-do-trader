@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import { useState, useEffect, useRef } from 'react'
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
-import * as Icons from './Icons'
+import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 
 function DetailZoomPan({ src, mediaKey, onError }) {
   return (
@@ -32,7 +32,7 @@ function DetailZoomPan({ src, mediaKey, onError }) {
                 aria-label="Aumentar zoom"
                 title="Aumentar zoom"
               >
-                <Icons.ZoomIn size={16} />
+                <ZoomIn size={16} />
               </button>
               <button
                 type="button"
@@ -41,7 +41,7 @@ function DetailZoomPan({ src, mediaKey, onError }) {
                 aria-label="Diminuir zoom"
                 title="Diminuir zoom"
               >
-                <Icons.ZoomOut size={16} />
+                <ZoomOut size={16} />
               </button>
               <button
                 type="button"
@@ -50,7 +50,7 @@ function DetailZoomPan({ src, mediaKey, onError }) {
                 aria-label="Resetar zoom"
                 title="Resetar zoom"
               >
-                <Icons.RotateCcw size={14} />
+                <RotateCcw size={14} />
               </button>
             </div>
 
