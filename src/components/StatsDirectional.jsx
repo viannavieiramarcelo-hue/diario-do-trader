@@ -213,16 +213,7 @@ function StatsDirectional({ stats }) {
               <span className="pc3-m-value">{longWinRate}%</span>
             </div>
           </div>
-          <div className="pc3-metrics-row pc3-collapsible">
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Ganho</span>
-              <span className="pc3-m-value positive">{formatCurrency(longAvgWin)}</span>
-            </div>
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Perda</span>
-              <span className="pc3-m-value negative">{formatCurrency(-longAvgLoss)}</span>
-            </div>
-          </div>
+
         </div>
 
         {/* Short Block */}
@@ -261,16 +252,7 @@ function StatsDirectional({ stats }) {
               <span className="pc3-m-value">{shortWinRate}%</span>
             </div>
           </div>
-          <div className="pc3-metrics-row pc3-collapsible">
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Ganho</span>
-              <span className="pc3-m-value positive">{formatCurrency(shortAvgWin)}</span>
-            </div>
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Perda</span>
-              <span className="pc3-m-value negative">{formatCurrency(-shortAvgLoss)}</span>
-            </div>
-          </div>
+
         </div>
       </div>
 

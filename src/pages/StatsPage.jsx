@@ -12,14 +12,14 @@ import StatsKPICards from '../components/StatsKPICards'
 import StatsMatrix from '../components/StatsMatrix'
 import StatsDirectional from '../components/StatsDirectional'
 import StatsSetups from '../components/StatsSetups'
-import StatsExecution from '../components/StatsExecution'
+
 import StatsBehavioral from '../components/StatsBehavioral'
 import StatsTiming from '../components/StatsTiming'
 import StatsNextActions from '../components/StatsNextActions'
 import StatsReviewChip from '../components/StatsReviewChip'
 import HidableStatsSection from '../components/HidableStatsSection'
 import useStatsHiddenCards from '../hooks/useStatsHiddenCards'
-import StatsInstitutionalPanel from '../components/StatsInstitutionalPanel'
+
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
 import AtlasReportModal from '../components/AtlasReportModal'
 import AtlasChat from '../components/AtlasChat'
@@ -340,18 +340,9 @@ function StatsPage() {
               </HidableStatsSection>
             )}
 
-            {/* Execução: MFE/MAE + razão + eficiência (P1.5) */}
-            {!isHidden('execution') && (
-              <HidableStatsSection id="execution" label="Execução (MFE/MAE)" onHide={hide}>
-                <StatsExecution stats={stats} />
-              </HidableStatsSection>
-            )}
 
-            {!isHidden('institutional') && (
-              <HidableStatsSection id="institutional" label="Métricas Institucionais" onHide={hide}>
-                <StatsInstitutionalPanel stats={stats} windowLabel={statsWindowLabel} />
-              </HidableStatsSection>
-            )}
+
+
 
             {/* Estatísticas Comportamentais - Full Width (Flex) */}
             {!isHidden('behavioral') && (

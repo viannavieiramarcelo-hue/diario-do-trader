@@ -9,11 +9,8 @@ import { matrixTooltip, MATRIX_TOOLTIPS } from '../utils/performanceTooltips'
 const MIN_TRADES_PER_INDICATOR = {
   profitFactor: 20,
   expectancy: 20,
-  breakeven: 10,
-  calmar: 30,
   discipline: 15,
   sqn: 30,
-  reflection: 15,
   efficiency: 25,
   riskOfRuin: 50
 }
@@ -22,11 +19,8 @@ const MIN_TRADES_PER_INDICATOR = {
 const SAMPLE_HINT_BY_INDICATOR = {
   profitFactor: 'fechados',
   expectancy: 'com R válido',
-  breakeven: 'com R válido',
-  calmar: 'fechados',
   discipline: 'com dado de plano',
   sqn: 'com R válido',
-  reflection: 'fechados',
   efficiency: 'com MFE/alvo',
   riskOfRuin: 'com R válido'
 }
@@ -38,11 +32,8 @@ function getMatrixSampleCount(stats, indicatorKey) {
 
   switch (indicatorKey) {
     case 'profitFactor':
-    case 'calmar':
-    case 'reflection':
       return closed
     case 'expectancy':
-    case 'breakeven':
     case 'sqn':
     case 'riskOfRuin':
       return rValid
@@ -186,32 +177,6 @@ function StatsMatrix({ stats }) {
     labelText: value >= 2 ? 'Excelente' : value >= 1.5 ? 'Bom' : value >= 1 ? 'Neutro' : 'Ruim'
   })
 
-  const getBreakevenStyle = (value) => ({
-    gradient:
-      value <= 1
-        ? 'radial-gradient(circle at top right, #22c55e, transparent)'
-        : value <= 2
-          ? 'radial-gradient(circle at top right, #3b82f6, transparent)'
-          : value <= 3
-            ? 'radial-gradient(circle at top right, #eab308, transparent)'
-            : 'radial-gradient(circle at top right, #ef4444, transparent)',
-    labelClass: value <= 1 ? 'excellent' : value <= 2 ? 'good' : value <= 3 ? 'neutral' : 'poor',
-    labelText: value <= 1 ? 'Ótimo' : value <= 2 ? 'Bom' : value <= 3 ? 'Aceitável' : 'Alto'
-  })
-
-  const getCalmarStyle = (value) => ({
-    gradient:
-      value >= 3
-        ? 'radial-gradient(circle at top right, #22c55e, transparent)'
-        : value >= 1
-          ? 'radial-gradient(circle at top right, #3b82f6, transparent)'
-          : value >= 0.5
-            ? 'radial-gradient(circle at top right, #eab308, transparent)'
-            : 'radial-gradient(circle at top right, #ef4444, transparent)',
-    labelClass: value >= 3 ? 'excellent' : value >= 1 ? 'good' : value >= 0.5 ? 'neutral' : 'poor',
-    labelText: value >= 3 ? 'Excelente' : value >= 1 ? 'Bom' : value >= 0.5 ? 'Médio' : 'Fraco'
-  })
-
   const getDisciplineStyle = (value) => ({
     gradient:
       value >= 90
@@ -237,20 +202,6 @@ function StatsMatrix({ stats }) {
     labelClass:
       value >= 2.5 ? 'excellent' : value >= 1.7 ? 'good' : value >= 1 ? 'neutral' : 'poor',
     labelText: classification
-  })
-
-  const getReflectionStyle = (value) => ({
-    gradient:
-      value >= 1.5
-        ? 'radial-gradient(circle at top right, #22c55e, transparent)'
-        : value >= 1
-          ? 'radial-gradient(circle at top right, #3b82f6, transparent)'
-          : value >= 0.5
-            ? 'radial-gradient(circle at top right, #eab308, transparent)'
-            : 'radial-gradient(circle at top right, #ef4444, transparent)',
-    labelClass:
-      value >= 1.5 ? 'excellent' : value >= 1 ? 'good' : value >= 0.5 ? 'neutral' : 'poor',
-    labelText: value >= 1.5 ? 'Alto' : value >= 1 ? 'Bom' : value >= 0.5 ? 'Médio' : 'Baixo'
   })
 
   const getEfficiencyStyle = (value) => ({
@@ -280,9 +231,6 @@ function StatsMatrix({ stats }) {
   })
 
   const profitFactorStyle = getProfitFactorStyle(stats.profitFactor.value)
-  const breakevenStyle = getBreakevenStyle(stats.breakevenR)
-  const calmarValue = stats.calmarRatio?.calmarRatio || 0
-  const calmarStyle = getCalmarStyle(calmarValue)
   // Usa planAdherence quando há dados, senão fallback para riskIntegrity
   const hasPlanData = stats.planAdherence?.hasData
   const disciplineValue = hasPlanData
@@ -290,9 +238,16 @@ function StatsMatrix({ stats }) {
     : stats.riskIntegrity.percentage
   const disciplineStyle = getDisciplineStyle(disciplineValue)
   const sqnStyle = getSqnStyle(stats.sqn.value, stats.sqn.classification)
-  const reflectionStyle = getReflectionStyle(stats.reflectionIndex.ratio)
   const efficiencyStyle = getEfficiencyStyle(stats.efficiencyIndex.value)
   const riskOfRuinStyle = getRiskOfRuinStyle(stats.riskOfRuin.percentage)
+
+  // Dados de excursão (MFE/MAE) absorvidos da antiga seção Execução
+  const excursions = stats.averageExcursions || {}
+  const avgMfe = excursions.avgMfe || 0
+  const avgMae = excursions.avgMae || 0
+  const mfeCount = excursions.mfeCount || 0
+  const maeCount = excursions.maeCount || 0
+  const mfeMaeRatio = avgMae > 0 ? (avgMfe / avgMae).toFixed(2) : '—'
 
   return (
     <div className="area-matrix-wrapper">
@@ -307,7 +262,7 @@ function StatsMatrix({ stats }) {
       </div>
 
       <div className="area-matrix">
-        {/* Row 1 */}
+        {/* Row 1 — Fundação: edge e custo */}
         <MatrixCard
           title="Fator de Lucro"
           value={stats.profitFactor.value}
@@ -347,39 +302,8 @@ function StatsMatrix({ stats }) {
           )}
         />
 
-        <MatrixCard
-          title="Breakeven"
-          value={stats.breakevenR}
-          suffix="R"
-          labelClass={breakevenStyle.labelClass}
-          labelText={breakevenStyle.labelText}
-          gradient={breakevenStyle.gradient}
-          currentTrades={sampleFor('breakeven')}
-          requiredTrades={MIN_TRADES_PER_INDICATOR.breakeven}
-          sampleHint={SAMPLE_HINT_BY_INDICATOR.breakeven}
-          tooltip={matrixTooltip(
-            MATRIX_TOOLTIPS.breakeven,
-            stats.breakevenR > 3
-              ? 'Ação: custos altos — reduza frequência ou busque alvos maiores.'
-              : null
-          )}
-        />
 
-        {/* Row 2 */}
-        <MatrixCard
-          title="Calmar Ratio"
-          value={calmarValue}
-          labelClass={calmarStyle.labelClass}
-          labelText={calmarStyle.labelText}
-          gradient={calmarStyle.gradient}
-          currentTrades={sampleFor('calmar')}
-          requiredTrades={MIN_TRADES_PER_INDICATOR.calmar}
-          sampleHint={SAMPLE_HINT_BY_INDICATOR.calmar}
-          tooltip={matrixTooltip(
-            MATRIX_TOOLTIPS.calmar,
-            calmarValue < 0.5 ? 'Ação: retorno não compensa o estresse do drawdown.' : null
-          )}
-        />
+        {/* Row 2 — Disciplina e qualidade */}
 
         <MatrixCard
           title={hasPlanData ? 'Ader. Plano' : 'Disciplina'}
@@ -432,22 +356,8 @@ function StatsMatrix({ stats }) {
           )}
         />
 
-        {/* Row 3 */}
-        <MatrixCard
-          title="Reflexão"
-          value={stats.reflectionIndex.ratio}
-          labelClass={reflectionStyle.labelClass}
-          labelText={reflectionStyle.labelText}
-          gradient={reflectionStyle.gradient}
-          currentTrades={sampleFor('reflection')}
-          requiredTrades={MIN_TRADES_PER_INDICATOR.reflection}
-          sampleHint={SAMPLE_HINT_BY_INDICATOR.reflection}
-          tooltip={matrixTooltip(
-            MATRIX_TOOLTIPS.reflection,
-            stats.reflectionIndex.ratio < 0.5 ? 'Ação: escreva mais sobre perdas no diário.' : null
-          )}
-        />
 
+        {/* Row 2 continuação — Execução e risco */}
         <MatrixCard
           title="Eficiência"
           value={stats.efficiencyIndex.value}
@@ -460,9 +370,12 @@ function StatsMatrix({ stats }) {
           sampleHint={SAMPLE_HINT_BY_INDICATOR.efficiency}
           tooltip={matrixTooltip(
             MATRIX_TOOLTIPS.efficiency,
-            stats.efficiencyIndex.value < 30
-              ? 'Ação: saídas precoces — teste parciais ou trail mais largo.'
-              : null
+            (mfeCount > 0 || maeCount > 0
+              ? `\nMFE médio: R$ ${avgMfe.toFixed(2)} (N=${mfeCount}) · MAE médio: R$ ${avgMae.toFixed(2)} (N=${maeCount}) · Razão: ${mfeMaeRatio}×`
+              : '') +
+            (stats.efficiencyIndex.value < 30
+              ? '\nAção: saídas precoces — teste parciais ou trail mais largo.'
+              : '')
           )}
         />
 
@@ -498,7 +411,6 @@ StatsMatrix.propTypes = {
     profitFactor: PropTypes.shape({ value: PropTypes.number }),
     expectancyR: PropTypes.shape({ value: PropTypes.number }),
     breakevenR: PropTypes.number,
-    calmarRatio: PropTypes.shape({ calmarRatio: PropTypes.number }),
     riskIntegrity: PropTypes.shape({ percentage: PropTypes.number }),
     planAdherence: PropTypes.shape({
       percentage: PropTypes.number,
@@ -513,10 +425,15 @@ StatsMatrix.propTypes = {
       classification: PropTypes.string,
       tradesAnalisados: PropTypes.number
     }),
-    reflectionIndex: PropTypes.shape({ ratio: PropTypes.number }),
     efficiencyIndex: PropTypes.shape({
       value: PropTypes.number,
       tradesAnalisados: PropTypes.number
+    }),
+    averageExcursions: PropTypes.shape({
+      avgMfe: PropTypes.number,
+      avgMae: PropTypes.number,
+      mfeCount: PropTypes.number,
+      maeCount: PropTypes.number
     }),
     riskOfRuin: PropTypes.shape({ percentage: PropTypes.number })
   }).isRequired
