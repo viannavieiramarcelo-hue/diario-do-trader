@@ -343,16 +343,13 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
         </div>
 
-        <div
-          className="dd-card__row dd-card__row--hint"
-          title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}
-        >
-          <span className="dd-card__row-label">Status</span>
-          <span
-            className={`dd-card__row-value ${stats.maxDrawdown.inDrawdown ? 'dd-card__row-value--alert' : 'dd-card__row-value--ok'}`}
-          >
-            {stats.maxDrawdown.inDrawdown ? 'Em curso' : 'Recuperado'}
-          </span>
+        <div className="winrate-kpi-metrics" title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}>
+          <div className="winrate-kpi-row">
+            <span className="winrate-kpi-row__label">Status</span>
+            <span className={`winrate-kpi-row__value ${stats.maxDrawdown.inDrawdown ? 'winrate-kpi-row__value--low' : 'winrate-kpi-row__value--ok'}`}>
+              {stats.maxDrawdown.inDrawdown ? 'Em curso' : 'Recuperado'}
+            </span>
+          </div>
         </div>
       </div>
     </div>
