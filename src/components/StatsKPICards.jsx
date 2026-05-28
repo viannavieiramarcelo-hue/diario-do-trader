@@ -333,23 +333,20 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           <span className="bento-card-title" style={{ width: '100%' }}>Drawdown Máximo</span>
         </div>
         
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '2px' }}>
-          <div className="hero-kpi-value bento-card-value--risk" style={{ marginTop: 0 }}>
-            {formatCurrency(-stats.maxDrawdown.value)}
-          </div>
-          
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {stats.maxDrawdown.percentage > 0 ? (
-              <span className="dd-card__pct" style={{ backgroundColor: 'var(--cor-fundo)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--cor-borda)', display: 'inline-flex', alignItems: 'center' }}>
-                <span className="dd-card__pct-num" style={{ fontWeight: '600' }}>−{stats.maxDrawdown.percentage}%</span>
-                <span className="dd-card__pct-sub" style={{ marginLeft: '4px', fontSize: '0.7em', color: 'var(--cor-texto-suave)' }}>do pico</span>
-              </span>
-            ) : null}
-            {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
-          </div>
+        <div className="hero-kpi-value bento-card-value--risk" style={{ marginTop: '2px' }}>
+          {formatCurrency(-stats.maxDrawdown.value)}
+          {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
         </div>
 
         <div className="winrate-kpi-metrics" title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}>
+          {stats.maxDrawdown.percentage > 0 && (
+            <div className="winrate-kpi-row">
+              <span className="winrate-kpi-row__label">Do pico</span>
+              <span className="winrate-kpi-row__value" style={{ fontWeight: '700' }}>
+                −{stats.maxDrawdown.percentage}%
+              </span>
+            </div>
+          )}
           <div className="winrate-kpi-row">
             <span className="winrate-kpi-row__label">Status</span>
             <span className={`winrate-kpi-row__value ${stats.maxDrawdown.inDrawdown ? 'winrate-kpi-row__value--low' : 'winrate-kpi-row__value--ok'}`}>
