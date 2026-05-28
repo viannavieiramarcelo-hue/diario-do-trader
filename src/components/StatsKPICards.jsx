@@ -338,22 +338,18 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
         </div>
 
-        {stats.maxDrawdown.percentage > 0 && (
-          <div style={{ marginTop: '10px', paddingBottom: '10px', borderBottom: '1px solid var(--cor-borda)' }}>
-            <p className="hero-kpi-composition" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--cor-texto-suave)' }}>
-              <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Do pico</span>
-              <span style={{ fontSize: '0.85rem', color: 'var(--cor-texto)' }}>➔ {stats.maxDrawdown.percentage}%</span>
-            </p>
-          </div>
-        )}
-
-        <div className="winrate-kpi-metrics" title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}>
-          <div className="winrate-kpi-row">
-            <span className="winrate-kpi-row__label">Status</span>
-            <span className={`winrate-kpi-row__value ${stats.maxDrawdown.inDrawdown ? 'winrate-kpi-row__value--low' : 'winrate-kpi-row__value--ok'}`}>
-              {stats.maxDrawdown.inDrawdown ? 'Em curso' : 'Recuperado'}
+        <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', flexWrap: 'wrap' }} title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}>
+          {stats.maxDrawdown.percentage > 0 && (
+            <span className="metric-badge weak" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '0.65rem', opacity: 0.7 }}>DO PICO</span>
+              <span style={{ fontSize: '0.8rem' }}>−{stats.maxDrawdown.percentage}%</span>
             </span>
-          </div>
+          )}
+          
+          <span className={`metric-badge ${stats.maxDrawdown.inDrawdown ? 'poor' : 'excellent'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+             <span style={{ fontSize: '0.65rem', opacity: 0.7 }}>STATUS</span>
+             <span style={{ fontSize: '0.8rem' }}>{stats.maxDrawdown.inDrawdown ? 'EM CURSO' : 'RECUPERADO'}</span>
+          </span>
         </div>
       </div>
     </div>
