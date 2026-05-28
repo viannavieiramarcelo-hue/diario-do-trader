@@ -330,17 +330,23 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         }
       >
         <div className="bento-card-header">
-          <span className="bento-card-title">Drawdown Máximo</span>
-          {stats.maxDrawdown.percentage > 0 ? (
-            <span className="dd-card__pct">
-              <span className="dd-card__pct-num">−{stats.maxDrawdown.percentage}%</span>
-              <span className="dd-card__pct-sub">do pico</span>
-            </span>
-          ) : null}
+          <span className="bento-card-title" style={{ width: '100%' }}>Drawdown Máximo</span>
         </div>
-        <div className="bento-card-value bento-card-value--risk">
-          {formatCurrency(-stats.maxDrawdown.value)}
-          {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
+        
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '2px' }}>
+          <div className="hero-kpi-value bento-card-value--risk" style={{ marginTop: 0 }}>
+            {formatCurrency(-stats.maxDrawdown.value)}
+          </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {stats.maxDrawdown.percentage > 0 ? (
+              <span className="dd-card__pct" style={{ backgroundColor: 'var(--cor-fundo)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--cor-borda)', display: 'inline-flex', alignItems: 'center' }}>
+                <span className="dd-card__pct-num" style={{ fontWeight: '600' }}>−{stats.maxDrawdown.percentage}%</span>
+                <span className="dd-card__pct-sub" style={{ marginLeft: '4px', fontSize: '0.7em', color: 'var(--cor-texto-suave)' }}>do pico</span>
+              </span>
+            ) : null}
+            {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
+          </div>
         </div>
 
         <div className="winrate-kpi-metrics" title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}>
