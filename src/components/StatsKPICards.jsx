@@ -159,10 +159,19 @@ function DrawdownMeta({ maxDrawdown, tooltip }) {
 
   return (
     <div className="winrate-kpi-metrics dd-card__meta" title={tooltip}>
-      <div className="winrate-kpi-row dd-card__meta-align" aria-hidden="true">
-        <span className="winrate-kpi-row__label">Payoff</span>
-        <span className="winrate-kpi-row__value">0,00</span>
-      </div>
+      {maxDrawdown && maxDrawdown.percentage > 0 ? (
+        <div className="winrate-kpi-row">
+          <span className="winrate-kpi-row__label">Do pico</span>
+          <span className="winrate-kpi-row__value" style={{ fontWeight: '700' }}>
+            −{maxDrawdown.percentage}%
+          </span>
+        </div>
+      ) : (
+        <div className="winrate-kpi-row dd-card__meta-align" aria-hidden="true">
+          <span className="winrate-kpi-row__label">Payoff</span>
+          <span className="winrate-kpi-row__value">0,00</span>
+        </div>
+      )}
       <div
         className={`winrate-kpi-row dd-card__status-row dd-card__status-line--${meta.tone}`}
         role="status"
@@ -385,16 +394,7 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
 
       <div className="bento-card area-kpi-3 dd-card" data-dd-tone={ddTone} title={ddMetaTooltip}>
         <div className="bento-card-header dd-card__header">
-          <span className="bento-card-title dd-card__title">Drawdown Máximo</span>
-          {stats.maxDrawdown.percentage > 0 ? (
-            <span
-              className="dd-card__pct"
-              title="do pico"
-              aria-label={`${stats.maxDrawdown.percentage}% abaixo do pico`}
-            >
-              −{stats.maxDrawdown.percentage}%
-            </span>
-          ) : null}
+          <span className="bento-card-title dd-card__title" style={{ width: '100%' }}>Drawdown Máximo</span>
         </div>
 
         <div className="winrate-kpi-core dd-card__core">
