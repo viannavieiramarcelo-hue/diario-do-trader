@@ -1,7 +1,5 @@
 node_modules
-dist
 dist-web
-out
 
 # Supabase / env (credenciais locais)
 .env
@@ -15,12 +13,3 @@ supabase/.temp
 # Cobertura de testes
 coverage/
 *.lcov
-
-# Database files (dev/prod)
-*.db
-*.db-wal
-*.db-shm
-
-# Generated test data
-trades.json
-scripts/trades-500.json

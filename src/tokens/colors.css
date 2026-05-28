@@ -139,10 +139,4 @@
   --cta-atlas-border: rgba(15, 17, 21, 0.22);
   --cta-atlas-focus-ring: rgba(59, 130, 246, 0.45);
   --cta-atlas-shadow: 0 2px 10px rgba(229, 169, 20, 0.35);
-
-  /* Alinhar tokens legados (electron-vite) à paleta do app */
-  --color-background: var(--cor-fundo);
-  --color-background-soft: var(--cor-fundo-claro);
-  --color-background-mute: var(--cor-fundo-hover);
-  --color-text: var(--cor-texto);
 }

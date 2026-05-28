@@ -52,7 +52,7 @@ function SettingsAuditLogSection({ loaded }) {
       </div>
 
       <div className="settings-card settings-audit-card">
-        <p className="backup-desc settings-audit-intro">
+        <p className="settings-desc settings-audit-intro">
           Registro das ações relevantes na sua conta (operações, exportações, importações e
           alterações administrativas). Retidos por {AUDIT_LOG_RETENTION_DAYS} dias para compliance.
         </p>

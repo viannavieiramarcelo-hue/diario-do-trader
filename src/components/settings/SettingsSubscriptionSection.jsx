@@ -45,7 +45,7 @@ export default function SettingsSubscriptionSection({ loaded }) {
 
         {isTrialing ? (
           <>
-            <p className="backup-desc settings-subscription-description">
+            <p className="settings-desc settings-subscription-description">
               Você está no <strong>trial gratuito de 7 dias</strong> com acesso completo ao app.
               Restam <strong>{trialDaysRemaining}</strong> dia(s).
             </p>
@@ -55,7 +55,7 @@ export default function SettingsSubscriptionSection({ loaded }) {
             </div>
           </>
         ) : (
-          <p className="backup-desc settings-subscription-description">
+          <p className="settings-desc settings-subscription-description">
             Assinatura ativa — acesso completo ao Diário do Trader.
             {access.current_period_ends_at ? (
               <>

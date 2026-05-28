@@ -35,7 +35,7 @@ import PropTypes from 'prop-types'
  *   datetime_saida: '2025-11-18 10:15:00',
  *   setup: 'rompimento',
  *   direcao: 'long',
- *   path_imagem: 'C:/Users/trader/screenshots/trade1.png'
+ *   path_imagem: 'user-id/trade-id/chart.png'
  * }
  */
 export const tradePropType = PropTypes.shape({

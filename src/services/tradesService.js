@@ -18,7 +18,7 @@ import {
   removeTradeMediaAtPath,
   resolveImagePathForSave
 } from './mediaService.js'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 const WRITABLE_FIELDS = [
   'categoria',

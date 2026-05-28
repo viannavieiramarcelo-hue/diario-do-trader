@@ -80,7 +80,7 @@ function SettingsDataRetentionSection({ loaded }) {
         </div>
 
         <div className="settings-card">
-          <p className="backup-desc settings-retention-intro">
+          <p className="settings-desc settings-retention-intro">
             Resumo de quanto tempo cada tipo de dado permanece no Diário do Trader (projeto Supabase
             da sua conta).
           </p>

@@ -4,7 +4,7 @@
 
 import { AUDIT_ACTIONS } from '@shared/audit/auditActions.js'
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 export { AUDIT_ACTIONS }
 

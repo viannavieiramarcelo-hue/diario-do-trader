@@ -7,7 +7,7 @@ import { DEFAULT_PREFERENCES } from './defaultPreferences.js'
 import { hasGeminiApiKey, isBlockedPreferenceKey } from './atlasCredentialsService.js'
 import { getCachedProfile } from '@shared/cache/sessionRequestCache.js'
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 const PREFERENCE_KEY_PATTERN = /^[a-z0-9_]+$/i
 

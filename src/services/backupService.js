@@ -11,7 +11,7 @@ import { getTradesForBackup } from './tradesService.js'
 
 /**
  * Exporta trades e settings da conta logada para download JSON.
- * @returns {Promise<{ success: boolean, filename?: string, path?: string, tradeCount?: number, error?: string }>}
+ * @returns {Promise<{ success: boolean, filename?: string, tradeCount?: number, error?: string, message?: string }>}
  */
 export async function exportWebBackupJson() {
   const [tradesRes, settingsRes, profileRes] = await Promise.all([
@@ -55,7 +55,6 @@ export async function exportWebBackupJson() {
   return {
     success: true,
     filename,
-    path: filename,
     tradeCount: trades.length
   }
 }

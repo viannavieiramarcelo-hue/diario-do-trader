@@ -1,7 +1,7 @@
 import { resolveCorsHeaders } from './cors.ts'
 
-export type IpcSuccess<T> = { success: true; data: T }
-export type IpcFailure = { success: false; message: string; errors?: unknown }
+export type ApiSuccess<T> = { success: true; data: T }
+export type ApiFailure = { success: false; message: string; errors?: unknown }
 
 function jsonResponseHeaders(req: Request): Record<string, string> {
   return {
@@ -11,7 +11,7 @@ function jsonResponseHeaders(req: Request): Record<string, string> {
 }
 
 export function ok<T>(data: T, req: Request): Response {
-  const body: IpcSuccess<T> = { success: true, data }
+  const body: ApiSuccess<T> = { success: true, data }
   return new Response(JSON.stringify(body), {
     headers: jsonResponseHeaders(req)
   })
@@ -23,7 +23,7 @@ export function fail(
   status: number,
   req: Request
 ): Response {
-  const body: IpcFailure = { success: false, message, ...(errors !== undefined ? { errors } : {}) }
+  const body: ApiFailure = { success: false, message, ...(errors !== undefined ? { errors } : {}) }
   return new Response(JSON.stringify(body), {
     status,
     headers: jsonResponseHeaders(req)

@@ -3,7 +3,7 @@
  */
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 const VALID_TIPOS = new Set(['DAY_TRADE', 'SWING_TRADE'])
 const VALID_STATUS = new Set(['PENDENTE', 'PAGO', 'ATRASADO'])

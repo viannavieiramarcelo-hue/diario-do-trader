@@ -2200,38 +2200,6 @@
   color: var(--cor-texto-suave);
 }
 
-/* Stats footer: gains and losses (legado — removido do JSX na Fase A) */
-.winrate-stats-footer {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 4px;
-}
-
-.winrate-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.winrate-stat-item.gains {
-  color: var(--cor-success);
-}
-
-.winrate-stat-item.losses {
-  color: var(--cor-danger);
-}
-
-.winrate-stat-item.payoff {
-  color: var(--cor-primaria);
-}
-
-.winrate-stat-icon {
-  font-size: 0.7rem;
-}
-
 /* ========== Fase 3: layout Performance + CTA ATLAS + empty states ========== */
 
 /* Grid 3-col garante que a cápsula de filtros (center) fique no meio óptico

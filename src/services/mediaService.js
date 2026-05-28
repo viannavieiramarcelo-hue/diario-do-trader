@@ -5,7 +5,7 @@
 
 import { TRADE_MEDIA_BUCKET, buildTradeImageStoragePath } from '../lib/tradeMediaStorage'
 import { assertSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024

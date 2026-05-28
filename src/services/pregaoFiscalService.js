@@ -6,7 +6,7 @@
 import { calculateDayIrrfFromNet, round2 } from '@shared/fiscal/pregaoFiscalCore.js'
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 

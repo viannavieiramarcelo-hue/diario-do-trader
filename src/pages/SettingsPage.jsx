@@ -163,9 +163,9 @@ function SettingsPage() {
               </div>
 
               <div className="settings-card">
-                <div className="backup-header-row">
+                <div className="settings-card-header-row">
                   <div
-                    className="icon-badge-box"
+                    className="settings-icon-badge"
                     style={{
                       backgroundColor: 'var(--cor-primaria-bg)',
                       color: 'var(--cor-primaria)'
@@ -174,13 +174,13 @@ function SettingsPage() {
                     <DollarSign size={24} />
                   </div>
 
-                  <div className="backup-info-col">
-                    <div className="backup-title-row">
+                  <div className="settings-card-info-col">
+                    <div className="settings-card-title-row">
                       <h3>Capital Inicial</h3>
 
                       {settings.account_capital > 0 && (
                         <span
-                          className="badge-protected"
+                          className="settings-status-badge"
                           style={{
                             backgroundColor: 'var(--cor-primaria-bg)',
 
@@ -194,7 +194,7 @@ function SettingsPage() {
                       )}
                     </div>
 
-                    <p className="backup-desc">
+                    <p className="settings-desc">
                       Informe o capital total da sua conta de trading. Este valor é usado para
                       calcular o<strong> drawdown percentual</strong>,{' '}
                       <strong>risco por operação</strong> e
@@ -203,13 +203,13 @@ function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="backup-config-row">
-                  <div className="input-group-folder">
+                <div className="settings-card-config-row">
+                  <div className="settings-input-group">
                     <label>
                       <DollarSign size={12} /> VALOR DO CAPITAL (R$)
                     </label>
 
-                    <div className="folder-input-wrapper">
+                    <div className="settings-input-row">
                       <input
                         type="number"
                         step="0.01"
@@ -239,19 +239,19 @@ function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="backup-config-row" style={{ marginTop: '16px' }}>
-                  <div className="input-group-folder">
+                <div className="settings-card-config-row" style={{ marginTop: '16px' }}>
+                  <div className="settings-input-group">
                     <label>
                       <Percent size={12} /> Limite diário de risco (% do capital)
                     </label>
 
-                    <p className="backup-desc" style={{ margin: '0 0 8px' }}>
+                    <p className="settings-desc" style={{ margin: '0 0 8px' }}>
                       Soma dos riscos planejados (1R em R$) das operações com a{' '}
                       <strong>mesma data de entrada</strong>. Use 0 para desligar o alerta no
                       formulário de trade.
                     </p>
 
-                    <div className="folder-input-wrapper">
+                    <div className="settings-input-row">
                       <input
                         type="number"
                         step="0.1"

@@ -1,4 +1,4 @@
-import { ok } from './ipcResponse'
+import { ok } from './serviceResponse'
 
 export async function logAuditEvent() {
   return ok(null)

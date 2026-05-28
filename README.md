@@ -86,22 +86,21 @@ Abra [http://localhost:5173](http://localhost:5173), crie uma conta (**Sign up**
 
 Comandos definidos em `package.json`:
 
-| Script                            | Descrição                                                        |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `npm run dev`                     | Servidor Vite de desenvolvimento (porta 5173)                    |
-| `npm run build`                   | Build de produção em `dist-web/` (valida `VITE_SUPABASE_*`)      |
-| `npm run preview`                 | Preview local do build (`dist-web/`, porta 4173)                 |
-| `npm run lint`                    | ESLint                                                           |
-| `npm run format`                  | Prettier em todo o repo                                          |
-| `npm test`                        | Jest (unitários + componentes)                                   |
-| `npm run test:watch`              | Jest em modo watch                                               |
-| `npm run test:coverage`           | Jest com cobertura                                               |
-| `npm run test:verbose`            | Jest verboso                                                     |
-| `npm run test:math`               | Subconjunto: utilitários financeiros                             |
-| `npm run supabase:login`          | Login na Supabase CLI                                            |
-| `npm run supabase:link`           | Liga o repo ao projeto remoto (`SUPABASE_PROJECT_REF` no `.env`) |
-| `npm run supabase:deploy:atlas`   | Deploy das Edge Functions ATLAS + `account-delete`               |
-| `npm run supabase:secrets:gemini` | _(legado)_ secret de plataforma — **não usado no MVP BYOK**      |
+| Script                          | Descrição                                                        |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`                   | Servidor Vite de desenvolvimento (porta 5173)                    |
+| `npm run build`                 | Build de produção em `dist-web/` (valida `VITE_SUPABASE_*`)      |
+| `npm run preview`               | Preview local do build (`dist-web/`, porta 4173)                 |
+| `npm run lint`                  | ESLint                                                           |
+| `npm run format`                | Prettier em todo o repo                                          |
+| `npm test`                      | Jest (unitários + componentes)                                   |
+| `npm run test:watch`            | Jest em modo watch                                               |
+| `npm run test:coverage`         | Jest com cobertura                                               |
+| `npm run test:verbose`          | Jest verboso                                                     |
+| `npm run test:math`             | Subconjunto: utilitários financeiros                             |
+| `npm run supabase:login`        | Login na Supabase CLI                                            |
+| `npm run supabase:link`         | Liga o repo ao projeto remoto (`SUPABASE_PROJECT_REF` no `.env`) |
+| `npm run supabase:deploy:atlas` | Deploy das Edge Functions ATLAS + `account-delete`               |
 
 ---
 

@@ -19,10 +19,10 @@ function SettingsWebDataSection({ loaded }) {
       if (result.success) {
         showNotification(
           'Backup Exportado',
-          `Arquivo ${result.filename ?? result.path} baixado (${result.tradeCount ?? 0} operações).`,
+          `Arquivo ${result.filename} baixado (${result.tradeCount ?? 0} operações).`,
           'success'
         )
-      } else if (!result.canceled) {
+      } else {
         showNotification(
           'Erro',
           `Erro ao exportar backup: ${result.error ?? result.message ?? 'desconhecido'}`,
@@ -46,25 +46,24 @@ function SettingsWebDataSection({ loaded }) {
         </div>
 
         <div className="settings-card settings-cloud-card">
-          <p className="backup-desc">
+          <p className="settings-desc">
             Seus trades e preferências são salvos automaticamente na sua conta. Você pode baixar uma
-            cópia em JSON a qualquer momento. Backup .zip completo (com mídias) está disponível no
-            app desktop.
+            cópia em JSON a qualquer momento.
           </p>
         </div>
 
-        <div className="manual-backup-grid settings-web-export-grid">
+        <div className="settings-action-grid settings-web-export-grid">
           <button
             type="button"
             className="settings-card hover-card settings-card-button"
             onClick={handleExportBackup}
             disabled={!loaded || isActionLoading}
           >
-            <div className="manual-card-content">
+            <div className="settings-action-card">
               <div className="icon-box-blue">
                 <Download size={24} />
               </div>
-              <div className="manual-text">
+              <div className="settings-action-text">
                 <h3>Exportar dados (JSON)</h3>
                 <p>Baixa trades e preferências da sua conta para um arquivo .json.</p>
               </div>

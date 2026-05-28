@@ -3,7 +3,7 @@
  */
 
 import { assertSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 export async function deleteMyAccount() {
   assertSupabaseConfigured('Exclusão de conta')

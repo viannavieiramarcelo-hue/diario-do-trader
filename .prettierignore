@@ -1,8 +1,2 @@
-out
-dist
 dist-web
 coverage
-pnpm-lock.yaml
-LICENSE.md
-tsconfig.json
-tsconfig.*.json

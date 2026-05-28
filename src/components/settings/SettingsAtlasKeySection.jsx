@@ -66,15 +66,15 @@ export default function SettingsAtlasKeySection({
       </div>
 
       <div className="settings-card">
-        <p className="backup-desc">
+        <p className="settings-desc">
           O mentor ATLAS usa <strong>sua</strong> API Key do Google AI Studio (BYOK). A chave fica
           criptografada no servidor e nunca é exibida novamente neste dispositivo. O consumo de cota
           é da sua conta Google — o app não subsidia chamadas de IA.
         </p>
 
-        <p className="backup-desc settings-atlas-key-quota-hint">{ATLAS_BYOK_QUOTA_HINT}</p>
+        <p className="settings-desc settings-atlas-key-quota-hint">{ATLAS_BYOK_QUOTA_HINT}</p>
 
-        <p className="backup-desc">
+        <p className="settings-desc">
           <a
             className="settings-atlas-key-external-link"
             href={GOOGLE_AI_STUDIO_API_KEYS_URL}

@@ -20,7 +20,7 @@ const INITIAL_NOTIFY = {
 }
 
 /**
- * Modais de confirmação e notificação usados em ações destrutivas (ex.: backup desktop).
+ * Modais de confirmação e notificação usados em ações destrutivas (ex.: exportar dados, excluir conta).
  */
 export function useSettingsActionModals() {
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM)

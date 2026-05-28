@@ -4,7 +4,7 @@
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { mapAtlasInvokeError } from '../utils/atlasInvokeErrors'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 async function invokeAtlasFunction(functionName, body) {
   assertSupabaseConfigured('ATLAS')

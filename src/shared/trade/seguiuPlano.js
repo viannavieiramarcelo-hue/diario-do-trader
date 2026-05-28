@@ -1,5 +1,6 @@
 /**
- * Normalização de seguiu_plano entre UI (0/1), SQLite (integer) e Postgres (boolean).
+ * Normalização de seguiu_plano entre UI (0/1) e Postgres (boolean).
+ * Aceita valores legados de import/API (integer 0/1, strings '0'/'1').
  */
 
 export function normalizeSeguiuPlanoToForm(value) {

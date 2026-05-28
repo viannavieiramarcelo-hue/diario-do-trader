@@ -36,7 +36,7 @@ const NAV_ITEMS = [
   {
     to: '/settings',
     label: 'Ajustes',
-    title: 'Ajustes — backup, dados e preferências',
+    title: 'Ajustes — dados, preferências e conta',
     icon: Settings,
     className: 'settings-item'
   }

@@ -103,18 +103,13 @@
   background-color: var(--cor-primaria-hover);
 }
 
-/* Backup Section - Auto Backup Card */
-.auto-backup-card {
-  gap: 1.5rem;
-}
-
-.backup-header-row {
+.settings-card-header-row {
   display: flex;
   gap: 1.5rem;
   align-items: flex-start;
 }
 
-.icon-badge-box {
+.settings-icon-badge {
   width: 48px;
   height: 48px;
   background-color: var(--cor-success-bg);
@@ -126,26 +121,26 @@
   flex-shrink: 0;
 }
 
-.backup-info-col {
+.settings-card-info-col {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.backup-title-row {
+.settings-card-title-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.backup-title-row h3 {
+.settings-card-title-row h3 {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--cor-texto);
 }
 
-.badge-protected {
+.settings-status-badge {
   background-color: var(--cor-success-bg);
   color: var(--cor-success);
   font-size: 0.7rem;
@@ -155,19 +150,19 @@
   border: 1px solid var(--cor-success-border);
 }
 
-.backup-desc {
+.settings-desc {
   color: var(--cor-texto-secundario);
   font-size: 0.9rem;
   line-height: 1.5;
   max-width: 600px;
 }
 
-.backup-desc strong {
+.settings-desc strong {
   color: var(--cor-texto);
   font-weight: 600;
 }
 
-.backup-config-row {
+.settings-card-config-row {
   margin-top: 0.5rem;
   background-color: rgba(0, 0, 0, 0.2);
   border-radius: 8px;
@@ -175,7 +170,7 @@
   border: 1px solid var(--cor-borda);
 }
 
-.input-group-folder label {
+.settings-input-group label {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -187,12 +182,12 @@
   letter-spacing: 0.05em;
 }
 
-.folder-input-wrapper {
+.settings-input-row {
   display: flex;
   gap: 12px;
 }
 
-.folder-input-wrapper input {
+.settings-input-row input {
   flex: 1;
   background-color: var(--cor-fundo);
   border: 1px solid var(--cor-borda);
@@ -204,7 +199,7 @@
   outline: none;
 }
 
-.folder-input-wrapper input:focus {
+.settings-input-row input:focus {
   border-color: var(--cor-texto-suave);
 }
 
@@ -214,17 +209,7 @@
   white-space: nowrap;
 }
 
-.backup-timer-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--cor-texto-suave);
-  font-size: 0.8rem;
-  margin-top: -0.5rem;
-}
-
-/* Manual Backup Grid */
-.manual-backup-grid {
+.settings-action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
@@ -248,20 +233,20 @@
   background-color: var(--cor-fundo-hover);
 }
 
-.manual-card-content {
+.settings-action-card {
   display: flex;
   align-items: center;
   gap: 1.25rem;
 }
 
-.manual-text h3 {
+.settings-action-text h3 {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 4px;
   color: var(--cor-texto);
 }
 
-.manual-text p {
+.settings-action-text p {
   font-size: 0.85rem;
   color: var(--cor-texto-secundario);
   margin: 0;
@@ -422,7 +407,7 @@
   white-space: nowrap;
 }
 
-.settings-cloud-card .backup-desc {
+.settings-cloud-card .settings-desc {
   margin: 0;
 }
 

@@ -18,7 +18,7 @@ import { normalizeSeguiuPlanoToDb } from '@shared/trade/seguiuPlano.js'
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { AUDIT_ACTIONS, logAuditEvent } from './auditService.js'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 const HEADER_MISSING_MSG =
   'Não consegui identificar o cabeçalho do CSV. Verifique se o arquivo é um relatório do Profit Pro.'

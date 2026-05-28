@@ -6,7 +6,7 @@ import { normalizeAccessSnapshot } from '@shared/subscription/subscriptionAccess
 import { getCachedMyAccess } from '@shared/cache/sessionRequestCache.js'
 
 import { assertSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 async function fetchMyAccess() {
   assertSupabaseConfigured('Assinatura')

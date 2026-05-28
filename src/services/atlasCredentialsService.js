@@ -3,7 +3,7 @@
  */
 
 import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { fail, ok } from './ipcResponse'
+import { fail, ok } from './serviceResponse'
 
 /** Chave legada bloqueada em user_preferences (antes do vault BYOK). */
 export const ATLAS_GEMINI_KEY_PREF = 'gemini_api_key'
