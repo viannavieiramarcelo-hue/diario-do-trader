@@ -320,11 +320,13 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
               : 'moderate'
         }
         title={
-          stats.maxDrawdown.percentage > 30
+          (stats.maxDrawdown.percentage > 30
             ? `${KPI_TOOLTIPS.maxDrawdown}\nDD elevado: revise tamanho de posição e volatilidade.`
             : stats.maxDrawdown.percentage <= 10
               ? `${KPI_TOOLTIPS.maxDrawdown}\nDD contido: gestão de risco conservadora.`
-              : KPI_TOOLTIPS.maxDrawdown
+              : KPI_TOOLTIPS.maxDrawdown) + 
+          (stats.maxDrawdown.peakDate ? `\nPico → Vale: ${formatShortDate(stats.maxDrawdown.peakDate) || '—'} → ${formatShortDate(stats.maxDrawdown.valleyDate) || '—'}` : '') +
+          (stats.maxDrawdown.recoveryDays != null ? `\nDias de recuperação: ${stats.maxDrawdown.recoveryDays}` : '')
         }
       >
         <div className="bento-card-header">
@@ -341,49 +343,17 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
           {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
         </div>
 
-        {stats.maxDrawdown.peakDate || stats.maxDrawdown.valleyDate ? (
-          <div className="dd-card__row">
-            <span className="dd-card__row-label">Pico → Vale</span>
-            <span className="dd-card__row-value">
-              {formatShortDate(stats.maxDrawdown.peakDate) || '—'}
-              <span className="dd-card__arrow" aria-hidden>
-                →
-              </span>
-              {formatShortDate(stats.maxDrawdown.valleyDate) || '—'}
-            </span>
-          </div>
-        ) : null}
-
         <div
           className="dd-card__row dd-card__row--hint"
           title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}
         >
-          <span className="dd-card__row-label">Recuperação</span>
+          <span className="dd-card__row-label">Status</span>
           <span
             className={`dd-card__row-value ${stats.maxDrawdown.inDrawdown ? 'dd-card__row-value--alert' : 'dd-card__row-value--ok'}`}
           >
-            {stats.maxDrawdown.inDrawdown
-              ? (stats.maxDrawdown.daysInCurrentDrawdown ?? stats.maxDrawdown.daysSinceValley) !=
-                null
-                ? `Em curso · D+${stats.maxDrawdown.daysInCurrentDrawdown ?? stats.maxDrawdown.daysSinceValley}`
-                : 'Em curso'
-              : stats.maxDrawdown.recoveryDays != null
-                ? `${stats.maxDrawdown.recoveryDays} dia${stats.maxDrawdown.recoveryDays === 1 ? '' : 's'}`
-                : stats.maxDrawdown.value === 0
-                  ? 'Sem DD registrado'
-                  : 'Recuperado'}
+            {stats.maxDrawdown.inDrawdown ? 'Em curso' : 'Recuperado'}
           </span>
         </div>
-
-        {stats.maxDrawdown.inDrawdown && stats.maxDrawdown.currentDrawdown > 0 ? (
-          <div className="dd-card__row">
-            <span className="dd-card__row-label">DD atual</span>
-            <span className="dd-card__row-value dd-card__row-value--alert">
-              −{formatCurrency(stats.maxDrawdown.currentDrawdown).replace(/^-/, '')} ·{' '}
-              {stats.maxDrawdown.currentDrawdownPct}%
-            </span>
-          </div>
-        ) : null}
       </div>
     </div>
   )

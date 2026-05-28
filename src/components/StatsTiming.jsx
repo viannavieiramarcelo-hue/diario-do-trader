@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from 'react'
 import PropTypes from 'prop-types'
-import { Clock, CalendarDays, Grid3x3 } from 'lucide-react'
+import { Clock, Grid3x3 } from 'lucide-react'
 import { formatCurrency, TIMING_INSIGHTS_DISPLAY_LIMIT } from '../utils/math/index'
 import { INSIGHT_STRIP_TOOLTIPS } from '../utils/performanceTooltips'
 
@@ -19,65 +19,7 @@ function timingWinrateBarTone(percentage) {
   return 'weak'
 }
 
-/** Ponto alto da tabela quando há volume mínimo e expectativa positiva (para badge Sweet spot / Excelente). */
-function pickTimingHighlightIndex(rows, { positiveExpectancy = true } = {}) {
-  const minPrimary = 5
-  let candidates = rows.filter((r) => r.totalTrades >= minPrimary)
-  if (candidates.length === 0) {
-    candidates = rows.filter((r) => r.totalTrades >= 3)
-  }
-  if (candidates.length === 0) return null
 
-  const best = candidates.reduce((acc, row) => {
-    if (!acc) return row
-    if (row.expectancy > acc.expectancy + 1e-6) return row
-    if (row.expectancy + 1e-6 < acc.expectancy) return acc
-    if (row.winRate !== acc.winRate) return row.winRate > acc.winRate ? row : acc
-    return row.totalTrades > acc.totalTrades ? row : acc
-  }, null)
-
-  if (!best) return null
-  if (positiveExpectancy && best.expectancy <= 0) return null
-  const idx = rows.indexOf(best)
-  return idx >= 0 ? idx : null
-}
-
-function timingRowDotTone(item) {
-  const e = Number(item.expectancy)
-  if (!Number.isFinite(e)) return 'neutral'
-  if (e > 0.05) return 'positive'
-  if (e < -0.05) return 'negative'
-  return 'neutral'
-}
-
-function formatExpectancyDisplay(value) {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return '—'
-  const sign = n > 0 ? '+' : ''
-  return `${sign}${n.toFixed(2)}R`
-}
-
-const TIMING_TABLE_PRESETS = {
-  hour: {
-    title: 'Performance por horário',
-    subtitle: 'Mapeamento dinâmico de liquidez e win rate intraday.',
-    badge: 'Sessão diária',
-    periodHeader: 'Período',
-    highlightLabel: 'Sweet spot'
-  },
-  weekday: {
-    title: 'Performance por dia da semana',
-    subtitle: 'Mapeamento dinâmico de rotina operacional e vieses temporais.',
-    badge: 'Sessão semanal',
-    periodHeader: 'Dia da semana',
-    highlightLabel: 'Excelente'
-  }
-}
-
-const TIMING_VARIANT_ICON = {
-  hour: Clock,
-  weekday: CalendarDays
-}
 
 function countHeatmapOccupiedCells(matrix) {
   if (!matrix?.cells) return 0
@@ -219,139 +161,7 @@ export default function StatsTiming({ stats }) {
 
   if (!stats) return null
 
-  function renderTimingBody(data, variant) {
-    const cfg = TIMING_TABLE_PRESETS[variant]
-    const IconCmp = TIMING_VARIANT_ICON[variant]
 
-    if (!data || data.length === 0) {
-      return (
-        <div className="stats-timing-card bento-card">
-          <header className="stats-timing-card__head">
-            <div className="stats-timing-card__icon-wrap" aria-hidden>
-              <IconCmp className="stats-timing-card__icon" size={18} strokeWidth={2} />
-            </div>
-            <div className="stats-timing-card__meta">
-              <h3 className="stats-timing-card__title">{cfg.title}</h3>
-              <p className="stats-timing-card__subtitle">{cfg.subtitle}</p>
-            </div>
-            <span className="stats-timing-card__pill">{cfg.badge}</span>
-          </header>
-          <div className="stats-timing-card__divider" aria-hidden />
-          <div className="no-data-timing stats-timing-card__empty">
-            Nenhuma linha neste recorte. Confira se a data e hora de entrada estão preenchidas e se
-            o filtro de datas inclui operações fechadas.
-          </div>
-        </div>
-      )
-    }
-
-    const highlightIdx = pickTimingHighlightIndex(data)
-
-    return (
-      <div className="stats-timing-card bento-card">
-        <header className="stats-timing-card__head">
-          <div className="stats-timing-card__icon-wrap" aria-hidden>
-            <IconCmp className="stats-timing-card__icon" size={18} strokeWidth={2} />
-          </div>
-          <div className="stats-timing-card__meta">
-            <h3 className="stats-timing-card__title">{cfg.title}</h3>
-            <p className="stats-timing-card__subtitle">{cfg.subtitle}</p>
-          </div>
-          <span className="stats-timing-card__pill">{cfg.badge}</span>
-        </header>
-        <div className="stats-timing-card__divider" aria-hidden />
-        <div className="table-responsive stats-timing-card__scroll">
-          <table className="stats-timing-table stats-table">
-            <colgroup>
-              <col className="stats-timing-col stats-timing-col--period" />
-              <col className="stats-timing-col stats-timing-col--trades" />
-              <col className="stats-timing-col stats-timing-col--wr" />
-              <col className="stats-timing-col stats-timing-col--exp" />
-              <col className="stats-timing-col stats-timing-col--result" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{cfg.periodHeader}</th>
-                <th scope="col">Trades</th>
-                <th scope="col">Taxa de acerto</th>
-                <th scope="col">Expectativa (R)</th>
-                <th scope="col">Resultado líquido</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((item, idx) => {
-                const pct = Math.min(100, Math.max(0, Number(item.winRate) || 0))
-                const barTone = timingWinrateBarTone(pct)
-                const expNum = Number(item.expectancy)
-                const expTone =
-                  Number.isFinite(expNum) && expNum > 1e-6
-                    ? 'positive'
-                    : Number.isFinite(expNum) && expNum < -1e-6
-                      ? 'negative'
-                      : 'neutral'
-                const resTone =
-                  item.result > 1e-6 ? 'positive' : item.result < -1e-6 ? 'negative' : 'neutral'
-                const showHighlightBadge = highlightIdx === idx
-
-                return (
-                  <tr key={idx} className="stats-timing-table__row">
-                    <td className="stats-timing-table__period">
-                      <div className="stats-timing-cell-shell stats-timing-cell-shell--period">
-                        <span
-                          className={`stats-timing-table__dot stats-timing-table__dot--${timingRowDotTone(item)}`}
-                          aria-hidden
-                        />
-                        <span className="stats-timing-table__period-name">{item.name}</span>
-                        {showHighlightBadge ? (
-                          <span className="stats-timing-table__row-flag">{cfg.highlightLabel}</span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="stats-timing-table__num">
-                      <div className="stats-timing-cell-shell stats-timing-cell-shell--trades">
-                        {item.totalTrades}
-                      </div>
-                    </td>
-                    <td className="stats-timing-table__wr">
-                      <div className="stats-timing-cell-shell stats-timing-cell-shell--wr">
-                        <span className="stats-timing-table__wr-pct">{pct}%</span>
-                        <div
-                          className={`stats-timing-mini-bar stats-timing-mini-bar--${barTone}`}
-                          role="presentation"
-                          aria-hidden
-                        >
-                          <div
-                            className="stats-timing-mini-bar__fill"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="stats-timing-table__exp">
-                      <div className="stats-timing-cell-shell stats-timing-cell-shell--exp">
-                        <span
-                          className={`stats-timing-exp-badge stats-timing-exp-badge--${expTone}`}
-                        >
-                          {formatExpectancyDisplay(item.expectancy)}
-                        </span>
-                      </div>
-                    </td>
-                    <td
-                      className={`stats-timing-table__result stats-timing-table__result--${resTone}`}
-                    >
-                      <div className="stats-timing-cell-shell stats-timing-cell-shell--result">
-                        {formatCurrency(item.result)}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <>
@@ -449,14 +259,7 @@ export default function StatsTiming({ stats }) {
           </div>
         </details>
 
-        {/* Tabelas detalhadas em accordion (mantém a referência sem ruído visual) */}
-        <details className="stats-timing-details">
-          <summary className="stats-timing-details__summary">Ver tabelas detalhadas</summary>
-          <div className="stats-timing-row">
-            {renderTimingBody(statsByHour, 'hour')}
-            {renderTimingBody(statsByDayOfWeek, 'weekday')}
-          </div>
-        </details>
+
       </div>
     </>
   )
