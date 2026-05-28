@@ -747,7 +747,8 @@
 
 /* KPI cards alignment — altura segue o conteúdo (sem vazio forçado) */
 .area-kpi-2,
-.area-kpi-3 {
+.area-kpi-3.dd-card {
+  align-self: stretch;
   justify-content: flex-start;
   min-height: 100%;
 }
@@ -1243,8 +1244,13 @@
 .dd-card {
   position: relative;
   overflow: hidden;
-  gap: 6px;
+  gap: 10px;
+  padding: 14px 16px;
   max-height: none !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
 }
 
 .dd-card::before {
@@ -1275,11 +1281,66 @@
 }
 
 .dd-card .bento-card-header {
-  align-items: center;
+  flex-shrink: 0;
+}
+
+.dd-card__header {
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.dd-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.dd-card__core {
+  align-items: flex-start;
+}
+
+/* Compensa a barra de progresso do card de Taxa de Acerto (8px + gap 10px) */
+.dd-card__core::after {
+  content: '';
+  display: block;
+  flex-shrink: 0;
+  height: 18px;
+  width: 100%;
+}
+
+.dd-card__value {
+  width: 100%;
+  min-width: 0;
+}
+
+.dd-card__value .winrate-kpi-value__num {
+  color: var(--priority-risk);
+}
+
+.dd-card__value-amount {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd-card__value .bento-kpi-compare {
+  margin-left: 0;
+  align-self: center;
 }
 
 .dd-card__pct {
   flex-shrink: 0;
+  margin-left: auto;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--cor-danger);
@@ -1290,25 +1351,9 @@
   border: 1px solid rgba(239, 68, 68, 0.2);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   white-space: nowrap;
   line-height: 1;
-}
-
-.dd-card__pct-num {
-  flex-shrink: 0;
-  line-height: 1;
-}
-
-.dd-card__pct-sub {
-  flex-shrink: 0;
-  font-size: 0.62rem;
-  font-weight: 500;
-  color: var(--cor-texto-suave);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  line-height: 1;
+  cursor: help;
 }
 
 .dd-card__row {
@@ -1356,6 +1401,87 @@
 }
 
 .dd-card__row-value--ok {
+  color: var(--cor-success);
+}
+
+/* Meta — separador na mesma altura que Payoff | Amostra (vizinho) */
+.dd-card__meta {
+  margin-top: 6px;
+}
+
+.dd-card__meta-align {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dd-card__status-row {
+  justify-content: flex-start;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cor-texto-secundario);
+}
+
+.dd-card__status-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd-card__status-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 0;
+  border-radius: 50%;
+}
+
+@media (max-width: 1200px) {
+  .dd-card__title {
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+
+  .dd-card__status-row {
+    font-size: 0.78rem;
+  }
+}
+
+.dd-card__status-dot--active {
+  background: var(--cor-danger);
+  animation: dd-status-dot-pulse 2s ease-in-out infinite;
+}
+
+.dd-card__status-dot--ok {
+  background: var(--cor-success);
+}
+
+.dd-card__status-dot--neutral {
+  background: var(--cor-texto-suave);
+}
+
+@keyframes dd-status-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-danger) 45%, transparent);
+  }
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
+.dd-card__status-row.dd-card__status-line--active .dd-card__status-text {
+  color: var(--cor-danger);
+}
+
+.dd-card__status-row.dd-card__status-line--ok .dd-card__status-text {
   color: var(--cor-success);
 }
 

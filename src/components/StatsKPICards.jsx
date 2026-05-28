@@ -119,6 +119,66 @@ function winRateProgressTone(percentage) {
   return 'weak'
 }
 
+function drawdownCardTone(percentage) {
+  const pct = Number(percentage) || 0
+  if (pct > 30) return 'elevated'
+  if (pct <= 10) return 'contained'
+  return 'moderate'
+}
+
+/** Situação de recuperação abaixo do valor — sem repetir % ou R$ do topo. */
+function buildDrawdownMeta(maxDrawdown) {
+  if (!maxDrawdown) {
+    return { status: '—', tone: 'neutral' }
+  }
+
+  let status = 'Recuperado'
+  let tone = 'ok'
+
+  if (maxDrawdown.inDrawdown) {
+    const days = maxDrawdown.daysInCurrentDrawdown ?? maxDrawdown.daysSinceValley
+    const dayPart = days != null ? ` · D+${days}` : ''
+    const stillAtMaxValley =
+      Math.abs((maxDrawdown.currentDrawdown || 0) - (maxDrawdown.value || 0)) < 0.01
+
+    tone = 'active'
+    status = stillAtMaxValley
+      ? `Recuperação em curso${dayPart}`
+      : `Ainda abaixo do pico${dayPart}`
+  } else if (maxDrawdown.recoveryDays != null) {
+    status = `Recuperado em ${maxDrawdown.recoveryDays} dia${maxDrawdown.recoveryDays === 1 ? '' : 's'}`
+  } else if (maxDrawdown.value === 0) {
+    status = 'Sem queda no recorte'
+  }
+
+  return { status, tone }
+}
+
+function DrawdownMeta({ maxDrawdown, tooltip }) {
+  const meta = buildDrawdownMeta(maxDrawdown)
+
+  return (
+    <div className="winrate-kpi-metrics dd-card__meta" title={tooltip}>
+      <div className="winrate-kpi-row dd-card__meta-align" aria-hidden="true">
+        <span className="winrate-kpi-row__label">Payoff</span>
+        <span className="winrate-kpi-row__value">0,00</span>
+      </div>
+      <div
+        className={`winrate-kpi-row dd-card__status-row dd-card__status-line--${meta.tone}`}
+        role="status"
+      >
+        <span className={`dd-card__status-dot dd-card__status-dot--${meta.tone}`} aria-hidden />
+        <span className="dd-card__status-text">{meta.status}</span>
+      </div>
+    </div>
+  )
+}
+
+DrawdownMeta.propTypes = {
+  maxDrawdown: PropTypes.object,
+  tooltip: PropTypes.string
+}
+
 function formatWinRateValue(percentage) {
   const n = Number(percentage) || 0
   const rounded = Math.round(n * 10) / 10
@@ -190,6 +250,19 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         : 'neutral'
 
   const winRatePct = Number(stats.winRate.percentage) || 0
+  const ddTone = drawdownCardTone(stats.maxDrawdown.percentage)
+  const ddMetaTooltip =
+    (ddTone === 'elevated'
+      ? `${KPI_TOOLTIPS.maxDrawdown}\nDD elevado: revise tamanho de posição e volatilidade.`
+      : ddTone === 'contained'
+        ? `${KPI_TOOLTIPS.maxDrawdown}\nDD contido: gestão de risco conservadora.`
+        : KPI_TOOLTIPS.maxDrawdown) +
+    (stats.maxDrawdown.peakDate
+      ? `\nPico → Vale: ${formatShortDate(stats.maxDrawdown.peakDate) || '—'} → ${formatShortDate(stats.maxDrawdown.valleyDate) || '—'}`
+      : '') +
+    (stats.maxDrawdown.recoveryDays != null
+      ? `\nDias de recuperação: ${stats.maxDrawdown.recoveryDays}`
+      : '')
 
   return (
     <div className="stats-kpi-row">
@@ -310,47 +383,33 @@ function StatsKPICards({ stats, periodDeltas, previousStats }) {
         </div>
       </div>
 
-      <div
-        className="bento-card area-kpi-3 dd-card"
-        data-dd-tone={
-          stats.maxDrawdown.percentage > 30
-            ? 'elevated'
-            : stats.maxDrawdown.percentage <= 10
-              ? 'contained'
-              : 'moderate'
-        }
-        title={
-          (stats.maxDrawdown.percentage > 30
-            ? `${KPI_TOOLTIPS.maxDrawdown}\nDD elevado: revise tamanho de posição e volatilidade.`
-            : stats.maxDrawdown.percentage <= 10
-              ? `${KPI_TOOLTIPS.maxDrawdown}\nDD contido: gestão de risco conservadora.`
-              : KPI_TOOLTIPS.maxDrawdown) + 
-          (stats.maxDrawdown.peakDate ? `\nPico → Vale: ${formatShortDate(stats.maxDrawdown.peakDate) || '—'} → ${formatShortDate(stats.maxDrawdown.valleyDate) || '—'}` : '') +
-          (stats.maxDrawdown.recoveryDays != null ? `\nDias de recuperação: ${stats.maxDrawdown.recoveryDays}` : '')
-        }
-      >
-        <div className="bento-card-header">
-          <span className="bento-card-title" style={{ width: '100%' }}>Drawdown Máximo</span>
-        </div>
-        
-        <div className="hero-kpi-value bento-card-value--risk" style={{ marginTop: '2px' }}>
-          {formatCurrency(-stats.maxDrawdown.value)}
-          {ddDelta && <CompareBadge delta={ddDelta} hint={compareHint} />}
+      <div className="bento-card area-kpi-3 dd-card" data-dd-tone={ddTone} title={ddMetaTooltip}>
+        <div className="bento-card-header dd-card__header">
+          <span className="bento-card-title dd-card__title">Drawdown Máximo</span>
+          {stats.maxDrawdown.percentage > 0 ? (
+            <span
+              className="dd-card__pct"
+              title="do pico"
+              aria-label={`${stats.maxDrawdown.percentage}% abaixo do pico`}
+            >
+              −{stats.maxDrawdown.percentage}%
+            </span>
+          ) : null}
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', flexWrap: 'wrap' }} title={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}>
-          {stats.maxDrawdown.percentage > 0 && (
-            <span className="metric-badge weak" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.65rem', opacity: 0.7 }}>DO PICO</span>
-              <span style={{ fontSize: '0.8rem' }}>−{stats.maxDrawdown.percentage}%</span>
+        <div className="winrate-kpi-core dd-card__core">
+          <div className="winrate-kpi-value dd-card__value bento-card-value--risk">
+            <span className="winrate-kpi-value__num dd-card__value-amount">
+              {formatCurrency(-stats.maxDrawdown.value)}
             </span>
-          )}
-          
-          <span className={`metric-badge ${stats.maxDrawdown.inDrawdown ? 'poor' : 'excellent'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-             <span style={{ fontSize: '0.65rem', opacity: 0.7 }}>STATUS</span>
-             <span style={{ fontSize: '0.8rem' }}>{stats.maxDrawdown.inDrawdown ? 'EM CURSO' : 'RECUPERADO'}</span>
-          </span>
+            {ddDelta ? <CompareBadge delta={ddDelta} hint={compareHint} /> : null}
+          </div>
         </div>
+
+        <DrawdownMeta
+          maxDrawdown={stats.maxDrawdown}
+          tooltip={maxDrawdownRecoveryTooltip(stats.maxDrawdown)}
+        />
       </div>
     </div>
   )
