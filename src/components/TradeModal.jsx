@@ -7,7 +7,7 @@ import SuccessAnimation from './SuccessAnimation'
 import NarrativeInput from './NarrativeInput'
 import AtlasPreview from './AtlasPreview'
 import CategorizeTradeHintDialog from './CategorizeTradeHintDialog'
-import { Sparkles, ClipboardList, ArrowRight, RotateCcw } from 'lucide-react'
+import { Sparkles, ClipboardList, ArrowRight, RotateCcw, X } from 'lucide-react'
 import './Atlas.css'
 
 import { useTradeModal } from '../hooks/useTradeModal'
@@ -119,12 +119,28 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                         </button>
                       )
                     })}
-                    {wizardStage === STAGE_NARRATIVE && (
-                      <button type="button" className="stepper-skip" onClick={handleSkipToConfirm}>
-                        {editData ? 'Voltar aos números' : 'Pular preenchimento direto'}
-                        <ArrowRight size={14} />
+                    <div className="trade-modal-stepper__trailing">
+                      {wizardStage === STAGE_NARRATIVE && (
+                        <button
+                          type="button"
+                          className="stepper-skip"
+                          onClick={handleSkipToConfirm}
+                        >
+                          {editData ? 'Voltar aos números' : 'Pular preenchimento direto'}
+                          <ArrowRight size={14} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="trade-modal-close"
+                        onClick={onClose}
+                        disabled={isSaving}
+                        aria-label="Fechar"
+                        title="Fechar (Esc)"
+                      >
+                        <X size={18} aria-hidden />
                       </button>
-                    )}
+                    </div>
                   </div>
 
                   {/* BANNER DE RECUPERAÇÃO DE RASCUNHO */}
@@ -231,7 +247,6 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                           isSaving={isSaving}
                           editData={editData}
                           isImagePreviewLoading={isEditImageLoading}
-                          onClose={onClose}
                         />
                       </div>
                     )}

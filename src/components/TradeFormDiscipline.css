@@ -1,0 +1,174 @@
+/* Comportamento — plano + estado emocional no painel esquerdo */
+
+.disc-flow {
+  display: flex;
+  flex-direction: column;
+  background: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.disc-flow::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-success) 65%, transparent) 0%,
+    color-mix(in srgb, var(--cor-primaria) 45%, transparent) 50%,
+    color-mix(in srgb, var(--cor-warning-amber, #f59e0b) 55%, transparent) 100%
+  );
+}
+
+.disc-flow__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cor-borda);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-success) 4%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 50%,
+    color-mix(in srgb, var(--cor-warning-amber, #f59e0b) 4%, var(--cor-fundo-claro)) 100%
+  );
+}
+
+.disc-flow__head-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cor-texto-suave);
+}
+
+.disc-flow__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.disc-flow__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.disc-flow__badge--ok {
+  color: var(--cor-success);
+  background: color-mix(in srgb, var(--cor-success) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cor-success) 35%, transparent);
+}
+
+.disc-flow__badge--off {
+  color: var(--cor-danger);
+  background: color-mix(in srgb, var(--cor-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--cor-danger) 30%, transparent);
+}
+
+.disc-flow__badge--emotion {
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  border-color: var(--cor-borda);
+}
+
+.disc-flow__badge--neutral {
+  color: var(--cor-texto-suave);
+  background: var(--cor-fundo);
+  border-color: var(--cor-borda);
+}
+
+.disc-block {
+  padding: 14px 16px;
+}
+
+.disc-block + .disc-block {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.disc-block__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.disc-block__label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--cor-texto);
+  letter-spacing: -0.01em;
+}
+
+.disc-block__hint {
+  font-size: 0.62rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.35;
+}
+
+/* —— Segmented plan toggle —— */
+.disc-plan__segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+
+.disc-plan__segment .plan-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.disc-plan__segment .plan-toggle-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.disc-plan__segment .plan-toggle-btn.sim.active {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-success) 25%, transparent);
+}
+
+.disc-plan__segment .plan-toggle-btn.nao.active {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-danger) 25%, transparent);
+}
+
+/* —— Emotion chips dentro do card —— */
+.disc-flow .emotion-chips {
+  margin-top: 0;
+  gap: 5px;
+}
+
+.disc-flow .emotion-chip {
+  padding: 7px 3px;
+  border-radius: 8px;
+  background: var(--cor-fundo);
+}
+
+.disc-flow__foot {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--cor-borda);
+  font-size: 0.62rem;
+  line-height: 1.45;
+  color: var(--cor-texto-suave);
+}

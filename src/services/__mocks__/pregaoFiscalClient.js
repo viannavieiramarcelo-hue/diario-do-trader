@@ -5,4 +5,5 @@ const emptyList = () => Promise.resolve({ success: true, data: [] })
 
 export const getAllPregaoFiscal = jest.fn(emptyList)
 export const setPregaoFiscalManual = jest.fn(ok)
+export const setPregaoFiscalCustos = jest.fn(ok)
 export const resetPregaoFiscalAuto = jest.fn(ok)

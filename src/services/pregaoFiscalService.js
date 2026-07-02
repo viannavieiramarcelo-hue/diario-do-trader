@@ -29,7 +29,8 @@ function normalizePregaoRow(row) {
     ...row,
     irrf_retido: toNumber(row.irrf_retido),
     liquido_fiscal_dia: toNumber(row.liquido_fiscal_dia),
-    irrf_manual_override: Boolean(row.irrf_manual_override)
+    irrf_manual_override: Boolean(row.irrf_manual_override),
+    custos_dia: toNumber(row.custos_dia)
   }
 
   delete normalized.user_id
@@ -46,7 +47,8 @@ function toMutationResult(row) {
     liquidoFiscalDia,
     irrfRetido,
     irrfAuto: calculateDayIrrfFromNet(liquidoFiscalDia),
-    isManual
+    isManual,
+    custosDia: toNumber(row?.custos_dia)
   }
 }
 
@@ -154,6 +156,32 @@ export async function setManual(dateKey, irrfRetido) {
   })
 }
 
+export async function setCustos(dateKey, custosDia) {
+  return runPregaoAction(async () => {
+    const userId = await requireUserId()
+    validateDateKey(dateKey)
+
+    const custos = round2(Math.max(0, parseFloat(custosDia) || 0))
+
+    const { error: upsertError } = await supabase.from('pregao_fiscal').upsert(
+      {
+        user_id: userId,
+        date_key: dateKey,
+        custos_dia: custos
+      },
+      { onConflict: 'user_id,date_key' }
+    )
+
+    if (upsertError) {
+      throw new Error(mapSupabaseError(upsertError, 'Falha ao salvar os custos do pregão.'))
+    }
+
+    await invokeRecalculate(dateKey)
+    const row = await fetchPregaoRow(userId, dateKey)
+    return toMutationResult(row)
+  })
+}
+
 export async function resetAuto(dateKey) {
   return runPregaoAction(async () => {
     const userId = await requireUserId()
@@ -178,5 +206,6 @@ export async function resetAuto(dateKey) {
 export const pregaoFiscalService = {
   getAll,
   setManual,
+  setCustos,
   resetAuto
 }

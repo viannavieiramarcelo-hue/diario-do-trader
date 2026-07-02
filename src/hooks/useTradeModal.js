@@ -95,8 +95,10 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
       preco_stop: editData.preco_stop || '',
       valor_tick: editData.valor_tick || '',
       qtd_contratos: editData.qtd_contratos || '',
-      custo_operacional: editData.custo_operacional || '',
-      // Preserva IRRF retido (ex.: import do Profit) — não há campo no formulário para reeditar
+      // Preserva custos e IRRF — não há campos no formulário para reeditar.
+      // Ambos são gerenciados por pregão (chips Custos/IRRF do Diário) e rateados
+      // por trade pelo backend.
+      custo_operacional: toSafeNumber(editData.custo_operacional),
       irrf_descontado: toSafeNumber(editData.irrf_descontado),
       path_imagem: null,
       seguiu_plano: normalizeSeguiuPlanoToForm(editData.seguiu_plano)
@@ -374,7 +376,7 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
           setIsSuccess(false)
           setIsSaving(false)
           if (onTradeSaved) {
-            onTradeSaved()
+            onTradeSaved(res.data)
           } else {
             onClose()
           }

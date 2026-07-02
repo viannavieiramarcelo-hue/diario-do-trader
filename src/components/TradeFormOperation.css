@@ -1,0 +1,206 @@
+/* Dados da Operação — ativo + direção no painel esquerdo do modal */
+
+.op-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.op-card::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-texto-suave) 30%, transparent),
+    color-mix(in srgb, var(--cor-texto-suave) 15%, transparent)
+  );
+  transition: background 0.25s ease;
+}
+
+.op-card--long::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-success) 85%, transparent) 0%,
+    color-mix(in srgb, var(--cor-success) 25%, transparent) 100%
+  );
+}
+
+.op-card--short::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-danger) 85%, transparent) 0%,
+    color-mix(in srgb, var(--cor-danger) 25%, transparent) 100%
+  );
+}
+
+/* —— Ativo —— */
+.op-asset-block.has-error .op-asset__field {
+  box-shadow: inset 0 0 0 1px var(--cor-danger);
+}
+
+.op-asset-block .field-error {
+  padding: 0 16px 12px;
+  font-size: 0.72rem;
+}
+
+.op-asset {
+  padding: 16px 16px 14px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-acao) 5%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 48%
+  );
+}
+
+.op-card--long .op-asset {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-success) 7%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 52%
+  );
+}
+
+.op-card--short .op-asset {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-danger) 7%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 52%
+  );
+}
+
+.op-asset__head {
+  margin-bottom: 10px;
+}
+
+.op-asset__label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cor-texto-suave);
+}
+
+.op-asset__field {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 2px;
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease;
+}
+
+.op-asset__field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--cor-acao-borda);
+}
+
+.op-asset-block.has-error .op-asset__field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--cor-danger);
+}
+
+.op-asset__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  outline: none;
+  line-height: 1.1;
+}
+
+.op-asset__input::placeholder {
+  color: var(--cor-texto-suave);
+  opacity: 0.45;
+  font-weight: 700;
+}
+
+.op-asset__hint {
+  margin-top: 8px;
+  font-size: 0.68rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.35;
+}
+
+/* —— Direção —— */
+.op-direction {
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+}
+
+.op-direction__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cor-texto-suave);
+}
+
+.op-direction__segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-claro);
+}
+
+.op-dir-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.op-dir-btn:hover:not(.active) {
+  background: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+}
+
+.op-dir-btn.compra.active {
+  background: color-mix(in srgb, var(--cor-success) 16%, var(--cor-fundo));
+  border-color: color-mix(in srgb, var(--cor-success) 45%, transparent);
+  color: var(--cor-success);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cor-success) 12%, transparent);
+}
+
+.op-dir-btn.venda.active {
+  background: color-mix(in srgb, var(--cor-danger) 16%, var(--cor-fundo));
+  border-color: color-mix(in srgb, var(--cor-danger) 45%, transparent);
+  color: var(--cor-danger-texto, var(--cor-danger));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cor-danger) 12%, transparent);
+}
+
+.op-dir-btn:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 1px;
+}

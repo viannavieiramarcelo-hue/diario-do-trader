@@ -30,8 +30,9 @@ export default function ImportProfitCsvResultStep({
       ) : (
         <p className="import-csv-help">
           Os trades já aparecem no seu diário. Abra cada um para adicionar contexto, execução e
-          aprendizado pelo ATLAS, e para preencher os custos operacionais — o
-          <strong> IRRF é recalculado automaticamente</strong> conforme você ajusta os custos.
+          aprendizado pelo ATLAS. Informe os custos de cada pregão pelo chip «Custos» no cabeçalho
+          do dia — o<strong> IRRF é recalculado automaticamente</strong> conforme você ajusta os
+          custos.
         </p>
       )}
       <div className="import-csv-result-actions">

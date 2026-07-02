@@ -15,6 +15,7 @@ const TradeModal = lazy(() => import('../components/TradeModal'))
 const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
 const ImportProfitCsvModal = lazy(() => import('../components/ImportProfitCsvModal'))
 const DayIrrfChip = lazy(() => import('../components/DayIrrfChip'))
+const DayCostsChip = lazy(() => import('../components/DayCostsChip'))
 
 import TradeDetailLoader from '../components/TradeDetailLoader'
 
@@ -185,9 +186,7 @@ function DiaryPage() {
                     ? '1 trade selecionado'
                     : `${selectedCount} trades selecionados`}
               </span>
-              <span className="diary-selection-bar__hint">
-                Clique nos cards para selecionar
-              </span>
+              <span className="diary-selection-bar__hint">Clique nos cards para selecionar</span>
             </div>
             <div className="diary-selection-bar__actions">
               <button
@@ -197,7 +196,9 @@ function DiaryPage() {
                 disabled={isBulkDeleting || filteredTrades.length === 0}
               >
                 <CheckSquare size={15} aria-hidden="true" />
-                {allFilteredSelected ? 'Desmarcar todos' : `Selecionar todos (${filteredTrades.length})`}
+                {allFilteredSelected
+                  ? 'Desmarcar todos'
+                  : `Selecionar todos (${filteredTrades.length})`}
               </button>
               <button
                 type="button"
@@ -323,6 +324,12 @@ function DiaryPage() {
                       <div className="date-separator-line" />
                       {group.dateKey ? (
                         <Suspense fallback={null}>
+                          <DayCostsChip
+                            trades={group.trades}
+                            dateKey={group.dateKey}
+                            pregaoRow={pregaoFiscalByDate[group.dateKey]}
+                            onUpdated={handlePregaoFiscalUpdated}
+                          />
                           <DayIrrfChip
                             trades={group.trades}
                             dateKey={group.dateKey}

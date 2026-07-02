@@ -1,10 +1,15 @@
 import { useCallback, useState } from 'react'
 
-import { resetPregaoFiscalAuto, setPregaoFiscalManual } from '../services/pregaoFiscalClient'
+import {
+  resetPregaoFiscalAuto,
+  setPregaoFiscalCustos,
+  setPregaoFiscalManual
+} from '../services/pregaoFiscalClient'
 import { useToast } from '../components/Toast'
 
 /**
- * Mutações de IRRF manual/automático por pregão (DayIrrfChip).
+ * Mutações do pregão fiscal: IRRF manual/automático (DayIrrfChip)
+ * e custos do dia (DayCostsChip).
  */
 export function usePregaoFiscalMutations({ dateKey, onUpdated }) {
   const toast = useToast()
@@ -32,6 +37,28 @@ export function usePregaoFiscalMutations({ dateKey, onUpdated }) {
     [dateKey, onUpdated, toast]
   )
 
+  const setCustos = useCallback(
+    async (custosValue) => {
+      setSaving(true)
+      try {
+        const res = await setPregaoFiscalCustos(dateKey, custosValue)
+        if (res?.success) {
+          await onUpdated?.(res.data)
+          toast.success('Custos do pregão salvos.')
+          return true
+        }
+        toast.error(res?.message || 'Não foi possível salvar os custos do pregão.')
+        return false
+      } catch (err) {
+        toast.error(err?.message || 'Erro ao salvar os custos do pregão.')
+        return false
+      } finally {
+        setSaving(false)
+      }
+    },
+    [dateKey, onUpdated, toast]
+  )
+
   const resetAuto = useCallback(async () => {
     setSaving(true)
     try {
@@ -51,5 +78,5 @@ export function usePregaoFiscalMutations({ dateKey, onUpdated }) {
     }
   }, [dateKey, onUpdated, toast])
 
-  return { saving, setManual, resetAuto }
+  return { saving, setManual, setCustos, resetAuto }
 }

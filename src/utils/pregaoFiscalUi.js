@@ -19,6 +19,7 @@ export function mapMutationToPregaoRow(saved) {
     date_key: saved.dateKey,
     irrf_retido: saved.irrfRetido,
     liquido_fiscal_dia: saved.liquidoFiscalDia,
-    irrf_manual_override: saved.isManual ? 1 : 0
+    irrf_manual_override: saved.isManual ? 1 : 0,
+    custos_dia: saved.custosDia ?? 0
   }
 }

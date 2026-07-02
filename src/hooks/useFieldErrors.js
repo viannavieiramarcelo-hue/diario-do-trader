@@ -95,13 +95,6 @@ const VALIDATORS = {
     }
     return null
   },
-  custo_operacional: (v) => {
-    if (isEmpty(v)) return null
-    const n = toNumber(v)
-    if (Number.isNaN(n)) return 'Valor inválido'
-    if (n < 0) return 'Não pode ser negativo'
-    return null
-  },
   irrf_descontado: (v) => {
     if (isEmpty(v)) return null
     const n = toNumber(v)

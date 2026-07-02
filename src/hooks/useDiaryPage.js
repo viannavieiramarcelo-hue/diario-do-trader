@@ -252,15 +252,16 @@ export function useDiaryPage() {
     closeAll()
   }, [closeAll])
 
-  const onEditSaved = useCallback(() => {
-    const editedId = selectedTrade?.id
+  const onEditSaved = useCallback((savedTrade) => {
     setIsEditingFromDetail(false)
-    if (editedId) {
-      const fresh = trades.find((t) => t.id === editedId)
-      if (fresh) setSelectedTrade(fresh)
+    // Usa o trade retornado pelo save (dados frescos do banco). Buscar na lista
+    // `trades` aqui era propenso a stale closure: o callback capturado antes do
+    // save via setTimeout enxergava a lista antiga e reexibia dados desatualizados.
+    if (savedTrade?.id) {
+      setSelectedTrade(savedTrade)
     }
     setActiveModal('detail')
-  }, [trades, selectedTrade?.id])
+  }, [])
 
   const handleCloseForm = useCallback(() => {
     if (isEditingFromDetail) {

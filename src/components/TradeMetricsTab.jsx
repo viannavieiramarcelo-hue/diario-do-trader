@@ -1,15 +1,12 @@
 import PropTypes from 'prop-types'
 import { formatCurrency, toSafeNumber } from '../utils'
+import { MATRIX_TOOLTIPS } from '../utils/performanceTooltips'
 import './TradeMetrics.css'
 
 function formatRMultiple(value) {
   if (value === null || value === undefined) return null
   const sign = value > 0 ? '+' : ''
   return `${sign}${value.toFixed(1).replace('.', ',')}R`
-}
-
-function isMoneyFilled(value) {
-  return value !== null && value !== undefined && value !== '' && !Number.isNaN(Number(value))
 }
 
 function DefineCta({ onClick, label = 'definir' }) {
@@ -150,7 +147,11 @@ function TradeMetricsTab({ trade, metrics, onEdit }) {
               )}
             </div>
 
-            <div className="metric-card">
+            <div
+              className="metric-card"
+              title={MATRIX_TOOLTIPS.efficiency}
+              aria-label={MATRIX_TOOLTIPS.efficiency}
+            >
               <span className="metric-card-label">Eficiência de captura</span>
               <span className="metric-card-value">
                 {metrics.efficiency !== null && metrics.efficiency !== undefined
@@ -165,30 +166,6 @@ function TradeMetricsTab({ trade, metrics, onEdit }) {
             </div>
           </div>
         </div>
-
-        <details className="metrics-disclosure">
-          <summary className="metrics-disclosure__summary">Financeiro</summary>
-
-          <div className="metrics-grid metrics-disclosure__body">
-            <div className="metric-card">
-              <span className="metric-card-label">Bruto</span>
-              <span className="metric-card-value metric-card-value--muted">
-                {formatCurrency(metrics.bruto)}
-              </span>
-            </div>
-
-            <div className="metric-card">
-              <span className="metric-card-label">Custo Operacional</span>
-              {isMoneyFilled(trade.custo_operacional) ? (
-                <span className="metric-card-value metric-card-value--muted">
-                  {formatCurrency(metrics.custosOp)}
-                </span>
-              ) : (
-                <span className="metric-card-value metric-card-value--empty">não informado</span>
-              )}
-            </div>
-          </div>
-        </details>
       </div>
     </div>
   )
@@ -200,17 +177,14 @@ TradeMetricsTab.propTypes = {
     preco_alvo: PropTypes.number,
     preco_saida: PropTypes.number,
     preco_entrada: PropTypes.number,
-    preco_stop: PropTypes.number,
-    custo_operacional: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
+    preco_stop: PropTypes.number
   }).isRequired,
   metrics: PropTypes.shape({
     liquido: PropTypes.number,
-    bruto: PropTypes.number,
     pontos: PropTypes.number,
     isProfit: PropTypes.bool,
     riskReward: PropTypes.string,
     duration: PropTypes.string,
-    custosOp: PropTypes.number,
     rMultiple: PropTypes.number,
     efficiency: PropTypes.number
   }).isRequired,

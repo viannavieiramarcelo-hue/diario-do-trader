@@ -42,12 +42,13 @@ export default function ImportProfitCsvSelectStep({ onSelectFile, isProcessing }
           <li>
             Preço de entrada e saída <strong>respeitando a direção da operação</strong>
           </li>
-          <li>IRRF estimado em 1% do lucro bruto (recalcule após preencher custos)</li>
+          <li>IRRF estimado em 1% do lucro bruto (recalculado ao informar os custos do dia)</li>
         </ul>
         <h4>O que não será importado:</h4>
         <ul>
           <li>Contexto, execução e aprendizado (preencha pelo ATLAS depois)</li>
-          <li>Stop, alvo, custo operacional e mídia (edite cada trade manualmente)</li>
+          <li>Stop, alvo e mídia (edite cada trade manualmente)</li>
+          <li>Custos do dia (informe pelo chip «Custos» no cabeçalho de cada pregão do Diário)</li>
           <li>Operações em aberto (sem fechamento)</li>
         </ul>
       </div>

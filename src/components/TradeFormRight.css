@@ -1,0 +1,357 @@
+/* Coluna direita — diário narrativo do trade */
+
+.journal-header {
+  min-height: 70px;
+  border-bottom: 1px solid var(--cor-borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: color-mix(in srgb, var(--cor-fundo-modal) 88%, transparent);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.journal-header__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.journal-header__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--cor-texto);
+  letter-spacing: -0.02em;
+}
+
+.journal-header__subtitle {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+  letter-spacing: 0.01em;
+}
+
+.journal-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.journal-header__progress {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  background: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-header__progress.is-complete {
+  color: var(--cor-success);
+  background: color-mix(in srgb, var(--cor-success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--cor-success) 30%, transparent);
+}
+
+.journal-header .action-group .btn-primario.btn-primario--glass {
+  min-width: 168px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.journal-header .action-group button > svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.journal-stack {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* —— Cards do diário —— */
+.journal-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.journal-card::before {
+  content: '';
+  display: block;
+  height: 3px;
+}
+
+.journal-card--context::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-primaria) 80%, transparent) 0%,
+    color-mix(in srgb, var(--cor-primaria) 20%, transparent) 100%
+  );
+}
+
+.journal-card--execution::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-acao) 70%, transparent) 0%,
+    color-mix(in srgb, var(--cor-acao) 20%, transparent) 100%
+  );
+}
+
+.journal-card--lesson::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-warning-amber, #f59e0b) 75%, transparent) 0%,
+    color-mix(in srgb, var(--cor-warning-amber, #f59e0b) 20%, transparent) 100%
+  );
+}
+
+.journal-card--media::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-texto-suave) 45%, transparent) 0%,
+    color-mix(in srgb, var(--cor-primaria) 35%, transparent) 100%
+  );
+}
+
+.journal-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.journal-card--context .journal-card__head {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-primaria) 5%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 60%
+  );
+}
+
+.journal-card--execution .journal-card__head {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-acao) 5%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 60%
+  );
+}
+
+.journal-card--lesson .journal-card__head {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-warning-amber, #f59e0b) 5%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 60%
+  );
+}
+
+.journal-card--media .journal-card__head {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-texto-suave) 4%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 60%
+  );
+}
+
+.journal-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.journal-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.journal-card__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.journal-card--context .journal-card__icon {
+  color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
+}
+
+.journal-card--execution .journal-card__icon {
+  color: var(--cor-acao-em-texto);
+  background: var(--cor-acao-tinta-15);
+}
+
+.journal-card--lesson .journal-card__icon {
+  color: var(--cor-warning);
+  background: var(--cor-warning-bg);
+}
+
+.journal-card--media .journal-card__icon {
+  color: var(--cor-texto-secundario);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+}
+
+.journal-card__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.journal-card__label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--cor-texto);
+  letter-spacing: -0.01em;
+}
+
+.journal-card__hint {
+  font-size: 0.62rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.35;
+}
+
+.journal-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.journal-card__step {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-card__badge--empty {
+  color: var(--cor-texto-suave);
+  background: var(--cor-fundo);
+  border-color: var(--cor-borda);
+}
+
+.journal-card__badge--filled {
+  color: var(--cor-acao-em-texto);
+  background: var(--cor-acao-tinta-15);
+  border-color: var(--cor-acao-borda);
+}
+
+.journal-card__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.journal-card__body .markdown-textarea-container {
+  gap: 0;
+}
+
+.journal-card__body .markdown-toolbar {
+  border: none;
+  border-bottom: 1px solid var(--cor-borda);
+  border-radius: 0;
+  background: var(--cor-fundo);
+  padding: 8px 12px;
+}
+
+.journal-card__body .markdown-textarea,
+.journal-card__body .markdown-textarea--preview {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  min-height: 148px;
+}
+
+.journal-card__body .markdown-textarea:focus {
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.journal-card--lesson .journal-card__body .markdown-textarea {
+  min-height: 128px;
+}
+
+/* —— Mídia embutida no card —— */
+.journal-card__body--media {
+  padding: 14px 16px 16px;
+}
+
+.journal-card__body--media .media-dropzone {
+  border-radius: 10px;
+}
+
+.journal-card__body--media .media-grid-modern--single {
+  max-width: none;
+}
+
+.journal-card__body--media .media-drop-btn {
+  min-height: 180px;
+}
+
+.journal-card__media-hint {
+  margin-top: 10px;
+  font-size: 0.62rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.4;
+}
+
+.modal-right-panel .right-panel-scroll {
+  padding: 24px 28px 32px;
+  gap: 0;
+}
+
+@media (max-width: 720px) {
+  .journal-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 20px;
+  }
+
+  .journal-header__actions {
+    justify-content: space-between;
+  }
+}

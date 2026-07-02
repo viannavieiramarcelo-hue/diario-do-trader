@@ -46,7 +46,7 @@ describe('TradeFormLeft', () => {
   describe('Renderização', () => {
     it('deve renderizar o painel esquerdo', () => {
       render(<TradeFormLeft {...defaultProps} />)
-      expect(screen.getByText('Dados da Operação')).toBeInTheDocument()
+      expect(screen.getByText('Ativo negociado')).toBeInTheDocument()
     })
 
     it('deve renderizar o input do ativo com valor correto', () => {
@@ -67,24 +67,24 @@ describe('TradeFormLeft', () => {
       expect(compraBtn).toHaveClass('active')
     })
 
-    it('deve renderizar seção de Configuração', () => {
+    it('deve renderizar card de configuração', () => {
       render(<TradeFormLeft {...defaultProps} />)
-      expect(screen.getByText('Configuração')).toBeInTheDocument()
+      expect(screen.getByText('Parâmetros do ativo')).toBeInTheDocument()
     })
 
-    it('deve renderizar seção de Timing', () => {
+    it('deve renderizar card de timing', () => {
       render(<TradeFormLeft {...defaultProps} />)
-      expect(screen.getByText('Timing')).toBeInTheDocument()
+      expect(screen.getByText('Duração da operação')).toBeInTheDocument()
     })
 
-    it('deve renderizar seção de Execução & Financeiro', () => {
+    it('deve renderizar card de execução', () => {
       render(<TradeFormLeft {...defaultProps} />)
-      expect(screen.getByText('Execução & Financeiro')).toBeInTheDocument()
+      expect(screen.getByText('Quantidade')).toBeInTheDocument()
     })
 
-    it('deve renderizar seção de Risco', () => {
+    it('deve renderizar card de risco', () => {
       render(<TradeFormLeft {...defaultProps} />)
-      expect(screen.getByText('Risco')).toBeInTheDocument()
+      expect(screen.getByText('Plano de risco')).toBeInTheDocument()
     })
   })
 

@@ -7,14 +7,13 @@
  * @jest-environment jsdom
  */
 
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import TradeFormRight from '../TradeFormRight'
 
 describe('TradeFormRight', () => {
   const mockHandleChange = jest.fn()
   const mockHandleFile = jest.fn()
-  const mockOnClose = jest.fn()
 
   const defaultProps = {
     form: {
@@ -29,8 +28,7 @@ describe('TradeFormRight', () => {
       imagem: 0
     },
     isSaving: false,
-    editData: null,
-    onClose: mockOnClose
+    editData: null
   }
 
   beforeEach(() => {
@@ -63,11 +61,6 @@ describe('TradeFormRight', () => {
       expect(screen.getByText('Evidências Visuais')).toBeInTheDocument()
     })
 
-    it('deve renderizar botão Cancelar', () => {
-      render(<TradeFormRight {...defaultProps} />)
-      expect(screen.getByText('Cancelar')).toBeInTheDocument()
-    })
-
     it('deve renderizar botão Registrar Trade quando não está editando', () => {
       render(<TradeFormRight {...defaultProps} />)
       expect(screen.getByText('Registrar Trade')).toBeInTheDocument()
@@ -87,15 +80,6 @@ describe('TradeFormRight', () => {
   })
 
   describe('Interações', () => {
-    it('deve chamar onClose ao clicar em Cancelar', () => {
-      render(<TradeFormRight {...defaultProps} />)
-
-      const cancelBtn = screen.getByText('Cancelar').closest('button')
-      fireEvent.click(cancelBtn)
-
-      expect(mockOnClose).toHaveBeenCalledTimes(1)
-    })
-
     it('deve desabilitar botão submit quando isSaving é true', () => {
       const props = { ...defaultProps, isSaving: true }
       render(<TradeFormRight {...props} />)

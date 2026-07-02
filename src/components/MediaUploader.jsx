@@ -8,7 +8,8 @@ export default function MediaUploader({
   form,
   handleFile,
   uploadProgress,
-  isPreviewLoading = false
+  isPreviewLoading = false,
+  embedded = false
 }) {
   const [isDragging, setIsDragging] = useState(false)
 
@@ -45,15 +46,17 @@ export default function MediaUploader({
 
   return (
     <div
-      className={`media-section-pt media-dropzone ${isDragging ? 'is-dragging' : ''}`}
+      className={`${embedded ? '' : 'media-section-pt '}media-dropzone ${isDragging ? 'is-dragging' : ''}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="section-header section-header-mb-16">
-        <Image /> Evidências Visuais
-        <span className="media-dropzone-hint">Cole (Ctrl+V) ou arraste imagens aqui</span>
-      </div>
+      {!embedded ? (
+        <div className="section-header section-header-mb-16">
+          <Image /> Evidências Visuais
+          <span className="media-dropzone-hint">Cole (Ctrl+V) ou arraste imagens aqui</span>
+        </div>
+      ) : null}
       <div className="media-grid-modern media-grid-modern--single">
         <label htmlFor="path_imagem" className="media-drop-btn">
           {previewSrc ? (
@@ -105,5 +108,6 @@ MediaUploader.propTypes = {
   uploadProgress: PropTypes.shape({
     imagem: PropTypes.number
   }).isRequired,
-  isPreviewLoading: PropTypes.bool
+  isPreviewLoading: PropTypes.bool,
+  embedded: PropTypes.bool
 }
