@@ -264,7 +264,6 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   justify-content: center;
   align-items: center;
   background-color: var(--cor-modal-overlay);
-  backdrop-filter: blur(2px);
   pointer-events: auto;
 }
 
@@ -1250,17 +1249,16 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   position: fixed;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(6px);
   z-index: 11000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  animation: fadeIn 0.2s ease-out;
 }
 
 /* Container Principal */
 .detail-card {
+  position: relative;
   width: 100%;
   max-width: 1600px;
   height: 85vh;
@@ -1271,6 +1269,13 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   display: flex;
   overflow: hidden;
   color: var(--cor-texto);
+}
+
+.detail-card--delete-confirm {
+  max-width: 440px;
+  height: auto;
+  min-height: 0;
+  align-self: center;
 }
 
 /* --- Coluna Esquerda (Hero/Mídia) --- */
@@ -1560,7 +1565,7 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 44px;
 }
 
 .journal-scroll-area::-webkit-scrollbar {
@@ -1580,24 +1585,29 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 12px;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
   color: var(--cor-texto-secundario);
 }
 
 .journal-text {
   font-size: 0.9rem;
-  line-height: 1.6;
+  line-height: 1.75;
   color: var(--cor-texto);
-  font-weight: 300;
+  font-weight: 400;
   margin: 0;
   word-wrap: break-word;
   overflow-wrap: break-word;
   white-space: pre-wrap;
-  hyphens: auto;
+  text-align: left;
+  hyphens: none;
+}
+
+.journal-text.markdown-content {
+  line-height: 1.75 !important;
 }
 
 .journal-text.indented {
@@ -1606,10 +1616,24 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
 }
 
 .learning-box {
-  background-color: rgba(0, 0, 0, 0.2);
-  padding: 20px;
+  background-color: var(--cor-warning-bg);
+  padding: 20px 20px 20px 18px;
   border-radius: 12px;
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--cor-warning-border);
+  border-left: 3px solid var(--cor-warning);
+}
+
+.learning-box__title {
+  color: var(--cor-warning);
+}
+
+.learning-box__text {
+  color: var(--cor-texto);
+}
+
+.learning-box__empty {
+  margin: 0;
+  opacity: 0.85;
 }
 
 .detail-footer {
@@ -1861,7 +1885,6 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1870,8 +1893,7 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
 
 .settings-modal,
 .confirm-modal {
-  background: var(--cor-bg-card);
-  /* Dark gray/black background for modal */
+  background: var(--cor-fundo-modal);
   border: 1px solid var(--cor-borda);
   border-radius: 12px;
   width: 450px;

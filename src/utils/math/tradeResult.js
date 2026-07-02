@@ -106,6 +106,21 @@ export const sumRiskBrlForDay = (trades, yyyyMmDd, excludeTradeId) => {
 }
 
 /**
+ * Soma o P&L líquido realizado (trades fechados) cuja data de entrada coincide com o dia indicado.
+ * @param {Array<Object>} trades
+ * @param {string|null} yyyyMmDd - ex. 2026-05-13
+ */
+export const sumRealizedPnlForDay = (trades, yyyyMmDd) => {
+  if (!yyyyMmDd || !Array.isArray(trades)) return 0
+  const sum = trades.reduce((acc, t) => {
+    if (toLocalDateKey(t.datetime_entrada) !== yyyyMmDd) return acc
+    const res = calculateTradeResult(t)
+    return res.isFechado ? acc + res.liquido : acc
+  }, 0)
+  return roundFloat(sum, 2)
+}
+
+/**
  * Calcula o R-Multiple de um trade (Padronização de Risco)
  * Traduz o resultado financeiro em unidades de risco, permitindo comparação justa entre trades
  *
@@ -138,44 +153,8 @@ export const calculateRMultiple = (trade) => {
 }
 
 /**
- * Calcula o valor financeiro do MFE e MAE.
- * Os campos trade.mfe e trade.mae armazenam preços do ativo (mesma escala da entrada), não pontos.
- * @param {Object} trade
- * @returns {{ mfeFinancial: number, maeFinancial: number }}
- */
-export const calculateFinancialExcursions = (trade) => {
-  const mfePrice = toSafeNumber(trade.mfe)
-  const maePrice = toSafeNumber(trade.mae)
-  const entryPrice = toSafeNumber(trade.preco_entrada)
-  const qtd = toSafeNumber(trade.qtd_contratos)
-  const tickVal = toSafeNumber(trade.valor_tick)
-
-  const multiplier = trade.tipo_operacao === 'Compra' ? 1 : -1
-
-  let mfeFinancial = 0
-  let maeFinancial = 0
-
-  if (mfePrice > 0 && entryPrice > 0) {
-    const mfePoints = (mfePrice - entryPrice) * multiplier
-    // Apenas considera excursões positivas (a favor)
-    mfeFinancial = Math.max(0, roundFloat(mfePoints * tickVal * qtd))
-  }
-
-  if (maePrice > 0 && entryPrice > 0) {
-    const maePoints = (maePrice - entryPrice) * multiplier
-    // MAE é a excursão contra, então esperamos pontos negativos,
-    // mas convertemos para absoluto financeiro.
-    if (maePoints < 0) {
-      maeFinancial = Math.abs(roundFloat(maePoints * tickVal * qtd))
-    }
-  }
-
-  return { mfeFinancial, maeFinancial }
-}
-
-/**
  * Calcula o Índice de Eficiência de Captura (IEC)
- * Mede a discrepância entre a intenção (Alvo) e a realidade (Saída Líquida).
+ * Mede a discrepância entre a intenção (Alvo) e a realidade (Saída em R).
  * IEC = (R_realizado / R_planejado) * 100
  *
  * @param {Object} trade - Trade individual
@@ -185,25 +164,6 @@ export const calculateEfficiencyIndex = (trade) => {
   const result = calculateTradeResult(trade)
   if (!result.isFechado) return { value: null, isValid: false }
 
-  // 1. Tenta usar MFE primeiro (Eficiência MFE)
-  // MFE Efficiency = (Lucro Bruto / MFE Financeiro) * 100
-  const mfePrice = toSafeNumber(trade.mfe)
-  if (mfePrice > 0) {
-    const { mfeFinancial } = calculateFinancialExcursions(trade)
-
-    if (mfeFinancial > 0) {
-      if (result.bruto <= 0) return { value: 0, isValid: true } // Loss
-
-      // Se saiu com lucro maior que MFE, caps em 100%
-      const iec = Math.min((result.bruto / mfeFinancial) * 100, 100)
-      return {
-        value: roundFloat(iec, 1),
-        isValid: true
-      }
-    }
-  }
-
-  // 2. Fallback para Eficiência por R-Múltiplo (Realizado / Planejado)
   const rRealizado = calculateRMultiple(trade)
   if (!rRealizado.isValid) {
     return { value: null, isValid: false }
@@ -213,7 +173,6 @@ export const calculateEfficiencyIndex = (trade) => {
   const alvo = toSafeNumber(trade.preco_alvo)
   const stop = toSafeNumber(trade.preco_stop)
 
-  // Validação: precisa ter alvo definido
   if (!trade.preco_alvo || alvo === 0) {
     return { value: null, isValid: false }
   }
@@ -230,7 +189,6 @@ export const calculateEfficiencyIndex = (trade) => {
     return { value: null, isValid: false }
   }
 
-  // Calcular IEC R-Múltiplo
   const iec = (rRealizado.value / rPlanejado) * 100
 
   return {

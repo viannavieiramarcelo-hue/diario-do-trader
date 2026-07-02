@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types'
 import { parseMarkdown } from '../utils'
-import { Activity, Target } from 'lucide-react'
+import { Activity, Lightbulb, Target } from 'lucide-react'
 
 function isFieldEmpty(value) {
   return !value || !String(value).trim()
@@ -12,7 +12,7 @@ function NarrativeSection({ title, icon: Icon, value, emptyHint, indented = fals
   return (
     <section>
       <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
-        {Icon ? <Icon /> : null} <span>{title}</span>
+        {Icon ? <Icon size={14} /> : null} <span>{title}</span>
       </div>
       {empty ? (
         <div className="narrative-empty-block">
@@ -47,7 +47,7 @@ function TradeNarrativeTab({ trade, onEdit }) {
       className="journal-scroll-area"
     >
       {showBanner ? (
-        <div className="narrative-empty-block narrative-complete-banner" role="status">
+        <div className="narrative-complete-banner" role="status">
           <p className="narrative-empty-hint">
             Trade importado ou incompleto — a parte mais importante é o <strong>porquê</strong> da
             operação.
@@ -74,21 +74,19 @@ function TradeNarrativeTab({ trade, onEdit }) {
       />
 
       <section className="learning-box">
-        <div className="journal-section-title" style={{ color: '#f59e0b' }}>
+        <div className="journal-section-title learning-box__title">
+          <Lightbulb size={14} aria-hidden />
           <span>Lição do Dia</span>
         </div>
         {aprendizadoFilled ? (
           <div
-            className="journal-text markdown-content"
-            style={{ fontStyle: 'italic', color: '#f4f4f5' }}
-            dangerouslySetInnerHTML={{ __html: `"${aprendizadoHtml}"` }}
+            className="journal-text markdown-content learning-box__text"
+            dangerouslySetInnerHTML={{ __html: aprendizadoHtml }}
           />
         ) : (
-          <div className="narrative-empty-block">
-            <p className="narrative-empty-hint">
-              O que você leva para o próximo pregão? Uma regra, um alerta, um ajuste de setup.
-            </p>
-          </div>
+          <p className="narrative-empty-hint learning-box__empty">
+            O que você leva para o próximo pregão? Uma regra, um alerta, um ajuste de setup.
+          </p>
         )}
       </section>
     </div>

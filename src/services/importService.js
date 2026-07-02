@@ -75,13 +75,10 @@ function buildTradeInsertRow(userId, sanitized) {
     aprendizado: sanitized.aprendizado ?? null,
     seguiu_plano: normalizeSeguiuPlanoToDb(sanitized.seguiu_plano),
     estado_emocional: sanitized.estado_emocional ?? null,
-    nota_execucao: sanitized.nota_execucao ?? null,
     contexto_mercado: sanitized.contexto_mercado ?? null,
     narrativa_bruta: sanitized.narrativa_bruta ?? null,
     atlas_analysis: sanitized.atlas_analysis ?? null,
     modelo_al_brooks: sanitized.modelo_al_brooks ?? null,
-    mfe: sanitized.mfe ?? null,
-    mae: sanitized.mae ?? null,
     risco_planejado_brl: snap.risco_planejado_brl,
     risco_pts_ate_stop: snap.risco_pts_ate_stop
   }

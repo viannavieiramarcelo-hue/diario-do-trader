@@ -81,10 +81,10 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
             className="trade-modal grid-mode"
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
-            initial={{ scale: 0.95, opacity: 0, y: 20 }}
+            initial={{ scale: 0.98, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            exit={{ scale: 0.98, opacity: 0, y: 12 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
           >
             <AnimatePresence mode="wait">
               {isSuccess ? (
@@ -172,15 +172,38 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                             onApply={handleApplyAtlasData}
                             onCancel={() => setAtlasData(null)}
                           />
+                        ) : isAnalyzing ? (
+                          <div className="atlas-empty-side is-analyzing" aria-live="polite">
+                            <div className="atlas-empty-side__orb" aria-hidden="true">
+                              <Sparkles size={22} strokeWidth={1.5} />
+                            </div>
+                            <p className="atlas-empty-side__analyzing-title">
+                              ATLAS lendo sua história…
+                            </p>
+                            <div className="atlas-empty-side__skeleton" aria-hidden="true">
+                              <span style={{ width: '85%' }} />
+                              <span style={{ width: '65%' }} />
+                              <span style={{ width: '75%' }} />
+                            </div>
+                          </div>
                         ) : (
                           <div className="atlas-empty-side">
+                            <div className="atlas-empty-side__orb" aria-hidden="true">
+                              <Sparkles size={22} strokeWidth={1.5} />
+                            </div>
                             <div className="atlas-empty-side__title">
-                              <Sparkles size={16} /> Pré-visualização do ATLAS
+                              Pré-visualização do ATLAS
                             </div>
                             <p>
-                              Conte sua história à esquerda. O ATLAS vai extrair setup, contexto,
-                              emoção e disciplina automaticamente.
+                              Conte sua história à esquerda. O ATLAS vai extrair e organizar tudo
+                              para você revisar antes de aplicar.
                             </p>
+                            <ul className="atlas-empty-side__list">
+                              <li>Setup e modelo Al Brooks</li>
+                              <li>Contexto de mercado</li>
+                              <li>Estado emocional e disciplina</li>
+                              <li>Resumos de contexto, execução e lições</li>
+                            </ul>
                             <p className="atlas-empty-side__hint">
                               Se preferir, pule esta etapa e preencha apenas os números.
                             </p>
@@ -213,20 +236,19 @@ export default function TradeModal({ isOpen, onClose, onTradeSaved, editData }) 
                       </div>
                     )}
                   </div>
+                  <CategorizeTradeHintDialog
+                    isOpen={Boolean(categorizeHint)}
+                    missingFields={categorizeHint?.missing ?? []}
+                    onFill={handleCategorizeFill}
+                    onSaveAnyway={handleCategorizeSaveAnyway}
+                    onCancel={() => setCategorizeHint(null)}
+                  />
                 </div>
               )}
             </AnimatePresence>
           </motion.form>
         </motion.div>
       )}
-
-      <CategorizeTradeHintDialog
-        isOpen={Boolean(categorizeHint)}
-        missingFields={categorizeHint?.missing ?? []}
-        onFill={handleCategorizeFill}
-        onSaveAnyway={handleCategorizeSaveAnyway}
-        onCancel={() => setCategorizeHint(null)}
-      />
     </AnimatePresence>
   )
 }

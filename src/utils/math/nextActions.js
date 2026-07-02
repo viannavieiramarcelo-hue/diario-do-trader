@@ -2,7 +2,7 @@
  * Consolidador de "Próximas Ações" para a Página de Performance.
  *
  * Reaproveita os blocos de stats já calculados (directionalStats, statsBySetup,
- * insightsTiming, statsByContextoMercado, averageExcursions, streaks, maxDrawdown,
+ * statsByContextoMercado, streaks, maxDrawdown,
  * efficiencyIndex) e produz uma lista de ações priorizadas — cada ação tem:
  *
  *   - id: string única
@@ -116,8 +116,7 @@ export function buildNextActions(stats, opts = {}) {
   if (totalTrades > 0) {
     const groupsToCheck = [
       { data: stats.statsByContextoMercado, label: 'contexto de mercado' },
-      { data: stats.statsByEstadoEmocional, label: 'estado emocional' },
-      { data: stats.statsByNotaExecucao, label: 'nota de execução' }
+      { data: stats.statsByEstadoEmocional, label: 'estado emocional' }
     ]
     const offenders = []
     for (const g of groupsToCheck) {
@@ -132,7 +131,7 @@ export function buildNextActions(stats, opts = {}) {
         id: 'categorize-trades',
         category: 'tagging',
         title: 'Completar categorias nos trades recentes',
-        detail: `${offenders.join(' · ')}. Preencha contexto, emoção e nota ao fechar o próximo trade para destravar insights na Performance.`,
+        detail: `${offenders.join(' · ')}. Preencha contexto e emoção ao fechar o próximo trade para destravar insights na Performance.`,
         tone: 'warning',
         priority: 40 + offenders.length * 10,
         cta: { label: 'Revisar no Diário', action: 'go-diary-uncategorized' }
@@ -141,17 +140,16 @@ export function buildNextActions(stats, opts = {}) {
   }
 
   // ------------------------------------------------------------------------
-  // 4. Eficiência baixa (<30%) — saídas precoces
+  // 4. Eficiência baixa (<30%) — saídas antes do alvo planejado
   // ------------------------------------------------------------------------
   const eff = Number(stats.efficiencyIndex?.value)
-  const avgMfe = Number(stats.averageExcursions?.avgMfe) || 0
-  const mfeCount = Number(stats.averageExcursions?.mfeCount) || 0
-  if (Number.isFinite(eff) && eff > 0 && eff < 30 && mfeCount >= 10) {
+  const effSample = Number(stats.efficiencyIndex?.tradesAnalisados) || 0
+  if (Number.isFinite(eff) && eff > 0 && eff < 30 && effSample >= 10) {
     pushIfPositive(actions, {
       id: 'efficiency-low',
       category: 'execution',
-      title: 'Trabalhar saídas — você captura só ' + eff + '% do MFE',
-      detail: `MFE médio ${fmtBRL(avgMfe)} em ${mfeCount} trades, mas você sai antes. Avalie usar parciais ou trail mais largo nos setups vencedores.`,
+      title: 'Trabalhar saídas — captura baixa vs. alvo planejado',
+      detail: `Eficiência média ${eff}% em ${effSample} trades com stop e alvo. Você sai antes do plano — revise parciais ou trail nos setups vencedores.`,
       tone: 'warning',
       priority: 30 + (30 - eff)
     })
@@ -193,24 +191,7 @@ export function buildNextActions(stats, opts = {}) {
   }
 
   // ------------------------------------------------------------------------
-  // 7. Insight de timing severo (1 max) — copia do que já existe
-  // ------------------------------------------------------------------------
-  const tInsight = Array.isArray(stats.insightsTiming)
-    ? stats.insightsTiming.find((i) => i.severity === 'high')
-    : null
-  if (tInsight) {
-    pushIfPositive(actions, {
-      id: `timing-${tInsight.id}`,
-      category: 'timing',
-      title: 'Evitar janela de execução fraca',
-      detail: tInsight.text,
-      tone: tInsight.severity === 'high' ? 'danger' : 'warning',
-      priority: tInsight.severity === 'high' ? 55 : 35
-    })
-  }
-
-  // ------------------------------------------------------------------------
-  // 8. Setup positivo subutilizado (alto edge, baixa amostra) — escalar
+  // 7. Setup positivo subutilizado (alto edge, baixa amostra) — escalar
   // ------------------------------------------------------------------------
   if (Array.isArray(stats.statsBySetup)) {
     const goodSetup = stats.statsBySetup

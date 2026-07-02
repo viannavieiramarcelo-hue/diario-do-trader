@@ -3,7 +3,16 @@ import { useState, useEffect, useRef } from 'react'
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 
-function DetailZoomPan({ src, mediaKey, onError }) {
+function DetailZoomPan({ src, mediaKey, onError, onInteractingChange }) {
+  const panningRef = useRef(false)
+  const zoomedRef = useRef(false)
+
+  const reportInteracting = () => {
+    if (typeof onInteractingChange === 'function') {
+      onInteractingChange(panningRef.current || zoomedRef.current)
+    }
+  }
+
   return (
     <TransformWrapper
       key={mediaKey}
@@ -17,6 +26,18 @@ function DetailZoomPan({ src, mediaKey, onError }) {
       pinch={{ step: 5 }}
       panning={{ velocityDisabled: true }}
       doubleClick={{ mode: 'zoomIn', step: 0.7 }}
+      onPanningStart={() => {
+        panningRef.current = true
+        reportInteracting()
+      }}
+      onPanningStop={() => {
+        panningRef.current = false
+        reportInteracting()
+      }}
+      onTransformed={(_ref, state) => {
+        zoomedRef.current = (state?.scale ?? 1) > 1.01
+        reportInteracting()
+      }}
     >
       {({ zoomIn, zoomOut, resetTransform, state }) => {
         const scale = state?.scale ?? 1
@@ -95,7 +116,8 @@ function DetailZoomPan({ src, mediaKey, onError }) {
 DetailZoomPan.propTypes = {
   src: PropTypes.string.isRequired,
   mediaKey: PropTypes.string.isRequired,
-  onError: PropTypes.func.isRequired
+  onError: PropTypes.func.isRequired,
+  onInteractingChange: PropTypes.func
 }
 
 function MediaCarousel({
@@ -103,6 +125,7 @@ function MediaCarousel({
   mediaIndex,
   onMediaIndexChange,
   onMediaRefresh,
+  onChartInteractingChange,
   isLoading = false
 }) {
   const currentMedia = mediaList[mediaIndex]
@@ -112,7 +135,10 @@ function MediaCarousel({
   useEffect(() => {
     setImageError(false)
     retriedRef.current = false
-  }, [currentMedia?.key, currentMedia?.src])
+    if (typeof onChartInteractingChange === 'function') {
+      onChartInteractingChange(false)
+    }
+  }, [currentMedia?.key, currentMedia?.src, onChartInteractingChange])
 
   const handleImageError = () => {
     if (!retriedRef.current && typeof onMediaRefresh === 'function') {
@@ -149,6 +175,7 @@ function MediaCarousel({
             src={currentMedia.src}
             mediaKey={currentMedia.key || currentMedia.src}
             onError={handleImageError}
+            onInteractingChange={onChartInteractingChange}
           />
         )}
       </div>
@@ -189,6 +216,7 @@ MediaCarousel.propTypes = {
   mediaIndex: PropTypes.number.isRequired,
   onMediaIndexChange: PropTypes.func.isRequired,
   onMediaRefresh: PropTypes.func,
+  onChartInteractingChange: PropTypes.func,
   isLoading: PropTypes.bool
 }
 

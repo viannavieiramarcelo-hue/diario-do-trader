@@ -1,0 +1,273 @@
+/* Confirmações destrutivas em Configurações (ex.: exclusão de conta) */
+
+.settings-danger-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: rgba(6, 7, 10, 0.96);
+  animation: settings-danger-scrim-in 0.16s ease-out;
+}
+
+@keyframes settings-danger-scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.settings-danger-dialog {
+  position: relative;
+  width: min(480px, 100%);
+  background: var(--cor-fundo-claro);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 32px 64px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  animation: settings-danger-dialog-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.settings-danger-dialog--final {
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(239, 68, 68, 0.15),
+    0 32px 64px rgba(0, 0, 0, 0.65),
+    0 0 48px rgba(239, 68, 68, 0.08);
+}
+
+@keyframes settings-danger-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.settings-danger-dialog__accent {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(239, 68, 68, 0.85) 35%,
+    rgba(248, 113, 113, 0.95) 50%,
+    rgba(239, 68, 68, 0.85) 65%,
+    transparent 100%
+  );
+}
+
+.settings-danger-dialog__banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(239, 68, 68, 0.12);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-danger-texto);
+}
+
+.settings-danger-dialog__hero {
+  padding: 1.75rem 1.75rem 0;
+  text-align: center;
+}
+
+.settings-danger-dialog__icon-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: var(--cor-danger-texto);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.12);
+}
+
+.settings-danger-dialog__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--cor-texto);
+}
+
+.settings-danger-dialog__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--cor-texto-suave);
+}
+
+.settings-danger-dialog__body {
+  padding: 1.25rem 1.75rem 0;
+}
+
+.settings-danger-dialog__label {
+  margin: 0 0 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.settings-danger-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-danger-checklist__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--cor-fundo-modal);
+  border: 1px solid var(--cor-borda);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--cor-texto);
+}
+
+.settings-danger-checklist__mark {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-danger);
+}
+
+.settings-danger-dialog__message p {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--cor-texto-secundario);
+}
+
+.settings-danger-dialog__message p:last-child {
+  margin-bottom: 0;
+  font-weight: 600;
+  color: var(--cor-danger-texto);
+}
+
+.settings-danger-dialog__tip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.18);
+}
+
+.settings-danger-dialog__tip-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--cor-primaria-light);
+}
+
+.settings-danger-dialog__tip p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--cor-texto-secundario);
+}
+
+.settings-danger-dialog__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+@media (min-width: 420px) {
+  .settings-danger-dialog__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+.settings-danger-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.settings-danger-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-danger-btn--cancel {
+  flex: 1;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-modal);
+  color: var(--cor-texto);
+}
+
+.settings-danger-btn--cancel:hover:not(:disabled) {
+  background: var(--cor-fundo-hover);
+  border-color: var(--cor-borda-light);
+}
+
+.settings-danger-btn--confirm {
+  flex: 1;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: var(--cor-danger-dark);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.settings-danger-btn--confirm:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.settings-danger-dialog--final .settings-danger-btn--confirm {
+  background: #991b1b;
+  font-weight: 700;
+}
+
+.settings-danger-btn:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-danger-scrim,
+  .settings-danger-dialog {
+    animation: none;
+  }
+}

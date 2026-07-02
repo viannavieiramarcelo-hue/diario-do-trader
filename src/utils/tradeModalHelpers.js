@@ -17,7 +17,6 @@ export function hasQualitativeContent(trade) {
     trade.setup,
     trade.contexto_mercado,
     trade.estado_emocional,
-    trade.nota_execucao,
     trade.modelo_al_brooks,
     trade.atlas_analysis,
     trade.narrativa_bruta

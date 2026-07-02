@@ -125,7 +125,7 @@ export default function AtlasChat({ statsContext }) {
             disabled={isLoading || atlasBlocked}
           />
           <button type="submit" disabled={!input.trim() || isLoading || atlasBlocked}>
-            <Send size={18} />
+            <Send size={22} />
           </button>
         </form>
       </div>

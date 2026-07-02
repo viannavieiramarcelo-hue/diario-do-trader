@@ -67,7 +67,13 @@
   --cor-acao-anel-fino: rgba(67, 56, 202, 0.22);
 
   /* Status Colors */
-  --cor-danger: #ef4444;
+  --cor-danger: #ef4444; /* decorativo: bordas, fundos, gradientes, barras de acento */
+  /**
+   * Vermelho de TEXTO sobre superfície escura. #ef4444 fica ~4.47:1 (abaixo do AA).
+   * #f87171 (red-400) sobe para ~6:1 sobre #181b20 e é perceptualmente mais calmo,
+   * reduzindo a "agressividade" do vermelho pleno em perdas. Use para texto/ícones.
+   */
+  --cor-danger-texto: #f87171;
   --cor-danger-dark: #dc2626;
   --cor-success: #22c55e;
   --cor-warning: #f59e0b;
@@ -123,8 +129,8 @@
 
   /* Hierarquia de decisão (P&L → risco → consistência → contexto) */
   --priority-pnl: var(--cor-success);
-  --priority-pnl-negative: var(--cor-danger);
-  --priority-risk: var(--cor-danger);
+  --priority-pnl-negative: var(--cor-danger-texto);
+  --priority-risk: var(--cor-danger-texto);
   --priority-consistency: var(--cor-acao);
   --priority-context: var(--cor-texto-secundario);
 
@@ -132,11 +138,11 @@
    * CTA ATLAS — contraste WCAG AA em texto ~14px (≥4.5:1).
    * #0f1115 sobre #e5a914 ≈ 7.5:1 (verificado com ferramentas padrão).
    */
-  --cta-atlas-bg: #e5a914;
-  --cta-atlas-fg: #0f1115;
-  --cta-atlas-hover-bg: #f0bc26;
-  --cta-atlas-active-bg: #d49a0f;
-  --cta-atlas-border: rgba(15, 17, 21, 0.22);
-  --cta-atlas-focus-ring: rgba(59, 130, 246, 0.45);
-  --cta-atlas-shadow: 0 2px 10px rgba(229, 169, 20, 0.35);
+  --cta-atlas-bg: var(--cor-acao);
+  --cta-atlas-fg: #ffffff;
+  --cta-atlas-hover-bg: var(--cor-acao-hover);
+  --cta-atlas-active-bg: var(--cor-acao-active);
+  --cta-atlas-border: var(--cor-acao-borda);
+  --cta-atlas-focus-ring: var(--cor-acao-ring);
+  --cta-atlas-shadow: 0 4px 12px var(--cor-acao-sombra);
 }

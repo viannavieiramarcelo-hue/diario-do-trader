@@ -2,7 +2,35 @@ import PropTypes from 'prop-types'
 import { formatCurrency, toSafeNumber } from '../utils'
 import './TradeMetrics.css'
 
-function TradeMetricsTab({ trade, metrics }) {
+function formatRMultiple(value) {
+  if (value === null || value === undefined) return null
+  const sign = value > 0 ? '+' : ''
+  return `${sign}${value.toFixed(1).replace('.', ',')}R`
+}
+
+function isMoneyFilled(value) {
+  return value !== null && value !== undefined && value !== '' && !Number.isNaN(Number(value))
+}
+
+function DefineCta({ onClick, label = 'definir' }) {
+  return (
+    <button type="button" className="metric-define-cta" onClick={onClick}>
+      {label}
+    </button>
+  )
+}
+
+DefineCta.propTypes = {
+  onClick: PropTypes.func.isRequired,
+  label: PropTypes.string
+}
+
+function TradeMetricsTab({ trade, metrics, onEdit }) {
+  const handleEdit = () => onEdit(trade)
+  const rLabel = formatRMultiple(metrics.rMultiple)
+  const hasR = rLabel !== null
+  const rIsProfit = hasR && metrics.rMultiple >= 0
+
   return (
     <div
       id="trade-panel-metricas"
@@ -12,16 +40,23 @@ function TradeMetricsTab({ trade, metrics }) {
     >
       <div className="metrics-hero-sticky">
         <div className="metrics-hero">
-          <span className="hero-label">Resultado Líquido</span>
+          <span className="hero-label">Resultado em R</span>
 
-          <div className={`hero-value ${metrics.isProfit ? 'profit' : 'loss'}`}>
-            {formatCurrency(metrics.liquido)}
-          </div>
+          {hasR ? (
+            <div className={`hero-value ${rIsProfit ? 'profit' : 'loss'}`}>{rLabel}</div>
+          ) : (
+            <div className="hero-value hero-value--empty">
+              —
+              <span className="hero-value-hint">Defina o stop para calcular o R</span>
+            </div>
+          )}
 
           <div className="secondary-stats">
             <div className="stat-item">
-              <span className="stat-label">Bruto</span>
-              <span className="stat-value">{formatCurrency(metrics.bruto)}</span>
+              <span className="stat-label">Líquido</span>
+              <span className={`stat-value ${metrics.isProfit ? 'profit' : 'loss'}`}>
+                {formatCurrency(metrics.liquido)}
+              </span>
             </div>
 
             <div className="stat-divider" />
@@ -54,18 +89,24 @@ function TradeMetricsTab({ trade, metrics }) {
                 <div className="level-dot target" />
                 <span className="level-label">Alvo (Target)</span>
               </div>
-              <span className="level-value target">
-                {trade.preco_alvo ? toSafeNumber(trade.preco_alvo).toFixed(2) : '-'}
-              </span>
+              {trade.preco_alvo ? (
+                <span className="level-value target">
+                  {toSafeNumber(trade.preco_alvo).toFixed(2)}
+                </span>
+              ) : (
+                <DefineCta onClick={handleEdit} />
+              )}
             </div>
 
             <div className="price-level-row nested">
               <div className="level-label-group nested">
                 <span className="level-label">Saída</span>
               </div>
-              <span className="level-value">
-                {trade.preco_saida ? toSafeNumber(trade.preco_saida).toFixed(2) : '-'}
-              </span>
+              {trade.preco_saida ? (
+                <span className="level-value">{toSafeNumber(trade.preco_saida).toFixed(2)}</span>
+              ) : (
+                <DefineCta onClick={handleEdit} />
+              )}
             </div>
 
             <div className="price-level-row">
@@ -73,9 +114,11 @@ function TradeMetricsTab({ trade, metrics }) {
                 <div className="level-dot entry" />
                 <span className="level-label">Entrada</span>
               </div>
-              <span className="level-value">
-                {trade.preco_entrada ? toSafeNumber(trade.preco_entrada).toFixed(2) : '-'}
-              </span>
+              {trade.preco_entrada ? (
+                <span className="level-value">{toSafeNumber(trade.preco_entrada).toFixed(2)}</span>
+              ) : (
+                <DefineCta onClick={handleEdit} />
+              )}
             </div>
 
             <div className="price-level-row">
@@ -83,68 +126,69 @@ function TradeMetricsTab({ trade, metrics }) {
                 <div className="level-dot stop" />
                 <span className="level-label">Stop Loss</span>
               </div>
-              <span className="level-value stop">
-                {trade.preco_stop ? toSafeNumber(trade.preco_stop).toFixed(2) : '-'}
-              </span>
+              {trade.preco_stop ? (
+                <span className="level-value stop">
+                  {toSafeNumber(trade.preco_stop).toFixed(2)}
+                </span>
+              ) : (
+                <DefineCta onClick={handleEdit} />
+              )}
             </div>
           </div>
         </div>
 
-        {toSafeNumber(trade.risco_planejado_brl) > 0 && (
-          <div className="metrics-section">
-            <h3 className="section-title">Risco planejado (último save)</h3>
-            <div className="metrics-grid">
-              <div className="metric-card">
-                <span className="metric-card-label">1R registrado (R$)</span>
-                <span className="metric-card-value">
-                  {formatCurrency(toSafeNumber(trade.risco_planejado_brl))}
-                </span>
-              </div>
-              <div className="metric-card">
-                <span className="metric-card-label">Pts até stop (registro)</span>
-                <span className="metric-card-value">
-                  {toSafeNumber(trade.risco_pts_ate_stop) > 0
-                    ? `${toSafeNumber(trade.risco_pts_ate_stop)} pts`
-                    : '—'}
-                </span>
-              </div>
-            </div>
-            <p className="metrics-footnote">
-              Valores gravados na última alteração do trade. Métricas em R usam sempre o cálculo
-              atual (entrada, stop, tick e quantidade).
-            </p>
-          </div>
-        )}
-
         <div className="metrics-section">
-          <h3 className="section-title">Métricas da Operação</h3>
+          <h3 className="section-title">Desempenho</h3>
 
           <div className="metrics-grid">
             <div className="metric-card">
               <span className="metric-card-label">R:R planejado (alvo)</span>
-              <span className="metric-card-value">{metrics.riskReward}</span>
+              {metrics.riskReward && metrics.riskReward !== 'N/A' ? (
+                <span className="metric-card-value">{metrics.riskReward}</span>
+              ) : (
+                <DefineCta onClick={handleEdit} />
+              )}
+            </div>
+
+            <div className="metric-card">
+              <span className="metric-card-label">Eficiência de captura</span>
+              <span className="metric-card-value">
+                {metrics.efficiency !== null && metrics.efficiency !== undefined
+                  ? `${metrics.efficiency}%`
+                  : '—'}
+              </span>
             </div>
 
             <div className="metric-card">
               <span className="metric-card-label">Duração</span>
               <span className="metric-card-value">{metrics.duration}</span>
             </div>
+          </div>
+        </div>
+
+        <details className="metrics-disclosure">
+          <summary className="metrics-disclosure__summary">Financeiro</summary>
+
+          <div className="metrics-grid metrics-disclosure__body">
+            <div className="metric-card">
+              <span className="metric-card-label">Bruto</span>
+              <span className="metric-card-value metric-card-value--muted">
+                {formatCurrency(metrics.bruto)}
+              </span>
+            </div>
 
             <div className="metric-card">
               <span className="metric-card-label">Custo Operacional</span>
-              <span className="metric-card-value metric-card-value--muted">
-                {formatCurrency(metrics.custosOp)}
-              </span>
-            </div>
-
-            <div className="metric-card">
-              <span className="metric-card-label">IRRF Retido</span>
-              <span className="metric-card-value metric-card-value--muted">
-                {formatCurrency(metrics.irrf)}
-              </span>
+              {isMoneyFilled(trade.custo_operacional) ? (
+                <span className="metric-card-value metric-card-value--muted">
+                  {formatCurrency(metrics.custosOp)}
+                </span>
+              ) : (
+                <span className="metric-card-value metric-card-value--empty">não informado</span>
+              )}
             </div>
           </div>
-        </div>
+        </details>
       </div>
     </div>
   )
@@ -157,8 +201,7 @@ TradeMetricsTab.propTypes = {
     preco_saida: PropTypes.number,
     preco_entrada: PropTypes.number,
     preco_stop: PropTypes.number,
-    risco_planejado_brl: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    risco_pts_ate_stop: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
+    custo_operacional: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
   }).isRequired,
   metrics: PropTypes.shape({
     liquido: PropTypes.number,
@@ -168,8 +211,10 @@ TradeMetricsTab.propTypes = {
     riskReward: PropTypes.string,
     duration: PropTypes.string,
     custosOp: PropTypes.number,
-    irrf: PropTypes.number
-  }).isRequired
+    rMultiple: PropTypes.number,
+    efficiency: PropTypes.number
+  }).isRequired,
+  onEdit: PropTypes.func.isRequired
 }
 
 export default TradeMetricsTab

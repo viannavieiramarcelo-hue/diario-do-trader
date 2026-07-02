@@ -175,6 +175,22 @@ export const getLocalDateKeyToday = () => {
   return `${y}-${m}-${d}`
 }
 
+const MS_PER_LOCAL_DAY = 24 * 60 * 60 * 1000
+
+/**
+ * Dias de calendário entre duas datas no fuso local (não intervalo de 24h).
+ * Ex.: revisão ontem 23h → consulta hoje 01h = 1 dia (não "hoje").
+ */
+export function calendarDaysSince(fromDate, toDate = new Date()) {
+  const from = fromDate instanceof Date ? fromDate : new Date(fromDate)
+  const to = toDate instanceof Date ? toDate : new Date(toDate)
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return 0
+
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate())
+  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate())
+  return Math.round((end.getTime() - start.getTime()) / MS_PER_LOCAL_DAY)
+}
+
 /**
  * Extrai YYYY-MM-DD de datetime-local ou do formato do banco.
  * @param {string|null|undefined} datetimeInput

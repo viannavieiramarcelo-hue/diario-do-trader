@@ -21,8 +21,8 @@ describe('performanceTooltips', () => {
     })
   })
 
-  it('insight de timing menciona heatmap para dia agregado', () => {
-    expect(INSIGHT_STRIP_TOOLTIPS.timing(4)).toMatch(/heatmap/i)
+  it('insight de timing alerta sobre leitura agregada', () => {
+    expect(INSIGHT_STRIP_TOOLTIPS.timing(4)).toMatch(/leitura agregada/i)
   })
 
   it('tooltip de recuperação em drawdown explica D+N em até duas linhas', () => {

@@ -10,21 +10,29 @@
     'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', 'Courier New', monospace;
 
-  /* Font Sizes */
-  --text-xs: 0.65rem;
-  /* ~10.4px */
-  --text-sm: 0.75rem;
-  /* ~12px */
-  --text-base: 0.9rem;
-  /* ~14.4px */
-  --text-md: 0.95rem;
-  /* ~15.2px */
-  --text-lg: 1.1rem;
-  /* ~17.6px */
-  --text-xl: 1.25rem;
-  /* ~20px */
-  --text-2xl: 2.5rem;
-  /* ~40px */
+  /**
+   * Font Sizes — escala modular fechada, ancorada em px (base 16px).
+   * Degraus únicos para eliminar tamanhos quase-duplicados (0.78 vs 0.8, 0.9 vs 0.92).
+   * Hierarquia carregada por tamanho + peso + caixa, não por variações sub-pixel.
+   */
+  --fs-2xs: 0.6875rem; /* 11px — microlabels */
+  --fs-xs: 0.75rem; /* 12px — labels, badges, hints */
+  --fs-sm: 0.8125rem; /* 13px — texto secundário / meta */
+  --fs-base: 0.875rem; /* 14px — títulos de card e valores pequenos */
+  --fs-md: 1rem; /* 16px — títulos de seção */
+  --fs-lg: 1.125rem; /* 18px — subtítulos */
+  --fs-xl: 1.25rem; /* 20px — símbolos / destaque */
+  --fs-2xl: 1.5rem; /* 24px — valor de card secundário */
+  --fs-3xl: 1.75rem; /* 28px — valor de card primário */
+
+  /* Aliases legados (apontam para a escala canônica para manter coesão) */
+  --text-xs: var(--fs-2xs);
+  --text-sm: var(--fs-xs);
+  --text-base: var(--fs-base);
+  --text-md: var(--fs-md);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: 2.5rem; /* ~40px — display, fora da escala de UI */
 
   /* Font Weights */
   --font-normal: 400;

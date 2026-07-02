@@ -62,7 +62,6 @@ export function buildDailyContextBlock(trades: DailyTradeRow[]): string {
     if (trade.seguiu_plano !== null && trade.seguiu_plano !== undefined) {
       lines.push(`  Seguiu o plano: ${trade.seguiu_plano ? 'Sim' : 'Não'}`)
     }
-    if (trade.nota_execucao) lines.push(`  Nota execução: ${trade.nota_execucao}/5`)
     if (trade.estado_emocional) lines.push(`  Estado emocional: ${trade.estado_emocional}`)
     if (trade.contexto) lines.push(`  Contexto/Gatilho: ${trade.contexto.slice(0, 350)}`)
     if (trade.execucao) lines.push(`  Execução: ${trade.execucao.slice(0, 250)}`)

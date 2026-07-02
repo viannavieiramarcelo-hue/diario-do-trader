@@ -84,7 +84,7 @@
 }
 
 .stats-review-chip--alert .stats-review-chip__icon {
-  color: var(--cor-danger);
+  color: var(--cor-danger-texto);
 }
 
 /* Responsive: compacta texto em telas estreitas */

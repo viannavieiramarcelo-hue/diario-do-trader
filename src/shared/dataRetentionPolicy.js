@@ -28,7 +28,7 @@ export const DATA_RETENTION_ITEMS = [
     id: 'audit_log',
     title: 'Trilha de auditoria',
     description:
-      'Registro de ações relevantes (operações, export/import, exclusão de conta) por 365 dias.'
+      'Registro de ações relevantes (operações, importação, exclusão de conta) por 365 dias.'
   },
   {
     id: 'signed_urls',
@@ -43,4 +43,4 @@ export const DATA_RETENTION_ITEMS = [
 ]
 
 export const ACCOUNT_DELETION_NOTICE =
-  'A exclusão remove permanentemente sua conta, todas as operações, dados fiscais, preferências e imagens. Exporte um backup JSON antes, se precisar guardar uma cópia.'
+  'A exclusão remove permanentemente sua conta, todas as operações, dados fiscais, preferências e imagens. Esta ação não pode ser desfeita.'

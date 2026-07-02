@@ -2,7 +2,6 @@
  * Adapter Supabase — trades, settings, mídia, import e ATLAS.
  */
 
-import { exportWebBackupJson } from './backupService.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { atlasClient } from './atlasClient.js'
 import { getAllFlat, getSetting, setFlat } from './settingsClient.js'
@@ -32,8 +31,7 @@ function createSupabaseAdapter() {
     settings: {
       get: getSetting,
       set: setFlat,
-      getAll: getAllFlat,
-      exportFull: () => exportWebBackupJson()
+      getAll: getAllFlat
     },
 
     atlas: atlasClient,

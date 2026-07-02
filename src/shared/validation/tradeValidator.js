@@ -166,14 +166,6 @@ const VALIDATION_RULES = {
     maxLength: 20
   },
 
-  nota_execucao: {
-    required: false,
-    type: 'number',
-    min: 1,
-    max: 5,
-    integer: true
-  },
-
   contexto_mercado: {
     required: false,
     type: 'string',
@@ -197,20 +189,6 @@ const VALIDATION_RULES = {
     required: false,
     type: 'string',
     maxLength: 100
-  },
-
-  mfe: {
-    required: false,
-    type: 'number',
-    min: 0,
-    max: 999999.99
-  },
-
-  mae: {
-    required: false,
-    type: 'number',
-    min: 0,
-    max: 999999.99
   }
 }
 

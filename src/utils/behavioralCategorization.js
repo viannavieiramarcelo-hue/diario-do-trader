@@ -12,8 +12,7 @@ export const BEHAVIORAL_FIELD_META = [
     key: 'contexto_mercado',
     label: 'contexto de mercado (Tendência/Lateral/Abertura no painel esquerdo)'
   },
-  { key: 'estado_emocional', label: 'estado emocional' },
-  { key: 'nota_execucao', label: 'nota de execução' }
+  { key: 'estado_emocional', label: 'estado emocional' }
 ]
 
 function hasBehavioralValue(value) {
@@ -34,9 +33,6 @@ export function getMissingBehavioralFields(form) {
   }
   if (!hasBehavioralValue(form.estado_emocional)) {
     missing.push(BEHAVIORAL_FIELD_META[1])
-  }
-  if (form.nota_execucao == null || form.nota_execucao === '') {
-    missing.push(BEHAVIORAL_FIELD_META[2])
   }
   return missing
 }

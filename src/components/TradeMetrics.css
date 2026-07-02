@@ -49,6 +49,21 @@
   color: var(--cor-danger);
 }
 
+.hero-value--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--cor-texto-suave);
+}
+
+.hero-value-hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--cor-texto-secundario);
+}
+
 /* SECONDARY STATS */
 .secondary-stats {
   display: flex;
@@ -215,6 +230,46 @@
   color: var(--cor-texto-secundario);
 }
 
+.metric-card-value--empty {
+  color: var(--cor-texto-suave);
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* Micro-CTA para campos ausentes (alvo, stop, R:R, saída) */
+.metric-define-cta {
+  margin: 0;
+  padding: 0;
+  min-height: unset;
+  border: none;
+  background: transparent;
+  color: var(--cor-acao-em-texto);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--cor-acao-em-texto) 45%, transparent);
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.metric-define-cta:hover {
+  color: var(--cor-texto);
+  text-decoration-color: var(--cor-acao-em-texto);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.metric-define-cta:focus-visible {
+  outline: 2px solid var(--cor-acao-anel-fino, var(--cor-primaria));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .stat-value--neutral {
   color: var(--cor-texto);
 }
@@ -237,9 +292,54 @@
   }
 }
 
-.metrics-footnote {
-  margin-top: 10px;
+/* Bloco recolhível — Financeiro (contábil, menor prioridade) */
+.metrics-disclosure {
+  margin-bottom: 8px;
+}
+
+.metrics-disclosure__summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.75rem;
-  line-height: 1.45;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--cor-texto-suave);
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 0;
+  transition: color 0.15s ease;
+}
+
+.metrics-disclosure__summary:hover {
+  color: var(--cor-texto-secundario);
+}
+
+.metrics-disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+.metrics-disclosure__summary::before {
+  content: '›';
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 0.15s ease;
+}
+
+.metrics-disclosure[open] .metrics-disclosure__summary::before {
+  transform: rotate(90deg);
+}
+
+.metrics-disclosure__summary:focus-visible {
+  outline: 2px solid var(--cor-acao-anel-fino, var(--cor-primaria));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.metrics-disclosure__body {
+  margin-top: 16px;
 }

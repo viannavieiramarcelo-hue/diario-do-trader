@@ -7,6 +7,7 @@ import { logger } from '../utils'
 import {
   addTrade as addTradeRequest,
   deleteTrade as deleteTradeRequest,
+  deleteTrades as deleteTradesRequest,
   getTrades as getTradesRequest,
   getTradeById as getTradeByIdRequest,
   toggleFavorite as toggleFavoriteRequest,
@@ -143,6 +144,25 @@ export default function TradesProvider({ children }) {
     }
   }, [])
 
+  const deleteTrades = useCallback(async (tradeIds) => {
+    try {
+      const data = unwrapResponse(
+        await deleteTradesRequest(tradeIds),
+        'Falha ao excluir operações.'
+      )
+      const deleted = new Set(data?.deletedIds ?? tradeIds)
+      setTrades((prev) => prev.filter((t) => !deleted.has(t.id)))
+      return { success: true, data, message: null }
+    } catch (err) {
+      logger.error('TradesProvider: erro ao excluir trades em lote', err)
+      return {
+        success: false,
+        data: null,
+        message: err?.message || 'Falha ao excluir operações.'
+      }
+    }
+  }, [])
+
   const toggleFavorite = useCallback(
     async (id, isFavorite) => {
       const previous = trades.find((t) => t.id === id)?.is_favorite
@@ -197,6 +217,7 @@ export default function TradesProvider({ children }) {
       addTrade,
       updateTrade,
       deleteTrade,
+      deleteTrades,
       toggleFavorite
     }),
     [
@@ -211,6 +232,7 @@ export default function TradesProvider({ children }) {
       addTrade,
       updateTrade,
       deleteTrade,
+      deleteTrades,
       toggleFavorite
     ]
   )

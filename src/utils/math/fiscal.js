@@ -569,10 +569,15 @@ export function calculateSwingDarfForMonth(
  *   vencimentoDarf: Date
  * }>}
  */
-export function processConsolidatedFiscalHistory(trades) {
+export function processConsolidatedFiscalHistory(trades, options = {}) {
+  const {
+    openingLossDayTrade = 0,
+    openingLossSwingTrade = 0
+  } = options
+
   const grouped = groupTradesByMonthAndType(trades)
-  let dayTradePrejuizo = 0
-  let swingTradePrejuizo = 0
+  let dayTradePrejuizo = Math.max(0, openingLossDayTrade)
+  let swingTradePrejuizo = Math.max(0, openingLossSwingTrade)
   const result = []
 
   grouped.forEach((monthTrades, monthKey) => {
@@ -648,7 +653,7 @@ export function processConsolidatedFiscalHistory(trades) {
  *   totalDarfAPagar: number
  * }}
  */
-export function calculateConsolidatedSummary(consolidatedHistory) {
+export function calculateConsolidatedSummary(consolidatedHistory, options = {}) {
   const summary = {
     dayTrade: { totalLucro: 0, totalPrejuizo: 0, totalDarf: 0, prejuizoAtual: 0 },
     swingTrade: {
@@ -685,11 +690,14 @@ export function calculateConsolidatedSummary(consolidatedHistory) {
     summary.totalDarfAPagar += month.totalDarfAPagar
   })
 
-  // Get current accumulated losses
+  // Get current accumulated losses (or opening balance when there are no months yet)
   if (consolidatedHistory.length > 0) {
     const lastMonth = consolidatedHistory[consolidatedHistory.length - 1]
     summary.dayTrade.prejuizoAtual = lastMonth.dayTrade.prejuizoAcumulado
     summary.swingTrade.prejuizoAtual = lastMonth.swingTrade.prejuizoAcumulado
+  } else if (options?.openingLossDayTrade || options?.openingLossSwingTrade) {
+    summary.dayTrade.prejuizoAtual = Math.max(0, options.openingLossDayTrade ?? 0)
+    summary.swingTrade.prejuizoAtual = Math.max(0, options.openingLossSwingTrade ?? 0)
   }
 
   // Round all values

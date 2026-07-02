@@ -1,18 +1,24 @@
 export default function TaxesSkeleton() {
   return (
     <>
-      <div className="taxes-top-cards">
+      <div className="taxes-skeleton">
+        <div className="taxes-skeleton__panel taxes-skeleton__panel--tall">
+          <div className="taxes-skeleton__line taxes-skeleton__line--title" />
+          <div className="taxes-skeleton__line taxes-skeleton__line--sub" />
+          <div className="taxes-skeleton__line taxes-skeleton__line--value" />
+          <div className="taxes-skeleton__line taxes-skeleton__line--sub" />
+        </div>
         {[1, 2, 3].map((i) => (
-          <div key={i} className="taxes-skeleton-card">
-            <div className="taxes-skeleton-title"></div>
-            <div className="taxes-skeleton-value"></div>
-            <div className="taxes-skeleton-sub"></div>
+          <div key={i} className="taxes-skeleton__panel">
+            <div className="taxes-skeleton__line taxes-skeleton__line--title" />
+            <div className="taxes-skeleton__line taxes-skeleton__line--value" />
+            <div className="taxes-skeleton__line taxes-skeleton__line--sub" />
           </div>
         ))}
       </div>
-      <div className="taxes-skeleton-card" style={{ flex: 1 }}>
-        <div className="taxes-skeleton-title"></div>
-        <div className="taxes-skeleton-value" style={{ width: '100%', height: '200px' }}></div>
+      <div className="taxes-skeleton__table">
+        <div className="taxes-skeleton__line taxes-skeleton__line--title" />
+        <div className="taxes-skeleton__line taxes-skeleton__line--sub" />
       </div>
     </>
   )

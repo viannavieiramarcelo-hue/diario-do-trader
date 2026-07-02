@@ -22,8 +22,16 @@ export function useDiaryPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const statsNavAppliedRef = useRef(false)
-  const { trades, isLoading, error, refreshTrades, deleteTrade, toggleFavorite, loadTradeDetail } =
-    useTrades()
+  const {
+    trades,
+    isLoading,
+    error,
+    refreshTrades,
+    deleteTrade,
+    deleteTrades,
+    toggleFavorite,
+    loadTradeDetail
+  } = useTrades()
   const [activeModal, setActiveModal] = useState(null)
   const [selectedTrade, setSelectedTrade] = useState(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
@@ -33,6 +41,10 @@ export function useDiaryPage() {
   const [filterPresetVersion, setFilterPresetVersion] = useState(0)
   const [filterPreset, setFilterPreset] = useState(null)
   const [visibleTradeLimit, setVisibleTradeLimit] = useState(DIARY_LIST_INITIAL_LIMIT)
+  const [isSelectionMode, setIsSelectionMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false)
+  const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false)
   const { pregaoFiscalByDate, handlePregaoFiscalUpdated } = usePregaoFiscalMap(trades, {
     refreshTrades
   })
@@ -117,6 +129,17 @@ export function useDiaryPage() {
   useEffect(() => {
     setVisibleTradeLimit(DIARY_LIST_INITIAL_LIMIT)
   }, [filters])
+
+  // Mantém a seleção coerente com a lista filtrada (trades ocultos saem da seleção).
+  useEffect(() => {
+    if (!isSelectionMode) return
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev
+      const visible = new Set(filteredTrades.map((t) => t.id))
+      const next = new Set([...prev].filter((id) => visible.has(id)))
+      return next.size === prev.size ? prev : next
+    })
+  }, [filteredTrades, isSelectionMode])
 
   const filtersActive = useMemo(
     () =>
@@ -271,6 +294,77 @@ export function useDiaryPage() {
     [toggleFavorite, toast]
   )
 
+  // ===== Seleção múltipla / exclusão em lote =====
+
+  const enterSelectionMode = useCallback(() => {
+    setIsSelectionMode(true)
+    setSelectedIds(new Set())
+  }, [])
+
+  const exitSelectionMode = useCallback(() => {
+    setIsSelectionMode(false)
+    setSelectedIds(new Set())
+    setBulkConfirmOpen(false)
+  }, [])
+
+  const toggleTradeSelection = useCallback((id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+      return next
+    })
+  }, [])
+
+  const allFilteredSelected = useMemo(
+    () => filteredTrades.length > 0 && filteredTrades.every((t) => selectedIds.has(t.id)),
+    [filteredTrades, selectedIds]
+  )
+
+  const toggleSelectAll = useCallback(() => {
+    setSelectedIds((prev) => {
+      const allIds = filteredTrades.map((t) => t.id)
+      const allSelected = allIds.length > 0 && allIds.every((id) => prev.has(id))
+      return allSelected ? new Set() : new Set(allIds)
+    })
+  }, [filteredTrades])
+
+  const requestBulkDelete = useCallback(() => {
+    if (selectedIds.size === 0) return
+    setBulkConfirmOpen(true)
+  }, [selectedIds])
+
+  const cancelBulkDelete = useCallback(() => {
+    setBulkConfirmOpen(false)
+  }, [])
+
+  const confirmBulkDelete = useCallback(async () => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0) return
+
+    setIsBulkDeleting(true)
+    try {
+      const res = await deleteTrades(ids)
+      if (res.success) {
+        const deletedCount = res.data?.deletedIds?.length ?? ids.length
+        toast.success(
+          deletedCount === 1
+            ? 'Trade excluído com sucesso!'
+            : `${deletedCount} trades excluídos com sucesso!`
+        )
+        exitSelectionMode()
+      } else {
+        toast.error(`Erro ao excluir: ${res.message}`, 6000)
+        setBulkConfirmOpen(false)
+      }
+    } finally {
+      setIsBulkDeleting(false)
+    }
+  }, [selectedIds, deleteTrades, toast, exitSelectionMode])
+
   const formatHeaderDate = useCallback((isoString) => {
     if (!isoString) return 'Data Desconhecida'
     const date = new Date(isoString)
@@ -359,6 +453,19 @@ export function useDiaryPage() {
     handleCloseForm,
     handleDelete,
     handleToggleFavorite,
+    isSelectionMode,
+    selectedIds,
+    selectedCount: selectedIds.size,
+    allFilteredSelected,
+    isBulkDeleting,
+    bulkConfirmOpen,
+    enterSelectionMode,
+    exitSelectionMode,
+    toggleTradeSelection,
+    toggleSelectAll,
+    requestBulkDelete,
+    cancelBulkDelete,
+    confirmBulkDelete,
     tradeGroups,
     visibleTradeGroups: diaryListSlice.groups,
     hasMoreDiaryTrades: diaryListSlice.hasMore,

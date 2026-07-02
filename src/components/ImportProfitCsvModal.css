@@ -10,7 +10,6 @@
   align-items: center;
   justify-content: center;
   background-color: var(--cor-modal-overlay);
-  backdrop-filter: blur(2px);
   pointer-events: auto;
   animation: import-csv-fade-in 160ms ease-out;
 }

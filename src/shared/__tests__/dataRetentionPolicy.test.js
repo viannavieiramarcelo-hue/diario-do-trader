@@ -19,7 +19,7 @@ describe('dataRetentionPolicy', () => {
     expect(TRADE_MEDIA_SIGNED_URL_TTL_SEC).toBe(3600)
   })
 
-  it('avisa sobre export antes da exclusão de conta', () => {
-    expect(ACCOUNT_DELETION_NOTICE).toMatch(/backup json/i)
+  it('avisa que a exclusão de conta é irreversível', () => {
+    expect(ACCOUNT_DELETION_NOTICE).toMatch(/não pode ser desfeita/i)
   })
 })

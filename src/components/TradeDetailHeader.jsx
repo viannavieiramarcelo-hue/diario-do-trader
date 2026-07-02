@@ -1,13 +1,10 @@
+import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { Calendar, Clock, Pencil, Trash2, X } from 'lucide-react'
-import { getTimeFromDate, getDateFromDate } from '../utils'
+import { calculateTradeResult, formatCurrency, getTimeFromDate, getDateFromDate } from '../utils'
 
 function buildHeadline(trade) {
-  const parts = []
-  if (trade.ativo) parts.push(trade.ativo)
-  const time = getTimeFromDate(trade.datetime_entrada)
-  if (time) parts.push(`${time}h`)
-  return parts.length > 0 ? parts.join(' · ') : 'Trade'
+  return trade.ativo?.trim() || 'Trade'
 }
 
 function isNarrativeFieldEmpty(value) {
@@ -32,13 +29,37 @@ export default function TradeDetailHeader({
 }) {
   const headline = buildHeadline(trade)
   const showNarrativeDot = narrativeIncomplete(trade)
+  const { liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
+
+  const resultDisplay = useMemo(() => {
+    if (!isFechado) {
+      return { label: 'Em aberto', tone: 'open', ariaLabel: 'Trade em aberto' }
+    }
+
+    const formatted = formatCurrency(liquido)
+    const tone = liquido > 0 ? 'profit' : 'loss'
+
+    return {
+      label: formatted,
+      tone,
+      ariaLabel: `Resultado líquido: ${formatted}`
+    }
+  }, [isFechado, liquido])
 
   return (
     <div className="journal-header">
       <div className="journal-header__main flex-col">
-        <h2 id="trade-detail-title" className="journal-title">
-          {headline}
-        </h2>
+        <div className="journal-title-row">
+          <h2 id="trade-detail-title" className="journal-title">
+            {headline}
+          </h2>
+          <span
+            className={`journal-result journal-result--${resultDisplay.tone}`}
+            aria-label={resultDisplay.ariaLabel}
+          >
+            {resultDisplay.label}
+          </span>
+        </div>
 
         <div className="header-tab-selector" role="tablist" aria-label="Conteúdo do trade">
           <button
@@ -78,7 +99,7 @@ export default function TradeDetailHeader({
             aria-label="Editar trade"
             onClick={() => onEdit(trade)}
           >
-            <Pencil />
+            <Pencil size={16} />
           </button>
           <button
             type="button"
@@ -87,7 +108,7 @@ export default function TradeDetailHeader({
             aria-label="Excluir trade"
             onClick={onDeleteClick}
           >
-            <Trash2 />
+            <Trash2 size={16} />
           </button>
           <button
             type="button"
@@ -96,16 +117,16 @@ export default function TradeDetailHeader({
             aria-label="Fechar"
             onClick={onClose}
           >
-            <X />
+            <X size={18} />
           </button>
         </div>
 
         <div className="journal-meta">
           <span className="journal-meta__item">
-            <Calendar aria-hidden /> {getDateFromDate(trade.datetime_entrada)}
+            <Calendar size={14} aria-hidden /> {getDateFromDate(trade.datetime_entrada)}
           </span>
           <span className="journal-meta__item">
-            <Clock aria-hidden /> {getTimeFromDate(trade.datetime_entrada)}
+            <Clock size={14} aria-hidden /> {getTimeFromDate(trade.datetime_entrada)}
           </span>
         </div>
       </div>

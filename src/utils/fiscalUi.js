@@ -43,3 +43,42 @@ export function getPaymentStatus(payments, monthKey, tipo = 'DAY_TRADE') {
   const payment = payments.find((p) => p.month_key === monthKey && p.tipo === tipo)
   return payment?.status || 'PENDENTE'
 }
+
+/**
+ * Status de exibição de uma competência mensal.
+ * Só retorna PENDENTE/PAGO/ATRASADO quando há DARF devido (> 0).
+ *
+ * @returns {{ code: string, label: string }}
+ */
+export function resolveCompetenceStatus(month, payments) {
+  if (!month) {
+    return { code: 'NEUTRO', label: '—' }
+  }
+
+  if (month.darfAPagar > 0) {
+    const paymentStatus = getPaymentStatus(payments, month.monthKey)
+    const labels = {
+      PENDENTE: 'Pendente',
+      PAGO: 'Pago',
+      ATRASADO: 'Atrasado'
+    }
+    return {
+      code: paymentStatus,
+      label: labels[paymentStatus] || paymentStatus
+    }
+  }
+
+  if (month.lucroLiquido < 0) {
+    return { code: 'ACUMULADO', label: 'Acumulado' }
+  }
+
+  if (month.swingTradeIsento && month.lucroLiquido > 0) {
+    return { code: 'ISENTO', label: 'Isento' }
+  }
+
+  if (month.lucroLiquido > 0) {
+    return { code: 'COMPENSADO', label: 'Compensado' }
+  }
+
+  return { code: 'NEUTRO', label: '—' }
+}

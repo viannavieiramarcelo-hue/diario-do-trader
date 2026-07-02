@@ -12,9 +12,11 @@ import {
   roundFloat,
   calculateTradeResult,
   formatCurrency,
+  formatCurrencyCompact,
   calculateEquityCurveInR,
   calculateRiskValue,
   sumRiskBrlForDay,
+  sumRealizedPnlForDay,
   calculateSharpeLikeR,
   buildBehavioralInsights,
   buildTimingInsights
@@ -360,6 +362,43 @@ describe('math.js - Utilitários Financeiros', () => {
     })
   })
 
+  describe('sumRealizedPnlForDay()', () => {
+    it('deve somar P&L líquido de trades fechados do dia e ignorar abertos', () => {
+      const trades = [
+        {
+          datetime_entrada: '2026-05-10 10:00:00',
+          preco_entrada: 100,
+          preco_saida: 110,
+          valor_tick: 1,
+          qtd_contratos: 1,
+          tipo_operacao: 'Compra'
+        },
+        {
+          datetime_entrada: '2026-05-10 14:00:00',
+          preco_entrada: 100,
+          preco_saida: 90,
+          valor_tick: 1,
+          qtd_contratos: 1,
+          tipo_operacao: 'Compra'
+        },
+        {
+          datetime_entrada: '2026-05-10 16:00:00',
+          preco_entrada: 100,
+          tipo_operacao: 'Compra'
+        },
+        {
+          datetime_entrada: '2026-05-11 10:00:00',
+          preco_entrada: 100,
+          preco_saida: 105,
+          valor_tick: 1,
+          qtd_contratos: 1,
+          tipo_operacao: 'Compra'
+        }
+      ]
+      expect(sumRealizedPnlForDay(trades, '2026-05-10')).toBe(0)
+    })
+  })
+
   // ==========================================================================
   // formatCurrency - Formatação de moeda
   // ==========================================================================
@@ -404,6 +443,30 @@ describe('math.js - Utilitários Financeiros', () => {
     it('deve formatar valores muito grandes', () => {
       expect(formatCurrency(1000000)).toBe('R$ 1.000.000,00')
       expect(formatCurrency(999999999.99)).toBe('R$ 999.999.999,99')
+    })
+  })
+
+  describe('formatCurrencyCompact()', () => {
+    it('deve usar formato integral abaixo de 100 mil', () => {
+      expect(formatCurrencyCompact(99_999.99)).toBe('R$ 99.999,99')
+      expect(formatCurrencyCompact(-50_000)).toBe('-R$ 50.000,00')
+    })
+
+    it('deve abreviar em mil a partir de 100 mil', () => {
+      expect(formatCurrencyCompact(100_000)).toBe('R$ 100 mil')
+      expect(formatCurrencyCompact(125_432.1)).toBe('R$ 125,4 mil')
+      expect(formatCurrencyCompact(-125_432.1)).toBe('-R$ 125,4 mil')
+    })
+
+    it('deve abreviar em mi a partir de 1 milhão', () => {
+      expect(formatCurrencyCompact(1_000_000)).toBe('R$ 1 mi')
+      expect(formatCurrencyCompact(2_345_678)).toBe('R$ 2,3 mi')
+      expect(formatCurrencyCompact(-9_500_000)).toBe('-R$ 9,5 mi')
+    })
+
+    it('deve retornar "-" para valores inválidos', () => {
+      expect(formatCurrencyCompact(null)).toBe('-')
+      expect(formatCurrencyCompact(undefined)).toBe('-')
     })
   })
 
@@ -502,8 +565,7 @@ describe('math.js - Utilitários Financeiros', () => {
         statsByContextoMercado: [
           { name: 'Em tendência', totalTrades: 10, expectancy: -0.2, winRate: 40, result: -100 }
         ],
-        statsByEstadoEmocional: [],
-        statsByNotaExecucao: []
+        statsByEstadoEmocional: []
       }
       const lines = buildBehavioralInsights(stats)
       expect(lines.length).toBeGreaterThanOrEqual(1)

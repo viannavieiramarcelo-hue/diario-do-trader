@@ -25,7 +25,7 @@ export default function TradeDetailBody({ activeTab, trade, metrics, onEdit }) {
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.2 }}
           >
-            <TradeMetricsTab trade={trade} metrics={metrics} />
+            <TradeMetricsTab trade={trade} metrics={metrics} onEdit={onEdit} />
           </motion.div>
         )}
       </AnimatePresence>

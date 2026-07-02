@@ -4,7 +4,6 @@
  */
 
 import { atlasClient } from './atlasClient.js'
-import { exportWebBackupJson } from './backupService.js'
 import { importClient } from './importClient.js'
 import { getAllFlat, getSetting, setFlat } from './settingsClient.js'
 import {
@@ -26,8 +25,7 @@ export const supabaseAdapter = {
   settings: {
     get: getSetting,
     set: setFlat,
-    getAll: getAllFlat,
-    exportFull: exportWebBackupJson
+    getAll: getAllFlat
   },
   atlas: atlasClient,
   imports: importClient,

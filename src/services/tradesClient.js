@@ -5,10 +5,10 @@
 import {
   addTrade,
   deleteTrade,
+  deleteTrades,
   getDistinctSetups,
   getTradeById,
   getTrades,
-  getTradesForBackup,
   toggleFavorite,
   tradesService,
   updateTrade
@@ -19,10 +19,10 @@ export const tradesClient = tradesService
 export {
   getTrades,
   getTradeById,
-  getTradesForBackup,
   addTrade,
   updateTrade,
   deleteTrade,
+  deleteTrades,
   toggleFavorite,
   getDistinctSetups
 }

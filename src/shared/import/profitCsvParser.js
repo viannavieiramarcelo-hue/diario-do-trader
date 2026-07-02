@@ -114,6 +114,19 @@ export function parseBrDateTime(raw) {
   return `${yyyy}-${mm}-${dd} ${hh}:${mi}:00`
 }
 
+/**
+ * Normaliza códigos de contratos futuros do Profit para o padrão do projeto.
+ * Ex.: WINQ26 -> WINFUT, WDOQ26 -> WDOFUT. Demais códigos são apenas
+ * normalizados para maiúsculas sem alteração.
+ */
+export function normalizeFutureAsset(ativo) {
+  if (!ativo || typeof ativo !== 'string') return ativo
+  const upper = ativo.trim().toUpperCase()
+  if (/^WIN[A-Z]\d+$/.test(upper)) return 'WINFUT'
+  if (/^WDO[A-Z]\d+$/.test(upper)) return 'WDOFUT'
+  return upper
+}
+
 export function inferTickFromAsset(ativo) {
   if (!ativo || typeof ativo !== 'string') {
     return { valor_tick: null, tipo_ativo: 'Futuro' }
@@ -260,6 +273,7 @@ export function parseProfitCsv(input) {
     const precoEntrada = lado === 'C' ? precoCompra : precoVenda
     const precoSaida = lado === 'C' ? precoVenda : precoCompra
 
+    const ativo = normalizeFutureAsset(ativoRaw)
     const { valor_tick: tickInferido, tipo_ativo: tipoAtivo } = inferTickFromAsset(ativoRaw)
     const warnings = []
     if (tickInferido === null) {
@@ -276,7 +290,7 @@ export function parseProfitCsv(input) {
       tipo_ativo: tipoAtivo,
       tipo_ordem: 'Mercado',
       tempo_grafico: '5m',
-      ativo: ativoRaw,
+      ativo,
       tipo_operacao: tipoOperacao,
       datetime_entrada: datetimeEntrada,
       datetime_saida: datetimeSaida,

@@ -33,8 +33,7 @@ export function buildBehavioralInsights(stats) {
 
   const sections = [
     { category: 'Contexto', data: stats.statsByContextoMercado },
-    { category: 'Emoção', data: stats.statsByEstadoEmocional },
-    { category: 'Nota de execução', data: stats.statsByNotaExecucao }
+    { category: 'Emoção', data: stats.statsByEstadoEmocional }
   ]
 
   for (const { category, data } of sections) {
@@ -107,7 +106,7 @@ export function buildTimingInsights(stats) {
         gapFormatted: `${roundFloat(gap, 2)}R`,
         severity: row.expectancy < 0 ? 'high' : 'med',
         score: gap * Math.sqrt(row.totalTrades),
-        text: `${kindLabel} «${row.name}»: expectativa ${fmtR(row.expectancy)} (${row.totalTrades} trades) vs global ${fmtR(bench)}. ${kindLabel === 'Dia da semana' ? '(agregado — veja detalhe por hora no heatmap) ' : ''}${TIMING_ACTION_LINE}`,
+        text: `${kindLabel} «${row.name}»: expectativa ${fmtR(row.expectancy)} (${row.totalTrades} trades) vs global ${fmtR(bench)}. ${kindLabel === 'Dia da semana' ? '(leitura agregada; confirme com amostra antes de agir) ' : ''}${TIMING_ACTION_LINE}`,
         actionLine: TIMING_ACTION_LINE
       })
     }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
-import { Compass, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { buildNextActions } from '../utils/math/index'
 import './StatsNextActions.css'
 
@@ -34,19 +34,20 @@ function StatsNextActions({ stats }) {
 
   return (
     <section className="bento-card stats-next-actions" aria-labelledby="stats-next-actions-heading">
-      <div className="stats-next-actions__header">
-        <div className="stats-next-actions__title-row">
-          <Compass size={18} className="stats-next-actions__icon" aria-hidden />
-          <h2 id="stats-next-actions-heading" className="stats-next-actions__title">
+      <div className="bento-card-header stats-next-actions__card-header">
+        <div className="bento-card-title-row">
+          <h2 id="stats-next-actions-heading" className="bento-card-title">
             Próximas ações da semana
           </h2>
-          <span className="stats-next-actions__count">{actions.length} de 3</span>
         </div>
-        <p className="stats-next-actions__lead">
-          Top movimentos priorizados pelo impacto. Derivados automaticamente do recorte atual — use
-          como pauta da sua revisão semanal.
-        </p>
+        <span className="bento-card-sub">
+          {actions.length} {actions.length === 1 ? 'ação' : 'ações'}
+        </span>
       </div>
+      <p className="stats-next-actions__lead">
+        Top movimentos priorizados pelo impacto. Derivados automaticamente do recorte atual — use
+        como pauta da sua revisão semanal.
+      </p>
 
       <ol className="stats-next-actions__list">
         {actions.map((a, idx) => (

@@ -73,12 +73,10 @@ describe('buildNextActions() — setup negativo', () => {
     },
     statsByContextoMercado: [],
     statsByEstadoEmocional: [],
-    statsByNotaExecucao: [],
     insightsTiming: [],
     maxDrawdown: { inDrawdown: false },
     streaks: { currentStreak: { type: 'win', length: 1 } },
-    efficiencyIndex: { value: 50 },
-    averageExcursions: { mfeCount: 0 }
+    efficiencyIndex: { value: 50, tradesAnalisados: 0 },
   }
 
   it('gera ação quando setup tem expectancy < -0.15R e result negativo', () => {
@@ -126,43 +124,15 @@ describe('buildNextActions() — setup negativo', () => {
       statsBySetup: [],
       statsByContextoMercado: [{ name: 'Não Informado', totalTrades: 12 }],
       statsByEstadoEmocional: [],
-      statsByNotaExecucao: [],
       insightsTiming: [],
       streaks: { currentStreak: { type: 'win', length: 1 } },
-      efficiencyIndex: { value: 50 },
-      averageExcursions: { mfeCount: 0 },
+      efficiencyIndex: { value: 50, tradesAnalisados: 0 },
       maxDrawdown: { inDrawdown: false }
     }
     const actions = buildNextActions(stats, { topN: 5 })
     const tag = actions.find((a) => a.id === 'categorize-trades')
     expect(tag?.title).toMatch(/Completar categorias/i)
     expect(tag?.detail).toMatch(/fechar o próximo trade/i)
-  })
-
-  it('prioriza insight de timing severo acima de oportunidades fracas', () => {
-    const stats = {
-      ...baseStats,
-      statsBySetup: [
-        {
-          setup: 'Escalar',
-          totalTrades: 8,
-          expectancy: 0.35,
-          result: 200
-        }
-      ],
-      insightsTiming: [
-        {
-          id: 'tm-horario-14:00',
-          severity: 'high',
-          text: 'Horário «14:00»: expectativa -0.30R (8 trades) vs global +0.10R.'
-        }
-      ]
-    }
-    const actions = buildNextActions(stats, { topN: 3 })
-    const timing = actions.find((a) => a.category === 'timing')
-    expect(timing).toBeDefined()
-    expect(timing.priority).toBeGreaterThanOrEqual(55)
-    expect(timing.tone).toBe('danger')
   })
 })
 
@@ -276,11 +246,9 @@ describe('buildNextActions() — drawdown longo', () => {
       statsBySetup: [],
       statsByContextoMercado: [],
       statsByEstadoEmocional: [],
-      statsByNotaExecucao: [],
       insightsTiming: [],
       streaks: { currentStreak: { type: 'win', length: 1 } },
-      efficiencyIndex: { value: 50 },
-      averageExcursions: { mfeCount: 0 },
+      efficiencyIndex: { value: 50, tradesAnalisados: 0 },
       maxDrawdown: {
         inDrawdown: true,
         currentDrawdown: 500,

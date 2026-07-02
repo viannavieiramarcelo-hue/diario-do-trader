@@ -4,7 +4,7 @@ import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
 import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
 import { useLazyTradeImage } from '../hooks/useLazyTradeImage'
-import { Star } from 'lucide-react'
+import { Check, Star } from 'lucide-react'
 
 /**
  * Card compacto para exibição de trade na lista principal.
@@ -27,7 +27,14 @@ import { Star } from 'lucide-react'
  * @param {function} props.onOpen - Callback para abrir os detalhes do trade
  * @param {function} [props.onToggleFavorite] - Callback para alternar favorito
  */
-function TradeCard({ trade, onOpen, onToggleFavorite }) {
+function TradeCard({
+  trade,
+  onOpen,
+  onToggleFavorite,
+  selectionMode = false,
+  isSelected = false,
+  onToggleSelect
+}) {
   const {
     id,
     ativo,
@@ -59,8 +66,12 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
   const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
 
   const handleActivate = useCallback(() => {
+    if (selectionMode) {
+      if (typeof onToggleSelect === 'function') onToggleSelect(id)
+      return
+    }
     if (typeof onOpen === 'function') onOpen(trade)
-  }, [onOpen, trade])
+  }, [selectionMode, onToggleSelect, id, onOpen, trade])
 
   const handleKeyDown = useCallback(
     (event) => {
@@ -83,20 +94,42 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
       ? `resultado ${liquidoFiscal >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(liquidoFiscal)}`
       : 'trade em aberto'
     const ativoTxt = `${ativo || 'ativo desconhecido'}${tempo_grafico ? ` ${tempo_grafico}` : ''}`
-    return `Trade ${ativoTxt}, ${direcao}, ${dataTxt}, ${setupTxt}, ${resultadoTxt}. Pressione Enter para abrir.`
-  }, [ativo, tempo_grafico, tipo_operacao, datetime_entrada, setup, isFechado, liquidoFiscal])
+    const acao = selectionMode
+      ? `Pressione Enter para ${isSelected ? 'desmarcar' : 'selecionar'}.`
+      : 'Pressione Enter para abrir.'
+    return `Trade ${ativoTxt}, ${direcao}, ${dataTxt}, ${setupTxt}, ${resultadoTxt}. ${acao}`
+  }, [
+    ativo,
+    tempo_grafico,
+    tipo_operacao,
+    datetime_entrada,
+    setup,
+    isFechado,
+    liquidoFiscal,
+    selectionMode,
+    isSelected
+  ])
 
   return (
     <article
-      className="trade-card"
+      className={`trade-card ${selectionMode ? 'is-selectable' : ''} ${isSelected ? 'is-selected' : ''}`}
       data-result={resultSignal}
       ref={containerRef}
-      role="button"
+      role={selectionMode ? 'checkbox' : 'button'}
+      aria-checked={selectionMode ? isSelected : undefined}
       tabIndex={0}
       aria-label={ariaLabel}
       onClick={handleActivate}
       onKeyDown={handleKeyDown}
     >
+      {selectionMode && (
+        <span
+          className={`trade-card__select-indicator ${isSelected ? 'is-checked' : ''}`}
+          aria-hidden="true"
+        >
+          {isSelected && <Check size={14} strokeWidth={3} />}
+        </span>
+      )}
       <div className="card-image">
         {imageSrc ? (
           <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" onError={handleImageError} />
@@ -109,6 +142,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
         )}
       </div>
 
+      {!selectionMode && (
       <button
         type="button"
         className={`btn-favorite ${is_favorite ? 'active' : ''}`}
@@ -130,6 +164,7 @@ function TradeCard({ trade, onOpen, onToggleFavorite }) {
       >
         <Star width={22} height={22} fill={is_favorite ? 'currentColor' : 'none'} />
       </button>
+      )}
 
       <div className="card-content">
         <div className="card-block card-block--identity">
@@ -193,7 +228,11 @@ TradeCard.propTypes = {
    * Recebe o objeto `trade` como argumento.
    */
   onOpen: PropTypes.func,
-  onToggleFavorite: PropTypes.func
+  onToggleFavorite: PropTypes.func,
+  /** Modo de seleção múltipla: card vira checkbox e clique alterna seleção. */
+  selectionMode: PropTypes.bool,
+  isSelected: PropTypes.bool,
+  onToggleSelect: PropTypes.func
 }
 
 // Otimização: Só re-renderiza se as props mudarem profundamente
