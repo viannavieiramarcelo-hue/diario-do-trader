@@ -312,3 +312,52 @@
   color: var(--cor-texto-secundario);
   font-weight: 500;
 }
+
+/* ============ Modo de seleção múltipla ============ */
+
+.trade-card.is-selectable {
+  user-select: none;
+}
+
+.trade-card.is-selectable:hover {
+  border-color: var(--cor-acao-borda);
+}
+
+.trade-card.is-selected {
+  border-color: var(--cor-acao-ring);
+  box-shadow: 0 0 0 2px var(--cor-acao-anel-fino);
+}
+
+.trade-card.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cor-acao-tinta-10);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.trade-card__select-indicator {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 2px solid var(--cor-borda-light);
+  background: var(--cor-fundo-modal);
+  color: transparent;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.trade-card__select-indicator.is-checked {
+  background: var(--cor-acao);
+  border-color: var(--cor-acao-ring);
+  color: #fff;
+}

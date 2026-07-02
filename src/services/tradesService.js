@@ -44,13 +44,10 @@ const WRITABLE_FIELDS = [
   'aprendizado',
   'seguiu_plano',
   'estado_emocional',
-  'nota_execucao',
   'contexto_mercado',
   'narrativa_bruta',
   'atlas_analysis',
   'modelo_al_brooks',
-  'mfe',
-  'mae',
   'risco_planejado_brl',
   'risco_pts_ate_stop'
 ]
@@ -64,11 +61,8 @@ const NUMERIC_FIELDS = [
   'valor_tick',
   'custo_operacional',
   'irrf_descontado',
-  'mfe',
-  'mae',
   'risco_planejado_brl',
-  'risco_pts_ate_stop',
-  'nota_execucao'
+  'risco_pts_ate_stop'
 ]
 
 const TRADE_DETAIL_COLUMNS = TRADE_DETAIL_SELECT
@@ -257,24 +251,6 @@ export async function getTrades() {
   })
 }
 
-/** Export/backup — payload completo por operação. */
-export async function getTradesForBackup() {
-  return runTradeAction(async () => {
-    await requireUserId()
-
-    const { data, error } = await supabase
-      .from('trades')
-      .select(TRADE_DETAIL_COLUMNS)
-      .order('datetime_entrada', { ascending: false })
-
-    if (error) {
-      throw new Error(mapSupabaseError(error, 'Falha ao carregar operações.'))
-    }
-
-    return (data ?? []).map((row) => normalizeTradeRow(row, { detail: true }))
-  })
-}
-
 export async function addTrade(tradeData) {
   return runTradeAction(async () => {
     const userId = await requireUserId()
@@ -433,6 +409,64 @@ export async function deleteTrade(tradeId) {
   })
 }
 
+/**
+ * Exclui vários trades de uma vez (seleção múltipla no Diário).
+ * Remove as mídias associadas e apaga os registros em uma única query.
+ *
+ * @param {Array<string|number>} tradeIds
+ * @returns {Promise<{ success: boolean, data?: { deletedIds: Array }, message?: string }>}
+ */
+export async function deleteTrades(tradeIds) {
+  return runTradeAction(async () => {
+    await requireUserId()
+
+    const ids = Array.isArray(tradeIds) ? tradeIds : []
+    if (ids.length === 0) {
+      throw new Error('Nenhuma operação selecionada para exclusão.')
+    }
+
+    for (const id of ids) {
+      const validation = validateTradeId(id)
+      if (!validation.valid) {
+        throw new Error(validation.error)
+      }
+    }
+
+    const { data: existing, error: fetchError } = await supabase
+      .from('trades')
+      .select('id, path_imagem')
+      .in('id', ids)
+
+    if (fetchError) {
+      throw new Error(mapSupabaseError(fetchError, 'Falha ao carregar operações.'))
+    }
+
+    if (!existing?.length) {
+      throw new Error('Nenhuma das operações foi encontrada.')
+    }
+
+    // Mídias primeiro; falha individual não bloqueia a exclusão dos registros.
+    await Promise.allSettled(
+      existing
+        .filter((t) => t.path_imagem)
+        .map((t) => removeTradeMediaAtPath(t.path_imagem))
+    )
+
+    const foundIds = existing.map((t) => t.id)
+    const { data, error } = await supabase
+      .from('trades')
+      .delete()
+      .in('id', foundIds)
+      .select('id')
+
+    if (error) {
+      throw new Error(mapSupabaseError(error, 'Falha ao excluir operações.'))
+    }
+
+    return { deletedIds: (data || []).map((t) => t.id) }
+  })
+}
+
 export async function toggleFavorite(id, isFavorite) {
   return runTradeAction(async () => {
     await requireUserId()
@@ -500,10 +534,10 @@ export async function getDistinctSetups() {
 export const tradesService = {
   getTrades,
   getTradeById,
-  getTradesForBackup,
   addTrade,
   updateTrade,
   deleteTrade,
+  deleteTrades,
   toggleFavorite,
   getDistinctSetups
 }

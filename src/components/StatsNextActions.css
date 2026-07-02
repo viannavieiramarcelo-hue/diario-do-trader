@@ -10,6 +10,10 @@
   background: linear-gradient(180deg, var(--cor-fundo-claro) 0%, var(--cor-fundo-modal) 100%);
 }
 
+.stats-next-actions__card-header {
+  margin-bottom: 8px;
+}
+
 .stats-next-actions__header {
   display: flex;
   flex-direction: column;
@@ -29,14 +33,14 @@
 
 .stats-next-actions__title {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--cor-texto);
 }
 
 .stats-next-actions__count {
   margin-left: auto;
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -49,8 +53,8 @@
 }
 
 .stats-next-actions__lead {
-  margin: 0;
-  font-size: 0.8rem;
+  margin: 0 0 16px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--cor-texto-secundario);
 }
@@ -117,7 +121,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  font-size: 0.85rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--cor-texto);
   background: var(--cor-fundo-claro);
@@ -128,7 +132,7 @@
 .stats-next-actions__item--danger .stats-next-actions__rank {
   background: var(--cor-danger-bg-strong);
   border-color: var(--cor-danger-border);
-  color: var(--cor-danger);
+  color: var(--cor-danger-texto);
 }
 
 .stats-next-actions__item--warning .stats-next-actions__rank {
@@ -152,7 +156,7 @@
 
 .stats-next-actions__action-title {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--cor-texto);
   line-height: 1.35;
@@ -160,7 +164,7 @@
 
 .stats-next-actions__action-detail {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--cor-texto-secundario);
 }
@@ -171,7 +175,7 @@
   gap: 6px;
   padding: 8px 14px;
   border-radius: 8px;
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   border: 1px solid var(--cor-acao-borda);
   background: var(--cor-acao-tinta-15);

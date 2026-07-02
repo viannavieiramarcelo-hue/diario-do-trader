@@ -5,7 +5,12 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 
-const browserAppFiles = ['src/**/*.{js,jsx}', 'vite.config.mjs', 'eslint.config.mjs']
+const browserAppFiles = [
+  'src/**/*.{js,jsx}',
+  'landing/**/*.js',
+  'vite.config.mjs',
+  'eslint.config.mjs'
+]
 
 const nodeFiles = ['jest.config.cjs', 'jest.setup.js', 'scripts/**/*.mjs']
 

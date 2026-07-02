@@ -17,7 +17,8 @@ export const MATRIX_TOOLTIPS = {
     'Respeito ao stop: % de perdas dentro do planejado (tolerância ~10% de slippage).',
   sqn: '√N × (média R ÷ desvio). Quanto maior, mais consistente o sistema.',
   reflection: 'Texto em perdas ÷ texto em ganhos. Abaixo de 1 = menos reflexão nas perdas.',
-  efficiency: '% do MFE financeiro capturado como lucro bruto. Baixa = saída precoce (“alface”).',
+  efficiency:
+    '% do R planejado (stop→alvo) capturado na saída. Baixa = saída antes do alvo (“alface”).',
   riskOfRuin: 'Chance simplificada de perder ~50% da conta em 20 unidades de risco.'
 }
 
@@ -49,15 +50,7 @@ export const INSIGHT_STRIP_TOOLTIPS = {
   behavioral: (limit) =>
     `Segmentos com N≥8 e expectativa ≥0,12R abaixo da média do recorte. Até ${limit} destaques — não implica causalidade.`,
   timing: (limit) =>
-    `Horário ou dia com N≥6 e expectativa ≥0,12R abaixo da média. Dia é agregado — detalhe no heatmap. Até ${limit} destaques.`
-}
-
-export const EXECUTION_TOOLTIPS = {
-  mfe: (n) => `Maior excursão a favor do trade (média). N = ${n}.`,
-  mae: (n) => `Maior excursão contra o trade (média). N = ${n}.`,
-  ratio:
-    'MFE ÷ MAE em R$. Acima de 1,5 sugere follow-through saudável; abaixo de 1,2, stop apertado.',
-  efficiency: '% do MFE capturado como resultado. Saídas antecipadas reduzem o índice.'
+    `Horário ou dia com N≥6 e expectativa ≥0,12R abaixo da média. Dia é leitura agregada — confirme com amostra antes de agir. Até ${limit} destaques.`
 }
 
 export const DIRECTIONAL_TOOLTIPS = {

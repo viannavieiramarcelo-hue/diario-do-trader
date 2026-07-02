@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { CheckCircle2, RefreshCcw } from 'lucide-react'
 import useStatsReview from '../hooks/useStatsReview'
+import { calendarDaysSince } from '../utils/date'
 import './StatsReviewChip.css'
 
 /**
@@ -40,8 +41,7 @@ function StatsReviewChip({ trades }) {
       }
     }
 
-    const msPerDay = 24 * 60 * 60 * 1000
-    const daysSince = Math.floor((now.getTime() - lastReviewedAt.getTime()) / msPerDay)
+    const daysSince = Math.max(0, calendarDaysSince(lastReviewedAt, now))
 
     let newTrades = 0
     if (Array.isArray(trades) && trades.length > 0) {
@@ -56,7 +56,7 @@ function StatsReviewChip({ trades }) {
     }
 
     const dayPart =
-      daysSince <= 0
+      daysSince === 0
         ? 'hoje'
         : daysSince === 1
           ? 'há 1 dia'

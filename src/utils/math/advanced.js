@@ -9,8 +9,7 @@ import {
   calculateTradeResult,
   calculateRiskValue,
   calculateRMultiple,
-  calculateEfficiencyIndex,
-  calculateFinancialExcursions
+  calculateEfficiencyIndex
 } from './tradeResult'
 import {
   calculateWinRate,
@@ -113,7 +112,6 @@ export const calculateStatsBySetup = (trades) => {
 
     const winRate = calculateWinRate(groupTrades)
     const expectancy = calculateExpectancyInR(groupTrades)
-    const sqn = calculateSQN(groupTrades)
     const payoff = calculateRiskReturnRatio(groupTrades)
 
     let totalLiquido = 0
@@ -128,8 +126,6 @@ export const calculateStatsBySetup = (trades) => {
       winRate: winRate.percentage,
       expectancy: expectancy.value,
       payoff: payoff,
-      sqn: sqn.value,
-      sqnClassification: sqn.classification,
       result: roundFloat(totalLiquido),
       tradesAnalisadosR: expectancy.tradesAnalisados
     }
@@ -141,7 +137,7 @@ export const calculateStatsBySetup = (trades) => {
 
 /**
  * Calcula estatísticas agrupadas por um campo genérico
- * Útil para contexto_mercado, estado_emocional, nota_execucao, etc.
+ * Útil para contexto_mercado, estado_emocional, etc.
  *
  * @param {Array} trades - Lista de trades
  * @param {string} field - Nome do campo a agrupar
@@ -154,12 +150,9 @@ export const calculateStatsByField = (trades, field, defaultValue = 'Não Inform
   trades.forEach((trade) => {
     let fieldValue = trade[field]
 
-    // Tratamento especial para nota_execucao (número)
+    // Normaliza valor textual do campo
     if (fieldValue !== null && fieldValue !== undefined && fieldValue !== '') {
       fieldValue = String(fieldValue).trim()
-      if (field === 'nota_execucao') {
-        fieldValue = `${fieldValue} Estrela${fieldValue !== '1' ? 's' : ''}`
-      }
     } else {
       fieldValue = defaultValue
     }
@@ -762,136 +755,4 @@ export const calculateStatsByDayOfWeek = (trades) => {
     .filter(Boolean)
 
   return stats
-}
-
-/**
- * Calcula a matriz dia × hora para o heatmap.
- *
- * Retorna:
- *  - cells: matriz 5×N (dias úteis × horas presentes) com { totalTrades, expectancy, result, winRate }.
- *  - hours: lista ordenada de horas presentes (ex.: ['09:00', '10:00', ...]).
- *  - days: lista de dias úteis com algum trade.
- *  - bounds: { minExpectancy, maxExpectancy } para normalizar a escala de cor.
- */
-export const calculateStatsByDayHour = (trades) => {
-  const dayNames = [
-    'Domingo',
-    'Segunda-feira',
-    'Terça-feira',
-    'Quarta-feira',
-    'Quinta-feira',
-    'Sexta-feira',
-    'Sábado'
-  ]
-  const businessDays = [
-    'Segunda-feira',
-    'Terça-feira',
-    'Quarta-feira',
-    'Quinta-feira',
-    'Sexta-feira'
-  ]
-
-  // Bucket: dia → hora → array de trades
-  const buckets = {}
-  for (const d of businessDays) buckets[d] = {}
-  const hoursPresent = new Set()
-
-  trades.forEach((trade) => {
-    if (!trade.datetime_entrada) return
-    try {
-      const date = new Date(trade.datetime_entrada)
-      if (isNaN(date.getTime())) return
-
-      const dayName = dayNames[date.getDay()]
-      if (!buckets[dayName]) return // ignora fins de semana
-
-      const hour = date.getHours()
-      const hourLabel = `${hour.toString().padStart(2, '0')}:00`
-
-      if (!buckets[dayName][hourLabel]) buckets[dayName][hourLabel] = []
-      buckets[dayName][hourLabel].push(trade)
-      hoursPresent.add(hourLabel)
-    } catch {
-      // data inválida
-    }
-  })
-
-  const hours = Array.from(hoursPresent).sort()
-  const days = businessDays.filter((d) => Object.keys(buckets[d]).length > 0)
-
-  let minExpectancy = Infinity
-  let maxExpectancy = -Infinity
-
-  const cells = days.map((day) =>
-    hours.map((hour) => {
-      const cellTrades = buckets[day][hour] || []
-      if (cellTrades.length === 0) {
-        return null
-      }
-      const winRate = calculateWinRate(cellTrades)
-      const expectancy = calculateExpectancyInR(cellTrades)
-      let totalLiquido = 0
-      cellTrades.forEach((t) => {
-        const res = calculateTradeResult(t)
-        if (res.isFechado) totalLiquido += res.liquido
-      })
-
-      const expValue = Number(expectancy.value) || 0
-      if (expValue < minExpectancy) minExpectancy = expValue
-      if (expValue > maxExpectancy) maxExpectancy = expValue
-
-      return {
-        totalTrades: cellTrades.length,
-        winRate: winRate.percentage,
-        expectancy: expValue,
-        result: roundFloat(totalLiquido)
-      }
-    })
-  )
-
-  // Se não houve nenhuma célula com dados, devolve bounds neutros
-  if (!Number.isFinite(minExpectancy)) {
-    minExpectancy = 0
-    maxExpectancy = 0
-  }
-
-  return {
-    days,
-    hours,
-    cells,
-    bounds: { minExpectancy, maxExpectancy }
-  }
-}
-
-/**
- * Agrupa MFE e MAE para calcular médias financeiras
- * @param {Array} trades
- */
-export const calculateAverageExcursions = (trades) => {
-  const closedTrades = trades.filter((t) => calculateTradeResult(t).isFechado)
-
-  const mfeTrades = closedTrades.filter((t) => t.mfe > 0)
-  const maeTrades = closedTrades.filter((t) => t.mae > 0)
-
-  let totalMfeFinancial = 0
-  mfeTrades.forEach((t) => {
-    const { mfeFinancial } = calculateFinancialExcursions(t)
-    totalMfeFinancial += mfeFinancial
-  })
-
-  let totalMaeFinancial = 0
-  maeTrades.forEach((t) => {
-    const { maeFinancial } = calculateFinancialExcursions(t)
-    totalMaeFinancial += maeFinancial
-  })
-
-  const avgMfe = mfeTrades.length > 0 ? totalMfeFinancial / mfeTrades.length : 0
-  const avgMae = maeTrades.length > 0 ? totalMaeFinancial / maeTrades.length : 0
-
-  return {
-    avgMfe: roundFloat(avgMfe, 2),
-    avgMae: roundFloat(avgMae, 2),
-    mfeCount: mfeTrades.length,
-    maeCount: maeTrades.length
-  }
 }

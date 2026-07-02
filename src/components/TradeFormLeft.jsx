@@ -6,7 +6,6 @@ import {
   Clock,
   DollarSign,
   Layers,
-  Star,
   TrendingDown,
   TrendingUp
 } from 'lucide-react'
@@ -17,15 +16,6 @@ import { ASSET_TYPES, CHART_TIMEFRAMES, MARKET_CONTEXT_OPTIONS, OP_BUY, OP_SELL 
 import { isSeguiuPlanoNao, isSeguiuPlanoSim } from '@shared/trade/seguiuPlano.js'
 
 const NOOP = () => {}
-
-// Âncoras de qualidade da execução: dão sentido consistente às 5 estrelas
-const EXECUTION_QUALITY_ANCHORS = {
-  1: 'Fugi do plano',
-  2: 'Hesitei e improvisei',
-  3: 'Cumpri o essencial',
-  4: 'Cumpri com clareza',
-  5: 'Disciplina cirúrgica'
-}
 
 export default function TradeFormLeft({
   form,
@@ -45,14 +35,6 @@ export default function TradeFormLeft({
         {errors[field]}
       </span>
     ) : null
-
-  const isCompra = form.tipo_operacao === OP_BUY
-  const mfeFieldTitle = isCompra
-    ? 'Maior preço atingido durante o trade. Use o mesmo formato do preço de entrada (ex.: 200500).'
-    : 'Menor preço atingido durante o trade. Use o mesmo formato do preço de entrada.'
-  const maeFieldTitle = isCompra
-    ? 'Menor preço atingido durante o trade. Use o mesmo formato do preço de entrada (ex.: 200130).'
-    : 'Maior preço atingido durante o trade. Use o mesmo formato do preço de entrada.'
 
   return (
     <aside className="modal-left-panel">
@@ -312,52 +294,6 @@ export default function TradeFormLeft({
               </span>
             </div>
           )}
-          <div className="grid-2" style={{ marginTop: '12px' }}>
-            <div className="input-box">
-              <label>
-                MFE — máx. a favor{' '}
-                <span className="label-optional">(opcional, preço do ativo)</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                name="mfe"
-                value={form.mfe}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder={form.preco_entrada ? String(form.preco_entrada) : 'Ex.: 200500'}
-                title={mfeFieldTitle}
-              />
-            </div>
-            <div className="input-box">
-              <label>
-                MAE — máx. contra <span className="label-optional">(opcional, preço do ativo)</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                name="mae"
-                value={form.mae}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder={form.preco_entrada ? String(form.preco_entrada) : 'Ex.: 200130'}
-                title={maeFieldTitle}
-              />
-            </div>
-          </div>
-          <p
-            className="excursion-price-hint"
-            style={{
-              marginTop: '8px',
-              fontSize: '12px',
-              lineHeight: 1.45,
-              color: 'var(--cor-texto-secundario, #8b949e)'
-            }}
-          >
-            {isCompra
-              ? 'Compra: MFE = maior preço no trade; MAE = menor preço. Não use só a distância em pontos — informe o preço como na entrada.'
-              : 'Venda: MFE = menor preço no trade; MAE = maior preço. Não use só a distância em pontos — informe o preço como na entrada.'}
-          </p>
         </div>
 
         {/* 6. Disciplina & Estado Emocional */}
@@ -406,33 +342,6 @@ export default function TradeFormLeft({
               }
             />
           </div>
-          <div className="discipline-block" data-atlas-field="nota_execucao">
-            <label className="discipline-block__label">Qualidade da Execução</label>
-            <div className="star-rating-container">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  className={`star-btn ${form.nota_execucao >= star ? 'active' : ''}`}
-                  onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      nota_execucao: prev.nota_execucao === star ? null : star
-                    }))
-                  }
-                  title={`${star} ★ — ${EXECUTION_QUALITY_ANCHORS[star]}`}
-                  aria-label={`${star} estrela${star > 1 ? 's' : ''}: ${EXECUTION_QUALITY_ANCHORS[star]}`}
-                >
-                  <Star />
-                </button>
-              ))}
-            </div>
-            <div className="star-rating-hint">
-              {form.nota_execucao
-                ? `${form.nota_execucao}/5 — ${EXECUTION_QUALITY_ANCHORS[form.nota_execucao]}`
-                : 'Passe o mouse para ver o significado de cada nível'}
-            </div>
-          </div>
         </div>
       </div>
     </aside>
@@ -456,13 +365,10 @@ TradeFormLeft.propTypes = {
     irrf_descontado: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     preco_stop: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     preco_alvo: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    mfe: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    mae: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     risco_planejado_brl: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     risco_pts_ate_stop: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     seguiu_plano: PropTypes.oneOfType([PropTypes.number, PropTypes.object]),
     estado_emocional: PropTypes.string,
-    nota_execucao: PropTypes.oneOfType([PropTypes.number, PropTypes.object]),
     contexto_mercado: PropTypes.string
   }).isRequired,
   handleChange: PropTypes.func.isRequired,

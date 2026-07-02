@@ -9,7 +9,15 @@
  */
 
 // Core utilities
-export { toSafeNumber, roundFloat, formatCurrency, GAUGE_MAX_VALUE, MAX_SAMPLE_SIZE } from './core'
+export {
+  toSafeNumber,
+  roundFloat,
+  formatCurrency,
+  formatCurrencyCompact,
+  CURRENCY_COMPACT_THRESHOLD,
+  GAUGE_MAX_VALUE,
+  MAX_SAMPLE_SIZE
+} from './core'
 
 // Trade result calculations
 export {
@@ -17,8 +25,8 @@ export {
   calculateRiskValue,
   calculateRMultiple,
   calculateEfficiencyIndex,
-  calculateFinancialExcursions,
-  sumRiskBrlForDay
+  sumRiskBrlForDay,
+  sumRealizedPnlForDay
 } from './tradeResult'
 
 // Basic statistics
@@ -52,8 +60,6 @@ export {
   calculateStatsByField,
   calculateStatsByHour,
   calculateStatsByDayOfWeek,
-  calculateStatsByDayHour,
-  calculateAverageExcursions,
   calculateSharpeLikeR
 } from './advanced'
 

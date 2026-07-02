@@ -14,22 +14,14 @@ import {
   calculateRiskIntegrity,
   calculateAverageEfficiency,
   calculateRiskOfRuin,
-  calculateReflectionIndex,
   calculateBreakevenR,
   calculatePlanAdherence,
   calculateEquityCurve,
   calculateEquityCurveInR,
   calculateTradeResult,
   calculateStreaks,
-  calculateCalmarRatio,
   calculateStatsByField,
-  calculateStatsByHour,
-  calculateStatsByDayOfWeek,
-  calculateStatsByDayHour,
-  calculateAverageExcursions,
-  calculateSharpeLikeR,
-  buildBehavioralInsights,
-  buildTimingInsights
+  buildBehavioralInsights
 } from '../math/index'
 
 export function computeStatsData(filteredTrades = [], initialCapital = 0) {
@@ -39,15 +31,41 @@ export function computeStatsData(filteredTrades = [], initialCapital = 0) {
   const winRate = calculateWinRate(filteredTrades)
 
   let netResult = 0
-  let totalGains = 0
-  let totalLosses = 0
+  /** Soma dos P&L líquidos positivos (após custos e IRRF). */
+  let netGains = 0
+  /** Soma dos P&L líquidos negativos — valor negativo; netGains + netLosses = netResult. */
+  let netLosses = 0
+  const daysMap = new Map()
 
   for (const trade of filteredTrades) {
     const res = calculateTradeResult(trade)
     if (!res.isFechado) continue
     netResult += res.liquido
-    if (res.liquido > 0) totalGains += res.liquido
-    else if (res.liquido < 0) totalLosses += res.liquido
+    if (res.liquido > 0) netGains += res.liquido
+    else if (res.liquido < 0) netLosses += res.liquido
+
+    if (trade.datetime_entrada) {
+      const dateStr = trade.datetime_entrada.replace(' ', 'T')
+      const day = dateStr.split('T')[0]
+      daysMap.set(day, (daysMap.get(day) || 0) + res.liquido)
+    }
+  }
+
+  const winningDays = { count: 0, totalPnl: 0 }
+  const losingDays = { count: 0, totalPnl: 0 }
+  const breakevenDays = { count: 0, totalPnl: 0 }
+
+  for (const dailyPnl of daysMap.values()) {
+    if (dailyPnl > 0.01) {
+      winningDays.count++
+      winningDays.totalPnl += dailyPnl
+    } else if (dailyPnl < -0.01) {
+      losingDays.count++
+      losingDays.totalPnl += dailyPnl
+    } else {
+      breakevenDays.count++
+      breakevenDays.totalPnl += dailyPnl
+    }
   }
 
   const calculatedStats = {
@@ -59,34 +77,29 @@ export function computeStatsData(filteredTrades = [], initialCapital = 0) {
     sqn: calculateSQN(filteredTrades),
     statsBySetup: calculateStatsBySetup(filteredTrades),
     statsByEstadoEmocional: calculateStatsByField(filteredTrades, 'estado_emocional'),
-    statsByNotaExecucao: calculateStatsByField(filteredTrades, 'nota_execucao'),
     statsByContextoMercado: calculateStatsByField(filteredTrades, 'contexto_mercado'),
     directionalStats: calculateDirectionalStats(filteredTrades),
     riskIntegrity: calculateRiskIntegrity(filteredTrades),
     efficiencyIndex: calculateAverageEfficiency(filteredTrades),
     riskOfRuin: calculateRiskOfRuin(filteredTrades),
-    reflectionIndex: calculateReflectionIndex(filteredTrades),
     breakevenR: calculateBreakevenR(filteredTrades),
     streaks: calculateStreaks(filteredTrades, winRate.percentage),
-    calmarRatio: calculateCalmarRatio(filteredTrades, initialCapital),
     planAdherence: calculatePlanAdherence(filteredTrades),
-    statsByHour: calculateStatsByHour(filteredTrades),
-    statsByDayOfWeek: calculateStatsByDayOfWeek(filteredTrades),
-    statsByDayHour: calculateStatsByDayHour(filteredTrades),
-    averageExcursions: calculateAverageExcursions(filteredTrades),
     equityCurve: calculateEquityCurve(filteredTrades, initialCapital),
     equityCurveR: calculateEquityCurveInR(filteredTrades),
     netResult,
-    totalGains,
-    totalLosses,
+    netGains,
+    netLosses,
     totalTrades: filteredTrades.length,
     totalClosedTrades,
-    totalValidRTrades
+    totalValidRTrades,
+    winningDays,
+    losingDays,
+    breakevenDays,
+    totalDays: daysMap.size
   }
 
-  calculatedStats.institutionalR = calculateSharpeLikeR(filteredTrades)
   calculatedStats.insightsBehavioral = buildBehavioralInsights(calculatedStats)
-  calculatedStats.insightsTiming = buildTimingInsights(calculatedStats)
 
   return calculatedStats
 }

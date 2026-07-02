@@ -30,7 +30,6 @@ export type DailyTradeRow = {
   contexto_mercado?: string | null
   estado_emocional?: string | null
   seguiu_plano?: boolean | null
-  nota_execucao?: number | null
   modelo_al_brooks?: string | null
   contexto?: string | null
   execucao?: string | null

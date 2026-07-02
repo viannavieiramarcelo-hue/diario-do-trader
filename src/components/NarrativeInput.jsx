@@ -1,5 +1,57 @@
+import { useMemo } from 'react'
 import PropTypes from 'prop-types'
-import { Sparkles, Loader2, Send, Lock } from 'lucide-react'
+import {
+  Sparkles,
+  Loader2,
+  Send,
+  Lock,
+  LineChart,
+  Crosshair,
+  MousePointerClick,
+  HeartPulse
+} from 'lucide-react'
+
+/**
+ * Tópicos que o ATLAS extrai. Cada chip "acende" quando a narrativa
+ * cobre o assunto, guiando o trader a contar uma história completa.
+ */
+const COVERAGE_TOPICS = [
+  {
+    id: 'mercado',
+    label: 'Mercado',
+    icon: LineChart,
+    pattern:
+      /mercado|tend[êe]ncia|lateral|range|contexto|abertura|preg[ãa]o|fluxo|canal|clim[áa]x|volatilidade/i
+  },
+  {
+    id: 'setup',
+    label: 'Setup',
+    icon: Crosshair,
+    pattern:
+      /setup|h[12]|l[12]|wedge|pullback|rompimento|breakout|mme|m[ée]dia|suporte|resist[êe]ncia|barra|candle|sinal/i
+  },
+  {
+    id: 'execucao',
+    label: 'Execução',
+    icon: MousePointerClick,
+    pattern:
+      /entrei|entrada|sa[íi]|stop|alvo|parcial|execu[çc]|comprei|vendi|posicion|gerenc|realizei/i
+  },
+  {
+    id: 'emocao',
+    label: 'Emoção',
+    icon: HeartPulse,
+    pattern:
+      /ansios|medo|confian|calm|nervos|frustra|euf[oó]r|senti|emo[çc]|disciplin|paci[êe]ncia|impulsiv|tranquil/i
+  }
+]
+
+function resolveDepth(length) {
+  if (length < 10) return { level: 0, label: 'Comece a escrever…' }
+  if (length < 80) return { level: 1, label: 'História curta' }
+  if (length < 200) return { level: 2, label: 'Boa história' }
+  return { level: 3, label: 'História rica' }
+}
 
 export default function NarrativeInput({
   narrative,
@@ -20,41 +72,58 @@ export default function NarrativeInput({
     }
   }
 
+  const coverage = useMemo(
+    () => COVERAGE_TOPICS.map((topic) => ({ ...topic, covered: topic.pattern.test(narrative) })),
+    [narrative]
+  )
+
+  const coveredCount = coverage.filter((t) => t.covered).length
+  const depth = resolveDepth(narrative.trim().length)
+
   return (
-    <div className="narrative-input-container">
-      <div className="narrative-header">
-        <div className="title-wrapper">
-          <Sparkles size={18} className="atlas-icon" />
-          <h3>{isEdit ? 'Completar com Mentor ATLAS' : 'Mentor ATLAS (Registro Assistido)'}</h3>
+    <div className="narrative-panel">
+      <div className="narrative-panel__hero">
+        <div className="narrative-panel__badge" aria-hidden="true">
+          <Sparkles size={20} strokeWidth={1.75} />
         </div>
-        <p className="narrative-subtitle">
-          {isEdit ? (
-            <>
-              Conte o que aconteceu nesse trade. O ATLAS vai preencher{' '}
-              <strong>setup, contexto, execução, aprendizado, emoção</strong> e demais campos
-              qualitativos automaticamente.
-            </>
-          ) : (
-            <>
-              Escreva livremente sobre o trade. Fale sobre o mercado, seu setup, sua execução e como
-              se sentiu. O ATLAS vai extrair e categorizar os dados automaticamente.
-            </>
-          )}
-        </p>
-        {isEdit && (
-          <div className="narrative-locked-hint" role="status">
-            <Lock size={12} />
-            <span>
-              Números do trade (preço, qtd, hora, direção) <strong>não serão alterados</strong>.
-            </span>
-          </div>
-        )}
+        <div className="narrative-panel__hero-text">
+          <h3 className="narrative-panel__title">
+            {isEdit ? 'Completar com Mentor ATLAS' : 'Mentor ATLAS'}
+          </h3>
+          <p className="narrative-panel__subtitle">
+            {isEdit
+              ? 'Conte o que aconteceu e o ATLAS preenche os campos qualitativos.'
+              : 'Escreva como num diário: mercado, setup, execução e como você se sentiu.'}
+          </p>
+        </div>
       </div>
 
-      <div className="narrative-textarea-wrapper">
+      {isEdit && (
+        <div className="narrative-panel__locked" role="status">
+          <Lock size={12} aria-hidden="true" />
+          <span>
+            Números do trade (preço, qtd, hora, direção) <strong>não serão alterados</strong>.
+          </span>
+        </div>
+      )}
+
+      <div className="narrative-panel__coverage" aria-label="Tópicos cobertos pela narrativa">
+        {coverage.map(({ id, label, icon: Icon, covered }) => (
+          <span
+            key={id}
+            className={`narrative-panel__chip ${covered ? 'is-covered' : ''}`}
+            title={covered ? `${label}: identificado na narrativa` : `Fale sobre ${label.toLowerCase()}`}
+          >
+            <Icon size={13} aria-hidden="true" />
+            {label}
+          </span>
+        ))}
+      </div>
+
+      <div className="narrative-panel__textarea-wrap">
         <textarea
-          className="narrative-textarea form-textarea"
-          placeholder="Ex: Entrei comprado no WIN num setup H2 perto da MME 20. O mercado estava em forte tendência de alta. Execução foi perfeita, sem exitação, mas fiquei ansioso perto do alvo e saí antes..."
+          className="narrative-panel__textarea"
+          placeholder="Ex: Entrei comprado no WIN num setup H2 perto da MME 20. O mercado estava em forte tendência de alta. Execução foi perfeita, sem hesitação, mas fiquei ansioso perto do alvo e saí antes..."
           value={narrative}
           onChange={(e) => setNarrative(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -62,8 +131,27 @@ export default function NarrativeInput({
         />
       </div>
 
-      <div className="narrative-footer">
-        <span className="shortcut-hint">Pressione Ctrl + Enter para analisar</span>
+      <div className="narrative-panel__meter" role="status">
+        <div className="narrative-panel__meter-track" aria-hidden="true">
+          {[1, 2, 3].map((step) => (
+            <span
+              key={step}
+              className={`narrative-panel__meter-seg ${depth.level >= step ? 'is-filled' : ''}`}
+            />
+          ))}
+        </div>
+        <span className="narrative-panel__meter-label">
+          {depth.label}
+          {coveredCount > 0 && depth.level > 0 && (
+            <> · {coveredCount}/4 tópicos</>
+          )}
+        </span>
+      </div>
+
+      <div className="narrative-panel__footer">
+        <span className="narrative-panel__shortcut">
+          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para analisar
+        </span>
         <button
           type="button"
           className="btn-primario"

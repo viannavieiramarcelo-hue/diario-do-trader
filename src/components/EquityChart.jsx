@@ -11,11 +11,15 @@ import {
   Filler
 } from 'chart.js'
 import { Line } from 'react-chartjs-2'
+import { getPerformanceHealthChartColors, PERFORMANCE_CHART_GRID_COLOR } from '../utils/performanceHealth'
 import EquityChartSkeleton from './EquityChartSkeleton'
 import './EquityChart.css'
 
 // Registrar componentes do Chart.js
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Filler)
+
+const CURVE_MARKER_COLOR = '#94a3b8'
+const CURVE_MARKER_BORDER_COLOR = '#1d2026'
 
 /**
  * Identifica os pontos críticos da curva para anotar:
@@ -68,9 +72,11 @@ function EquityChart({
   data,
   drawdownData,
   datasetLabel = 'Capital Acumulado',
+  healthTone = 'neutral',
   isLoading
 }) {
   const chartRef = useRef(null)
+  const colors = getPerformanceHealthChartColors(healthTone)
 
   if (isLoading) {
     return <EquityChartSkeleton />
@@ -97,11 +103,10 @@ function EquityChart({
       ? buildMarkerArray(markers.todayIdx)
       : null
 
-  // Criar gradiente para a área sob a curva
   const createGradient = (ctx) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, 400)
-    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.05)') // #3b82f6 (Blue 500) com 0.05 opacity
-    gradient.addColorStop(0.95, 'rgba(59, 130, 246, 0)') // #3b82f6 com 0 opacity
+    gradient.addColorStop(0, colors.fillTop)
+    gradient.addColorStop(0.95, colors.fillBottom)
     return gradient
   }
 
@@ -109,7 +114,7 @@ function EquityChart({
     {
       label: datasetLabel,
       data,
-      borderColor: '#3b82f6', // Blue 500
+      borderColor: colors.line,
       backgroundColor: (context) => {
         const { chart } = context
         const { ctx } = chart
@@ -117,7 +122,7 @@ function EquityChart({
       },
       borderWidth: 2,
       pointBackgroundColor: '#1d2026',
-      pointBorderColor: '#3b82f6',
+      pointBorderColor: colors.pointBorder,
       pointRadius: 0,
       pointHoverRadius: 6,
       fill: true,
@@ -134,7 +139,8 @@ function EquityChart({
       pointHoverRadius: 0,
       fill: false,
       tension: 0.4,
-      order: 2
+      order: 2,
+      yAxisID: 'y1'
     }
   ]
 
@@ -144,9 +150,9 @@ function EquityChart({
       label: 'Pico',
       data: peakArr,
       borderColor: 'transparent',
-      backgroundColor: '#22c55e',
-      pointBackgroundColor: '#22c55e',
-      pointBorderColor: '#0f172a',
+      backgroundColor: CURVE_MARKER_COLOR,
+      pointBackgroundColor: CURVE_MARKER_COLOR,
+      pointBorderColor: CURVE_MARKER_BORDER_COLOR,
       pointBorderWidth: 2,
       pointRadius: 6,
       pointHoverRadius: 8,
@@ -161,13 +167,13 @@ function EquityChart({
       label: 'Vale (DD máx.)',
       data: valleyArr,
       borderColor: 'transparent',
-      backgroundColor: '#ef4444',
-      pointBackgroundColor: '#ef4444',
-      pointBorderColor: '#0f172a',
+      backgroundColor: CURVE_MARKER_COLOR,
+      pointBackgroundColor: CURVE_MARKER_COLOR,
+      pointBorderColor: CURVE_MARKER_BORDER_COLOR,
       pointBorderWidth: 2,
       pointRadius: 6,
       pointHoverRadius: 8,
-      pointStyle: 'circle',
+      pointStyle: 'triangle',
       showLine: false,
       fill: false,
       order: 0
@@ -178,9 +184,9 @@ function EquityChart({
       label: 'Hoje',
       data: todayArr,
       borderColor: 'transparent',
-      backgroundColor: '#facc15',
-      pointBackgroundColor: '#facc15',
-      pointBorderColor: '#0f172a',
+      backgroundColor: CURVE_MARKER_COLOR,
+      pointBackgroundColor: CURVE_MARKER_COLOR,
+      pointBorderColor: CURVE_MARKER_BORDER_COLOR,
       pointBorderWidth: 2,
       pointRadius: 5,
       pointHoverRadius: 7,
@@ -259,7 +265,7 @@ function EquityChart({
       y: {
         beginAtZero: false, // Allow negative values for drawdown
         grid: {
-          color: 'rgba(30, 41, 59, 0.4)', // #1e293b opacity 0.4
+          color: PERFORMANCE_CHART_GRID_COLOR,
           drawBorder: false
         },
         ticks: {
@@ -279,6 +285,10 @@ function EquityChart({
             }).format(value)
           }
         }
+      },
+      y1: {
+        display: false,
+        beginAtZero: false
       }
     },
     interaction: {
@@ -288,7 +298,7 @@ function EquityChart({
   }
 
   return (
-    <div className="equity-chart-wrapper">
+    <div className="equity-chart-wrapper" data-kpi-health={healthTone}>
       <Line ref={chartRef} data={chartData} options={options} />
     </div>
   )
@@ -299,6 +309,7 @@ EquityChart.propTypes = {
   data: PropTypes.arrayOf(PropTypes.number).isRequired,
   drawdownData: PropTypes.arrayOf(PropTypes.number).isRequired,
   datasetLabel: PropTypes.string,
+  healthTone: PropTypes.oneOf(['negative', 'neutral', 'positive', 'excellent']),
   isLoading: PropTypes.bool
 }
 

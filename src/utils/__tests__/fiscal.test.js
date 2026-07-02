@@ -641,6 +641,34 @@ describe('processConsolidatedFiscalHistory()', () => {
     // Swing Trade loss should remain unchanged
     expect(history[1].swingTrade.prejuizoAcumulado).toBe(500)
   })
+
+  it('should seed opening accumulated loss before platform trades', () => {
+    const trades = [
+      {
+        datetime_entrada: '2024-03-15 09:00:00',
+        datetime_saida: '2024-03-15 16:00:00',
+        preco_entrada: 100,
+        preco_saida: 200,
+        qtd_contratos: 10,
+        valor_tick: 1,
+        tipo_operacao: 'Compra',
+        custo_operacional: 0,
+        irrf_descontado: 0
+      }
+    ]
+
+    const history = processConsolidatedFiscalHistory(trades, {
+      openingLossDayTrade: 800,
+      openingLossSwingTrade: 200
+    })
+
+    expect(history).toHaveLength(1)
+    expect(history[0].dayTrade.prejuizoAnterior).toBe(800)
+    expect(history[0].dayTrade.lucroLiquido).toBe(1000)
+    expect(history[0].dayTrade.baseTributavel).toBe(200)
+    expect(history[0].dayTrade.prejuizoAcumulado).toBe(0)
+    expect(history[0].swingTrade.prejuizoAnterior).toBe(200)
+  })
 })
 
 describe('calculateConsolidatedSummary()', () => {

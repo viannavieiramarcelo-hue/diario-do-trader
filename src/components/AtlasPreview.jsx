@@ -70,7 +70,6 @@ export default function AtlasPreview({ analysisData, originalForm, onApply, onCa
           {renderFieldDiff('Modelo Al Brooks', 'modelo_al_brooks', analysisData.modelo_al_brooks)}
           {renderFieldDiff('Contexto (Campo)', 'contexto_mercado', analysisData.contexto_mercado)}
           {renderFieldDiff('Estado Emocional', 'estado_emocional', analysisData.estado_emocional)}
-          {renderFieldDiff('Nota Execução', 'nota_execucao', analysisData.nota_execucao)}
           {renderFieldDiff('Seguiu o Plano?', 'seguiu_plano', analysisData.seguiu_plano)}
 
           <div

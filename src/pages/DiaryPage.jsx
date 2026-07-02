@@ -1,9 +1,12 @@
 import { Suspense, lazy, Fragment } from 'react'
 
+import { CheckSquare, Loader2, Trash2, X } from 'lucide-react'
+
 import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
+import TaxesConfirmModal from '../components/taxes/TaxesConfirmModal'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
 import { useDiaryPage } from '../hooks/useDiaryPage'
 import './DiaryPage.css'
@@ -58,6 +61,19 @@ function DiaryPage() {
     handleCloseForm,
     handleDelete,
     handleToggleFavorite,
+    isSelectionMode,
+    selectedIds,
+    selectedCount,
+    allFilteredSelected,
+    isBulkDeleting,
+    bulkConfirmOpen,
+    enterSelectionMode,
+    exitSelectionMode,
+    toggleTradeSelection,
+    toggleSelectAll,
+    requestBulkDelete,
+    cancelBulkDelete,
+    confirmBulkDelete,
     visibleTradeGroups,
     hasMoreDiaryTrades,
     shownDiaryTradeCount,
@@ -89,6 +105,19 @@ function DiaryPage() {
           />
         </div>
         <div className="diary-header-actions">
+          {!isSelectionMode && trades.length > 0 && (
+            <button
+              type="button"
+              onClick={enterSelectionMode}
+              className="diary-select-mode"
+              title="Selecionar múltiplos trades para excluir"
+              aria-label="Ativar modo de seleção de trades"
+              disabled={isLoading}
+            >
+              <CheckSquare size={17} aria-hidden="true" />
+              <span className="diary-select-mode__label">Selecionar</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleOpenImport}
@@ -146,6 +175,56 @@ function DiaryPage() {
       </header>
 
       <main className="diary-main">
+        {isSelectionMode && (
+          <div className="diary-selection-bar" role="toolbar" aria-label="Ações de seleção">
+            <div className="diary-selection-bar__info">
+              <span className="diary-selection-bar__count">
+                {selectedCount === 0
+                  ? 'Nenhum trade selecionado'
+                  : selectedCount === 1
+                    ? '1 trade selecionado'
+                    : `${selectedCount} trades selecionados`}
+              </span>
+              <span className="diary-selection-bar__hint">
+                Clique nos cards para selecionar
+              </span>
+            </div>
+            <div className="diary-selection-bar__actions">
+              <button
+                type="button"
+                className="diary-selection-bar__btn"
+                onClick={toggleSelectAll}
+                disabled={isBulkDeleting || filteredTrades.length === 0}
+              >
+                <CheckSquare size={15} aria-hidden="true" />
+                {allFilteredSelected ? 'Desmarcar todos' : `Selecionar todos (${filteredTrades.length})`}
+              </button>
+              <button
+                type="button"
+                className="diary-selection-bar__btn diary-selection-bar__btn--danger"
+                onClick={requestBulkDelete}
+                disabled={selectedCount === 0 || isBulkDeleting}
+              >
+                {isBulkDeleting ? (
+                  <Loader2 size={15} className="spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 size={15} aria-hidden="true" />
+                )}
+                Excluir{selectedCount > 0 ? ` (${selectedCount})` : ''}
+              </button>
+              <button
+                type="button"
+                className="diary-selection-bar__btn diary-selection-bar__btn--ghost"
+                onClick={exitSelectionMode}
+                disabled={isBulkDeleting}
+              >
+                <X size={15} aria-hidden="true" />
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
+
         {isLoading && (
           <div className="trade-list">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -259,6 +338,9 @@ function DiaryPage() {
                         trade={trade}
                         onOpen={openDetails}
                         onToggleFavorite={handleToggleFavorite}
+                        selectionMode={isSelectionMode}
+                        isSelected={selectedIds.has(trade.id)}
+                        onToggleSelect={toggleTradeSelection}
                       />
                     ))}
                   </Fragment>
@@ -318,6 +400,24 @@ function DiaryPage() {
           />
         </Suspense>
       )}
+
+      <TaxesConfirmModal
+        modal={{
+          open: bulkConfirmOpen,
+          title: selectedCount === 1 ? 'Excluir 1 trade?' : `Excluir ${selectedCount} trades?`,
+          message: `Esta ação é permanente e não pode ser desfeita.\n\nOs trades selecionados serão removidos do Diário, da Performance e do cálculo de IRPF. As imagens de gráfico associadas também serão apagadas.`,
+          type: 'danger',
+          confirmText: isBulkDeleting
+            ? 'Excluindo…'
+            : selectedCount === 1
+              ? 'Excluir trade'
+              : `Excluir ${selectedCount} trades`,
+          cancelText: 'Cancelar',
+          showCancel: !isBulkDeleting,
+          onConfirm: isBulkDeleting ? () => {} : () => void confirmBulkDelete()
+        }}
+        onCancel={cancelBulkDelete}
+      />
     </div>
   )
 }

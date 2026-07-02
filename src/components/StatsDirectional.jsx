@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types'
 import { formatCurrency } from '../utils/math/index'
 import { DIRECTIONAL_TOOLTIPS } from '../utils/performanceTooltips'
-import StatsStreaks from './StatsStreaks'
 import './StatsDirectional.css'
 
 const MIN_DIR_SAMPLE = 8
@@ -20,10 +19,24 @@ const payoffTooltip = (value) =>
       ? `${DIRECTIONAL_TOOLTIPS.payoff}\nRelação saudável neste lado.`
       : DIRECTIONAL_TOOLTIPS.payoff
 
-/**
- * Banner de veredito direcional: aponta qual lado tem edge real
- * comparando P&L absoluto e diferença mínima de 25%.
- */
+const resultTone = (value) => (value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral')
+
+function formatWinRateSide(stats) {
+  const count = Number(stats?.count) || 0
+  if (count <= 0) return null
+  const wins = Number(stats?.wins) || 0
+  const rounded = Math.round((wins / count) * 1000) / 10
+  return Number.isInteger(rounded) ? String(Math.trunc(rounded)) : rounded.toFixed(1)
+}
+
+function computePayoff(stats) {
+  const avgWin =
+    stats.wins > 0 && stats.totalWins ? Math.abs(stats.totalWins / stats.wins) : 0
+  const avgLoss =
+    stats.losses > 0 && stats.totalLosses ? Math.abs(stats.totalLosses / stats.losses) : 0
+  return avgLoss > 0 ? Math.abs(avgWin / avgLoss) : 0
+}
+
 function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) {
   const lAbs = Math.abs(longResult || 0)
   const sAbs = Math.abs(shortResult || 0)
@@ -32,12 +45,12 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
 
   if (!lOk && !sOk) {
     return (
-      <div className="pc3-verdict pc3-verdict--neutral" role="status">
-        <span className="pc3-verdict__tag">Amostra baixa</span>
-        <span className="pc3-verdict__text">
-          Precisa de pelo menos {MIN_DIR_SAMPLE} trades por lado para um diagnóstico confiável de
-          edge direcional.
-        </span>
+      <div className="perf-cons-verdict perf-cons-verdict--neutral" role="status">
+        <p className="perf-cons-verdict__title">Amostra baixa</p>
+        <p className="perf-cons-verdict__body">
+          Precisa de pelo menos {MIN_DIR_SAMPLE} trades por lado para um diagnóstico confiável de edge
+          direcional.
+        </p>
       </div>
     )
   }
@@ -47,25 +60,23 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
   const bothPositive = longPositive && shortPositive
   const bothNegative = !longPositive && !shortPositive && (longResult < 0 || shortResult < 0)
 
-  // Caso 1: um lado positivo, outro negativo → edge claro
   if (longPositive !== shortPositive && (longResult !== 0 || shortResult !== 0)) {
     const winnerLabel = longPositive ? 'COMPRA' : 'VENDA'
     const loserLabel = longPositive ? 'VENDA' : 'COMPRA'
     const winnerVal = longPositive ? longResult : shortResult
     const loserVal = longPositive ? shortResult : longResult
     return (
-      <div className="pc3-verdict pc3-verdict--positive" role="status">
-        <span className="pc3-verdict__tag">Edge direcional</span>
-        <span className="pc3-verdict__text">
+      <div className="perf-cons-verdict perf-cons-verdict--positive" role="status">
+        <p className="perf-cons-verdict__title">Edge direcional identificado</p>
+        <p className="perf-cons-verdict__body">
           Seu edge real está em <strong>{winnerLabel}</strong> ({formatCurrency(winnerVal)}) vs{' '}
-          <strong>{loserLabel}</strong> ({formatCurrency(loserVal)}). Considere reduzir
-          agressividade no lado fraco enquanto investiga a causa.
-        </span>
+          <strong>{loserLabel}</strong> ({formatCurrency(loserVal)}). Reduza agressividade no lado fraco
+          enquanto investiga a causa.
+        </p>
       </div>
     )
   }
 
-  // Caso 2: ambos positivos → veredito por dominância (>25%)
   if (bothPositive && lAbs + sAbs > 0) {
     const diff = Math.abs(lAbs - sAbs)
     const dominance = diff / Math.max(lAbs, sAbs)
@@ -74,35 +85,33 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
       const dominantVal = lAbs > sAbs ? longResult : shortResult
       const otherVal = lAbs > sAbs ? shortResult : longResult
       return (
-        <div className="pc3-verdict pc3-verdict--neutral" role="status">
-          <span className="pc3-verdict__tag">Dois lados positivos</span>
-          <span className="pc3-verdict__text">
+        <div className="perf-cons-verdict perf-cons-verdict--neutral" role="status">
+          <p className="perf-cons-verdict__title">Dois lados positivos</p>
+          <p className="perf-cons-verdict__body">
             <strong>{dominant}</strong> domina ({formatCurrency(dominantVal)} vs{' '}
-            {formatCurrency(otherVal)}). Sistema saudável — escala onde tem mais convicção.
-          </span>
+            {formatCurrency(otherVal)}). Sistema saudável — escale onde tem mais convicção.
+          </p>
         </div>
       )
     }
     return (
-      <div className="pc3-verdict pc3-verdict--neutral" role="status">
-        <span className="pc3-verdict__tag">Equilíbrio</span>
-        <span className="pc3-verdict__text">
-          Compra e Venda geram resultado parecido — bom sinal de robustez do sistema em ambos os
-          regimes.
-        </span>
+      <div className="perf-cons-verdict perf-cons-verdict--neutral" role="status">
+        <p className="perf-cons-verdict__title">Equilíbrio entre lados</p>
+        <p className="perf-cons-verdict__body">
+          Compra e Venda geram resultado parecido — bom sinal de robustez em ambos os regimes.
+        </p>
       </div>
     )
   }
 
-  // Caso 3: ambos negativos
   if (bothNegative) {
     return (
-      <div className="pc3-verdict pc3-verdict--negative" role="status">
-        <span className="pc3-verdict__tag">Ambos os lados negativos</span>
-        <span className="pc3-verdict__text">
-          Compra ({formatCurrency(longResult)}) e Venda ({formatCurrency(shortResult)}) estão no
-          vermelho. Pare de escalar, revise setups e tamanho antes de continuar.
-        </span>
+      <div className="perf-cons-verdict perf-cons-verdict--negative" role="status">
+        <p className="perf-cons-verdict__title">Ambos os lados negativos</p>
+        <p className="perf-cons-verdict__body">
+          Compra ({formatCurrency(longResult)}) e Venda ({formatCurrency(shortResult)}) estão no vermelho.
+          Pare de escalar tamanho e revise setups antes de continuar operando os dois lados.
+        </p>
       </div>
     )
   }
@@ -117,57 +126,144 @@ DirectionalVerdict.propTypes = {
   shortCount: PropTypes.number.isRequired
 }
 
+function DirectionSide({ label, tone, stats, payoff, payoffTone }) {
+  const count = Number(stats?.count) || 0
+  const winRate = formatWinRateSide(stats)
+  const lowSample = count > 0 && count < MIN_DIR_SAMPLE
+  const pnlTone = resultTone(stats?.result || 0)
+
+  return (
+    <div
+      className={`perf-cons-side perf-cons-side--${tone}`}
+      title={lowSample ? `Amostra baixa (${count}/${MIN_DIR_SAMPLE} trades por lado).` : undefined}
+    >
+      <div className="perf-cons-side__head">
+        <span className="perf-cons-side__label">{label}</span>
+        <span className="perf-cons-side__count">{count} trades</span>
+      </div>
+
+      <span className={`perf-cons-side__pnl perf-cons-side__pnl--${pnlTone}`}>
+        {formatCurrency(stats?.result || 0)}
+      </span>
+
+      <dl className="perf-cons-side__meta">
+        <div className="perf-cons-side__meta-item">
+          <dt>Tx. acerto</dt>
+          <dd>{winRate != null ? `${winRate}%` : '—'}</dd>
+        </div>
+        <div className="perf-cons-side__meta-item">
+          <dt title={payoffTooltip(payoff)}>Payoff</dt>
+          <dd className={`perf-cons-side__payoff perf-cons-side__payoff--${payoffTone}`}>
+            {payoff > 0 ? payoff.toFixed(2) : '—'}
+          </dd>
+        </div>
+      </dl>
+
+      {lowSample ? (
+        <span className="perf-cons-side__sample" aria-label={`Amostra baixa: ${count} de ${MIN_DIR_SAMPLE} trades`}>
+          N&lt;{MIN_DIR_SAMPLE}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+DirectionSide.propTypes = {
+  label: PropTypes.string.isRequired,
+  tone: PropTypes.oneOf(['long', 'short']).isRequired,
+  stats: PropTypes.object.isRequired,
+  payoff: PropTypes.number.isRequired,
+  payoffTone: PropTypes.string.isRequired
+}
+
+function StreaksRail({ currentWin, currentLoss, expectedMaxLoss, nearLossLimit }) {
+  const lossMeterPct =
+    expectedMaxLoss > 0 ? Math.min(100, Math.round((currentLoss / expectedMaxLoss) * 100)) : 0
+
+  return (
+    <section className="perf-cons-streaks" aria-label="Sequências de ganhos e perdas">
+      <header className="perf-cons-streaks__head">
+        <span className="perf-cons-streaks__title">Sequências</span>
+        <span className="perf-cons-streaks__hint">Estado atual vs limite</span>
+      </header>
+
+      <div className="perf-cons-streaks__grid">
+        <article className="perf-cons-streak perf-cons-streak--win">
+          <span className="perf-cons-streak__label">Ganhos seguidos</span>
+          <div className="perf-cons-streak__value-row">
+            <span
+              className={`perf-cons-streak__value ${currentWin > 0 ? 'perf-cons-streak__value--active-win' : ''}`}
+            >
+              {currentWin}
+            </span>
+            <span className="perf-cons-streak__unit">trades</span>
+          </div>
+        </article>
+
+        <article
+          className={`perf-cons-streak perf-cons-streak--loss ${nearLossLimit ? 'perf-cons-streak--warn' : ''}`}
+        >
+          <div className="perf-cons-streak__label-row">
+            <span className="perf-cons-streak__label">Perdas</span>
+            {nearLossLimit ? (
+              <span className="perf-cons-streak__badge">Próximo ao limite</span>
+            ) : null}
+          </div>
+          <div className="perf-cons-streak__value-row">
+            <span
+              className={`perf-cons-streak__value ${currentLoss > 0 ? 'perf-cons-streak__value--active-loss' : ''}`}
+            >
+              {currentLoss}
+            </span>
+            <span className="perf-cons-streak__unit">trades</span>
+          </div>
+          {expectedMaxLoss > 0 ? (
+            <div
+              className="perf-cons-streak__meter"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={expectedMaxLoss}
+              aria-valuenow={currentLoss}
+              aria-label={`Sequência de perdas ${currentLoss} de ${expectedMaxLoss} esperadas`}
+            >
+              <span className="perf-cons-streak__meter-fill" style={{ width: `${lossMeterPct}%` }} />
+            </div>
+          ) : null}
+          <footer className="perf-cons-streak__foot">
+            <span className="perf-cons-streak__foot-label-group">
+              <span className="perf-cons-streak__foot-label">Limite esperado</span>
+              <span className="perf-cons-streak__foot-value">{expectedMaxLoss || '—'}</span>
+            </span>
+          </footer>
+        </article>
+      </div>
+    </section>
+  )
+}
+
+StreaksRail.propTypes = {
+  currentWin: PropTypes.number.isRequired,
+  currentLoss: PropTypes.number.isRequired,
+  expectedMaxLoss: PropTypes.number.isRequired,
+  nearLossLimit: PropTypes.bool.isRequired
+}
+
 function StatsDirectional({ stats }) {
   if (!stats || !stats.directionalStats) return null
 
   const longStats = stats.directionalStats.long
   const shortStats = stats.directionalStats.short
 
-  const totalDirTrades = longStats.count + shortStats.count
-  const longPct = totalDirTrades > 0 ? Math.round((longStats.count / totalDirTrades) * 100) : 0
-  const shortPct = totalDirTrades > 0 ? Math.round((shortStats.count / totalDirTrades) * 100) : 0
+  const longPayoff = computePayoff(longStats)
+  const shortPayoff = computePayoff(shortStats)
 
-  const longWinRate =
-    longStats.winRate != null
-      ? Math.round(longStats.winRate)
-      : (() => {
-          const decisive = longStats.wins + longStats.losses
-          return decisive > 0 ? Math.round((longStats.wins / decisive) * 100) : 0
-        })()
-  const shortWinRate =
-    shortStats.winRate != null
-      ? Math.round(shortStats.winRate)
-      : (() => {
-          const decisive = shortStats.wins + shortStats.losses
-          return decisive > 0 ? Math.round((shortStats.wins / decisive) * 100) : 0
-        })()
-
-  // Calculate average win (from wins only, always positive)
-  const longAvgWin =
-    longStats.wins > 0 && longStats.totalWins ? Math.abs(longStats.totalWins / longStats.wins) : 0
-  // Calculate average loss (from losses only, always positive for display)
-  const longAvgLoss =
-    longStats.losses > 0 && longStats.totalLosses
-      ? Math.abs(longStats.totalLosses / longStats.losses)
-      : 0
-  // Payoff = |Avg Win| / |Avg Loss| (always positive)
-  const longPayoff = longAvgLoss > 0 ? Math.abs(longAvgWin / longAvgLoss) : 0
-
-  const shortAvgWin =
-    shortStats.wins > 0 && shortStats.totalWins
-      ? Math.abs(shortStats.totalWins / shortStats.wins)
-      : 0
-  const shortAvgLoss =
-    shortStats.losses > 0 && shortStats.totalLosses
-      ? Math.abs(shortStats.totalLosses / shortStats.losses)
-      : 0
-  const shortPayoff = shortAvgLoss > 0 ? Math.abs(shortAvgWin / shortAvgLoss) : 0
-
-  const longPayoffStatus = payoffStatus(longPayoff)
-  const shortPayoffStatus = payoffStatus(shortPayoff)
+  const currentWin = stats.streaks?.currentStreak?.type === 'win' ? stats.streaks.currentStreak.length : 0
+  const currentLoss = stats.streaks?.currentStreak?.type === 'loss' ? stats.streaks.currentStreak.length : 0
+  const expectedMaxLoss = Number(stats.streaks?.expectedMaxLossStreak) || 0
+  const nearLossLimit = expectedMaxLoss > 0 && currentLoss >= Math.max(1, expectedMaxLoss - 1)
 
   return (
-    <>
+    <div className="perf-cons">
       <DirectionalVerdict
         longResult={longStats.result || 0}
         shortResult={shortStats.result || 0}
@@ -175,108 +271,38 @@ function StatsDirectional({ stats }) {
         shortCount={shortStats.count || 0}
       />
 
-      {/* Directional Stats Grid */}
-      <div className="pc3-dir-grid">
-        {/* Long Block */}
-        <div className="pc3-dir-block long">
-          <div className="pc3-dir-header">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-            >
-              <polyline points="18 15 12 9 6 15"></polyline>
-            </svg>
-            <span className="pc3-dir-label">COMPRA</span>
-            <span className="pc3-dir-pct">{longPct}%</span>
+      <div className="perf-cons__columns">
+        <section className="perf-cons-direction" aria-label="Edge por direção">
+          <header className="perf-cons-section-head">
+            <span className="perf-cons-section-head__title">Edge por direção</span>
+            <span className="perf-cons-section-head__hint">P&L líquido · taxa · payoff</span>
+          </header>
+          <div className="perf-cons-direction__pane">
+            <DirectionSide
+              label="Compra"
+              tone="long"
+              stats={longStats}
+              payoff={longPayoff}
+              payoffTone={payoffStatus(longPayoff)}
+            />
+            <DirectionSide
+              label="Venda"
+              tone="short"
+              stats={shortStats}
+              payoff={shortPayoff}
+              payoffTone={payoffStatus(shortPayoff)}
+            />
           </div>
-          <div className={`pc3-dir-result ${longStats.result >= 0 ? 'positive' : 'negative'}`}>
-            {formatCurrency(longStats.result)}
-          </div>
-          <div className="pc3-metrics-row pc3-collapsible">
-            <div
-              className={`pc3-metric pc3-metric--payoff pc3-metric--${longPayoffStatus}`}
-              title={payoffTooltip(longPayoff)}
-            >
-              <span className="pc3-m-label">Payoff</span>
-              <span
-                className={`pc3-m-value pc3-payoff-value pc3-payoff-value--${longPayoffStatus}`}
-              >
-                {longPayoff.toFixed(2)}
-              </span>
-            </div>
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Taxa</span>
-              <span className="pc3-m-value">{longWinRate}%</span>
-            </div>
-          </div>
-          <div className="pc3-metrics-row pc3-collapsible">
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Ganho</span>
-              <span className="pc3-m-value positive">{formatCurrency(longAvgWin)}</span>
-            </div>
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Perda</span>
-              <span className="pc3-m-value negative">{formatCurrency(-longAvgLoss)}</span>
-            </div>
-          </div>
-        </div>
+        </section>
 
-        {/* Short Block */}
-        <div className="pc3-dir-block short">
-          <div className="pc3-dir-header">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-            >
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-            <span className="pc3-dir-label">VENDA</span>
-            <span className="pc3-dir-pct">{shortPct}%</span>
-          </div>
-          <div className={`pc3-dir-result ${shortStats.result >= 0 ? 'positive' : 'negative'}`}>
-            {formatCurrency(shortStats.result)}
-          </div>
-          <div className="pc3-metrics-row pc3-collapsible">
-            <div
-              className={`pc3-metric pc3-metric--payoff pc3-metric--${shortPayoffStatus}`}
-              title={payoffTooltip(shortPayoff)}
-            >
-              <span className="pc3-m-label">Payoff</span>
-              <span
-                className={`pc3-m-value pc3-payoff-value pc3-payoff-value--${shortPayoffStatus}`}
-              >
-                {shortPayoff.toFixed(2)}
-              </span>
-            </div>
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Taxa</span>
-              <span className="pc3-m-value">{shortWinRate}%</span>
-            </div>
-          </div>
-          <div className="pc3-metrics-row pc3-collapsible">
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Ganho</span>
-              <span className="pc3-m-value positive">{formatCurrency(shortAvgWin)}</span>
-            </div>
-            <div className="pc3-metric">
-              <span className="pc3-m-label">Média Perda</span>
-              <span className="pc3-m-value negative">{formatCurrency(-shortAvgLoss)}</span>
-            </div>
-          </div>
-        </div>
+        <StreaksRail
+          currentWin={currentWin}
+          currentLoss={currentLoss}
+          expectedMaxLoss={expectedMaxLoss}
+          nearLossLimit={nearLossLimit}
+        />
       </div>
-
-      {/* Streaks Section - Compact Horizontal */}
-      <StatsStreaks stats={stats} />
-    </>
+    </div>
   )
 }
 
@@ -306,9 +332,6 @@ StatsDirectional.propTypes = {
         length: PropTypes.number
       }),
       maxWinStreak: PropTypes.number,
-      avgWinStreak: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-      maxLossStreak: PropTypes.number,
-      avgLossStreak: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
       expectedMaxLossStreak: PropTypes.number
     })
   }).isRequired

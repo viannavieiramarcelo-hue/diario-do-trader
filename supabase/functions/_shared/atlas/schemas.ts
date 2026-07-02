@@ -11,7 +11,6 @@ export const ANALYZE_TRADE_RESPONSE_SCHEMA = {
       type: 'STRING',
       enum: ['Calmo', 'Ansioso', 'Eufórico', 'Medo', 'Tilt']
     },
-    nota_execucao: { type: 'NUMBER' },
     seguiu_plano: { type: 'BOOLEAN' },
     setup: { type: 'STRING' },
     setup_termos_narrativa: { type: 'STRING' },
@@ -28,7 +27,6 @@ export const ANALYZE_TRADE_RESPONSE_SCHEMA = {
     'modelo_al_brooks',
     'contexto_mercado',
     'estado_emocional',
-    'nota_execucao',
     'seguiu_plano',
     'contexto_texto',
     'execucao_texto',

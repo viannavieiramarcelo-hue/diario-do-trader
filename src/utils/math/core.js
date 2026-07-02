@@ -47,3 +47,47 @@ export const formatCurrency = (val) => {
     .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
     .replace(/\u00A0/g, ' ')
 }
+
+/** Limiar padrão para abreviar em KPIs (Performance). */
+export const CURRENCY_COMPACT_THRESHOLD = 100_000
+
+const CURRENCY_COMPACT_MILLION = 1_000_000
+
+function formatCompactScaled(abs, divisor, suffix) {
+  const scaled = roundFloat(abs / divisor, 1)
+  const hasFraction = Math.abs(scaled % 1) > 0.001
+  const numStr = scaled.toLocaleString('pt-BR', {
+    minimumFractionDigits: hasFraction ? 1 : 0,
+    maximumFractionDigits: 1
+  })
+  return `R$ ${numStr} ${suffix}`
+}
+
+/**
+ * Moeda BRL compacta para KPIs: "mil" a partir de 100k, "mi" a partir de 1M.
+ * Abaixo do limiar, delega a {@link formatCurrency}.
+ *
+ * @param {number} val
+ * @param {{ threshold?: number }} [options]
+ */
+export const formatCurrencyCompact = (val, options = {}) => {
+  if (val === undefined || val === null || val === '') return '-'
+
+  const num = Number(val)
+  if (!Number.isFinite(num)) return '-'
+
+  const threshold = options.threshold ?? CURRENCY_COMPACT_THRESHOLD
+  const abs = Math.abs(num)
+
+  if (abs < threshold) {
+    return formatCurrency(num)
+  }
+
+  const negative = num < 0
+  const body =
+    abs >= CURRENCY_COMPACT_MILLION
+      ? formatCompactScaled(abs, CURRENCY_COMPACT_MILLION, 'mi')
+      : formatCompactScaled(abs, 1000, 'mil')
+
+  return negative ? `-${body}` : body
+}

@@ -16,17 +16,15 @@ describe('behavioralCategorization', () => {
     it('lista campos vazios', () => {
       const missing = getMissingBehavioralFields({
         contexto_mercado: '',
-        estado_emocional: 'Calmo',
-        nota_execucao: null
+        estado_emocional: 'Calmo'
       })
-      expect(missing.map((m) => m.key)).toEqual(['contexto_mercado', 'nota_execucao'])
+      expect(missing.map((m) => m.key)).toEqual(['contexto_mercado'])
     })
 
-    it('aceita nota_execucao numérica', () => {
+    it('retorna vazio quando contexto e emoção estão preenchidos', () => {
       const missing = getMissingBehavioralFields({
         contexto_mercado: 'Tendência',
-        estado_emocional: 'Calmo',
-        nota_execucao: 3
+        estado_emocional: 'Calmo'
       })
       expect(missing).toHaveLength(0)
     })

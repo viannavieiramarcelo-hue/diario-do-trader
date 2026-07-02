@@ -3,6 +3,7 @@ export const AUDIT_ACTIONS = Object.freeze({
   TRADE_CREATED: 'trade.created',
   TRADE_UPDATED: 'trade.updated',
   TRADE_DELETED: 'trade.deleted',
+  /** Legado — apenas leitura de registros antigos. */
   DATA_EXPORTED: 'data.exported',
   DATA_IMPORTED: 'data.imported',
   ACCOUNT_DELETED: 'account.deleted',
@@ -19,7 +20,7 @@ export const AUDIT_ACTION_LABELS = Object.freeze({
   [AUDIT_ACTIONS.TRADE_CREATED]: 'Operação criada',
   [AUDIT_ACTIONS.TRADE_UPDATED]: 'Operação atualizada',
   [AUDIT_ACTIONS.TRADE_DELETED]: 'Operação excluída',
-  [AUDIT_ACTIONS.DATA_EXPORTED]: 'Backup JSON exportado',
+  [AUDIT_ACTIONS.DATA_EXPORTED]: 'Dados exportados (legado)',
   [AUDIT_ACTIONS.DATA_IMPORTED]: 'Trades importados (CSV)',
   [AUDIT_ACTIONS.ACCOUNT_DELETED]: 'Conta excluída',
   [AUDIT_ACTIONS.PLAN_CHANGED]: 'Plano alterado (legado)',

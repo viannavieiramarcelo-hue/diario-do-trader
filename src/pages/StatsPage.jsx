@@ -4,6 +4,7 @@ import { useTrades } from '../hooks/useTrades'
 import { useAccountCapital } from '../hooks/useAccountCapital'
 import { useStatsPageFilters } from '../hooks/useStatsPageFilters'
 import { buildNextActions } from '../utils/math/index'
+import { getCurvePerformanceTone } from '../utils/performanceHealth'
 
 import EquityChart from '../components/EquityChart'
 import DataFetchError from '../components/DataFetchError'
@@ -12,28 +13,21 @@ import StatsKPICards from '../components/StatsKPICards'
 import StatsMatrix from '../components/StatsMatrix'
 import StatsDirectional from '../components/StatsDirectional'
 import StatsSetups from '../components/StatsSetups'
-import StatsExecution from '../components/StatsExecution'
-import StatsBehavioral from '../components/StatsBehavioral'
-import StatsTiming from '../components/StatsTiming'
+
 import StatsNextActions from '../components/StatsNextActions'
 import StatsReviewChip from '../components/StatsReviewChip'
-import HidableStatsSection from '../components/HidableStatsSection'
-import useStatsHiddenCards from '../hooks/useStatsHiddenCards'
-import StatsInstitutionalPanel from '../components/StatsInstitutionalPanel'
+import StatsDailyRiskChip from '../components/StatsDailyRiskChip'
+
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
 import AtlasReportModal from '../components/AtlasReportModal'
 import AtlasChat from '../components/AtlasChat'
-import HeaderTodayKpi from '../components/HeaderTodayKpi'
-import { Sparkles, CalendarRange, BarChart3, GitCompare, X as XIcon } from 'lucide-react'
+import { Sparkles, CalendarRange, BarChart3, X as XIcon } from 'lucide-react'
 import './StatsPageBento.css'
 
 function StatsPage() {
   const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
   const { accountCapital: initialCapital } = useAccountCapital()
-  const [chartMode, setChartMode] = useState('financial') // 'financial' | 'r'
-
-  // P2.3 — esconder cards individualmente, persistido em userPreferences
-  const { isHidden, hide, clearAll, hidden } = useStatsHiddenCards()
+  const [chartMode, setChartMode] = useState('r') // 'financial' | 'r'
 
   // H1.1/H1.3 — ref para que os chips do header consigam abrir o range picker
   // e limpar o filtro de ativo sem duplicar o estado dos filtros.
@@ -48,11 +42,6 @@ function StatsPage() {
     statsWindowLabel,
     statsWindowShortLabel,
     isFiltered,
-    periodDeltas,
-    previousStats,
-    compareToPrevious,
-    setCompareToPrevious,
-    compareSupported,
     availableAssets
   } = useStatsPageFilters(trades)
 
@@ -75,20 +64,17 @@ function StatsPage() {
     return Array.isArray(actions) && actions.length > 0
   }, [stats])
 
+  const curvePerformanceTone = useMemo(
+    () => getCurvePerformanceTone(stats, chartMode),
+    [stats, chartMode]
+  )
+
   return (
     <div className="stats-page-container">
       <header className="app-header stats-page-header">
         {/* CONTEXT (esquerda) — "o que estou vendo agora":
-            heads-up intraday → janela ativa → filtro de ativo → toggle de comparação.
-            Tudo que descreve o estado da query atual. */}
+            janela ativa → filtro de ativo. Descreve o estado da query atual. */}
         <div className="stats-page-header__context">
-          {trades.length > 0 && (
-            <HeaderTodayKpi
-              pnl={periodDeltas.today.pnl}
-              trades={periodDeltas.today.trades}
-              prevPnl={periodDeltas.today.prevPnl}
-            />
-          )}
           {stats && (
             <button
               type="button"
@@ -103,30 +89,6 @@ function StatsPage() {
               <span className="stats-window-chip__count">
                 <strong>{stats.totalTrades}</strong> trades
               </span>
-              {stats.winRate && stats.totalTrades > 0 ? (
-                <>
-                  <span className="stats-window-chip__sep" aria-hidden />
-                  <span
-                    className="stats-window-chip__wl"
-                    aria-label={`${stats.winRate.wins} ganhos e ${stats.winRate.losses} perdas`}
-                  >
-                    <span className="stats-window-chip__wl-wins">
-                      <span
-                        className="stats-window-chip__dot stats-window-chip__dot--win"
-                        aria-hidden
-                      />
-                      {stats.winRate.wins}
-                    </span>
-                    <span className="stats-window-chip__wl-losses">
-                      <span
-                        className="stats-window-chip__dot stats-window-chip__dot--loss"
-                        aria-hidden
-                      />
-                      {stats.winRate.losses}
-                    </span>
-                  </span>
-                </>
-              ) : null}
             </button>
           )}
           {/* H1.3 — chip removível para o filtro de ativo (sai do chip da janela
@@ -147,24 +109,6 @@ function StatsPage() {
               </button>
             </span>
           ) : null}
-          {/* P2.2 — toggle "vs período anterior" gruda no chip da janela porque
-              é dependente dele (não faz sentido em "todo histórico"). */}
-          {hasPerformanceData && compareSupported && (
-            <button
-              type="button"
-              className={`stats-compare-toggle ${compareToPrevious ? 'stats-compare-toggle--on' : ''}`}
-              onClick={() => setCompareToPrevious((v) => !v)}
-              title={
-                compareToPrevious
-                  ? `Comparando com o período anterior${previousStats?.rangeLabel ? ` (${previousStats.rangeLabel})` : ''}. Clique para desligar.`
-                  : 'Compara o recorte atual com o período do mesmo tamanho imediatamente anterior.'
-              }
-              aria-pressed={compareToPrevious}
-            >
-              <GitCompare size={13} aria-hidden />
-              vs anterior
-            </button>
-          )}
         </div>
 
         {/* CENTER — engrenagem neutra: cápsula de filtros vive no meio do header
@@ -178,14 +122,15 @@ function StatsPage() {
           />
         </div>
 
-        {/* CONTROLS (direita) — chip de revisão + ATLAS secundário + utilitário Restaurar */}
+        {/* CONTROLS (direita) — guardrail diário + revisão + ATLAS secundário */}
         <div className="stats-page-header__controls">
           {hasPerformanceData && (
             <div
               className="stats-header-review-group"
               role="region"
-              aria-label="Revisão da performance e ATLAS"
+              aria-label="Disciplina diária, revisão da performance e ATLAS"
             >
+              <StatsDailyRiskChip trades={trades} accountCapital={initialCapital} />
               <StatsReviewChip trades={trades} />
               <button
                 type="button"
@@ -195,23 +140,6 @@ function StatsPage() {
               >
                 <Sparkles size={14} aria-hidden />
                 Gerar revisão ATLAS
-              </button>
-            </div>
-          )}
-          {hasPerformanceData && hidden.length > 0 && (
-            <div className="stats-restore-chip" title="Cards ocultados nesta página">
-              <span>
-                <span className="stats-restore-chip__count">{hidden.length}</span>{' '}
-                {hidden.length === 1 ? 'card oculto' : 'cards ocultos'}
-              </span>
-              <button
-                type="button"
-                className="stats-restore-chip__btn"
-                onClick={clearAll}
-                aria-label="Restaurar todos os cards ocultos"
-                title="Voltar a exibir todos os cards ocultos"
-              >
-                Restaurar
               </button>
             </div>
           )}
@@ -262,40 +190,59 @@ function StatsPage() {
           <div className="bento-grid">
             {/* Top Section: Independent Columns */}
             <div className="stats-top-section">
-              {/* Left Column: Small KPIs + Chart */}
-              <div className="stats-left-col">
-                <StatsKPICards
-                  stats={stats}
-                  periodDeltas={periodDeltas}
-                  previousStats={previousStats}
-                />
+              <div className="stats-hero-row">
+                <StatsKPICards stats={stats} windowLabel={statsWindowShortLabel} />
+                <StatsMatrix stats={stats} />
+              </div>
 
-                {/* Gráfico de Patrimônio */}
-                <div className="bento-card chart-area area-chart">
+              {/* Gráfico de Patrimônio */}
+              <div className="bento-card chart-area area-chart" data-kpi-health={curvePerformanceTone}>
                   <div className="bento-card-header">
-                    <span className="bento-card-title">Curva de Patrimônio</span>
-                    <div className="chart-controls">
+                    <span className="bento-card-title">Curva de Performance</span>
+                    <div
+                      className="chart-mode-segment"
+                      role="tablist"
+                      aria-label="Modo da curva de performance"
+                    >
+                      <span
+                        className="chart-mode-segment__slider"
+                        data-mode={chartMode}
+                        aria-hidden
+                      />
                       <button
-                        className={`chart-toggle-btn ${chartMode === 'financial' ? 'active' : ''}`}
+                        type="button"
+                        role="tab"
+                        id="chart-mode-financial"
+                        aria-selected={chartMode === 'financial'}
+                        aria-controls="chart-mode-panel"
+                        className={`chart-mode-segment__btn ${chartMode === 'financial' ? 'is-active' : ''}`}
                         onClick={() => setChartMode('financial')}
+                        title="Capital acumulado em reais"
                       >
-                        FINANCEIRO (R$)
+                        R$
                       </button>
                       <button
-                        className={`chart-toggle-btn ${chartMode === 'r' ? 'active' : ''}`}
+                        type="button"
+                        role="tab"
+                        id="chart-mode-r"
+                        aria-selected={chartMode === 'r'}
+                        aria-controls="chart-mode-panel"
+                        className={`chart-mode-segment__btn ${chartMode === 'r' ? 'is-active' : ''}`}
                         onClick={() => setChartMode('r')}
+                        title="R-múltiplos acumulados"
                       >
-                        MÚLTIPLOS (R)
+                        R
                       </button>
                     </div>
                   </div>
-                  <div className="chart-container-flex">
+                  <div className="chart-container-flex" id="chart-mode-panel" role="tabpanel">
                     {chartMode === 'financial' ? (
                       <EquityChart
                         labels={stats.equityCurve.labels}
                         data={stats.equityCurve.data}
                         drawdownData={stats.equityCurve.drawdownData}
                         datasetLabel="Capital Acumulado"
+                        healthTone={curvePerformanceTone}
                       />
                     ) : (
                       <EquityChart
@@ -303,69 +250,35 @@ function StatsPage() {
                         data={stats.equityCurveR.data}
                         drawdownData={stats.equityCurveR.drawdownData}
                         datasetLabel="R Acumulado"
+                        healthTone={curvePerformanceTone}
                       />
                     )}
                   </div>
                 </div>
-              </div>
-
-              {/* Right Column: Large KPI + Matrix */}
-              <div className="stats-right-col">
-                {/* Performance & Consistency Card V3 */}
-                <div className="bento-card perf-card-v3">
-                  <div className="pc3-header">
-                    <span className="bento-card-title">Performance & Consistência</span>
-                  </div>
-
-                  {/* Expanded Content: Directional Stats & Streaks */}
-                  <StatsDirectional stats={stats} />
-                </div>
-
-                {/* Matrix 3x3 */}
-                <StatsMatrix stats={stats} />
-              </div>
             </div>
 
             {/* Próximas ações — logo após o “hero” para priorizar revisão sobre densidade */}
-            {!isHidden('next-actions') && hasNextActions && (
-              <HidableStatsSection id="next-actions" label="Próximas Ações" onHide={hide}>
-                <StatsNextActions stats={stats} />
-              </HidableStatsSection>
+            {hasNextActions && (
+              <StatsNextActions stats={stats} />
             )}
 
-            {/* Estatísticas por Setup - Full Width */}
-            {!isHidden('setups') && (
-              <HidableStatsSection id="setups" label="Ranking de Setups" onHide={hide}>
-                <StatsSetups stats={stats} />
-              </HidableStatsSection>
-            )}
+            {/* Análise Avançada (Colapsável) */}
+            <details className="stats-advanced-details">
+              <summary className="stats-advanced-summary">
+                <span className="stats-advanced-title">Análise Avançada</span>
+                <span className="stats-advanced-hint">Direcional e setups</span>
+              </summary>
+              <div className="stats-advanced-content">
+                <div className="bento-card perf-card-v3 stats-advanced-directional">
+                  <div className="pc3-header">
+                    <span className="bento-card-title">Performance & Consistência</span>
+                  </div>
+                  <StatsDirectional stats={stats} />
+                </div>
 
-            {/* Execução: MFE/MAE + razão + eficiência (P1.5) */}
-            {!isHidden('execution') && (
-              <HidableStatsSection id="execution" label="Execução (MFE/MAE)" onHide={hide}>
-                <StatsExecution stats={stats} />
-              </HidableStatsSection>
-            )}
-
-            {!isHidden('institutional') && (
-              <HidableStatsSection id="institutional" label="Métricas Institucionais" onHide={hide}>
-                <StatsInstitutionalPanel stats={stats} windowLabel={statsWindowLabel} />
-              </HidableStatsSection>
-            )}
-
-            {/* Estatísticas Comportamentais - Full Width (Flex) */}
-            {!isHidden('behavioral') && (
-              <HidableStatsSection id="behavioral" label="Comportamental" onHide={hide}>
-                <StatsBehavioral stats={stats} />
-              </HidableStatsSection>
-            )}
-
-            {/* Timing & Excursions - Full Width */}
-            {!isHidden('timing') && (
-              <HidableStatsSection id="timing" label="Heatmap Dia × Hora" onHide={hide}>
-                <StatsTiming stats={stats} />
-              </HidableStatsSection>
-            )}
+                <StatsSetups stats={stats} trades={trades} />
+              </div>
+            </details>
           </div>
         ) : null}
       </div>

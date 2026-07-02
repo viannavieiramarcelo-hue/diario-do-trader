@@ -3,6 +3,29 @@ import PropTypes from 'prop-types'
 import { api } from '../services/apiClient'
 
 /**
+ * Une os setups já usados (com contagem) aos presets definidos em Configurações.
+ * Deduplica por rótulo (case-insensitive), preservando a contagem do histórico.
+ */
+function mergeSetupOptions(distinct, presets) {
+  const byKey = new Map()
+
+  for (const opt of distinct) {
+    const value = String(opt?.value ?? '').trim()
+    if (!value) continue
+    byKey.set(value.toUpperCase(), { value, count: opt?.count ?? 0 })
+  }
+
+  for (const preset of presets) {
+    const value = String(preset ?? '').trim()
+    if (!value) continue
+    const key = value.toUpperCase()
+    if (!byKey.has(key)) byKey.set(key, { value, count: 0 })
+  }
+
+  return Array.from(byKey.values())
+}
+
+/**
  * Input de Setup com autocomplete baseado nos setups já registrados pelo
  * trader (ordenados por frequência). Usa <datalist> nativo — sem dropdowns
  * customizados — para manter o teclado/A11y do navegador.
@@ -25,10 +48,16 @@ export default function SetupAutocomplete({
     if (hasLoaded) return
     setHasLoaded(true)
     try {
-      const res = await api.getDistinctSetups()
-      if (res?.success && Array.isArray(res.data)) {
-        setOptions(res.data)
-      }
+      const [distinctRes, presetsRes] = await Promise.all([
+        api.getDistinctSetups(),
+        api.settings.get('trade_setup_presets')
+      ])
+
+      const distinct =
+        distinctRes?.success && Array.isArray(distinctRes.data) ? distinctRes.data : []
+      const presets = presetsRes?.success && Array.isArray(presetsRes.data) ? presetsRes.data : []
+
+      setOptions(mergeSetupOptions(distinct, presets))
     } catch {
       // Falha silenciosa: o input continua funcionando como texto livre
     }

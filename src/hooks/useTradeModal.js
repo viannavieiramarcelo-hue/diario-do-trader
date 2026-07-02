@@ -36,6 +36,13 @@ import {
   formatDraftSavedAt
 } from '../utils/tradeModalHelpers'
 
+function inferTickForAsset(value) {
+  const val = String(value || '').toUpperCase()
+  if (val.startsWith('WDO')) return '10'
+  if (val.startsWith('WIN')) return '0.20'
+  return null
+}
+
 export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
   const toast = useToast()
   const { analyzeTrade } = useAtlas()
@@ -89,7 +96,8 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
       valor_tick: editData.valor_tick || '',
       qtd_contratos: editData.qtd_contratos || '',
       custo_operacional: editData.custo_operacional || '',
-      irrf_descontado: 0,
+      // Preserva IRRF retido (ex.: import do Profit) — não há campo no formulário para reeditar
+      irrf_descontado: toSafeNumber(editData.irrf_descontado),
       path_imagem: null,
       seguiu_plano: normalizeSeguiuPlanoToForm(editData.seguiu_plano)
     }
@@ -150,7 +158,16 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
         : name === 'estado_emocional' && value === ''
           ? null
           : value
-    setForm((prev) => ({ ...prev, [name]: nextValue }))
+    setForm((prev) => {
+      const next = { ...prev, [name]: nextValue }
+      // Infere o tick já na digitação do ativo — não depender só do blur evita
+      // salvar WIN/WDO com o valor_tick default (1) e P&L/R errados
+      if (name === 'ativo') {
+        const inferredTick = inferTickForAsset(nextValue)
+        if (inferredTick) next.valor_tick = inferredTick
+      }
+      return next
+    })
   }
 
   const handleAssetBlur = (e) => {
@@ -254,7 +271,6 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
       { key: 'setup', value: data.setup },
       { key: 'contexto_mercado', value: data.contexto_mercado },
       { key: 'estado_emocional', value: data.estado_emocional },
-      { key: 'nota_execucao', value: data.nota_execucao },
       { key: 'seguiu_plano', value: data.seguiu_plano },
       { key: 'contexto', value: data.contexto_texto },
       { key: 'execucao', value: data.execucao_texto },
@@ -278,7 +294,6 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
       modelo_al_brooks: data.modelo_al_brooks || prev.modelo_al_brooks,
       contexto_mercado: data.contexto_mercado || prev.contexto_mercado,
       estado_emocional: data.estado_emocional || prev.estado_emocional,
-      nota_execucao: data.nota_execucao || prev.nota_execucao,
       atlas_analysis: data.atlas_analysis || prev.atlas_analysis,
       narrativa_bruta: narrativaOriginal,
       contexto: data.contexto_texto || prev.contexto,
@@ -334,7 +349,6 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
         modelo_al_brooks: form.modelo_al_brooks,
         contexto_mercado: form.contexto_mercado,
         estado_emocional: form.estado_emocional,
-        nota_execucao: form.nota_execucao,
         atlas_analysis: form.atlas_analysis,
         narrativa_bruta: form.narrativa_bruta,
         datetime_entrada: formatToDatabase(form.datetime_entrada),

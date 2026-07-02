@@ -1,21 +1,11 @@
 import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { calculateStatsBySetup } from '../utils/math/advanced'
 import './StatsSetups.css'
 
 const MIN_TRADES_REQUIRED = 15
 const TOP_VISIBLE_DEFAULT = 6
-
-const SQN_COLOR_MAP = {
-  'Santo Graal': 'excellent',
-  Excelente: 'excellent',
-  Bom: 'good',
-  Médio: 'neutral',
-  Pobre: 'poor',
-  'Abaixo da Média': 'poor'
-}
-
-const getSqnColorClass = (classification) => SQN_COLOR_MAP[classification] || 'neutral'
 
 /**
  * Edge ajustado: expectativa em R penalizada pela amostra.
@@ -29,14 +19,29 @@ const adjustedEdge = (setup) => {
   return expectancy * sampleConfidence
 }
 
-function StatsSetups({ stats }) {
+function StatsSetups({ stats, trades }) {
   const [expanded, setExpanded] = useState(false)
+  const [directionFilter, setDirectionFilter] = useState('all')
 
   const setups = useMemo(() => {
-    if (!stats?.statsBySetup) return []
-    // Ordena pelo edge ajustado (descendente)
-    return [...stats.statsBySetup].sort((a, b) => adjustedEdge(b) - adjustedEdge(a))
-  }, [stats?.statsBySetup])
+    // Se directionFilter for 'all', usamos os dados já calculados no stats (otimização)
+    if (directionFilter === 'all' && stats?.statsBySetup) {
+      return [...stats.statsBySetup].sort((a, b) => adjustedEdge(b) - adjustedEdge(a))
+    }
+
+    if (!trades || trades.length === 0) return []
+
+    // Filtra os trades pela direção
+    const filteredTrades = trades.filter((t) => {
+      if (directionFilter === 'long') return t.tipo_operacao === 'Compra'
+      if (directionFilter === 'short') return t.tipo_operacao === 'Venda'
+      return true
+    })
+
+    // Recalcula statsBySetup on the fly
+    const rawSetups = calculateStatsBySetup(filteredTrades)
+    return rawSetups.sort((a, b) => adjustedEdge(b) - adjustedEdge(a))
+  }, [stats?.statsBySetup, trades, directionFilter])
 
   if (!stats) return null
 
@@ -50,12 +55,27 @@ function StatsSetups({ stats }) {
     <div className="bento-card area-side-10">
       <div className="bento-card-header">
         <span className="bento-card-title">Ranking de Setups</span>
-        <span
-          className="bento-card-sub"
-          title="Ranking por expectativa em R × confiança da amostra (mín. 15 trades para validar)."
-        >
-          {totalSetups} setups
-        </span>
+
+        <div className="setup-direction-filter">
+          <button
+            className={directionFilter === 'all' ? 'active' : ''}
+            onClick={() => setDirectionFilter('all')}
+          >
+            Todos
+          </button>
+          <button
+            className={directionFilter === 'long' ? 'active' : ''}
+            onClick={() => setDirectionFilter('long')}
+          >
+            Compra
+          </button>
+          <button
+            className={directionFilter === 'short' ? 'active' : ''}
+            onClick={() => setDirectionFilter('short')}
+          >
+            Venda
+          </button>
+        </div>
       </div>
 
       {totalSetups > 0 ? (
@@ -67,8 +87,6 @@ function StatsSetups({ stats }) {
                 100,
                 Math.round((setup.totalTrades / MIN_TRADES_REQUIRED) * 100)
               )
-              const wrClass = setup.winRate >= 55 ? 'high' : setup.winRate >= 45 ? 'medium' : 'low'
-              const sqnClass = getSqnColorClass(setup.sqnClassification)
               const lowSampleTooltip = `Amostra baixa (${setup.totalTrades}/${MIN_TRADES_REQUIRED} trades) — números mostrados como indicação, ainda em validação.`
 
               return (
@@ -79,7 +97,7 @@ function StatsSetups({ stats }) {
                 >
                   <div className="setup-card-header">
                     <div
-                      className={`setup-rank-badge ${index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : ''}`}
+                      className={`setup-rank-badge ${index < 3 ? 'setup-rank-badge--top' : ''}`}
                     >
                       {index + 1}
                     </div>
@@ -104,41 +122,29 @@ function StatsSetups({ stats }) {
                     </div>
                   )}
 
-                  <div className="setup-stats-grid">
-                    <div className="setup-stat">
-                      <span className="setup-stat-label">Tx. Acerto</span>
-                      <span className="setup-stat-value">{setup.winRate}%</span>
-                      <div className="setup-winrate-bar">
-                        <div
-                          className={`setup-winrate-fill ${wrClass}`}
-                          style={{ width: `${setup.winRate}%` }}
-                        />
-                      </div>
+                  <div className="setup-stats-list">
+                    <div className="setup-stat-row">
+                      <span className="setup-stat-row-label">Tx. Acerto</span>
+                      <span className="setup-stat-row-dots" />
+                      <span className="setup-stat-row-value">{setup.winRate}%</span>
                     </div>
-                    <div className="setup-stat">
-                      <span className="setup-stat-label">Payoff</span>
-                      <span className="setup-stat-value">{setup.payoff || '0'}</span>
+                    <div className="setup-stat-row">
+                      <span className="setup-stat-row-label">Payoff</span>
+                      <span className="setup-stat-row-dots" />
+                      <span className="setup-stat-row-value">{setup.payoff || '0'}</span>
                     </div>
-                    <div className="setup-stat">
-                      <span className="setup-stat-label">Expectativa</span>
+                    <div className="setup-stat-row">
+                      <span className="setup-stat-row-label">Expectativa</span>
+                      <span className="setup-stat-row-dots" />
                       <span
-                        className={`setup-stat-value ${
-                          Number.parseFloat(setup.expectancy) >= 0 ? 'positive' : 'negative'
+                        className={`setup-stat-row-value ${
+                          Number.parseFloat(setup.expectancy) > 0 ? 'positive' : Number.parseFloat(setup.expectancy) < 0 ? 'negative' : 'neutral'
                         }`}
                       >
                         {setup.expectancy}R
                       </span>
                     </div>
                   </div>
-
-                  {isValidated && (
-                    <div className="setup-footer">
-                      <span className="setup-sqn-value">SQN: {setup.sqn || '0.00'}</span>
-                      <span className={`setup-sqn-badge ${sqnClass}`}>
-                        {setup.sqnClassification?.toUpperCase() || 'N/A'}
-                      </span>
-                    </div>
-                  )}
                 </div>
               )
             })}
@@ -183,8 +189,6 @@ StatsSetups.propTypes = {
         winRate: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
         expectancy: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
         payoff: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-        sqn: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-        sqnClassification: PropTypes.string,
         totalTrades: PropTypes.number
       })
     )

@@ -80,7 +80,7 @@ export async function getDailyContextForAtlas(
   const { data, error } = await supabase
     .from('trades')
     .select(
-      'setup, tipo_operacao, contexto_mercado, estado_emocional, seguiu_plano, nota_execucao, modelo_al_brooks, contexto, execucao, aprendizado, datetime_saida'
+      'setup, tipo_operacao, contexto_mercado, estado_emocional, seguiu_plano, modelo_al_brooks, contexto, execucao, aprendizado, datetime_saida'
     )
     .eq('user_id', userId)
     .not('datetime_saida', 'is', null)
