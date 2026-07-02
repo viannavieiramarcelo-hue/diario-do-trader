@@ -19,10 +19,10 @@ import { useSubscription } from '../hooks/useSubscription'
 import './SettingsPage.css'
 
 const SETTINGS_TABS = [
-  { id: 'operacao', label: 'Operação', icon: Shield },
-  { id: 'setups', label: 'Setups & Tags', icon: Tags },
-  { id: 'atlas', label: 'ATLAS', icon: Sparkles },
-  { id: 'conta', label: 'Conta', icon: UserCog }
+  { id: 'operacao', label: 'Operação', shortLabel: 'Op.', icon: Shield },
+  { id: 'setups', label: 'Setups & Tags', shortLabel: 'Setups', icon: Tags },
+  { id: 'atlas', label: 'ATLAS', shortLabel: 'ATLAS', icon: Sparkles },
+  { id: 'conta', label: 'Conta', shortLabel: 'Conta', icon: UserCog }
 ]
 
 function SettingsPage() {
@@ -60,17 +60,21 @@ function SettingsPage() {
         {hasAppAccess && (
           <>
             <nav className="settings-tabs" role="tablist" aria-label="Configurações">
-              {SETTINGS_TABS.map(({ id, label, icon: Icon }) => (
+              {SETTINGS_TABS.map(({ id, label, shortLabel, icon: Icon }) => (
                 <button
                   key={id}
                   type="button"
                   role="tab"
                   aria-selected={activeTab === id}
-                  className={`settings-tab ${activeTab === id ? 'is-active' : ''}`}
+                  aria-label={label}
+                  className={`settings-tab ${activeTab === id ? 'is-active' : ''} ${
+                    id === 'atlas' ? 'settings-tab--atlas' : ''
+                  }`}
                   onClick={() => setActiveTab(id)}
                 >
-                  <Icon size={16} />
-                  {label}
+                  <Icon size={16} aria-hidden />
+                  <span className="settings-tab__label">{label}</span>
+                  <span className="settings-tab__label settings-tab__label--short">{shortLabel}</span>
                 </button>
               ))}
             </nav>

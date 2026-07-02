@@ -50,9 +50,9 @@ function TradeCard({
   const { containerRef, imageSrc, isLoading, hasError, handleImageError } = useLazyTradeImage(trade)
 
   // Memoizamos o cálculo para evitar recálculo em re-renders de lista
-  const { pontos, liquidoFiscal, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
+  const { pontos, bruto, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
 
-  const corValor = liquidoFiscal >= 0 ? 'lucro' : 'prejuizo'
+  const corValor = bruto >= 0 ? 'lucro' : 'prejuizo'
 
   /**
    * Sinal de resultado usado como hook do CSS para a faixa lateral.
@@ -60,7 +60,7 @@ function TradeCard({
    * - loss  : trade fechado em prejuízo
    * - open  : trade ainda em curso (risco vivo)
    */
-  const resultSignal = !isFechado ? 'open' : liquidoFiscal >= 0 ? 'gain' : 'loss'
+  const resultSignal = !isFechado ? 'open' : bruto >= 0 ? 'gain' : 'loss'
 
   // Formatação de pontos
   const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
@@ -91,7 +91,7 @@ function TradeCard({
     const setupTxt = setup ? `setup ${setup}` : 'sem setup definido'
     const dataTxt = datetime_entrada ? formatDateTime(datetime_entrada) : 'sem data'
     const resultadoTxt = isFechado
-      ? `resultado ${liquidoFiscal >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(liquidoFiscal)}`
+      ? `resultado bruto ${bruto >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(bruto)}`
       : 'trade em aberto'
     const ativoTxt = `${ativo || 'ativo desconhecido'}${tempo_grafico ? ` ${tempo_grafico}` : ''}`
     const acao = selectionMode
@@ -105,7 +105,7 @@ function TradeCard({
     datetime_entrada,
     setup,
     isFechado,
-    liquidoFiscal,
+    bruto,
     selectionMode,
     isSelected
   ])
@@ -199,7 +199,7 @@ function TradeCard({
             <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
               {isFechado ? (
                 <>
-                  <span className="card-resultado__moeda">{formatCurrency(liquidoFiscal)}</span>
+                  <span className="card-resultado__moeda">{formatCurrency(bruto)}</span>
                   <span className="card-resultado__pontos">({pontosTxt})</span>
                 </>
               ) : (

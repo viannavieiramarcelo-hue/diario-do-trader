@@ -20,18 +20,6 @@ function TradeDetailSkeleton() {
               />
             </div>
           </div>
-          <div className="detail-chips__corner detail-chips__corner--bottom">
-            <div className="detail-chips__group">
-              <div
-                className="skeleton"
-                style={{ width: '56px', height: '22px', borderRadius: '6px' }}
-              />
-              <div
-                className="skeleton"
-                style={{ width: '100px', height: '22px', borderRadius: '6px' }}
-              />
-            </div>
-          </div>
         </div>
       </div>
 

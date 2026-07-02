@@ -221,7 +221,6 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                     mediaIndex={mediaIndex}
                     setMediaIndex={setMediaIndex}
                     trade={trade}
-                    onEdit={onEdit}
                     onMediaRefresh={reloadMedia}
                     isMediaLoading={isMediaLoading}
                   />

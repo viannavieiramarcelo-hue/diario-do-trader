@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Eye, EyeOff } from 'lucide-react'
-import { OP_BUY } from '../utils'
 
 function seguiuPlanoLabel(value) {
   if (value === 1 || value === true) return 'Seguiu o plano'
@@ -29,15 +28,7 @@ function buildBehaviorChips(trade) {
   return chips
 }
 
-function buildMetaChips(trade) {
-  return [
-    trade.tipo_ativo ? { key: 'tipo', label: trade.tipo_ativo } : null,
-    trade.tempo_grafico ? { key: 'tf', label: trade.tempo_grafico } : null,
-    trade.contexto_mercado ? { key: 'ctx', label: trade.contexto_mercado } : null
-  ].filter(Boolean)
-}
-
-export default function TradeDetailImageBadges({ trade, onEdit, dimmed = false }) {
+export default function TradeDetailImageBadges({ trade, dimmed = false }) {
   const [tagsVisible, setTagsVisible] = useState(true)
 
   useEffect(() => {
@@ -46,15 +37,13 @@ export default function TradeDetailImageBadges({ trade, onEdit, dimmed = false }
 
   if (!trade) return null
 
-  const setupTrimmed = trade.setup?.trim()
   const behaviorChips = buildBehaviorChips(trade)
-  const metaChips = buildMetaChips(trade)
-  const hasOperation = Boolean(trade.tipo_operacao || setupTrimmed)
-  const hasBottom = metaChips.length > 0 || hasOperation || !setupTrimmed
+  if (behaviorChips.length === 0) return null
+
   const hideTags = dimmed || !tagsVisible
 
   return (
-    <div className="detail-chips-mount" aria-label="Detalhes do trade">
+    <div className="detail-chips-mount" aria-label="Comportamento do trade">
       <button
         type="button"
         className="detail-chips-toggle"
@@ -70,7 +59,6 @@ export default function TradeDetailImageBadges({ trade, onEdit, dimmed = false }
         className={`detail-chips ${hideTags ? 'detail-chips--dimmed' : ''}`}
         aria-hidden={hideTags}
       >
-      {behaviorChips.length > 0 ? (
         <div className="detail-chips__corner detail-chips__corner--top">
           <div className="detail-chips__group">
             {behaviorChips.map((chip) => (
@@ -80,51 +68,6 @@ export default function TradeDetailImageBadges({ trade, onEdit, dimmed = false }
             ))}
           </div>
         </div>
-      ) : null}
-
-      {hasBottom ? (
-        <div className="detail-chips__corner detail-chips__corner--bottom">
-          {metaChips.length > 0 ? (
-            <div className="detail-chips__meta" role="group" aria-label="Contexto técnico">
-              {metaChips.map((chip) => (
-                <span key={chip.key} className="detail-chip detail-chip--meta">
-                  {chip.label}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          <div className="detail-chips__operation" role="group" aria-label="Operação">
-            {trade.tipo_operacao ? (
-              <span
-                className={`detail-chip detail-chip--direction detail-chip--readonly ${
-                  trade.tipo_operacao === OP_BUY ? 'detail-chip--compra' : 'detail-chip--venda'
-                }`}
-                aria-label={`Direção: ${trade.tipo_operacao}`}
-              >
-                {trade.tipo_operacao.toUpperCase()}
-              </span>
-            ) : null}
-
-            {setupTrimmed ? (
-              <span
-                className="detail-chip detail-chip--setup detail-chip--readonly"
-                aria-label={`Setup: ${setupTrimmed}`}
-              >
-                {setupTrimmed}
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="detail-chip detail-chip--setup detail-chip--setup-action"
-                onClick={() => onEdit(trade)}
-              >
-                Nomear setup
-              </button>
-            )}
-          </div>
-        </div>
-      ) : null}
       </div>
     </div>
   )
@@ -132,6 +75,5 @@ export default function TradeDetailImageBadges({ trade, onEdit, dimmed = false }
 
 TradeDetailImageBadges.propTypes = {
   trade: PropTypes.object,
-  onEdit: PropTypes.func.isRequired,
   dimmed: PropTypes.bool
 }

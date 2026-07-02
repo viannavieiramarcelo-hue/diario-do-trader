@@ -1,94 +1,127 @@
 import PropTypes from 'prop-types'
-import { parseMarkdown } from '../utils'
 import { Activity, Lightbulb, Target } from 'lucide-react'
+import { parseMarkdown } from '../utils'
+import './TradeNarrativeTab.css'
+
+const NARRATIVE_SECTIONS = [
+  {
+    key: 'contexto',
+    field: 'contexto',
+    tone: 'context',
+    label: 'Contexto & Gatilho',
+    hint: 'Cenário macro e motivo da entrada',
+    emptyHint: 'Conte o que o mercado mostrava antes do clique — tendência, região, gatilho.',
+    Icon: Target
+  },
+  {
+    key: 'execucao',
+    field: 'execucao',
+    tone: 'execution',
+    label: 'Execução & Sentimento',
+    hint: 'Como a operação se desenrolou',
+    emptyHint: 'Descreva como entrou, gerenciou e saiu — parciais, stop, improviso.',
+    Icon: Activity
+  },
+  {
+    key: 'aprendizado',
+    field: 'aprendizado',
+    tone: 'lesson',
+    label: 'Lição Aprendida',
+    hint: 'O que ficou para o próximo pregão',
+    emptyHint: 'O que você leva para o próximo pregão? Uma regra, um alerta, um ajuste de setup.',
+    Icon: Lightbulb
+  }
+]
 
 function isFieldEmpty(value) {
   return !value || !String(value).trim()
 }
 
-function NarrativeSection({ title, icon: Icon, value, emptyHint, indented = false }) {
-  const empty = isFieldEmpty(value)
-
-  return (
-    <section>
-      <div className="journal-section-title" style={{ color: 'var(--cor-acao-em-texto)' }}>
-        {Icon ? <Icon size={14} /> : null} <span>{title}</span>
-      </div>
-      {empty ? (
-        <div className="narrative-empty-block">
-          <p className="narrative-empty-hint">{emptyHint}</p>
-        </div>
-      ) : (
-        <div
-          className={`journal-text markdown-content ${indented ? 'indented' : ''}`}
-          dangerouslySetInnerHTML={{ __html: parseMarkdown(value) }}
-        />
-      )}
-    </section>
+function countFilledSections(trade) {
+  return NARRATIVE_SECTIONS.reduce(
+    (count, section) => (isFieldEmpty(trade[section.field]) ? count : count + 1),
+    0
   )
 }
 
-function TradeNarrativeTab({ trade, onEdit }) {
-  const showBanner =
-    isFieldEmpty(trade.contexto) && isFieldEmpty(trade.execucao) && isFieldEmpty(trade.aprendizado)
+function NarrativeCard({ section, trade }) {
+  const value = trade[section.field]
+  const empty = isFieldEmpty(value)
+  const Icon = section.Icon
+
+  return (
+    <article
+      className={`narr-card narr-card--${section.tone} ${empty ? 'is-empty' : ''}`}
+      data-narrative-section={section.key}
+    >
+      <div className="narr-card__head">
+        <div className="narr-card__title-row">
+          <span className="narr-card__icon" aria-hidden>
+            <Icon />
+          </span>
+          <div className="narr-card__titles">
+            <span className="narr-card__label">{section.label}</span>
+            <span className="narr-card__hint">{section.hint}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className={`narr-card__body ${empty ? 'narr-card__body--empty' : ''}`}>
+        {empty ? (
+          <p className="narr-card__empty">{section.emptyHint}</p>
+        ) : (
+          <div
+            className="narr-card__content markdown-content"
+            dangerouslySetInnerHTML={{ __html: parseMarkdown(value) }}
+          />
+        )}
+      </div>
+    </article>
+  )
+}
+
+NarrativeCard.propTypes = {
+  section: PropTypes.shape({
+    key: PropTypes.string.isRequired,
+    field: PropTypes.string.isRequired,
+    tone: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+    hint: PropTypes.string.isRequired,
+    emptyHint: PropTypes.string.isRequired,
+    Icon: PropTypes.elementType.isRequired
+  }).isRequired,
+  trade: PropTypes.object.isRequired
+}
+
+export default function TradeNarrativeTab({ trade, onEdit }) {
+  const showBanner = countFilledSections(trade) === 0
 
   const handleEdit = () => {
     if (typeof onEdit === 'function') onEdit(trade)
   }
-
-  const aprendizadoFilled = !isFieldEmpty(trade.aprendizado)
-  const aprendizadoHtml = aprendizadoFilled ? parseMarkdown(trade.aprendizado) : null
 
   return (
     <div
       id="trade-panel-narrativa"
       role="tabpanel"
       aria-labelledby="trade-tab-narrativa"
-      className="journal-scroll-area"
+      className="narr-view"
     >
       {showBanner ? (
-        <div className="narrative-complete-banner" role="status">
-          <p className="narrative-empty-hint">
+        <div className="narr-banner" role="status">
+          <p className="narr-banner__text">
             Trade importado ou incompleto — a parte mais importante é o <strong>porquê</strong> da
             operação.
           </p>
-          <button type="button" className="narrative-complete-cta" onClick={handleEdit}>
+          <button type="button" className="narr-banner__cta" onClick={handleEdit}>
             Completar diário
           </button>
         </div>
       ) : null}
 
-      <NarrativeSection
-        title="O Cenário (Contexto)"
-        icon={Target}
-        value={trade.contexto}
-        emptyHint="Conte o que o mercado mostrava antes do clique — tendência, região, gatilho."
-      />
-
-      <NarrativeSection
-        title="A Ação (Execução)"
-        icon={Activity}
-        value={trade.execucao}
-        emptyHint="Descreva como entrou, gerenciou e saiu — parciais, stop, improviso."
-        indented
-      />
-
-      <section className="learning-box">
-        <div className="journal-section-title learning-box__title">
-          <Lightbulb size={14} aria-hidden />
-          <span>Lição do Dia</span>
-        </div>
-        {aprendizadoFilled ? (
-          <div
-            className="journal-text markdown-content learning-box__text"
-            dangerouslySetInnerHTML={{ __html: aprendizadoHtml }}
-          />
-        ) : (
-          <p className="narrative-empty-hint learning-box__empty">
-            O que você leva para o próximo pregão? Uma regra, um alerta, um ajuste de setup.
-          </p>
-        )}
-      </section>
+      {NARRATIVE_SECTIONS.map((section) => (
+        <NarrativeCard key={section.key} section={section} trade={trade} />
+      ))}
     </div>
   )
 }
@@ -101,5 +134,3 @@ TradeNarrativeTab.propTypes = {
   }).isRequired,
   onEdit: PropTypes.func.isRequired
 }
-
-export default TradeNarrativeTab

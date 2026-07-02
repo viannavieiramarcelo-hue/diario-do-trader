@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { Calendar, Clock, Pencil, Trash2, X } from 'lucide-react'
-import { calculateTradeResult, formatCurrency, getTimeFromDate, getDateFromDate } from '../utils'
+import { OP_BUY, getTimeFromDate, getDateFromDate } from '../utils'
+import './TradeDetailHeader.css'
 
 function buildHeadline(trade) {
   return trade.ativo?.trim() || 'Trade'
@@ -29,69 +29,48 @@ export default function TradeDetailHeader({
 }) {
   const headline = buildHeadline(trade)
   const showNarrativeDot = narrativeIncomplete(trade)
-  const { liquido, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
-
-  const resultDisplay = useMemo(() => {
-    if (!isFechado) {
-      return { label: 'Em aberto', tone: 'open', ariaLabel: 'Trade em aberto' }
-    }
-
-    const formatted = formatCurrency(liquido)
-    const tone = liquido > 0 ? 'profit' : 'loss'
-
-    return {
-      label: formatted,
-      tone,
-      ariaLabel: `Resultado líquido: ${formatted}`
-    }
-  }, [isFechado, liquido])
+  const isLong = trade.tipo_operacao === OP_BUY
 
   return (
-    <div className="journal-header">
-      <div className="journal-header__main flex-col">
-        <div className="journal-title-row">
-          <h2 id="trade-detail-title" className="journal-title">
-            {headline}
-          </h2>
-          <span
-            className={`journal-result journal-result--${resultDisplay.tone}`}
-            aria-label={resultDisplay.ariaLabel}
-          >
-            {resultDisplay.label}
-          </span>
+    <header className="detail-head">
+      <div className="detail-head__top">
+        <div className="detail-head__lead">
+          <div className="detail-head__title-row">
+            <h2 id="trade-detail-title" className="detail-head__title">
+              {headline}
+            </h2>
+            <div className="detail-head__chips">
+              {trade.tipo_operacao ? (
+                <span
+                  className={`detail-head__chip ${isLong ? 'detail-head__chip--long' : 'detail-head__chip--short'}`}
+                >
+                  {trade.tipo_operacao}
+                </span>
+              ) : null}
+              {trade.tempo_grafico ? (
+                <span className="detail-head__chip detail-head__chip--neutral">{trade.tempo_grafico}</span>
+              ) : null}
+              {trade.setup ? (
+                <span className="detail-head__chip detail-head__chip--neutral">{trade.setup}</span>
+              ) : null}
+            </div>
+          </div>
+
+          {trade.datetime_entrada ? (
+            <div className="detail-head__meta">
+              <span className="detail-head__meta-item">
+                <Calendar size={12} aria-hidden />
+                {getDateFromDate(trade.datetime_entrada)}
+              </span>
+              <span className="detail-head__meta-item">
+                <Clock size={12} aria-hidden />
+                {getTimeFromDate(trade.datetime_entrada)}
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        <div className="header-tab-selector" role="tablist" aria-label="Conteúdo do trade">
-          <button
-            type="button"
-            role="tab"
-            id="trade-tab-narrativa"
-            aria-selected={activeTab === 'narrativa'}
-            aria-controls="trade-panel-narrativa"
-            className={`header-tab-btn ${activeTab === 'narrativa' ? 'active' : ''}`}
-            onClick={() => setActiveTab('narrativa')}
-          >
-            Narrativa
-            {showNarrativeDot ? (
-              <span className="header-tab-dot" aria-label="Narrativa incompleta" />
-            ) : null}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="trade-tab-metricas"
-            aria-selected={activeTab === 'metricas'}
-            aria-controls="trade-panel-metricas"
-            className={`header-tab-btn ${activeTab === 'metricas' ? 'active' : ''}`}
-            onClick={() => setActiveTab('metricas')}
-          >
-            Métricas
-          </button>
-        </div>
-      </div>
-
-      <div className="header-right-side">
-        <div className="journal-actions">
+        <div className="detail-head__toolbar">
           <button
             type="button"
             className="action-icon-btn"
@@ -120,17 +99,36 @@ export default function TradeDetailHeader({
             <X size={18} />
           </button>
         </div>
-
-        <div className="journal-meta">
-          <span className="journal-meta__item">
-            <Calendar size={14} aria-hidden /> {getDateFromDate(trade.datetime_entrada)}
-          </span>
-          <span className="journal-meta__item">
-            <Clock size={14} aria-hidden /> {getTimeFromDate(trade.datetime_entrada)}
-          </span>
-        </div>
       </div>
-    </div>
+
+      <div className="detail-head__tabs" role="tablist" aria-label="Conteúdo do trade">
+        <button
+          type="button"
+          role="tab"
+          id="trade-tab-narrativa"
+          aria-selected={activeTab === 'narrativa'}
+          aria-controls="trade-panel-narrativa"
+          className={`detail-head__tab ${activeTab === 'narrativa' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('narrativa')}
+        >
+          Narrativa
+          {showNarrativeDot ? (
+            <span className="detail-head__tab-dot" aria-label="Narrativa incompleta" />
+          ) : null}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="trade-tab-metricas"
+          aria-selected={activeTab === 'metricas'}
+          aria-controls="trade-panel-metricas"
+          className={`detail-head__tab ${activeTab === 'metricas' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('metricas')}
+        >
+          Métricas
+        </button>
+      </div>
+    </header>
   )
 }
 

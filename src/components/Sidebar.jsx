@@ -13,7 +13,7 @@ function prefetchRoute(path) {
   ROUTE_PREFETCH[path]?.()
 }
 
-const NAV_ITEMS = [
+const MAIN_NAV = [
   {
     to: '/',
     end: true,
@@ -32,39 +32,48 @@ const NAV_ITEMS = [
     label: 'IRPF',
     title: 'IRPF — DARF e controle fiscal',
     icon: FileText
-  },
-  {
-    to: '/settings',
-    label: 'Ajustes',
-    title: 'Ajustes — dados, preferências e conta',
-    icon: Settings,
-    className: 'settings-item'
   }
 ]
+
+const SETTINGS_NAV = {
+  to: '/settings',
+  label: 'Ajustes',
+  title: 'Ajustes — dados, preferências e conta',
+  icon: Settings
+}
+
+function SidebarLink({ to, end, label, title, icon: Icon }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      title={title}
+      onMouseEnter={() => prefetchRoute(to)}
+      onFocus={() => prefetchRoute(to)}
+      className={({ isActive }) => `sidebar-item${isActive ? ' is-active' : ''}`}
+    >
+      <span className="sidebar-item__icon" aria-hidden="true">
+        <Icon size={20} strokeWidth={1.85} />
+      </span>
+      <span className="sidebar-item__label">{label}</span>
+    </NavLink>
+  )
+}
 
 const Sidebar = () => {
   return (
     <aside className="sidebar" aria-label="Navegação principal">
-      {NAV_ITEMS.map(({ to, end, label, title, icon: Icon, className = '' }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          title={title}
-          onMouseEnter={() => prefetchRoute(to)}
-          onFocus={() => prefetchRoute(to)}
-          className={({ isActive }) =>
-            ['sidebar-item', isActive ? 'active' : null, className || null]
-              .filter(Boolean)
-              .join(' ')
-          }
-        >
-          <span className="sidebar-icon-wrap" aria-hidden="true">
-            <Icon width="22" height="22" />
-          </span>
-          <span className="sidebar-label">{label}</span>
-        </NavLink>
-      ))}
+      <nav className="sidebar__nav" aria-label="Aplicativo">
+        {MAIN_NAV.map((item) => (
+          <SidebarLink key={item.to} {...item} />
+        ))}
+      </nav>
+
+      <div className="sidebar__divider" role="presentation" />
+
+      <nav className="sidebar__footer" aria-label="Preferências">
+        <SidebarLink {...SETTINGS_NAV} />
+      </nav>
     </aside>
   )
 }

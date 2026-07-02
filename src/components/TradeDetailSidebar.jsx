@@ -8,7 +8,6 @@ export function TradeDetailSidebar({
   mediaIndex,
   setMediaIndex,
   trade,
-  onEdit,
   onMediaRefresh,
   isMediaLoading = false
 }) {
@@ -25,7 +24,7 @@ export function TradeDetailSidebar({
         isLoading={isMediaLoading}
       />
 
-      <TradeDetailImageBadges trade={trade} onEdit={onEdit} dimmed={isChartInteracting} />
+      <TradeDetailImageBadges trade={trade} dimmed={isChartInteracting} />
     </div>
   )
 }
@@ -35,7 +34,6 @@ TradeDetailSidebar.propTypes = {
   mediaIndex: PropTypes.number.isRequired,
   setMediaIndex: PropTypes.func.isRequired,
   trade: PropTypes.object,
-  onEdit: PropTypes.func.isRequired,
   onMediaRefresh: PropTypes.func,
   isMediaLoading: PropTypes.bool
 }
