@@ -147,12 +147,10 @@
 
 .met-outcome__r.is-profit {
   color: var(--cor-success);
-  text-shadow: 0 0 40px color-mix(in srgb, var(--cor-success) 25%, transparent);
 }
 
 .met-outcome__r.is-loss {
   color: var(--cor-danger);
-  text-shadow: 0 0 40px color-mix(in srgb, var(--cor-danger) 20%, transparent);
 }
 
 .met-outcome__r--placeholder {

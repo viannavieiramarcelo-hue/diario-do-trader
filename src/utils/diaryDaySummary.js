@@ -4,31 +4,31 @@ import { formatCurrency } from './math'
 /**
  * Agrega resultado do pregão para o separador de data no Diário.
  * @param {object[]} trades - Trades do mesmo dia (já filtrados)
- * @returns {{ totalLiquido: number, wins: number, losses: number, breakeven: number, open: number, closed: number, winRate: number|null }}
+ * @returns {{ totalBruto: number, wins: number, losses: number, breakeven: number, open: number, closed: number, winRate: number|null }}
  */
 export function summarizeTradesForDay(trades) {
-  let totalLiquido = 0
+  let totalBruto = 0
   let wins = 0
   let losses = 0
   let breakeven = 0
   let open = 0
 
   for (const trade of trades) {
-    const { liquidoFiscal, isFechado } = calculateTradeResult(trade)
+    const { bruto, isFechado } = calculateTradeResult(trade)
     if (!isFechado) {
       open++
       continue
     }
-    totalLiquido += liquidoFiscal
-    if (liquidoFiscal > 0) wins++
-    else if (liquidoFiscal < 0) losses++
+    totalBruto += bruto
+    if (bruto > 0) wins++
+    else if (bruto < 0) losses++
     else breakeven++
   }
 
   const closed = wins + losses + breakeven
   const winRate = closed > 0 ? Math.round((wins / closed) * 100) : null
 
-  return { totalLiquido, wins, losses, breakeven, open, closed, winRate }
+  return { totalBruto, wins, losses, breakeven, open, closed, winRate }
 }
 
 /**
@@ -39,7 +39,7 @@ export function summarizeTradesForDay(trades) {
 export function formatDaySummaryLabel(trades) {
   if (!trades?.length) return null
 
-  const { totalLiquido, wins, losses, breakeven, open, closed, winRate } =
+  const { totalBruto, wins, losses, breakeven, open, closed, winRate } =
     summarizeTradesForDay(trades)
 
   if (closed === 0 && open > 0) {
@@ -48,7 +48,7 @@ export function formatDaySummaryLabel(trades) {
 
   if (closed === 0) return null
 
-  const parts = [formatCurrency(totalLiquido)]
+  const parts = [formatCurrency(totalBruto)]
 
   if (winRate != null) {
     parts.push(`${winRate}% acerto`)
