@@ -9,7 +9,7 @@ import {
   Target,
   TrendingUp
 } from 'lucide-react'
-import { formatCurrency, toSafeNumber } from '../utils'
+import { formatCurrency, OP_SELL, toSafeNumber } from '../utils'
 import { MATRIX_TOOLTIPS } from '../utils/performanceTooltips'
 import './TradeMetrics.css'
 
@@ -40,7 +40,14 @@ function buildPriceMap(trade) {
   const min = Math.min(...points)
   const max = Math.max(...points)
   const range = max - min || 1
-  const pct = (price) => Math.min(100, Math.max(0, ((price - min) / range) * 100))
+  const isShort = trade.tipo_operacao === OP_SELL
+
+  // Compra: esquerda = stop (preço menor), direita = alvo (preço maior).
+  // Venda: eixo invertido — esquerda = stop (preço maior), direita = alvo/lucro (preço menor).
+  const pct = (price) => {
+    const ratio = isShort ? (max - price) / range : (price - min) / range
+    return Math.min(100, Math.max(0, ratio * 100))
+  }
 
   return {
     entry: pct(entry),
