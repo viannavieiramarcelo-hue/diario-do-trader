@@ -37,7 +37,7 @@ function formatWinRateValue(percentage) {
   return Number.isInteger(rounded) ? String(Math.trunc(rounded)) : rounded.toFixed(1)
 }
 
-function formatPayoffBadgeValue(ratio) {
+function formatPayoffValue(ratio) {
   const n = Number(ratio)
   if (!Number.isFinite(n) || n <= 0) return null
   return n.toFixed(2)
@@ -52,7 +52,7 @@ function getPayoffTone(ratio) {
   return 'positive'
 }
 
-/** Saúde do sistema para tinta do card + anel: payoff quando disponível, senão taxa de acerto. */
+/** Saúde do sistema: payoff quando disponível, senão taxa de acerto. */
 function getSystemHealthTone(ratio, winRatePct) {
   const n = Number(ratio)
   if (Number.isFinite(n) && n > 0) {
@@ -64,9 +64,92 @@ function getSystemHealthTone(ratio, winRatePct) {
   return 'negative'
 }
 
-const WINRATE_RING_RADIUS = 45
-const WINRATE_INNER_RADIUS = 36
-const WINRATE_RING_CIRC = 2 * Math.PI * WINRATE_RING_RADIUS
+function getSystemCardTooltip(winRatePct) {
+  const base = `${KPI_TOOLTIPS.winRate}\n${KPI_TOOLTIPS.payoff}`
+  if (winRatePct < 40) {
+    return `${base}\nTaxa baixa: exige payoff alto (>2,0) para compensar.`
+  }
+  if (winRatePct > 60) {
+    return `${base}\nAlta precisão: pode aceitar payoff menor.`
+  }
+  return base
+}
+
+/**
+ * Metadados de Max DD para a linha do footer do Resultado Líquido.
+ * @param {object|null|undefined} dd
+ */
+function buildDrawdownFooter(dd) {
+  if (!dd) {
+    return {
+      hasDd: false,
+      tone: 'neutral',
+      chip: null,
+      tooltip: KPI_TOOLTIPS.maxDrawdownRecoveryNone,
+      ariaLabel: 'Nenhum drawdown no recorte'
+    }
+  }
+
+  const value = Number(dd.value) || 0
+  const pct = Number(dd.percentage) || 0
+  const inDrawdown = Boolean(dd.inDrawdown)
+  const daysInDd = Number(dd.daysInCurrentDrawdown ?? dd.daysSinceValley)
+  const recoveryDays = Number(dd.recoveryDays)
+
+  if (value <= 0) {
+    return {
+      hasDd: false,
+      tone: 'neutral',
+      chip: null,
+      tooltip: KPI_TOOLTIPS.maxDrawdownRecoveryNone,
+      ariaLabel: 'Nenhum drawdown no recorte'
+    }
+  }
+
+  const amountCompact = formatCurrencyCompact(value)
+  const amountFull = formatCurrency(value)
+  const pctLabel = Number.isInteger(pct) ? String(Math.trunc(pct)) : pct.toFixed(1)
+
+  if (inDrawdown) {
+    const dayLabel =
+      Number.isFinite(daysInDd) && daysInDd >= 0 ? `D+${Math.trunc(daysInDd)}` : null
+    return {
+      hasDd: true,
+      tone: 'risk',
+      amountCompact,
+      amountFull,
+      pctLabel,
+      chip: dayLabel ? { label: `Em DD · ${dayLabel}` } : { label: 'Em DD' },
+      tooltip: `${KPI_TOOLTIPS.maxDrawdown}\n${KPI_TOOLTIPS.maxDrawdownRecoveryInProgress}`,
+      ariaLabel: dayLabel
+        ? `Máximo drawdown ${amountFull} (${pctLabel}%). Ainda em drawdown, ${dayLabel}.`
+        : `Máximo drawdown ${amountFull} (${pctLabel}%). Ainda em drawdown.`
+    }
+  }
+
+  const recoveredLabel =
+    Number.isFinite(recoveryDays) && recoveryDays >= 0
+      ? `recuperado em ${Math.trunc(recoveryDays)}d`
+      : null
+
+  return {
+    hasDd: true,
+    tone: 'neutral',
+    amountCompact,
+    amountFull,
+    pctLabel,
+    recoveredLabel,
+    chip: null,
+    tooltip: `${KPI_TOOLTIPS.maxDrawdown}\n${
+      recoveredLabel
+        ? KPI_TOOLTIPS.maxDrawdownRecoveryDuration
+        : KPI_TOOLTIPS.maxDrawdownRecoveryRecovered
+    }`,
+    ariaLabel: recoveredLabel
+      ? `Máximo drawdown ${amountFull} (${pctLabel}%), ${recoveredLabel}.`
+      : `Máximo drawdown ${amountFull} (${pctLabel}%). Recuperou o pico.`
+  }
+}
 
 /** Sparkline mínima a partir da curva de equity financeira. */
 function HeroSparkline({ data, tone = 'neutral' }) {
@@ -106,17 +189,79 @@ HeroSparkline.propTypes = {
   tone: PropTypes.oneOf(['positive', 'negative', 'neutral'])
 }
 
+function HeroDrawdownLine({ footer }) {
+  if (!footer.hasDd) {
+    return (
+      <div
+        className="perf-hero-dd"
+        data-dd-tone="neutral"
+        title={footer.tooltip}
+        aria-label={footer.ariaLabel}
+      >
+        <span className="perf-hero-dd__label">Max DD</span>
+        <span className="perf-hero-dd__value">—</span>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className="perf-hero-dd"
+      data-dd-tone={footer.tone}
+      title={footer.tooltip}
+      aria-label={footer.ariaLabel}
+    >
+      <span className="perf-hero-dd__label">Max DD</span>
+      <span className="perf-hero-dd__metrics">
+        <span className="perf-hero-dd__value" title={`−${footer.amountFull}`}>
+          −{footer.amountCompact}
+        </span>
+        <span className="perf-hero-dd__sep" aria-hidden>
+          ·
+        </span>
+        <span className="perf-hero-dd__pct">−{footer.pctLabel}%</span>
+        {footer.recoveredLabel ? (
+          <span className="perf-hero-dd__recovered-wrap">
+            <span className="perf-hero-dd__sep" aria-hidden>
+              ·
+            </span>
+            <span className="perf-hero-dd__recovered">{footer.recoveredLabel}</span>
+          </span>
+        ) : null}
+      </span>
+      {footer.chip ? (
+        <span className="perf-hero-dd__chip" data-dd-tone={footer.tone}>
+          {footer.chip.label}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+HeroDrawdownLine.propTypes = {
+  footer: PropTypes.shape({
+    hasDd: PropTypes.bool.isRequired,
+    tone: PropTypes.string.isRequired,
+    amountCompact: PropTypes.string,
+    amountFull: PropTypes.string,
+    pctLabel: PropTypes.string,
+    recoveredLabel: PropTypes.string,
+    chip: PropTypes.shape({ label: PropTypes.string }),
+    tooltip: PropTypes.string,
+    ariaLabel: PropTypes.string
+  }).isRequired
+}
+
 function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
   if (!stats) return null
 
   const netTint = stats.netResult > 0 ? 'positive' : stats.netResult < 0 ? 'negative' : 'neutral'
 
   const winRatePct = Number(stats.winRate.percentage) || 0
-  const payoffBadgeValue = formatPayoffBadgeValue(stats.riskReturnRatio)
-  const winRateClamped = Math.max(0, Math.min(100, winRatePct))
-  const winRateRingOffset = WINRATE_RING_CIRC - (winRateClamped / 100) * WINRATE_RING_CIRC
+  const payoffDisplay = formatPayoffValue(stats.riskReturnRatio)
   const winRateDisplay = formatWinRateValue(winRatePct)
   const systemHealthTone = getSystemHealthTone(stats.riskReturnRatio, winRatePct)
+  const systemTooltip = getSystemCardTooltip(winRatePct)
 
   const netGains = Math.max(0, Number(stats.netGains) || 0)
   const netLosses = Math.abs(Math.min(0, Number(stats.netLosses) || 0))
@@ -124,6 +269,7 @@ function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
   const lossesCount = Number(stats.winRate?.losses) || 0
 
   const sparklineData = stats.equityCurve?.data
+  const ddFooter = buildDrawdownFooter(stats.maxDrawdown)
 
   return (
     <>
@@ -180,67 +326,62 @@ function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
           </div>
         </div>
 
-        <div className="perf-hero-card__footer">
+        <div className="perf-hero-card__footer perf-hero-card__footer--net">
           <HeroSparkline data={sparklineData} tone={netTint} />
+          <HeroDrawdownLine footer={ddFooter} />
         </div>
       </div>
 
       <div
-        className="bento-card perf-hero-card perf-hero-card--winrate"
+        className="bento-card perf-hero-card perf-hero-card--system"
         data-kpi-health={systemHealthTone}
-        title={
-          stats.winRate.percentage < 40
-            ? `${KPI_TOOLTIPS.winRate}\nTaxa baixa: exige payoff alto (>2,0) para compensar.`
-            : stats.winRate.percentage > 60
-              ? `${KPI_TOOLTIPS.winRate}\nAlta precisão: pode aceitar payoff menor.`
-              : KPI_TOOLTIPS.winRate
-        }
+        title={systemTooltip}
       >
         <div className="perf-hero-card__header">
-          <span className="bento-card-title">Taxa de Acerto</span>
-          <span className="perf-hero-info" title={KPI_TOOLTIPS.winRate} aria-label={KPI_TOOLTIPS.winRate}>
+          <span className="bento-card-title">Sistema</span>
+          <span className="perf-hero-info" title={systemTooltip} aria-label={systemTooltip}>
             <Info size={14} aria-hidden />
           </span>
         </div>
 
-        <div className="perf-hero-card__body perf-hero-card__body--centered">
+        <div className="perf-hero-card__body perf-hero-card__body--system">
           <div
-            className="winrate-kpi-donut"
-            role="img"
+            className="perf-hero-system"
+            role="group"
             aria-label={
-              payoffBadgeValue
-                ? `Taxa de acerto ${winRateDisplay}%. Payoff médio ${payoffBadgeValue}x.`
+              payoffDisplay
+                ? `Taxa de acerto ${winRateDisplay}%. Payoff médio ${payoffDisplay}x.`
                 : `Taxa de acerto ${winRateDisplay}%.`
             }
           >
-            <svg className="winrate-kpi-donut__svg" viewBox="0 0 100 100" aria-hidden>
-              <circle className="winrate-kpi-donut__inner" cx="50" cy="50" r={WINRATE_INNER_RADIUS} />
-              <circle className="winrate-kpi-donut__track" cx="50" cy="50" r={WINRATE_RING_RADIUS} />
-              <circle
-                className="winrate-kpi-donut__fill"
-                cx="50"
-                cy="50"
-                r={WINRATE_RING_RADIUS}
-                strokeDasharray={WINRATE_RING_CIRC}
-                strokeDashoffset={winRateRingOffset}
-              />
-            </svg>
-            <div className="winrate-kpi-donut__center">
-              <div className="winrate-kpi-donut__rate">
-                <span className="winrate-kpi-donut__value">{winRateDisplay}</span>
-                <span className="winrate-kpi-donut__sym" aria-hidden>
+            <div className="perf-hero-system__metric" title={KPI_TOOLTIPS.winRate}>
+              <span className="perf-hero-system__value">
+                <span className="perf-hero-system__num">{winRateDisplay}</span>
+                <span className="perf-hero-system__sym" aria-hidden>
                   %
                 </span>
-              </div>
-              {payoffBadgeValue ? (
-                <span
-                  className="winrate-kpi-donut__payoff"
-                  data-kpi-health={systemHealthTone}
-                  title={KPI_TOOLTIPS.payoff}
-                >
-                  {payoffBadgeValue}x
+              </span>
+              <span className="perf-hero-system__label">acerto</span>
+            </div>
+
+            <span className="perf-hero-system__divider" aria-hidden />
+
+            <div
+              className="perf-hero-system__metric"
+              data-kpi-health={systemHealthTone}
+              title={KPI_TOOLTIPS.payoff}
+            >
+              {payoffDisplay ? (
+                <span className="perf-hero-system__value perf-hero-system__value--payoff">
+                  <span className="perf-hero-system__num">{payoffDisplay}</span>
+                  <span className="perf-hero-system__sym" aria-hidden>
+                    x
+                  </span>
                 </span>
-              ) : null}
+              ) : (
+                <span className="perf-hero-system__value perf-hero-system__value--empty">—</span>
+              )}
+              <span className="perf-hero-system__label">payoff</span>
             </div>
           </div>
         </div>
@@ -256,6 +397,14 @@ StatsKPICards.propTypes = {
     netLosses: PropTypes.number,
     equityCurve: PropTypes.shape({
       data: PropTypes.arrayOf(PropTypes.number)
+    }),
+    maxDrawdown: PropTypes.shape({
+      value: PropTypes.number,
+      percentage: PropTypes.number,
+      inDrawdown: PropTypes.bool,
+      daysInCurrentDrawdown: PropTypes.number,
+      daysSinceValley: PropTypes.number,
+      recoveryDays: PropTypes.number
     }),
     winRate: PropTypes.shape({
       percentage: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

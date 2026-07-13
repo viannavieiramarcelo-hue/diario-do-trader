@@ -1818,10 +1818,14 @@ button.btn-cta-atlas--secondary:focus-visible {
   min-height: 36px;
 }
 
-.perf-hero-card--net .perf-hero-card__footer {
+.perf-hero-card--net .perf-hero-card__footer,
+.perf-hero-card--net .perf-hero-card__footer--net {
   flex: 1 1 0;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 10px;
   margin-top: 0;
   padding-top: 0;
   min-height: 0;
@@ -1829,6 +1833,90 @@ button.btn-cta-atlas--secondary:focus-visible {
 
 .perf-hero-card--net .perf-hero-sparkline {
   width: 100%;
+}
+
+/* Max DD — rótulo da curva no footer do Resultado Líquido */
+.perf-hero-dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+.perf-hero-dd__label {
+  flex-shrink: 0;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.perf-hero-dd__metrics {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-feature-settings: 'tnum';
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--cor-texto-secundario);
+}
+
+.perf-hero-dd[data-dd-tone='risk'] .perf-hero-dd__metrics {
+  color: var(--priority-risk);
+}
+
+.perf-hero-dd__value {
+  white-space: nowrap;
+}
+
+.perf-hero-dd__sep {
+  color: var(--cor-texto-muted);
+  font-weight: 500;
+}
+
+.perf-hero-dd__pct {
+  white-space: nowrap;
+}
+
+.perf-hero-dd__recovered-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.perf-hero-dd__recovered {
+  font-family: inherit;
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+@container perf-hero-card (max-width: 280px) {
+  .perf-hero-dd__recovered-wrap {
+    display: none;
+  }
+}
+
+.perf-hero-dd__chip {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--priority-risk);
+  background: color-mix(in srgb, var(--priority-risk) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--priority-risk) 28%, transparent);
 }
 
 /* Resultado Líquido */
@@ -1948,37 +2036,29 @@ button.btn-cta-atlas--secondary:focus-visible {
   stroke: var(--cor-texto-muted);
 }
 
-/* Taxa de Acerto — tinta radial + anel sincronizados pela saúde do sistema (payoff). */
-.perf-hero-card--winrate[data-kpi-health='negative'] {
-  --winrate-ring-color: var(--priority-risk);
+/* Sistema — acerto + payoff com peso visual igual; tinta pela saúde (payoff). */
+.perf-hero-card--system[data-kpi-health='negative'] {
   background:
     radial-gradient(circle at top right, rgba(248, 113, 113, 0.08), transparent 62%),
     var(--cor-fundo-claro);
 }
 
-.perf-hero-card--winrate[data-kpi-health='neutral'] {
-  --winrate-ring-color: var(--cor-warning);
+.perf-hero-card--system[data-kpi-health='neutral'] {
   background:
     radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 62%),
     var(--cor-fundo-claro);
 }
 
-.perf-hero-card--winrate[data-kpi-health='positive'] {
-  --winrate-ring-color: var(--cor-success);
+.perf-hero-card--system[data-kpi-health='positive'] {
   background:
     radial-gradient(circle at top right, rgba(52, 211, 153, 0.08), transparent 62%),
     var(--cor-fundo-claro);
 }
 
-.perf-hero-card--winrate[data-kpi-health='excellent'] {
-  --winrate-ring-color: var(--cor-primaria);
+.perf-hero-card--system[data-kpi-health='excellent'] {
   background:
     radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 62%),
     var(--cor-fundo-claro);
-}
-
-.perf-hero-card--winrate {
-  container-type: size;
 }
 
 .perf-hero-info {
@@ -1997,64 +2077,36 @@ button.btn-cta-atlas--secondary:focus-visible {
   background: color-mix(in srgb, var(--cor-fundo) 65%, transparent);
 }
 
-.perf-hero-card--winrate .perf-hero-card__body--centered {
+.perf-hero-card__body--system {
   flex: 1 1 0;
+  align-items: center;
   justify-content: center;
   min-height: 0;
   padding-bottom: 4px;
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut {
-  position: relative;
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
-  max-width: 100%;
-  margin: 0 auto;
-  flex: 0 1 auto;
-  /* Distância do centro até o payoff: metade da altura da taxa + respiro */
-  --winrate-payoff-top: clamp(0.95rem, 16cqi, 1.45rem);
-}
-
-.perf-hero-card--winrate .winrate-kpi-donut__svg {
-  display: block;
+.perf-hero-system {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
   width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  overflow: visible;
+  gap: clamp(10px, 3cqi, 16px);
+  min-width: 0;
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__inner {
-  fill: color-mix(in srgb, var(--cor-fundo-claro) 84%, #000);
-  stroke: color-mix(in srgb, var(--cor-borda) 72%, transparent);
-  stroke-width: 1;
-}
-
-.perf-hero-card--winrate .winrate-kpi-donut__track,
-.perf-hero-card--winrate .winrate-kpi-donut__fill {
-  fill: none;
-  stroke-width: 6.5;
-  stroke-linecap: round;
-}
-
-.perf-hero-card--winrate .winrate-kpi-donut__track {
-  stroke: color-mix(in srgb, var(--cor-borda) 82%, transparent);
-}
-
-.perf-hero-card--winrate .winrate-kpi-donut__fill {
-  stroke: var(--winrate-ring-color, var(--cor-primaria));
-  transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.perf-hero-card--winrate .winrate-kpi-donut__center {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
+.perf-hero-system__metric {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
   text-align: center;
+  cursor: help;
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__rate {
+.perf-hero-system__value {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -2062,54 +2114,63 @@ button.btn-cta-atlas--secondary:focus-visible {
   font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
   font-feature-settings: 'tnum';
   line-height: 1;
+  color: var(--cor-texto);
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__value {
-  font-size: clamp(1.55rem, 28cqi, 2.5rem);
+.perf-hero-system__num {
+  font-size: clamp(1.45rem, 9cqi, 2.15rem);
   font-weight: 800;
-  color: var(--cor-texto);
   letter-spacing: -0.04em;
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__sym {
-  font-size: clamp(var(--fs-base), 11cqi, var(--fs-lg));
+.perf-hero-system__sym {
+  font-size: clamp(var(--fs-sm), 4.5cqi, var(--fs-base));
   font-weight: 700;
   color: var(--cor-texto-suave);
-  transform: translateY(-0.42em);
+  transform: translateY(-0.35em);
 }
 
-/* Fora do fluxo: não desloca a taxa de acerto (grid place-items center). */
-.perf-hero-card--winrate .winrate-kpi-donut__payoff {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + var(--winrate-payoff-top));
-  transform: translateX(-50%);
-  margin: 0;
-  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
-  font-feature-settings: 'tnum';
-  font-size: clamp(var(--fs-sm), 9cqi, var(--fs-base));
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: auto;
-  cursor: help;
+.perf-hero-system__value--payoff .perf-hero-system__num,
+.perf-hero-system__value--payoff .perf-hero-system__sym {
+  color: inherit;
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__payoff[data-kpi-health='negative'] {
+.perf-hero-system__metric[data-kpi-health='negative'] .perf-hero-system__value--payoff {
   color: var(--priority-risk);
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__payoff[data-kpi-health='neutral'] {
+.perf-hero-system__metric[data-kpi-health='neutral'] .perf-hero-system__value--payoff {
   color: var(--cor-warning);
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__payoff[data-kpi-health='positive'] {
+.perf-hero-system__metric[data-kpi-health='positive'] .perf-hero-system__value--payoff {
   color: var(--priority-pnl);
 }
 
-.perf-hero-card--winrate .winrate-kpi-donut__payoff[data-kpi-health='excellent'] {
+.perf-hero-system__metric[data-kpi-health='excellent'] .perf-hero-system__value--payoff {
   color: var(--cor-primaria-light);
+}
+
+.perf-hero-system__value--empty {
+  font-size: clamp(1.45rem, 9cqi, 2.15rem);
+  font-weight: 700;
+  color: var(--cor-texto-muted);
+}
+
+.perf-hero-system__label {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.perf-hero-system__divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 0;
+  background: color-mix(in srgb, var(--cor-borda) 72%, transparent);
 }
 
 /* Indicadores — painel 2×2 com acento por quadrante (fundo neutro, sem gradiente). */
