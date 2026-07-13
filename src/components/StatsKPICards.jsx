@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import { Activity, Info } from 'lucide-react'
+import { Activity, Info, TrendingDown } from 'lucide-react'
 import { formatCurrency, formatCurrencyCompact } from '../utils/math/index'
 import { KPI_TOOLTIPS } from '../utils/performanceTooltips'
 
@@ -76,7 +76,7 @@ function getSystemCardTooltip(winRatePct) {
 }
 
 /**
- * Metadados de Max DD para a linha do footer do Resultado Líquido.
+ * Metadados de Max DD para o painel do Resultado Líquido.
  * @param {object|null|undefined} dd
  */
 function buildDrawdownFooter(dd) {
@@ -84,7 +84,7 @@ function buildDrawdownFooter(dd) {
     return {
       hasDd: false,
       tone: 'neutral',
-      chip: null,
+      statusLabel: null,
       tooltip: KPI_TOOLTIPS.maxDrawdownRecoveryNone,
       ariaLabel: 'Nenhum drawdown no recorte'
     }
@@ -100,7 +100,7 @@ function buildDrawdownFooter(dd) {
     return {
       hasDd: false,
       tone: 'neutral',
-      chip: null,
+      statusLabel: null,
       tooltip: KPI_TOOLTIPS.maxDrawdownRecoveryNone,
       ariaLabel: 'Nenhum drawdown no recorte'
     }
@@ -119,7 +119,7 @@ function buildDrawdownFooter(dd) {
       amountCompact,
       amountFull,
       pctLabel,
-      chip: dayLabel ? { label: `Em DD · ${dayLabel}` } : { label: 'Em DD' },
+      statusLabel: dayLabel ? `Em DD · ${dayLabel}` : 'Em DD',
       tooltip: `${KPI_TOOLTIPS.maxDrawdown}\n${KPI_TOOLTIPS.maxDrawdownRecoveryInProgress}`,
       ariaLabel: dayLabel
         ? `Máximo drawdown ${amountFull} (${pctLabel}%). Ainda em drawdown, ${dayLabel}.`
@@ -129,67 +129,26 @@ function buildDrawdownFooter(dd) {
 
   const recoveredLabel =
     Number.isFinite(recoveryDays) && recoveryDays >= 0
-      ? `recuperado em ${Math.trunc(recoveryDays)}d`
-      : null
+      ? `Recuperado em ${Math.trunc(recoveryDays)}d`
+      : 'Recuperado'
 
   return {
     hasDd: true,
-    tone: 'neutral',
+    tone: 'recovered',
     amountCompact,
     amountFull,
     pctLabel,
-    recoveredLabel,
-    chip: null,
+    statusLabel: recoveredLabel,
     tooltip: `${KPI_TOOLTIPS.maxDrawdown}\n${
-      recoveredLabel
+      Number.isFinite(recoveryDays) && recoveryDays >= 0
         ? KPI_TOOLTIPS.maxDrawdownRecoveryDuration
         : KPI_TOOLTIPS.maxDrawdownRecoveryRecovered
     }`,
-    ariaLabel: recoveredLabel
-      ? `Máximo drawdown ${amountFull} (${pctLabel}%), ${recoveredLabel}.`
-      : `Máximo drawdown ${amountFull} (${pctLabel}%). Recuperou o pico.`
+    ariaLabel: `Máximo drawdown ${amountFull} (${pctLabel}%), ${recoveredLabel.toLowerCase()}.`
   }
 }
 
-/** Sparkline mínima a partir da curva de equity financeira. */
-function HeroSparkline({ data, tone = 'neutral' }) {
-  const series = Array.isArray(data) ? data.filter((v) => Number.isFinite(Number(v))) : []
-  if (series.length < 2) return null
-
-  const width = 320
-  const height = 36
-  const min = Math.min(...series)
-  const max = Math.max(...series)
-  const range = max - min || 1
-  const padY = 4
-
-  const points = series
-    .map((v, i) => {
-      const x = (i / (series.length - 1)) * width
-      const y = height - padY - ((Number(v) - min) / range) * (height - padY * 2)
-      return `${x},${y}`
-    })
-    .join(' ')
-
-  return (
-    <svg
-      className="perf-hero-sparkline"
-      data-sparkline-tone={tone}
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      <polyline points={points} vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
-
-HeroSparkline.propTypes = {
-  data: PropTypes.arrayOf(PropTypes.number),
-  tone: PropTypes.oneOf(['positive', 'negative', 'neutral'])
-}
-
-function HeroDrawdownLine({ footer }) {
+function HeroDrawdownPanel({ footer }) {
   if (!footer.hasDd) {
     return (
       <div
@@ -198,8 +157,13 @@ function HeroDrawdownLine({ footer }) {
         title={footer.tooltip}
         aria-label={footer.ariaLabel}
       >
-        <span className="perf-hero-dd__label">Max DD</span>
-        <span className="perf-hero-dd__value">—</span>
+        <span className="perf-hero-dd__icon" aria-hidden>
+          <TrendingDown size={14} strokeWidth={2.25} />
+        </span>
+        <div className="perf-hero-dd__copy">
+          <span className="perf-hero-dd__label">Max drawdown</span>
+          <span className="perf-hero-dd__empty">Sem queda no recorte</span>
+        </div>
       </div>
     )
   }
@@ -211,42 +175,35 @@ function HeroDrawdownLine({ footer }) {
       title={footer.tooltip}
       aria-label={footer.ariaLabel}
     >
-      <span className="perf-hero-dd__label">Max DD</span>
-      <span className="perf-hero-dd__metrics">
-        <span className="perf-hero-dd__value" title={`−${footer.amountFull}`}>
-          −{footer.amountCompact}
-        </span>
-        <span className="perf-hero-dd__sep" aria-hidden>
-          ·
-        </span>
-        <span className="perf-hero-dd__pct">−{footer.pctLabel}%</span>
-        {footer.recoveredLabel ? (
-          <span className="perf-hero-dd__recovered-wrap">
-            <span className="perf-hero-dd__sep" aria-hidden>
-              ·
-            </span>
-            <span className="perf-hero-dd__recovered">{footer.recoveredLabel}</span>
-          </span>
-        ) : null}
+      <span className="perf-hero-dd__icon" aria-hidden>
+        <TrendingDown size={14} strokeWidth={2.25} />
       </span>
-      {footer.chip ? (
-        <span className="perf-hero-dd__chip" data-dd-tone={footer.tone}>
-          {footer.chip.label}
-        </span>
+
+      <div className="perf-hero-dd__copy">
+        <span className="perf-hero-dd__label">Max drawdown</span>
+        <div className="perf-hero-dd__figures">
+          <span className="perf-hero-dd__value" title={`−${footer.amountFull}`}>
+            −{footer.amountCompact}
+          </span>
+          <span className="perf-hero-dd__pct">−{footer.pctLabel}%</span>
+        </div>
+      </div>
+
+      {footer.statusLabel ? (
+        <span className="perf-hero-dd__status">{footer.statusLabel}</span>
       ) : null}
     </div>
   )
 }
 
-HeroDrawdownLine.propTypes = {
+HeroDrawdownPanel.propTypes = {
   footer: PropTypes.shape({
     hasDd: PropTypes.bool.isRequired,
     tone: PropTypes.string.isRequired,
     amountCompact: PropTypes.string,
     amountFull: PropTypes.string,
     pctLabel: PropTypes.string,
-    recoveredLabel: PropTypes.string,
-    chip: PropTypes.shape({ label: PropTypes.string }),
+    statusLabel: PropTypes.string,
     tooltip: PropTypes.string,
     ariaLabel: PropTypes.string
   }).isRequired
@@ -268,7 +225,6 @@ function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
   const winsCount = Number(stats.winRate?.wins) || 0
   const lossesCount = Number(stats.winRate?.losses) || 0
 
-  const sparklineData = stats.equityCurve?.data
   const ddFooter = buildDrawdownFooter(stats.maxDrawdown)
 
   return (
@@ -327,8 +283,7 @@ function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
         </div>
 
         <div className="perf-hero-card__footer perf-hero-card__footer--net">
-          <HeroSparkline data={sparklineData} tone={netTint} />
-          <HeroDrawdownLine footer={ddFooter} />
+          <HeroDrawdownPanel footer={ddFooter} />
         </div>
       </div>
 
@@ -395,9 +350,6 @@ StatsKPICards.propTypes = {
     netResult: PropTypes.number,
     netGains: PropTypes.number,
     netLosses: PropTypes.number,
-    equityCurve: PropTypes.shape({
-      data: PropTypes.arrayOf(PropTypes.number)
-    }),
     maxDrawdown: PropTypes.shape({
       value: PropTypes.number,
       percentage: PropTypes.number,

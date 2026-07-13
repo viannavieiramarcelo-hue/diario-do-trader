@@ -3,7 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useToast } from '../components/Toast'
 import { useTrades } from './useTrades'
-import { isTradeDetailLoaded } from '@shared/trade/tradeColumns.js'
+import {
+  isTradeDetailLoaded,
+  TRADE_DETAIL_EXTRA_FIELDS
+} from '@shared/trade/tradeColumns.js'
 import { usePregaoFiscalMap } from './usePregaoFiscalMap'
 import { applyAllFilters, normalizeSetupName } from '../utils/tradeFilters'
 import { toLocalDateKey } from '../utils/date'
@@ -189,7 +192,15 @@ export function useDiaryPage() {
     setSelectedTrade((prev) => {
       if (!prev || prev.id !== updated.id) return prev
       if (isTradeDetailLoaded(prev)) {
-        return { ...prev, ...updated, _detailLoaded: true }
+        // Lista omite campos pesados (atlas_analysis, narrativa_bruta). Não apagar
+        // o que já foi carregado no detalhe quando o sync traz só o shape da lista.
+        const merged = { ...prev, ...updated, _detailLoaded: true }
+        for (const field of TRADE_DETAIL_EXTRA_FIELDS) {
+          if (!(field in updated) || updated[field] === undefined) {
+            merged[field] = prev[field]
+          }
+        }
+        return merged
       }
       return updated
     })
