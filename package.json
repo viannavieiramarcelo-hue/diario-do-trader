@@ -22,7 +22,7 @@
     "landing:preview": "npx --yes serve landing -p 4180",
     "supabase:login": "npx supabase login",
     "supabase:link": "node scripts/supabase-link.mjs",
-    "supabase:deploy:atlas": "npx supabase functions deploy atlas-analyze atlas-report atlas-chat account-delete"
+    "supabase:deploy:atlas": "npx supabase functions deploy atlas-analyze atlas-report atlas-chat atlas-review-trade account-delete"
   },
   "dependencies": {
     "@sentry/react": "^10.54.0",

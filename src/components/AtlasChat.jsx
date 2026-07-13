@@ -4,17 +4,19 @@ import { Send, X, Bot, User, Loader2 } from 'lucide-react'
 import { useAtlas } from '../hooks/useAtlas'
 import { useAtlasAccess } from '../hooks/useAtlasAccess'
 import { getAtlasChatErrorMessage } from '../utils/atlasErrors'
+import {
+  ATLAS_CHAT_WELCOME,
+  loadAtlasChatMessages,
+  saveAtlasChatMessages
+} from '../utils/atlasChatHistory'
+import { parseMarkdown } from '../utils/markdownParser'
 import AtlasByokBanner from './AtlasByokBanner'
+import './MarkdownContent.css'
 import './AtlasChat.css'
 
 export default function AtlasChat({ statsContext }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [messages, setMessages] = useState([
-    {
-      role: 'model',
-      text: 'Olá. Sou o ATLAS, seu mentor de Price Action. Como posso ajudar com sua disciplina ou análise hoje?'
-    }
-  ])
+  const [messages, setMessages] = useState(() => loadAtlasChatMessages())
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef(null)
@@ -25,6 +27,10 @@ export default function AtlasChat({ statsContext }) {
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  useEffect(() => {
+    saveAtlasChatMessages(messages)
+  }, [messages])
 
   useEffect(() => {
     if (isOpen) {
@@ -100,7 +106,14 @@ export default function AtlasChat({ statsContext }) {
               <div className="msg-avatar">
                 {msg.role === 'model' ? <Bot size={16} /> : <User size={16} />}
               </div>
-              <div className="msg-bubble">{msg.text}</div>
+              {msg.role === 'model' ? (
+                <div
+                  className="msg-bubble markdown-content"
+                  dangerouslySetInnerHTML={{ __html: parseMarkdown(msg.text) }}
+                />
+              ) : (
+                <div className="msg-bubble">{msg.text}</div>
+              )}
             </div>
           ))}
           {isLoading && (

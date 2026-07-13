@@ -37,9 +37,10 @@ export function buildSetupStandardizationBlock(setupContext: SetupContext): stri
 
   return `
 PADRONIZAÇÃO DE SETUP (obrigatório):
-- Infira o setup a partir da narrativa, mesmo que o trader use palavras diferentes ("segunda perna de alta na média" = possivelmente H2 Compra).
+- Infira o setup a partir da narrativa, mesmo que o trader use palavras diferentes ("segunda perna de alta na média" = possivelmente H2).
 - Escolha SEMPRE um nome canônico curto e reutilizável. Prefira um nome já listado abaixo em vez de inventar sinônimo novo.
-- "setup": nome canônico final (ex.: "H2 Compra", "MTR Venda", "FBO Compra").
+- "setup": nome canônico do padrão/gatilho APENAS — SEM direção. NÃO acrescente "Compra", "Venda", "Long", "Short" nem equivalentes (ex.: "H2", "MTR", "FBO"). A direção vai somente no campo "direcao".
+- Se o vocabulário ou o diário tiverem nomes antigos com direção (ex.: "H2 Compra"), normalize para o nome sem direção (ex.: "H2") ao escolher o canônico.
 - "setup_termos_narrativa": trecho ou expressão da narrativa que descreveu o gatilho (como o trader falou), para memória futura.
 - "modelo_al_brooks": classificação Brooks alinhada ao setup escolhido.
 

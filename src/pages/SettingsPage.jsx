@@ -1,26 +1,16 @@
 import { useState } from 'react'
-
-import { Shield, Sparkles, Tags, UserCog } from 'lucide-react'
+import { Shield, Sparkles, UserCog } from 'lucide-react'
 
 import SubscriptionPaywall from '../components/subscription/SubscriptionPaywall'
-
 import SettingsOperacaoSection from '../components/settings/SettingsOperacaoSection'
-
-import SettingsSetupsSection from '../components/settings/SettingsSetupsSection'
-
 import SettingsContaSection from '../components/settings/SettingsContaSection'
-
 import SettingsAtlasKeySection from '../components/settings/SettingsAtlasKeySection'
-
 import { useSettingsPage } from '../hooks/useSettingsPage'
-
 import { useSubscription } from '../hooks/useSubscription'
-
 import './SettingsPage.css'
 
 const SETTINGS_TABS = [
   { id: 'operacao', label: 'Operação', shortLabel: 'Op.', icon: Shield },
-  { id: 'setups', label: 'Setups & Tags', shortLabel: 'Setups', icon: Tags },
   { id: 'atlas', label: 'ATLAS', shortLabel: 'ATLAS', icon: Sparkles },
   { id: 'conta', label: 'Conta', shortLabel: 'Conta', icon: UserCog }
 ]
@@ -82,14 +72,6 @@ function SettingsPage() {
             <div className="settings-panel" role="tabpanel">
               {activeTab === 'operacao' && (
                 <SettingsOperacaoSection
-                  settings={settings}
-                  loaded={loaded}
-                  savePreference={savePreference}
-                />
-              )}
-
-              {activeTab === 'setups' && (
-                <SettingsSetupsSection
                   settings={settings}
                   loaded={loaded}
                   savePreference={savePreference}

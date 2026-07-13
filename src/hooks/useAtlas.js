@@ -21,9 +21,12 @@ export function useAtlas() {
     })
   }, [])
 
+  const reviewTrade = useCallback((tradePayload) => atlasClient.reviewTrade(tradePayload), [])
+
   return {
     analyzeTrade,
     generateWeeklyReport,
-    chat
+    chat,
+    reviewTrade
   }
 }

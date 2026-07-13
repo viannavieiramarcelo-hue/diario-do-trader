@@ -33,7 +33,7 @@ export function isAtlasEdgeFunctionUnavailable(message) {
 export function getAtlasEdgeFunctionUnavailableMessage() {
   return (
     'Não foi possível contactar o ATLAS. Verifique sua conexão e se as Edge Functions ' +
-    '(atlas-analyze, atlas-report, atlas-chat) estão publicadas no Supabase.'
+    '(atlas-analyze, atlas-report, atlas-chat, atlas-review-trade) estão publicadas no Supabase.'
   )
 }
 

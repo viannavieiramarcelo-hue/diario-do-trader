@@ -119,6 +119,8 @@ Para ATLAS funcionar no web:
    npm run supabase:deploy:atlas
    ```
 
+   Funções: `atlas-analyze`, `atlas-report`, `atlas-chat`, `atlas-review-trade`, `account-delete`.
+
 3. Secret **CORS** no Supabase (Dashboard → Edge Functions → Secrets):
    - `CORS_ALLOWED_ORIGINS` = URL do frontend (ex.: `https://seu-app.vercel.app`)
    - Várias origens separadas por vírgula.

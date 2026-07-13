@@ -64,8 +64,17 @@ export async function fetchAtlasChat({ message, history, contextData }) {
   )
 }
 
+export async function fetchReviewTrade(tradePayload) {
+  if (!tradePayload || typeof tradePayload !== 'object') {
+    return fail('Payload do trade inválido.')
+  }
+
+  return runAtlasAction(() => invokeAtlasFunction('atlas-review-trade', { tradePayload }))
+}
+
 export const atlasService = {
   fetchAnalyzeTrade,
   fetchGenerateWeeklyReport,
-  fetchAtlasChat
+  fetchAtlasChat,
+  fetchReviewTrade
 }

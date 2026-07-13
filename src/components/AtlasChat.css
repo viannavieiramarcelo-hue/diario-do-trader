@@ -147,7 +147,7 @@
   padding: 10px 14px;
   border-radius: 12px;
   font-size: 0.95rem;
-  line-height: 1.4;
+  line-height: 1.55;
   word-wrap: break-word;
 }
 
@@ -163,6 +163,60 @@
   border: 1px solid var(--cor-acao-borda);
   color: var(--text-primary);
   border-top-right-radius: 2px;
+  white-space: pre-wrap;
+}
+
+/* Markdown nas respostas do mentor — leitura mais fluida que o diário genérico */
+.msg-bubble.markdown-content {
+  line-height: 1.55 !important;
+  color: inherit;
+}
+
+.msg-bubble.markdown-content p {
+  margin: 0 0 0.65em 0 !important;
+}
+
+.msg-bubble.markdown-content p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.msg-bubble.markdown-content ul,
+.msg-bubble.markdown-content ol {
+  margin: 0.35em 0 0.65em 0 !important;
+  padding-left: 1.25em;
+}
+
+.msg-bubble.markdown-content li {
+  margin: 0.2em 0 !important;
+}
+
+.msg-bubble.markdown-content li:last-child {
+  margin-bottom: 0 !important;
+}
+
+.msg-bubble.markdown-content h1,
+.msg-bubble.markdown-content h2,
+.msg-bubble.markdown-content h3 {
+  margin: 0.55em 0 0.35em 0;
+  font-size: 1em;
+  color: inherit;
+}
+
+.msg-bubble.markdown-content h1:first-child,
+.msg-bubble.markdown-content h2:first-child,
+.msg-bubble.markdown-content h3:first-child {
+  margin-top: 0;
+}
+
+.msg-bubble.markdown-content br {
+  display: block;
+  content: '';
+  margin-top: 0.35em;
+}
+
+.msg-bubble.markdown-content strong {
+  font-weight: 600;
+  color: inherit;
 }
 
 .msg-bubble.loading {

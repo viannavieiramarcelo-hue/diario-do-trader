@@ -14,8 +14,18 @@ export async function fetchAtlasChat() {
   return ok('mock')
 }
 
+export async function fetchReviewTrade() {
+  return ok({
+    mentor_feedback: 'mock',
+    coerencia: 'mock',
+    regra_acionavel: 'mock',
+    processo_nota: 7
+  })
+}
+
 export const atlasService = {
   fetchAnalyzeTrade,
   fetchGenerateWeeklyReport,
-  fetchAtlasChat
+  fetchAtlasChat,
+  fetchReviewTrade
 }

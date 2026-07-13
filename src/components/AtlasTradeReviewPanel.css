@@ -1,0 +1,247 @@
+/* Revisão ATLAS no modal de detalhe do trade */
+
+.atlas-trade-review {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--cor-acao-borda, var(--cor-borda)) 70%, var(--cor-borda));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--cor-acao, #3b82f6) 7%, var(--cor-fundo-claro)) 0%,
+    var(--cor-fundo-claro) 72%
+  );
+}
+
+.atlas-trade-review__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atlas-trade-review__brand {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.atlas-trade-review__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--cor-acao-em-texto, var(--cor-acao));
+  background: color-mix(in srgb, var(--cor-acao) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cor-acao-borda, var(--cor-acao)) 40%, transparent);
+}
+
+.atlas-trade-review__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+.atlas-trade-review__subtitle {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.atlas-trade-review__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-acao-borda, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-acao) 14%, var(--cor-fundo));
+  color: var(--cor-acao-em-texto, var(--cor-texto));
+  font-size: 0.74rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.atlas-trade-review__cta:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-acao) 22%, var(--cor-fundo));
+}
+
+.atlas-trade-review__cta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.atlas-trade-review__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.atlas-trade-review__saved,
+.atlas-trade-review__block {
+  padding: 12px 12px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+}
+
+.atlas-trade-review__saved h4,
+.atlas-trade-review__block h4 {
+  margin: 0 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.atlas-trade-review__saved .markdown-content,
+.atlas-trade-review__block .markdown-content {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--cor-texto);
+}
+
+.atlas-trade-review__block--coherence {
+  border-color: color-mix(in srgb, var(--cor-warning-amber, #f59e0b) 35%, var(--cor-borda));
+}
+
+.atlas-trade-review__block--rule {
+  border-color: color-mix(in srgb, var(--cor-success, #22c55e) 35%, var(--cor-borda));
+}
+
+.atlas-trade-review__loading,
+.atlas-trade-review__error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  font-size: 0.82rem;
+  color: var(--cor-texto-secundario);
+}
+
+.atlas-trade-review__error {
+  flex-direction: column;
+  align-items: flex-start;
+  border-color: color-mix(in srgb, var(--cor-danger, #ef4444) 35%, var(--cor-borda));
+  color: var(--cor-texto);
+}
+
+.atlas-trade-review__error p {
+  margin: 0;
+}
+
+.atlas-trade-review__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.atlas-trade-review__result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.atlas-trade-review__score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+}
+
+.atlas-trade-review__score-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.atlas-trade-review__score-label {
+  font-size: 0.72rem;
+  color: var(--cor-texto-secundario);
+}
+
+.atlas-trade-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atlas-trade-review__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 0.74rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.atlas-trade-review__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.atlas-trade-review__btn--primary {
+  border-color: var(--cor-acao-borda, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-acao) 16%, var(--cor-fundo));
+  color: var(--cor-acao-em-texto, var(--cor-texto));
+}
+
+.atlas-trade-review .spinner {
+  animation: atlas-trade-review-spin 0.9s linear infinite;
+}
+
+@keyframes atlas-trade-review-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .atlas-trade-review__head {
+    flex-direction: column;
+  }
+
+  .atlas-trade-review__cta {
+    align-self: stretch;
+    justify-content: center;
+  }
+}

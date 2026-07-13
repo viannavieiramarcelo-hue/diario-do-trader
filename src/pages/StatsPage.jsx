@@ -27,7 +27,7 @@ import './StatsPageBento.css'
 function StatsPage() {
   const { trades, isLoading: tradesLoading, error: tradesError, refreshTrades } = useTrades()
   const { accountCapital: initialCapital } = useAccountCapital()
-  const [chartMode, setChartMode] = useState('r') // 'financial' | 'r'
+  const [chartMode, setChartMode] = useState('financial') // 'financial' | 'r'
 
   // H1.1/H1.3 — ref para que os chips do header consigam abrir o range picker
   // e limpar o filtro de ativo sem duplicar o estado dos filtros.

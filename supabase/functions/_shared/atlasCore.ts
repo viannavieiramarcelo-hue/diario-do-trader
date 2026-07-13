@@ -4,10 +4,15 @@ import { ATLAS_FIELD_LIMITS } from './atlas/constants.ts'
 import {
   buildAnalyzeTradePrompt,
   buildChatSystemInstruction,
+  buildTradeReviewPrompt,
   buildWeeklyReportPrompt,
   CHAT_MODEL_ACK
 } from './atlas/prompts.ts'
-import { ANALYZE_TRADE_RESPONSE_SCHEMA, WEEKLY_REPORT_RESPONSE_SCHEMA } from './atlas/schemas.ts'
+import {
+  ANALYZE_TRADE_RESPONSE_SCHEMA,
+  TRADE_REVIEW_RESPONSE_SCHEMA,
+  WEEKLY_REPORT_RESPONSE_SCHEMA
+} from './atlas/schemas.ts'
 import { mergeSetupIntoVocabulary, stripAtlasInternalFields } from './atlas/setupMemory.ts'
 import { truncateAtlasField } from './atlas/truncate.ts'
 import {
@@ -76,6 +81,16 @@ export async function generateWeeklyReport(apiKey: string, statsPayload: Record<
     prompt,
     responseSchema: WEEKLY_REPORT_RESPONSE_SCHEMA,
     temperature: 0.3
+  })
+}
+
+export async function reviewTradeWithAtlas(apiKey: string, tradePayload: Record<string, unknown>) {
+  const prompt = buildTradeReviewPrompt(tradePayload)
+  return generateJsonContent<Record<string, unknown>>({
+    apiKey,
+    prompt,
+    responseSchema: TRADE_REVIEW_RESPONSE_SCHEMA,
+    temperature: 0.35
   })
 }
 

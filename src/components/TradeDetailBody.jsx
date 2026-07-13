@@ -15,7 +15,7 @@ export default function TradeDetailBody({ activeTab, trade, metrics, onEdit }) {
             exit={{ opacity: 0, x: 20 }}
             transition={{ duration: 0.2 }}
           >
-            <TradeNarrativeTab trade={trade} onEdit={onEdit} />
+            <TradeNarrativeTab trade={trade} metrics={metrics} onEdit={onEdit} />
           </motion.div>
         ) : (
           <motion.div

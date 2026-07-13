@@ -55,3 +55,15 @@ export const WEEKLY_REPORT_RESPONSE_SCHEMA = {
     'rating'
   ]
 }
+
+/** Revisão mentor de um trade já registrado (diário + métricas). */
+export const TRADE_REVIEW_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    mentor_feedback: { type: 'STRING' },
+    coerencia: { type: 'STRING' },
+    regra_acionavel: { type: 'STRING' },
+    processo_nota: { type: 'NUMBER' }
+  },
+  required: ['mentor_feedback', 'coerencia', 'regra_acionavel', 'processo_nota']
+}
