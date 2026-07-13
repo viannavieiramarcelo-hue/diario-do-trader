@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types'
 import { Activity, Lightbulb, Target } from 'lucide-react'
 import { parseMarkdown } from '../utils'
-import AtlasTradeReviewPanel from './AtlasTradeReviewPanel'
 import './TradeNarrativeTab.css'
 
 const NARRATIVE_SECTIONS = [
@@ -94,7 +93,7 @@ NarrativeCard.propTypes = {
   trade: PropTypes.object.isRequired
 }
 
-export default function TradeNarrativeTab({ trade, metrics, onEdit }) {
+export default function TradeNarrativeTab({ trade, onEdit }) {
   const showBanner = countFilledSections(trade) === 0
 
   const handleEdit = () => {
@@ -120,8 +119,6 @@ export default function TradeNarrativeTab({ trade, metrics, onEdit }) {
         </div>
       ) : null}
 
-      <AtlasTradeReviewPanel trade={trade} metrics={metrics} />
-
       {NARRATIVE_SECTIONS.map((section) => (
         <NarrativeCard key={section.key} section={section} trade={trade} />
       ))}
@@ -135,6 +132,5 @@ TradeNarrativeTab.propTypes = {
     execucao: PropTypes.string,
     aprendizado: PropTypes.string
   }).isRequired,
-  metrics: PropTypes.object,
   onEdit: PropTypes.func.isRequired
 }

@@ -2,6 +2,7 @@ import PropTypes from 'prop-types'
 import { motion, AnimatePresence } from 'framer-motion'
 import TradeNarrativeTab from './TradeNarrativeTab'
 import TradeMetricsTab from './TradeMetricsTab'
+import TradeAtlasTab from './TradeAtlasTab'
 
 export default function TradeDetailBody({ activeTab, trade, metrics, onEdit }) {
   return (
@@ -15,7 +16,17 @@ export default function TradeDetailBody({ activeTab, trade, metrics, onEdit }) {
             exit={{ opacity: 0, x: 20 }}
             transition={{ duration: 0.2 }}
           >
-            <TradeNarrativeTab trade={trade} metrics={metrics} onEdit={onEdit} />
+            <TradeNarrativeTab trade={trade} onEdit={onEdit} />
+          </motion.div>
+        ) : activeTab === 'atlas' ? (
+          <motion.div
+            key="atlas"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
+          >
+            <TradeAtlasTab trade={trade} metrics={metrics} />
           </motion.div>
         ) : (
           <motion.div

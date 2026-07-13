@@ -1,0 +1,12 @@
+/* Aba ATLAS — mentoria/revisão no modal de detalhe */
+
+.atlas-tab-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 28px 32px;
+}
+
+.atlas-tab-view .atlas-trade-review {
+  min-height: 280px;
+}

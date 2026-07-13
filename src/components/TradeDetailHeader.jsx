@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import { Calendar, Clock, Pencil, Trash2, X } from 'lucide-react'
+import { Calendar, Clock, Pencil, Sparkles, Trash2, X } from 'lucide-react'
 import { OP_BUY, getTimeFromDate, getDateFromDate } from '../utils'
 import './TradeDetailHeader.css'
 
@@ -126,6 +126,18 @@ export default function TradeDetailHeader({
           onClick={() => setActiveTab('metricas')}
         >
           Métricas
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="trade-tab-atlas"
+          aria-selected={activeTab === 'atlas'}
+          aria-controls="trade-panel-atlas"
+          className={`detail-head__tab detail-head__tab--atlas ${activeTab === 'atlas' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('atlas')}
+        >
+          <Sparkles size={13} aria-hidden />
+          ATLAS
         </button>
       </div>
     </header>
