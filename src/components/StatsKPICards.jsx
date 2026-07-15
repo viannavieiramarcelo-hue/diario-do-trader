@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import { Activity, Info, TrendingDown } from 'lucide-react'
+import { Activity, Info } from 'lucide-react'
 import { formatCurrency, formatCurrencyCompact } from '../utils/math/index'
 import { KPI_TOOLTIPS } from '../utils/performanceTooltips'
 
@@ -149,49 +149,27 @@ function buildDrawdownFooter(dd) {
 }
 
 function HeroDrawdownPanel({ footer }) {
-  if (!footer.hasDd) {
-    return (
-      <div
-        className="perf-hero-dd"
-        data-dd-tone="neutral"
-        title={footer.tooltip}
-        aria-label={footer.ariaLabel}
-      >
-        <span className="perf-hero-dd__icon" aria-hidden>
-          <TrendingDown size={14} strokeWidth={2.25} />
-        </span>
-        <div className="perf-hero-dd__copy">
-          <span className="perf-hero-dd__label">Max drawdown</span>
-          <span className="perf-hero-dd__empty">Sem queda no recorte</span>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div
       className="perf-hero-dd"
-      data-dd-tone={footer.tone}
+      data-dd-tone={footer.hasDd ? footer.tone : 'neutral'}
       title={footer.tooltip}
       aria-label={footer.ariaLabel}
     >
-      <span className="perf-hero-dd__icon" aria-hidden>
-        <TrendingDown size={14} strokeWidth={2.25} />
-      </span>
-
-      <div className="perf-hero-dd__copy">
-        <span className="perf-hero-dd__label">Max drawdown</span>
-        <div className="perf-hero-dd__figures">
+      <span className="perf-hero-dd__label">Max DD</span>
+      {footer.hasDd ? (
+        <>
           <span className="perf-hero-dd__value" title={`−${footer.amountFull}`}>
             −{footer.amountCompact}
           </span>
           <span className="perf-hero-dd__pct">−{footer.pctLabel}%</span>
-        </div>
-      </div>
-
-      {footer.statusLabel ? (
-        <span className="perf-hero-dd__status">{footer.statusLabel}</span>
-      ) : null}
+          {footer.statusLabel ? (
+            <span className="perf-hero-dd__status">{footer.statusLabel}</span>
+          ) : null}
+        </>
+      ) : (
+        <span className="perf-hero-dd__empty">—</span>
+      )}
     </div>
   )
 }
@@ -224,10 +202,6 @@ function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
   const netLosses = Math.abs(Math.min(0, Number(stats.netLosses) || 0))
   const winsCount = Number(stats.winRate?.wins) || 0
   const lossesCount = Number(stats.winRate?.losses) || 0
-  const flowTotal = netGains + netLosses
-  const gainsShare = flowTotal > 0 ? netGains / flowTotal : 0
-  const lossesShare = flowTotal > 0 ? netLosses / flowTotal : 0
-  const hasFlow = flowTotal > 0
 
   const ddFooter = buildDrawdownFooter(stats.maxDrawdown)
 
@@ -247,64 +221,28 @@ function StatsKPICards({ stats, windowLabel = 'Intraday' }) {
         </div>
 
         <div className="perf-hero-card__body perf-hero-card__body--net">
-          <div className="perf-hero-net-stage">
-            <div className="perf-hero-net-hero">
-              <span className="perf-hero-net-rail" aria-hidden />
-              <div className="perf-hero-net-value kpi-hero-value">
-                <KpiHeroAmount
-                  className="hero-kpi-amount"
-                  fullTitle={formatCurrency(stats.netResult)}
-                >
-                  {formatCurrencyCompact(stats.netResult)}
-                </KpiHeroAmount>
-                <span className="perf-hero-net-caption">líquido no período</span>
-              </div>
+          <div className="perf-hero-net-pulse">
+            <div className="perf-hero-net-value kpi-hero-value">
+              <KpiHeroAmount
+                className="hero-kpi-amount"
+                fullTitle={formatCurrency(stats.netResult)}
+              >
+                {formatCurrencyCompact(stats.netResult)}
+              </KpiHeroAmount>
             </div>
 
             <div
-              className="perf-hero-net-compose"
+              className="perf-hero-net-split"
               title="Ganhos e perdas líquidos (após custos e IRRF). A soma compõe o resultado líquido."
               aria-label={`Ganhos líquidos + ${formatCurrency(netGains)} (${winsCount}); perdas líquidas − ${formatCurrency(netLosses)} (${lossesCount}).`}
             >
-              <div
-                className="perf-hero-net-bar"
-                role="img"
-                aria-hidden
-                style={
-                  hasFlow
-                    ? {
-                        '--net-gains-share': String(gainsShare),
-                        '--net-losses-share': String(lossesShare)
-                      }
-                    : undefined
-                }
-              >
-                {hasFlow ? (
-                  <>
-                    <span className="perf-hero-net-bar__seg perf-hero-net-bar__seg--gains" />
-                    <span className="perf-hero-net-bar__seg perf-hero-net-bar__seg--losses" />
-                  </>
-                ) : (
-                  <span className="perf-hero-net-bar__empty" />
-                )}
-              </div>
-
-              <div className="perf-hero-net-legs">
-                <div className="perf-hero-net-leg perf-hero-net-leg--gains">
-                  <span className="perf-hero-net-leg__label">Ganhos</span>
-                  <span className="perf-hero-net-leg__value" title={formatCurrency(netGains)}>
-                    +{formatCurrencyCompact(netGains)}
-                  </span>
-                  <span className="perf-hero-net-leg__n">{winsCount}</span>
-                </div>
-                <div className="perf-hero-net-leg perf-hero-net-leg--losses">
-                  <span className="perf-hero-net-leg__label">Perdas</span>
-                  <span className="perf-hero-net-leg__value" title={formatCurrency(netLosses)}>
-                    −{formatCurrencyCompact(netLosses)}
-                  </span>
-                  <span className="perf-hero-net-leg__n">{lossesCount}</span>
-                </div>
-              </div>
+              <span className="perf-hero-net-split__gain" title={formatCurrency(netGains)}>
+                +{formatCurrencyCompact(netGains)}
+              </span>
+              <span className="perf-hero-net-split__dot" aria-hidden />
+              <span className="perf-hero-net-split__loss" title={formatCurrency(netLosses)}>
+                −{formatCurrencyCompact(netLosses)}
+              </span>
             </div>
           </div>
         </div>
