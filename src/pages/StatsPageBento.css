@@ -1780,10 +1780,9 @@ button.btn-cta-atlas--secondary:focus-visible {
   gap: 16px;
 }
 
-/* Resultado Líquido — três quadrantes (título / labels / sparkline). */
+/* Resultado Líquido — extrato vertical (hero + composição + Max DD). */
 .perf-hero-card--net .perf-hero-card__header {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 0 0 auto;
   margin-bottom: 0;
 }
 
@@ -1791,20 +1790,44 @@ button.btn-cta-atlas--secondary:focus-visible {
   flex: 1 1 0;
 }
 
-/* 2º quadrante: resultado à esquerda, ganhos/perdas empilhados à direita. */
 .perf-hero-card--net .perf-hero-card__body--net {
   align-items: stretch;
   justify-content: center;
   gap: 0;
+  padding: 4px 0 2px;
 }
 
-.perf-hero-net-panel {
+.perf-hero-net-stage {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 4.5cqi, 20px);
   width: 100%;
-  gap: clamp(12px, 4cqi, 18px);
   min-width: 0;
+}
+
+.perf-hero-net-hero {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+
+.perf-hero-net-rail {
+  flex: 0 0 3px;
+  align-self: stretch;
+  min-height: 2.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-borda) 90%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.perf-hero-card--net[data-kpi-net='positive'] .perf-hero-net-rail {
+  background: color-mix(in srgb, var(--priority-pnl) 82%, transparent);
+}
+
+.perf-hero-card--net[data-kpi-net='negative'] .perf-hero-net-rail {
+  background: color-mix(in srgb, var(--priority-risk) 82%, transparent);
 }
 
 .perf-hero-card__body--centered {
@@ -2021,68 +2044,204 @@ button.btn-cta-atlas--secondary:focus-visible {
 }
 
 .perf-hero-net-value {
-  flex-shrink: 0;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .perf-hero-net-value .kpi-hero-value__amount {
   font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
   font-feature-settings: 'tnum';
-  font-size: clamp(1.65rem, 8cqi, 2.35rem);
+  font-size: clamp(1.7rem, 8.5cqi, 2.45rem);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-/* Ganhos e perdas — coluna à direita, uma linha sobre a outra. */
-.perf-hero-flow {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  font-variant-numeric: tabular-nums;
-  cursor: help;
-  flex-shrink: 0;
-  min-width: min(100%, 9.5rem);
-}
-
-.perf-hero-flow__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-
-.perf-hero-flow__row--losses {
-  padding-left: 0;
-  border-left: none;
-}
-
-.perf-hero-flow__value {
-  min-width: 0;
+  letter-spacing: -0.035em;
+  color: var(--cor-texto);
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 1.2;
 }
 
-.perf-hero-flow__row--gains .perf-hero-flow__value {
+.perf-hero-card--net[data-kpi-net='positive'] .perf-hero-net-value .kpi-hero-value__amount {
   color: var(--priority-pnl);
 }
 
-.perf-hero-flow__row--losses .perf-hero-flow__value {
+.perf-hero-card--net[data-kpi-net='negative'] .perf-hero-net-value .kpi-hero-value__amount {
   color: var(--priority-risk);
 }
 
-.perf-hero-flow__n {
-  flex-shrink: 0;
-  font-size: var(--fs-xs);
+.perf-hero-net-caption {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+/* Composição do P&L — barra proporcional + pernas ganhos/perdas. */
+.perf-hero-net-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  cursor: help;
+}
+
+.perf-hero-net-bar {
+  --net-gains-share: 0.5;
+  --net-losses-share: 0.5;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor-fundo) 80%, transparent);
+  gap: 2px;
+}
+
+.perf-hero-net-bar__seg {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  animation: perf-net-bar-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.perf-hero-net-bar__seg--gains {
+  flex-grow: var(--net-gains-share);
+  flex-shrink: 1;
+  flex-basis: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--priority-pnl) 72%, transparent),
+    var(--priority-pnl)
+  );
+}
+
+.perf-hero-net-bar__seg--losses {
+  flex-grow: var(--net-losses-share);
+  flex-shrink: 1;
+  flex-basis: 0;
+  background: linear-gradient(
+    90deg,
+    var(--priority-risk),
+    color-mix(in srgb, var(--priority-risk) 70%, transparent)
+  );
+  animation-delay: 0.08s;
+  transform-origin: right center;
+}
+
+.perf-hero-net-bar__empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-borda) 70%, transparent);
+}
+
+@keyframes perf-net-bar-in {
+  from {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perf-hero-net-bar__seg {
+    animation: none;
+  }
+}
+
+.perf-hero-net-legs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-hero-net-leg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.perf-hero-net-leg--gains {
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--priority-pnl) 55%, transparent);
+}
+
+.perf-hero-net-leg--losses {
+  padding-right: 10px;
+  border-right: 2px solid color-mix(in srgb, var(--priority-risk) 55%, transparent);
+  text-align: right;
+  align-items: flex-end;
+}
+
+.perf-hero-net-leg__label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.perf-hero-net-leg__value {
+  max-width: 100%;
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-feature-settings: 'tnum';
+  font-size: clamp(var(--fs-sm), 4.4cqi, var(--fs-base));
+  font-weight: 750;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perf-hero-net-leg--gains .perf-hero-net-leg__value {
+  color: var(--priority-pnl);
+}
+
+.perf-hero-net-leg--losses .perf-hero-net-leg__value {
+  color: var(--priority-risk);
+}
+
+.perf-hero-net-leg__n {
+  font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--cor-texto-muted);
   line-height: 1.2;
+}
+
+.perf-hero-net-leg__n::after {
+  content: ' ops';
+}
+
+@container perf-hero-card (max-width: 260px) {
+  .perf-hero-net-legs {
+    grid-template-columns: 1fr;
+  }
+
+  .perf-hero-net-leg--losses {
+    text-align: left;
+    align-items: flex-start;
+    padding-right: 0;
+    padding-left: 10px;
+    border-right: none;
+    border-left: 2px solid color-mix(in srgb, var(--priority-risk) 55%, transparent);
+  }
 }
 
 /* Sistema — acerto + payoff com peso visual igual; tinta pela saúde (payoff). */
