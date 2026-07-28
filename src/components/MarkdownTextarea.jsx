@@ -8,6 +8,8 @@ import './MarkdownContent.css'
 const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
   const textareaRef = useRef(null)
   const [isPreview, setIsPreview] = useState(false)
+  // Defesa: trades importados/hidratação podem chegar com null do banco.
+  const safeValue = value ?? ''
 
   /**
    * Insere formatação markdown no cursor
@@ -18,10 +20,11 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
 
     const start = textarea.selectionStart
     const end = textarea.selectionEnd
-    const selectedText = value.substring(start, end)
+    const selectedText = safeValue.substring(start, end)
     const textToInsert = selectedText || placeholder
 
-    const newText = value.substring(0, start) + before + textToInsert + after + value.substring(end)
+    const newText =
+      safeValue.substring(0, start) + before + textToInsert + after + safeValue.substring(end)
 
     onChange({ target: { name, value: newText } })
 
@@ -40,18 +43,19 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
     if (!textarea) return
 
     const start = textarea.selectionStart
-    const lineStart = value.lastIndexOf('\n', start - 1) + 1
+    const lineStart = safeValue.lastIndexOf('\n', start - 1) + 1
     const isLineStart = start === lineStart
 
     if (isLineStart) {
-      const newText = value.substring(0, start) + prefix + ' ' + value.substring(start)
+      const newText = safeValue.substring(0, start) + prefix + ' ' + safeValue.substring(start)
       onChange({ target: { name, value: newText } })
       setTimeout(() => {
         textarea.focus()
         textarea.setSelectionRange(start + prefix.length + 1, start + prefix.length + 1)
       }, 0)
     } else {
-      const newText = value.substring(0, start) + '\n' + prefix + ' ' + value.substring(start)
+      const newText =
+        safeValue.substring(0, start) + '\n' + prefix + ' ' + safeValue.substring(start)
       onChange({ target: { name, value: newText } })
       setTimeout(() => {
         textarea.focus()
@@ -71,8 +75,8 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
       if (!textarea) return
 
       const cursorPos = textarea.selectionStart
-      const lines = value.split('\n')
-      const currentLineIndex = value.substring(0, cursorPos).split('\n').length - 1
+      const lines = safeValue.split('\n')
+      const currentLineIndex = safeValue.substring(0, cursorPos).split('\n').length - 1
       const currentLine = lines[currentLineIndex]
 
       // Detectar bullet list: - item ou * item
@@ -82,8 +86,9 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
 
         if (content.trim() === '') {
           e.preventDefault()
-          const lineStart = value.lastIndexOf('\n', cursorPos - 1) + 1
-          const newText = value.substring(0, lineStart) + '\n' + value.substring(cursorPos)
+          const lineStart = safeValue.lastIndexOf('\n', cursorPos - 1) + 1
+          const newText =
+            safeValue.substring(0, lineStart) + '\n' + safeValue.substring(cursorPos)
           onChange({ target: { name, value: newText } })
           setTimeout(() => {
             textarea.focus()
@@ -94,7 +99,12 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
 
         e.preventDefault()
         const newText =
-          value.substring(0, cursorPos) + '\n' + indent + bullet + ' ' + value.substring(cursorPos)
+          safeValue.substring(0, cursorPos) +
+          '\n' +
+          indent +
+          bullet +
+          ' ' +
+          safeValue.substring(cursorPos)
         onChange({ target: { name, value: newText } })
         setTimeout(() => {
           const newPos = cursorPos + indent.length + 3
@@ -111,8 +121,9 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
 
         if (content.trim() === '') {
           e.preventDefault()
-          const lineStart = value.lastIndexOf('\n', cursorPos - 1) + 1
-          const newText = value.substring(0, lineStart) + '\n' + value.substring(cursorPos)
+          const lineStart = safeValue.lastIndexOf('\n', cursorPos - 1) + 1
+          const newText =
+            safeValue.substring(0, lineStart) + '\n' + safeValue.substring(cursorPos)
           onChange({ target: { name, value: newText } })
           setTimeout(() => {
             textarea.focus()
@@ -124,12 +135,12 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
         e.preventDefault()
         const nextNum = parseInt(num) + 1
         const newText =
-          value.substring(0, cursorPos) +
+          safeValue.substring(0, cursorPos) +
           '\n' +
           indent +
           nextNum +
           '. ' +
-          value.substring(cursorPos)
+          safeValue.substring(cursorPos)
         onChange({ target: { name, value: newText } })
         setTimeout(() => {
           const newPos = cursorPos + indent.length + nextNum.toString().length + 3
@@ -165,8 +176,8 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
     }
   }
 
-  const hasContent = typeof value === 'string' && value.trim().length > 0
-  const charCount = typeof value === 'string' ? value.length : 0
+  const hasContent = safeValue.trim().length > 0
+  const charCount = safeValue.length
 
   return (
     <div className="markdown-textarea-container">
@@ -237,7 +248,7 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
           style={{ minHeight: `${Math.max(rows, 5) * 24}px` }}
           dangerouslySetInnerHTML={{
             __html: hasContent
-              ? parseMarkdown(value)
+              ? parseMarkdown(safeValue)
               : '<p class="markdown-empty">Sem conteúdo.</p>'
           }}
         />
@@ -245,7 +256,7 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
         <textarea
           ref={textareaRef}
           name={name}
-          value={value}
+          value={safeValue}
           onChange={onChange}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
@@ -259,7 +270,7 @@ const MarkdownTextarea = ({ name, value, onChange, placeholder, rows = 5 }) => {
 
 MarkdownTextarea.propTypes = {
   name: PropTypes.string.isRequired,
-  value: PropTypes.string.isRequired,
+  value: PropTypes.string,
   onChange: PropTypes.func.isRequired,
   placeholder: PropTypes.string,
   rows: PropTypes.number

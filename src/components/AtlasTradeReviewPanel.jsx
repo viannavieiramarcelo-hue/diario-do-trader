@@ -256,7 +256,8 @@ export default function AtlasTradeReviewPanel({ trade, metrics }) {
 
       {!atlasBlocked && !canReview ? (
         <p className="atlas-trade-review__hint" role="status">
-          Preencha contexto, execução ou lição para pedir uma revisão do mentor.
+          Adicione setup ou narrativa (contexto, execução ou lição) para pedir uma revisão do mentor.
+          Em trades só com métricas, isso é opcional.
         </p>
       ) : null}
 

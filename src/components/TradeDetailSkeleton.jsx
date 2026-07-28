@@ -7,20 +7,6 @@ function TradeDetailSkeleton() {
       {/* Coluna Esquerda: Mídia */}
       <div className="detail-hero" style={{ background: 'var(--cor-fundo-card)' }}>
         <div className="skeleton" style={{ width: '100%', height: '100%' }} />
-        <div className="detail-chips">
-          <div className="detail-chips__corner detail-chips__corner--top">
-            <div className="detail-chips__group">
-              <div
-                className="skeleton"
-                style={{ width: '48px', height: '22px', borderRadius: '6px' }}
-              />
-              <div
-                className="skeleton"
-                style={{ width: '72px', height: '22px', borderRadius: '6px' }}
-              />
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Coluna Direita: Conteúdo */}

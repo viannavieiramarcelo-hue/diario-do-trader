@@ -8,6 +8,7 @@ import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
 import TaxesConfirmModal from '../components/taxes/TaxesConfirmModal'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
+import { formatCurrency } from '../utils'
 import { useDiaryPage } from '../hooks/useDiaryPage'
 import './DiaryPage.css'
 
@@ -286,7 +287,7 @@ function DiaryPage() {
                 const count = group.trades.length
                 const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
                 const daySummary = formatDaySummaryLabel(group.trades)
-                const { totalBruto, closed } = summarizeTradesForDay(group.trades)
+                const { totalBruto, closed, open, winRate } = summarizeTradesForDay(group.trades)
                 const summaryTone = closed > 0 ? (totalBruto >= 0 ? 'gain' : 'loss') : 'neutral'
                 const separatorAria = daySummary
                   ? `${group.dateLabel}, ${countLabel}, ${daySummary}`
@@ -310,17 +311,27 @@ function DiaryPage() {
                         </svg>
                       </span>
                       <span className="date-separator-text">{group.dateLabel}</span>
-                      <span className="date-separator-count" aria-hidden="true">
+                      <span className="date-separator-pill" aria-hidden="true">
                         {countLabel}
                       </span>
-                      {daySummary ? (
+                      {closed > 0 && (
                         <span
-                          className={`date-separator-summary date-separator-summary--${summaryTone}`}
+                          className={`date-separator-pill date-separator-pill--${summaryTone}`}
                           aria-hidden="true"
                         >
-                          {daySummary}
+                          {formatCurrency(totalBruto)}
                         </span>
-                      ) : null}
+                      )}
+                      {closed > 0 && winRate != null && (
+                        <span className="date-separator-pill" aria-hidden="true">
+                          {winRate}% acerto
+                        </span>
+                      )}
+                      {closed === 0 && open > 0 && (
+                        <span className="date-separator-pill" aria-hidden="true">
+                          {open} {open === 1 ? 'aberto' : 'abertos'}
+                        </span>
+                      )}
                       <div className="date-separator-line" />
                       {group.dateKey ? (
                         <Suspense fallback={null}>

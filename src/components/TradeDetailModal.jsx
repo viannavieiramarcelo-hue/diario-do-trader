@@ -23,7 +23,7 @@ import './TradeDetailModal.css'
 import './MarkdownContent.css'
 
 function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading }) {
-  const [activeTab, setActiveTab] = useState('narrativa')
+  const [view, setView] = useState('registro')
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   const {
@@ -33,6 +33,12 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
     isLoading: isMediaLoading,
     reloadMedia
   } = useTradeMedia(trade, { enabled: isOpen && !!trade })
+
+  // Sempre abre na visão de registro ao trocar de trade.
+  useEffect(() => {
+    if (!isOpen) return
+    setView('registro')
+  }, [isOpen, trade?.id])
 
   // Navegação por teclado (Setas + Esc)
   useEffect(() => {
@@ -222,6 +228,7 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                     setMediaIndex={setMediaIndex}
                     trade={trade}
                     onMediaRefresh={reloadMedia}
+                    onEdit={onEdit}
                     isMediaLoading={isMediaLoading}
                   />
 
@@ -231,15 +238,14 @@ function TradeDetailModal({ isOpen, onClose, trade, onEdit, onDelete, isLoading 
                       onEdit={onEdit}
                       onDeleteClick={handleDeleteClick}
                       onClose={onClose}
-                      activeTab={activeTab}
-                      setActiveTab={setActiveTab}
                     />
 
                     <TradeDetailBody
-                      activeTab={activeTab}
+                      view={view}
                       trade={trade}
                       metrics={metrics}
                       onEdit={onEdit}
+                      onBack={() => setView('registro')}
                     />
                   </div>
                 </>

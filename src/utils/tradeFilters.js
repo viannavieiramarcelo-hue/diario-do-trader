@@ -66,7 +66,8 @@ export const matchSetupFilter = (trade, setupFilter) => {
 }
 
 /**
- * Trade com categorização incompleta (setup ou dimensões comportamentais).
+ * Trade sem setup ou sem dimensões comportamentais (contexto/emoção).
+ * Usado pelo filtro do Diário / deep-link da Performance — não implica erro.
  * @param {object} trade
  * @returns {boolean}
  */

@@ -1322,6 +1322,48 @@ button.btn-primario.btn-primario--glass.btn-primario--compact,
   font-size: 0.9rem;
 }
 
+.media-carousel__empty--action {
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 28px;
+  text-align: center;
+}
+
+.media-carousel__empty-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--cor-texto-secundario);
+}
+
+.media-carousel__empty-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--cor-texto-suave);
+  max-width: 32ch;
+}
+
+.media-carousel__attach-btn {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: color-mix(in srgb, var(--cor-acao) 10%, var(--cor-fundo));
+  color: var(--cor-acao);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.media-carousel__attach-btn:hover {
+  background: color-mix(in srgb, var(--cor-acao) 16%, var(--cor-fundo));
+  border-color: color-mix(in srgb, var(--cor-acao) 40%, var(--cor-borda));
+}
+
 .media-carousel__toolbar {
   position: absolute;
   top: 12px;

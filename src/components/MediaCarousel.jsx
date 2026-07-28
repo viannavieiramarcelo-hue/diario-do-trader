@@ -126,6 +126,7 @@ function MediaCarousel({
   onMediaIndexChange,
   onMediaRefresh,
   onChartInteractingChange,
+  onAttach,
   isLoading = false
 }) {
   const currentMedia = mediaList[mediaIndex]
@@ -159,8 +160,16 @@ function MediaCarousel({
 
   if (!currentMedia) {
     return (
-      <div className="media-carousel">
-        <div className="media-carousel__empty">Sem registro visual</div>
+      <div className="media-carousel media-carousel--empty">
+        <div className="media-carousel__empty media-carousel__empty--action" role="status">
+          <p className="media-carousel__empty-title">Sem gráfico anexado</p>
+          <p className="media-carousel__empty-hint">Opcional — anexe quando quiser revisar o setup visual.</p>
+          {typeof onAttach === 'function' ? (
+            <button type="button" className="media-carousel__attach-btn" onClick={onAttach}>
+              Anexar gráfico
+            </button>
+          ) : null}
+        </div>
       </div>
     )
   }
@@ -217,6 +226,7 @@ MediaCarousel.propTypes = {
   onMediaIndexChange: PropTypes.func.isRequired,
   onMediaRefresh: PropTypes.func,
   onChartInteractingChange: PropTypes.func,
+  onAttach: PropTypes.func,
   isLoading: PropTypes.bool
 }
 

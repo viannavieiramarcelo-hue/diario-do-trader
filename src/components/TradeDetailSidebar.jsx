@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import PropTypes from 'prop-types'
 import MediaCarousel from './MediaCarousel'
-import TradeDetailImageBadges from './TradeDetailImageBadges'
 
 export function TradeDetailSidebar({
   mediaList,
@@ -9,9 +7,12 @@ export function TradeDetailSidebar({
   setMediaIndex,
   trade,
   onMediaRefresh,
+  onEdit,
   isMediaLoading = false
 }) {
-  const [isChartInteracting, setIsChartInteracting] = useState(false)
+  const handleAttach = () => {
+    if (typeof onEdit === 'function' && trade) onEdit(trade)
+  }
 
   return (
     <div className="detail-hero">
@@ -20,11 +21,9 @@ export function TradeDetailSidebar({
         mediaIndex={mediaIndex}
         onMediaIndexChange={setMediaIndex}
         onMediaRefresh={onMediaRefresh}
-        onChartInteractingChange={setIsChartInteracting}
+        onAttach={typeof onEdit === 'function' ? handleAttach : undefined}
         isLoading={isMediaLoading}
       />
-
-      <TradeDetailImageBadges trade={trade} dimmed={isChartInteracting} />
     </div>
   )
 }
@@ -35,5 +34,6 @@ TradeDetailSidebar.propTypes = {
   setMediaIndex: PropTypes.func.isRequired,
   trade: PropTypes.object,
   onMediaRefresh: PropTypes.func,
+  onEdit: PropTypes.func,
   isMediaLoading: PropTypes.bool
 }

@@ -386,44 +386,38 @@
 }
 
 .date-separator-text {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cor-texto);
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-/* Contador de trades do dia — discreto, só inventário. */
-.date-separator-count {
-  font-size: 0.72rem;
+/* Pílulas do pregão: qtd trades (neutra), resultado R$ (tingida), % acerto */
+.date-separator-pill {
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--cor-texto-suave);
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-secundario);
   background-color: var(--cor-fundo-hover);
   border: 1px solid var(--cor-borda);
-  padding: 1px 8px;
-  border-radius: 10px;
+  padding: 2px 10px;
+  border-radius: 9999px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.date-separator-summary {
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-  color: var(--cor-texto-secundario);
-}
-
-.date-separator-summary--gain {
+.date-separator-pill--gain {
   color: var(--cor-success);
+  background-color: var(--cor-success-bg);
+  border-color: var(--cor-success-border);
 }
 
-.date-separator-summary--loss {
-  color: var(--cor-danger);
-}
-
-.date-separator-summary--neutral {
-  color: var(--cor-texto-suave);
+.date-separator-pill--loss {
+  color: var(--cor-danger-texto);
+  background-color: var(--cor-danger-bg);
+  border-color: var(--cor-danger-border);
 }
 
 .date-separator-line {

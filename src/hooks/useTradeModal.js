@@ -33,7 +33,8 @@ import {
   TRADE_MODAL_STAGE_NARRATIVE as STAGE_NARRATIVE,
   TRADE_MODAL_STAGE_CONFIRM as STAGE_CONFIRM,
   hasQualitativeContent,
-  formatDraftSavedAt
+  formatDraftSavedAt,
+  nullToEmpty
 } from '../utils/tradeModalHelpers'
 
 function inferTickForAsset(value) {
@@ -100,6 +101,13 @@ export function useTradeModal({ isOpen, onClose, onTradeSaved, editData }) {
       // por trade pelo backend.
       custo_operacional: toSafeNumber(editData.custo_operacional),
       irrf_descontado: toSafeNumber(editData.irrf_descontado),
+      // Supabase devolve null nos qualitativos ausentes — normaliza para '' nos
+      // textareas controlados (evita crash no MarkdownTextarea.substring).
+      setup: nullToEmpty(editData.setup),
+      contexto: nullToEmpty(editData.contexto),
+      execucao: nullToEmpty(editData.execucao),
+      aprendizado: nullToEmpty(editData.aprendizado),
+      narrativa_bruta: nullToEmpty(editData.narrativa_bruta),
       path_imagem: null,
       seguiu_plano: normalizeSeguiuPlanoToForm(editData.seguiu_plano)
     }

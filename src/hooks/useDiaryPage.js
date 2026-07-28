@@ -99,7 +99,7 @@ export function useDiaryPage() {
     }
     if (state.focusOnIncomplete) {
       next.incompleteOnly = true
-      toastParts.push('categorização incompleta')
+      toastParts.push('trades sem categorização')
     }
 
     setFilters(next)

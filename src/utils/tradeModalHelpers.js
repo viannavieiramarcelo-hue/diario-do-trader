@@ -1,9 +1,19 @@
 /**
- * Helpers do fluxo TradeModal (wizard ATLAS + confirmação).
+ * Helpers do fluxo TradeModal (wizard ATLAS + confirmação)
+ * e estados de UI para trades só quantitativos (ex.: import CSV).
  */
 
 export const TRADE_MODAL_STAGE_NARRATIVE = 'narrative'
 export const TRADE_MODAL_STAGE_CONFIRM = 'confirm'
+
+/**
+ * Converte null/undefined em string vazia para campos controlados do formulário.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function nullToEmpty(value) {
+  return value == null ? '' : String(value)
+}
 
 /**
  * Indica se o trade já possui conteúdo qualitativo (textos do diário, setup, etc.).
@@ -22,6 +32,16 @@ export function hasQualitativeContent(trade) {
     trade.narrativa_bruta
   ]
   return fields.some((value) => value !== null && value !== undefined && value !== '')
+}
+
+/**
+ * Trade sem mídia e sem diário/qualitativos — layout compacto / métricas-first.
+ * @param {object} trade
+ * @returns {boolean}
+ */
+export function isMetricsOnlyTrade(trade) {
+  if (!trade) return false
+  return !trade.has_image && !hasQualitativeContent(trade)
 }
 
 export function formatDraftSavedAt(iso) {

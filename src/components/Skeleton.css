@@ -30,14 +30,15 @@
 
 /* TradeCard Skeleton Specifics */
 .trade-card-skeleton {
-  background: var(--cor-fundo-card);
+  background: var(--cor-fundo-claro);
   border: 1px solid var(--cor-borda);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 12px;
+  padding: 14px 16px 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
+  min-height: 148px;
+  box-sizing: border-box;
 }
 
 .skeleton-header {

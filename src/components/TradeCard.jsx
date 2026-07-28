@@ -2,31 +2,173 @@ import React, { useMemo, useCallback } from 'react'
 import PropTypes from 'prop-types'
 import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
-import { calculateTradeResult, formatCurrency, formatDateTime, OP_BUY } from '../utils'
-import { useLazyTradeImage } from '../hooks/useLazyTradeImage'
-import { Check, Star } from 'lucide-react'
+import {
+  calculateTradeResult,
+  calculateDuration,
+  formatCurrency,
+  formatTime,
+  OP_BUY
+} from '../utils'
+import { isMetricsOnlyTrade } from '../utils/tradeModalHelpers'
+import { getTradeRiskReward } from '../utils/diaryDiscipline'
+import { Check, Star, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 
 /**
- * Card compacto para exibição de trade na lista principal.
- *
- * Acessibilidade:
- *  - O card é um `<article role="button" tabIndex={0}>` — ativa-se via mouse,
- *    Enter ou Space. O botão de favoritar dentro do card usa `stopPropagation`
- *    para que não dispare a abertura dos detalhes.
- *  - `aria-label` resume o trade em uma frase legível por leitor de tela
- *    (ativo, direção, data, setup, resultado).
- *
- * Performance:
- *  - `React.memo` evita re-renders desnecessários em listas grandes.
- *  - `IntersectionObserver` carrega a imagem somente quando o card entra
- *    no viewport, evitando OOM com históricos longos.
- *
- * @component
- * @param {object} props
- * @param {object} props.trade - Dados completos do trade
- * @param {function} props.onOpen - Callback para abrir os detalhes do trade
- * @param {function} [props.onToggleFavorite] - Callback para alternar favorito
+ * Card do Diário — réplica do mockup dark premium:
+ * topo (tape à esquerda, horário/fonte à direita) → TESE (setup, contexto,
+ * tags) ou box "Execução Quantitativa" → rodapé (R$ + pts à esquerda,
+ * RRR ou "Sem análise qualitativa" à direita).
  */
+
+function formatPontosLabel(pontos) {
+  const rounded = Math.round(pontos * 10) / 10
+  const body = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+  return `${rounded >= 0 ? '+' : ''}${body} pts`
+}
+
+function formatPriceBR(value) {
+  if (value == null) return '—'
+  return Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
+}
+
+/** Bloco financeiro do rodapé: R$ grande + pontos abaixo. */
+function TradeCardMoney({ result, resultSignal }) {
+  const { pontos, bruto, isFechado } = result
+  if (!isFechado) {
+    return <span className="trade-card__open">Em andamento</span>
+  }
+  return (
+    <div className="trade-card__money">
+      <span className={`trade-card__pnl trade-card__pnl--${resultSignal}`}>
+        {formatCurrency(bruto)}
+      </span>
+      <span className="trade-card__pts">{formatPontosLabel(pontos)}</span>
+    </div>
+  )
+}
+
+TradeCardMoney.propTypes = {
+  result: PropTypes.shape({
+    pontos: PropTypes.number,
+    bruto: PropTypes.number,
+    isFechado: PropTypes.bool
+  }).isRequired,
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired
+}
+
+/**
+ * Corpo para registros só quantitativos (import CSV do Profit):
+ * box tracejado "Execução Quantitativa" com entrada/saída/tempo simétricos
+ * e rodapé com "Sem análise qualitativa" esmaecido.
+ */
+function QuantitativeTradeCard({ trade, result, resultSignal }) {
+  const duration =
+    trade.datetime_entrada && trade.datetime_saida
+      ? calculateDuration(trade.datetime_entrada, trade.datetime_saida)
+      : '—'
+
+  return (
+    <>
+      <div className="trade-card__quantbox">
+        <span className="trade-card__quantbox-label" aria-hidden="true">
+          Execução Quantitativa
+        </span>
+        <dl className="trade-card__quantbox-grid" aria-label="Execução quantitativa">
+          <div className="trade-card__quantbox-cell">
+            <dt>Entrada</dt>
+            <dd>{formatPriceBR(trade.preco_entrada)}</dd>
+          </div>
+          <div className="trade-card__quantbox-cell">
+            <dt>Saída</dt>
+            <dd>{formatPriceBR(trade.preco_saida)}</dd>
+          </div>
+          <div className="trade-card__quantbox-cell">
+            <dt>Tempo Pos.</dt>
+            <dd>{duration}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <footer className="trade-card__result">
+        <TradeCardMoney result={result} resultSignal={resultSignal} />
+        <span className="trade-card__quant-hint">Sem análise qualitativa</span>
+      </footer>
+    </>
+  )
+}
+
+QuantitativeTradeCard.propTypes = {
+  trade: tradePropType.isRequired,
+  result: TradeCardMoney.propTypes.result,
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired
+}
+
+/** Corpo completo: setup como título, contexto em prosa, tags e rodapé RRR/Nota. */
+function NarrativeTradeCard({ trade, result, resultSignal }) {
+  const { setup, contexto, contexto_mercado, modelo_al_brooks, estado_emocional } = trade
+
+  const riskReward = useMemo(() => getTradeRiskReward(trade), [trade])
+
+  const setupText = setup?.trim()
+  const contextoText = contexto?.trim()
+  const brooksTag = modelo_al_brooks?.trim()
+  // Evita tag redundante quando o setup já é a própria classificação Brooks
+  const showBrooksTag = Boolean(
+    brooksTag && (!setupText || setupText.toLowerCase() !== brooksTag.toLowerCase())
+  )
+
+  const { planned, realized, violated } = riskReward
+  const showRRR = Boolean(planned || realized)
+
+  return (
+    <>
+      <div className="trade-card__thesis">
+        <p
+          className={`trade-card__setup${!setupText ? ' trade-card__setup--empty' : ''}`}
+          title={setupText || undefined}
+        >
+          {setupText || 'Sem categorizar'}
+        </p>
+        {contextoText ? <p className="trade-card__context">{contextoText}</p> : null}
+        {(showBrooksTag || contexto_mercado || estado_emocional) && (
+          <ul className="trade-card__tags" aria-label="Contexto operacional">
+            {showBrooksTag && (
+              <li className="trade-card__tag trade-card__tag--brooks">{brooksTag}</li>
+            )}
+            {contexto_mercado && <li className="trade-card__tag">{contexto_mercado}</li>}
+            {estado_emocional && (
+              <li className="trade-card__tag trade-card__tag--emotion">{estado_emocional}</li>
+            )}
+          </ul>
+        )}
+      </div>
+
+      <footer className="trade-card__result">
+        <TradeCardMoney result={result} resultSignal={resultSignal} />
+        <div className="trade-card__meta">
+          {showRRR && (
+            <p
+              className="trade-card__rrr"
+              title="Risco/retorno planejado (alvo ÷ stop) e realizado (resultado ÷ risco)"
+            >
+              RRR:
+              {planned ? <> Plan {planned.label}</> : null}
+              {planned && (realized || violated) ? ' | ' : ' '}
+              {violated ? (
+                <em className="trade-card__rrr-violated">Violado</em>
+              ) : realized ? (
+                <>Real {realized.label}</>
+              ) : null}
+            </p>
+          )}
+        </div>
+      </footer>
+    </>
+  )
+}
+
+NarrativeTradeCard.propTypes = QuantitativeTradeCard.propTypes
+
 function TradeCard({
   trade,
   onOpen,
@@ -35,35 +177,14 @@ function TradeCard({
   isSelected = false,
   onToggleSelect
 }) {
-  const {
-    id,
-    ativo,
-    setup,
-    datetime_entrada,
-    tipo_operacao,
-    has_image,
-    is_favorite,
-    tempo_grafico,
-    contexto_mercado
-  } = trade
+  const { id, ativo, setup, datetime_entrada, tipo_operacao, is_favorite } = trade
 
-  const { containerRef, imageSrc, isLoading, hasError, handleImageError } = useLazyTradeImage(trade)
-
-  // Memoizamos o cálculo para evitar recálculo em re-renders de lista
-  const { pontos, bruto, isFechado } = useMemo(() => calculateTradeResult(trade), [trade])
-
-  const corValor = bruto >= 0 ? 'lucro' : 'prejuizo'
-
-  /**
-   * Sinal de resultado usado como hook do CSS para a faixa lateral.
-   * - gain  : trade fechado em lucro
-   * - loss  : trade fechado em prejuízo
-   * - open  : trade ainda em curso (risco vivo)
-   */
+  const metricsOnly = isMetricsOnlyTrade(trade)
+  const result = useMemo(() => calculateTradeResult(trade), [trade])
+  const { bruto, isFechado } = result
   const resultSignal = !isFechado ? 'open' : bruto >= 0 ? 'gain' : 'loss'
-
-  // Formatação de pontos
-  const pontosTxt = isFechado ? `${pontos >= 0 ? '+' : ''}${pontos.toFixed(2)}pts` : ''
+  const isLong = tipo_operacao === OP_BUY
+  const timeLabel = datetime_entrada ? formatTime(datetime_entrada) : '—'
 
   const handleActivate = useCallback(() => {
     if (selectionMode) {
@@ -76,7 +197,6 @@ function TradeCard({
   const handleKeyDown = useCallback(
     (event) => {
       if (event.defaultPrevented) return
-      // Ignora Enter/Space disparados a partir de filhos interativos (ex.: botão de favoritar).
       if (event.target !== event.currentTarget) return
       if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
         event.preventDefault()
@@ -88,33 +208,44 @@ function TradeCard({
 
   const ariaLabel = useMemo(() => {
     const direcao = tipo_operacao ? tipo_operacao.toLowerCase() : 'direção não informada'
-    const setupTxt = setup ? `setup ${setup}` : 'sem setup definido'
-    const dataTxt = datetime_entrada ? formatDateTime(datetime_entrada) : 'sem data'
+    const setupTxt = setup?.trim()
+      ? `setup ${setup.trim()}`
+      : metricsOnly
+        ? 'registro automático do Profit'
+        : 'sem categorização'
     const resultadoTxt = isFechado
       ? `resultado bruto ${bruto >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(bruto)}`
       : 'trade em aberto'
-    const ativoTxt = `${ativo || 'ativo desconhecido'}${tempo_grafico ? ` ${tempo_grafico}` : ''}`
+    const ativoTxt = ativo || 'ativo desconhecido'
     const acao = selectionMode
       ? `Pressione Enter para ${isSelected ? 'desmarcar' : 'selecionar'}.`
       : 'Pressione Enter para abrir.'
-    return `Trade ${ativoTxt}, ${direcao}, ${dataTxt}, ${setupTxt}, ${resultadoTxt}. ${acao}`
+    return `Trade ${ativoTxt}, ${direcao}, ${timeLabel}, ${setupTxt}, ${resultadoTxt}. ${acao}`
   }, [
     ativo,
-    tempo_grafico,
     tipo_operacao,
-    datetime_entrada,
+    timeLabel,
     setup,
+    metricsOnly,
     isFechado,
     bruto,
     selectionMode,
     isSelected
   ])
 
+  const SideArrow = isLong ? ArrowUpRight : ArrowDownRight
+
   return (
     <article
-      className={`trade-card ${selectionMode ? 'is-selectable' : ''} ${isSelected ? 'is-selected' : ''}`}
+      className={[
+        'trade-card',
+        metricsOnly ? 'trade-card--quant' : '',
+        selectionMode ? 'is-selectable' : '',
+        isSelected ? 'is-selected' : ''
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-result={resultSignal}
-      ref={containerRef}
       role={selectionMode ? 'checkbox' : 'button'}
       aria-checked={selectionMode ? isSelected : undefined}
       tabIndex={0}
@@ -130,110 +261,66 @@ function TradeCard({
           {isSelected && <Check size={14} strokeWidth={3} />}
         </span>
       )}
-      <div className="card-image">
-        {imageSrc ? (
-          <img src={imageSrc} alt={`Gráfico ${ativo}`} loading="lazy" onError={handleImageError} />
-        ) : has_image ? (
-          <span className="loading-placeholder">
-            {isLoading ? 'Carregando...' : hasError ? 'Erro ao carregar' : ''}
-          </span>
-        ) : (
-          <span className="card-media-placeholder">Sem imagem do gráfico</span>
-        )}
-      </div>
 
-      {!selectionMode && (
-      <button
-        type="button"
-        className={`btn-favorite ${is_favorite ? 'active' : ''}`}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (typeof onToggleFavorite === 'function') {
-            onToggleFavorite(id, !is_favorite)
-          }
-        }}
-        onKeyDown={(e) => {
-          // Impede que Enter/Space no botão de favoritar abram os detalhes
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.stopPropagation()
-          }
-        }}
-        aria-pressed={Boolean(is_favorite)}
-        aria-label={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-        title={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-      >
-        <Star width={22} height={22} fill={is_favorite ? 'currentColor' : 'none'} />
-      </button>
-      )}
-
-      <div className="card-content">
-        <div className="card-block card-block--identity">
-          <div className="card-identity-row">
-            <span className="card-ativo">
-              {ativo}
-              {tempo_grafico && <span className="card-timeframe">• {tempo_grafico}</span>}
-            </span>
-            {tipo_operacao && (
+      <div className="trade-card__body">
+        <header className="trade-card__top">
+          <p className="trade-card__tape">
+            <span className="trade-card__asset">{ativo || '—'}</span>
+            {tipo_operacao ? (
               <span
-                className={`card-direcao-badge ${
-                  tipo_operacao === OP_BUY
-                    ? 'card-direcao-badge--compra'
-                    : 'card-direcao-badge--venda'
+                className={`trade-card__side ${
+                  isLong ? 'trade-card__side--long' : 'trade-card__side--short'
                 }`}
-                aria-hidden="true"
               >
-                {tipo_operacao.toUpperCase()}
+                <SideArrow size={13} aria-hidden="true" />
+                {tipo_operacao}
               </span>
+            ) : null}
+          </p>
+          <span className="trade-card__top-right">
+            <time className="trade-card__time" dateTime={datetime_entrada || undefined}>
+              {timeLabel}
+            </time>
+            {!selectionMode && (
+              <button
+                type="button"
+                className={`trade-card__fav ${is_favorite ? 'is-active' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (typeof onToggleFavorite === 'function') {
+                    onToggleFavorite(id, !is_favorite)
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') e.stopPropagation()
+                }}
+                aria-pressed={Boolean(is_favorite)}
+                aria-label={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                title={is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              >
+                <Star width={14} height={14} fill={is_favorite ? 'currentColor' : 'none'} />
+              </button>
             )}
-          </div>
-          <span className="card-data">{formatDateTime(datetime_entrada)}</span>
-        </div>
+          </span>
+        </header>
 
-        <div className="card-footer">
-          <div className="card-footer-setup">
-            <span className="card-setup">{setup || 'Sem Setup'}</span>
-            {contexto_mercado ? <span className="card-contexto">{contexto_mercado}</span> : null}
-          </div>
-
-          <div className="card-row card-row--resultado">
-            <div className={`card-resultado-compacto ${isFechado ? corValor : ''}`}>
-              {isFechado ? (
-                <>
-                  <span className="card-resultado__moeda">{formatCurrency(bruto)}</span>
-                  <span className="card-resultado__pontos">({pontosTxt})</span>
-                </>
-              ) : (
-                <span className="card-resultado-em-andamento">
-                  Em andamento — resultado após fechar
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+        {metricsOnly ? (
+          <QuantitativeTradeCard trade={trade} result={result} resultSignal={resultSignal} />
+        ) : (
+          <NarrativeTradeCard trade={trade} result={result} resultSignal={resultSignal} />
+        )}
       </div>
     </article>
   )
 }
 
-// PropTypes validation
 TradeCard.propTypes = {
-  /**
-   * Objeto trade completo contendo todos os dados da operação.
-   * Campos principais: ativo, setup, datetime_entrada, tipo_operacao,
-   * has_image (flag indicando presença de imagem)
-   */
   trade: tradePropType.isRequired,
-  /**
-   * Callback disparado ao ativar o card (clique do mouse, Enter ou Space).
-   * Recebe o objeto `trade` como argumento.
-   */
   onOpen: PropTypes.func,
   onToggleFavorite: PropTypes.func,
-  /** Modo de seleção múltipla: card vira checkbox e clique alterna seleção. */
   selectionMode: PropTypes.bool,
   isSelected: PropTypes.bool,
   onToggleSelect: PropTypes.func
 }
 
-// Otimização: Só re-renderiza se as props mudarem profundamente
 export default React.memo(TradeCard)

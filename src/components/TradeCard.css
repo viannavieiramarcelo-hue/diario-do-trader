@@ -1,7 +1,16 @@
+/* Card do Diário — réplica do mockup dark premium.
+ * Borda sutil tingida pelo resultado + faixa lateral, tape no topo,
+ * tese (setup/contexto/tags) ou box tracejado "Execução Quantitativa",
+ * rodapé com R$ + pts à esquerda e RRR/Nota à direita.
+ */
+
 .trade-card {
+  /* bg exposto em var para o label do box tracejado "furar" a borda */
+  --trade-card-bg: color-mix(in srgb, var(--cor-fundo-claro) 55%, var(--cor-fundo));
+
   display: flex;
   flex-direction: column;
-  background-color: var(--cor-fundo-claro);
+  background-color: var(--trade-card-bg);
   border: 1px solid var(--cor-borda);
   border-radius: var(--radius);
   overflow: hidden;
@@ -11,30 +20,36 @@
     box-shadow var(--transition-default);
   cursor: pointer;
   position: relative;
-  /* Reset de defaults <button> aplicados a <article role="button">. */
   appearance: none;
   background-image: none;
   color: inherit;
   font: inherit;
   text-align: left;
   width: 100%;
+  min-height: 168px;
 }
 
-/*
- * Faixa lateral de resultado (glance value).
- * - Verde   → gain
- * - Vermelho→ loss
- * - Âmbar   → aberto (risco vivo)
- * Implementada via ::before para não interferir no fluxo do conteúdo
- * e permanecer sob o foco/borda.
- */
+/* Borda perimetral sutil na cor do resultado */
+.trade-card[data-result='gain'] {
+  border-color: color-mix(in srgb, var(--cor-success) 32%, var(--cor-borda));
+}
+
+.trade-card[data-result='loss'] {
+  border-color: color-mix(in srgb, var(--cor-danger) 32%, var(--cor-borda));
+}
+
+.trade-card[data-result='open'] {
+  border-color: color-mix(in srgb, var(--cor-warning-amber) 28%, var(--cor-borda));
+}
+
+/* Faixa lateral mais forte — assinatura do resultado */
 .trade-card::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   bottom: 0;
-  width: 4px;
+  width: 3px;
   background-color: var(--cor-borda);
   border-top-left-radius: var(--radius);
   border-bottom-left-radius: var(--radius);
@@ -65,252 +80,384 @@
   box-shadow: 0 0 0 1px var(--cor-acao-anel-fino);
 }
 
-/*
- * Botão favoritar — apenas a estrela, sem círculo de fundo.
- * Drop-shadow leve mantém legibilidade sobre o gráfico.
- */
-.btn-favorite {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: transparent !important;
-  border: none;
-  border-radius: 4px;
-  padding: 4px;
-  width: auto;
-  height: auto;
-  min-width: 30px;
-  min-height: 30px;
+.trade-card:hover {
+  transform: translateY(-1px);
+}
+
+.trade-card[data-result='gain']:hover {
+  border-color: color-mix(in srgb, var(--cor-success) 55%, var(--cor-borda));
+}
+
+.trade-card[data-result='loss']:hover {
+  border-color: color-mix(in srgb, var(--cor-danger) 55%, var(--cor-borda));
+}
+
+.trade-card[data-result='open']:hover {
+  border-color: color-mix(in srgb, var(--cor-warning-amber) 50%, var(--cor-borda));
+}
+
+.trade-card__body {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  padding: 14px 16px 14px 18px;
+  min-width: 0;
+}
+
+/* ============ Topo: tape à esquerda, horário/fonte/favorito à direita ============ */
+
+.trade-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.trade-card__tape {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--cor-texto);
+}
+
+.trade-card__asset {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.trade-card__side {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 650;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+.trade-card__side::before {
+  content: '·';
+  margin-right: 0.4rem;
+  color: var(--cor-texto-suave);
+  font-weight: 400;
+}
+
+.trade-card__side--long {
+  color: var(--cor-success);
+}
+
+.trade-card__side--short {
+  color: var(--cor-danger-texto);
+}
+
+.trade-card__top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.trade-card__time {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+  line-height: 1.2;
+}
+
+/* Favorito: inline no topo direito; discreto até hover ou ativo */
+.trade-card__fav {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: -4px -4px -4px 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent !important;
+  color: var(--cor-texto-suave);
+  opacity: 0;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.88);
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
-  box-shadow: none;
   transition:
-    color 0.18s ease,
-    transform 0.18s ease,
-    filter 0.18s ease;
-  z-index: 20;
+    opacity 0.15s ease,
+    color 0.15s ease;
 }
 
-.btn-favorite:hover {
-  background: transparent !important;
+.trade-card:hover .trade-card__fav,
+.trade-card:focus-within .trade-card__fav,
+.trade-card__fav.is-active,
+.trade-card__fav:focus-visible {
+  opacity: 1;
+}
+
+.trade-card__fav:hover,
+.trade-card__fav.is-active {
   color: #fbbf24;
-  transform: scale(1.1);
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 
-.btn-favorite.active {
-  color: #fbbf24;
-  background: transparent !important;
-  transform: scale(1);
-}
-
-.btn-favorite.active:hover {
-  background: transparent !important;
-  transform: scale(1.1);
-}
-
-.btn-favorite:focus-visible {
+.trade-card__fav:focus-visible {
   outline: 2px solid var(--cor-acao-ring);
   outline-offset: 2px;
 }
 
-.trade-card:hover {
-  border-color: var(--cor-texto-suave);
-  transform: translateY(-2px);
-}
+/* ============ Tese: setup título, contexto prosa, tags ============ */
 
-.card-image {
-  position: relative;
-  background-color: #262a31;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  min-height: 140px;
+.trade-card__thesis {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cor-texto-secundario);
-  font-size: 0.9rem;
-  font-style: italic;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
 }
 
-/*
- * Badge de direção (COMPRA / VENDA) — inline no header do card,
- * ao lado do ativo. Comunicação operacional discreta, sem competir
- * com o sinal de resultado (faixa lateral + P&L colorido).
- */
-.card-direcao-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 0.65rem;
+.trade-card__setup {
+  margin: 0;
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--cor-borda);
-  color: var(--cor-texto-suave);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.card-direcao-badge--compra {
-  color: #7dd3fc;
-  border-color: rgba(56, 189, 248, 0.35);
-}
-
-.card-direcao-badge--venda {
-  color: #fdba74;
-  border-color: rgba(249, 115, 22, 0.32);
-}
-
-.card-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.card-content {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  min-height: 0;
-}
-
-.card-block--identity {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.card-identity-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-
-.card-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin-top: auto;
-}
-
-.card-footer-setup {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 10px;
-}
-
-.card-row--resultado {
-  align-items: center;
-  padding-top: 12px;
-  margin-top: 0;
-  border-top: 1px solid var(--cor-borda);
-}
-
-.card-ativo {
-  font-size: 1.05rem;
-  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--cor-texto);
-  line-height: 1.25;
-}
-
-.card-setup {
-  flex: 1;
-  min-width: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--cor-texto);
-  line-height: 1.35;
-  text-transform: uppercase;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
-.card-contexto {
-  flex-shrink: 0;
-  margin-left: auto;
-  font-size: 0.72rem;
+.trade-card__setup--empty {
+  font-size: 0.84rem;
+  font-weight: 500;
+  font-style: italic;
   color: var(--cor-texto-suave);
-  background-color: var(--cor-fundo-hover);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 
-.card-timeframe {
-  font-size: 0.85em;
+.trade-card__context {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 450;
+  line-height: 1.45;
   color: var(--cor-texto-secundario);
-  font-weight: 500;
-  margin-left: 6px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
-.card-data {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--cor-texto-suave);
-  letter-spacing: 0.01em;
-}
-
-.card-resultado-compacto {
+.trade-card__tags {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
+  gap: 5px;
+  margin: 5px 0 0;
+  padding: 0;
 }
 
-.card-resultado__moeda {
-  white-space: nowrap;
-}
-
-.card-resultado__pontos {
-  font-size: 0.82em;
+.trade-card__tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.66rem;
   font-weight: 600;
-  color: inherit;
-  opacity: 0.92;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--cor-texto-secundario);
+  background-color: var(--cor-fundo-hover);
+  border: 1px solid var(--cor-borda);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Classificação Brooks: a tag mais nobre do card */
+.trade-card__tag--brooks {
+  color: var(--cor-acao-em-texto);
+  background-color: var(--cor-acao-tinta-15);
+  border-color: var(--cor-acao-borda);
+}
+
+.trade-card__tag--emotion {
+  font-style: italic;
+}
+
+/* ============ Rodapé: R$ + pts à esquerda, RRR/Nota à direita ============ */
+
+.trade-card__result {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-card__money {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.trade-card__pnl {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
-.card-media-placeholder {
-  font-size: 0.85rem;
-  font-style: italic;
-  color: var(--cor-texto-secundario);
-  text-align: center;
-  padding: 0 var(--space-3);
+.trade-card__pnl--gain {
+  color: var(--cor-success);
 }
 
-.card-resultado-em-andamento {
-  font-size: 0.9rem;
-  color: var(--cor-texto-secundario);
+.trade-card__pnl--loss {
+  color: var(--cor-danger-texto);
+}
+
+.trade-card__pnl--open {
+  color: var(--cor-texto);
+}
+
+.trade-card__pts {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 500;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
 }
 
-/* ============ Modo de seleção múltipla ============ */
+.trade-card__open {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+.trade-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.trade-card__rrr {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+.trade-card__rrr-violated {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--cor-danger-texto);
+}
+
+/* ============ Box "Execução Quantitativa" (registro CSV) ============ */
+
+.trade-card__quantbox {
+  position: relative;
+  margin: 8px 0 auto;
+  padding: 16px 10px 12px;
+  border: 1px dashed var(--cor-borda-light);
+  border-radius: 8px;
+}
+
+.trade-card__quantbox-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 8px;
+  background-color: var(--trade-card-bg);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+.trade-card__quantbox-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.trade-card__quantbox-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+
+.trade-card__quantbox-cell + .trade-card__quantbox-cell {
+  border-left: 1px solid var(--cor-borda);
+}
+
+.trade-card__quantbox-cell dt {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cor-texto-muted);
+  white-space: nowrap;
+}
+
+.trade-card__quantbox-cell dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.trade-card__quant-hint {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============ Seleção múltipla ============ */
 
 .trade-card.is-selectable {
   user-select: none;
@@ -326,7 +473,7 @@
 }
 
 .trade-card.is-selected::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   background: var(--cor-acao-tinta-10);
@@ -337,7 +484,7 @@
 .trade-card__select-indicator {
   position: absolute;
   top: 10px;
-  left: 14px;
+  right: 12px;
   z-index: 3;
   width: 24px;
   height: 24px;
@@ -357,4 +504,9 @@
   background: var(--cor-acao);
   border-color: var(--cor-acao-ring);
   color: #fff;
+}
+
+/* Em modo de seleção o indicador ocupa o canto do horário */
+.trade-card.is-selectable .trade-card__top {
+  padding-right: 30px;
 }
