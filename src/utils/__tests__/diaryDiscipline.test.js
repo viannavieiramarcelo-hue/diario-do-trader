@@ -117,16 +117,16 @@ describe('diaryDiscipline', () => {
     it('separa planejado e realizado no trade fechado com stop e alvo', () => {
       const rr = getTradeRiskReward(fullTrade)
       // alvo 1000 pts / risco 250 pts = 1:4
-      expect(rr.planned).toEqual({ value: 4, label: '1:4,0' })
+      expect(rr.planned).toEqual({ value: 4, label: '1:4.0' })
       // 500 pts a favor / 250 pts de risco = +2R
       expect(rr.realized.value).toBe(2)
-      expect(rr.realized.label).toBe('+2,0R')
+      expect(rr.realized.label).toBe('+2.0 R')
       expect(rr.violated).toBe(false)
     })
 
     it('trade aberto tem apenas o planejado', () => {
       const rr = getTradeRiskReward({ ...fullTrade, preco_saida: null })
-      expect(rr.planned.label).toBe('1:4,0')
+      expect(rr.planned.label).toBe('1:4.0')
       expect(rr.realized).toBeNull()
       expect(rr.violated).toBe(false)
     })
@@ -135,7 +135,7 @@ describe('diaryDiscipline', () => {
       // saiu no dobro do risco → R = −2
       const rr = getTradeRiskReward({ ...fullTrade, preco_saida: 130500 })
       expect(rr.realized.value).toBe(-2)
-      expect(rr.realized.label).toBe('−2,0R')
+      expect(rr.realized.label).toBe('−2.0 R')
       expect(rr.violated).toBe(true)
     })
 

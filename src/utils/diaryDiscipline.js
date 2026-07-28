@@ -100,14 +100,15 @@ export function computeAverageDiscipline(trades) {
   }
 }
 
-const formatRatioBR = (value) =>
-  value.toLocaleString('pt-BR', {
+const formatRatio = (value) =>
+  value.toLocaleString('en-US', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1
   })
 
 /**
- * Relação Risco/Retorno do trade para exibição no card (linha "RRR: Plan … | Real …").
+ * Relação Risco/Retorno do trade para exibição no card
+ * (ex.: "R:R Plan 1:2.1 vs Exec +0.8 R").
  * Planejado vem de entrada/stop/alvo; realizado é o R-múltiplo do resultado.
  * `violated` marca perdas que estouraram o stop além da tolerância de slippage.
  *
@@ -127,7 +128,7 @@ export function getTradeRiskReward(trade) {
     const risk = Math.abs(entrada - toSafeNumber(trade.preco_stop))
     if (risk > 0) {
       const ratio = roundFloat(Math.abs(toSafeNumber(trade.preco_alvo) - entrada) / risk, 1)
-      planned = { value: ratio, label: `1:${formatRatioBR(ratio)}` }
+      planned = { value: ratio, label: `1:${formatRatio(ratio)}` }
     }
   }
 
@@ -135,7 +136,7 @@ export function getTradeRiskReward(trade) {
   const rMultiple = calculateRMultiple(trade)
   if (rMultiple.isValid) {
     const v = rMultiple.value
-    realized = { value: v, label: `${v >= 0 ? '+' : '−'}${formatRatioBR(Math.abs(v))}R` }
+    realized = { value: v, label: `${v >= 0 ? '+' : '−'}${formatRatio(Math.abs(v))} R` }
   }
 
   const violated = realized != null && realized.value < STOP_SLIPPAGE_TOLERANCE_R

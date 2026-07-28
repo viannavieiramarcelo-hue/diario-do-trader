@@ -17,7 +17,7 @@ import { Check, Star, ArrowUpRight, ArrowDownRight } from 'lucide-react'
  * Card do Diário — réplica do mockup dark premium:
  * topo (tape à esquerda, horário/fonte à direita) → TESE (setup, contexto,
  * tags) ou box "Execução Quantitativa" → rodapé (R$ + pts à esquerda,
- * RRR ou "Sem análise qualitativa" à direita).
+ * RRR à direita).
  */
 
 function formatPontosLabel(pontos) {
@@ -59,9 +59,9 @@ TradeCardMoney.propTypes = {
 /**
  * Corpo para registros só quantitativos (import CSV do Profit):
  * box tracejado "Execução Quantitativa" com entrada/saída/tempo simétricos
- * e rodapé com "Sem análise qualitativa" esmaecido.
+ * e CTA para completar o diário.
  */
-function QuantitativeTradeCard({ trade, result, resultSignal }) {
+function QuantitativeTradeCard({ trade, result, resultSignal, onEdit }) {
   const duration =
     trade.datetime_entrada && trade.datetime_saida
       ? calculateDuration(trade.datetime_entrada, trade.datetime_saida)
@@ -91,7 +91,21 @@ function QuantitativeTradeCard({ trade, result, resultSignal }) {
 
       <footer className="trade-card__result">
         <TradeCardMoney result={result} resultSignal={resultSignal} />
-        <span className="trade-card__quant-hint">Sem análise qualitativa</span>
+        {typeof onEdit === 'function' ? (
+          <button
+            type="button"
+            className="trade-card__cta"
+            onClick={(event) => {
+              event.stopPropagation()
+              onEdit(trade)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+            }}
+          >
+            Completar diário
+          </button>
+        ) : null}
       </footer>
     </>
   )
@@ -100,22 +114,18 @@ function QuantitativeTradeCard({ trade, result, resultSignal }) {
 QuantitativeTradeCard.propTypes = {
   trade: tradePropType.isRequired,
   result: TradeCardMoney.propTypes.result,
-  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired,
+  onEdit: PropTypes.func
 }
 
-/** Corpo completo: setup como título, contexto em prosa, tags e rodapé RRR/Nota. */
+/** Corpo completo: setup como título, contexto em prosa, tags e rodapé RRR. */
 function NarrativeTradeCard({ trade, result, resultSignal }) {
-  const { setup, contexto, contexto_mercado, modelo_al_brooks, estado_emocional } = trade
+  const { setup, contexto, contexto_mercado, estado_emocional } = trade
 
   const riskReward = useMemo(() => getTradeRiskReward(trade), [trade])
 
   const setupText = setup?.trim()
   const contextoText = contexto?.trim()
-  const brooksTag = modelo_al_brooks?.trim()
-  // Evita tag redundante quando o setup já é a própria classificação Brooks
-  const showBrooksTag = Boolean(
-    brooksTag && (!setupText || setupText.toLowerCase() !== brooksTag.toLowerCase())
-  )
 
   const { planned, realized, violated } = riskReward
   const showRRR = Boolean(planned || realized)
@@ -130,11 +140,8 @@ function NarrativeTradeCard({ trade, result, resultSignal }) {
           {setupText || 'Sem categorizar'}
         </p>
         {contextoText ? <p className="trade-card__context">{contextoText}</p> : null}
-        {(showBrooksTag || contexto_mercado || estado_emocional) && (
+        {(contexto_mercado || estado_emocional) && (
           <ul className="trade-card__tags" aria-label="Contexto operacional">
-            {showBrooksTag && (
-              <li className="trade-card__tag trade-card__tag--brooks">{brooksTag}</li>
-            )}
             {contexto_mercado && <li className="trade-card__tag">{contexto_mercado}</li>}
             {estado_emocional && (
               <li className="trade-card__tag trade-card__tag--emotion">{estado_emocional}</li>
@@ -149,15 +156,15 @@ function NarrativeTradeCard({ trade, result, resultSignal }) {
           {showRRR && (
             <p
               className="trade-card__rrr"
-              title="Risco/retorno planejado (alvo ÷ stop) e realizado (resultado ÷ risco)"
+              title="Risco/retorno planejado (alvo ÷ stop) e executado (resultado ÷ risco)"
             >
-              RRR:
+              R:R
               {planned ? <> Plan {planned.label}</> : null}
-              {planned && (realized || violated) ? ' | ' : ' '}
+              {planned && (realized || violated) ? ' vs ' : ' '}
               {violated ? (
                 <em className="trade-card__rrr-violated">Violado</em>
               ) : realized ? (
-                <>Real {realized.label}</>
+                <>Exec {realized.label}</>
               ) : null}
             </p>
           )}
@@ -167,11 +174,16 @@ function NarrativeTradeCard({ trade, result, resultSignal }) {
   )
 }
 
-NarrativeTradeCard.propTypes = QuantitativeTradeCard.propTypes
+NarrativeTradeCard.propTypes = {
+  trade: tradePropType.isRequired,
+  result: TradeCardMoney.propTypes.result,
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired
+}
 
 function TradeCard({
   trade,
   onOpen,
+  onEdit,
   onToggleFavorite,
   selectionMode = false,
   isSelected = false,
@@ -305,7 +317,12 @@ function TradeCard({
         </header>
 
         {metricsOnly ? (
-          <QuantitativeTradeCard trade={trade} result={result} resultSignal={resultSignal} />
+          <QuantitativeTradeCard
+            trade={trade}
+            result={result}
+            resultSignal={resultSignal}
+            onEdit={selectionMode ? undefined : onEdit}
+          />
         ) : (
           <NarrativeTradeCard trade={trade} result={result} resultSignal={resultSignal} />
         )}
@@ -317,6 +334,7 @@ function TradeCard({
 TradeCard.propTypes = {
   trade: tradePropType.isRequired,
   onOpen: PropTypes.func,
+  onEdit: PropTypes.func,
   onToggleFavorite: PropTypes.func,
   selectionMode: PropTypes.bool,
   isSelected: PropTypes.bool,

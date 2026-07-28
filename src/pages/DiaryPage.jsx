@@ -355,6 +355,7 @@ function DiaryPage() {
                         key={trade.id}
                         trade={trade}
                         onOpen={openDetails}
+                        onEdit={openEditForm}
                         onToggleFavorite={handleToggleFavorite}
                         selectionMode={isSelectionMode}
                         isSelected={selectedIds.has(trade.id)}
