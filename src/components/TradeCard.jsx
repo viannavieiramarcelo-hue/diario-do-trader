@@ -158,9 +158,8 @@ function NarrativeTradeCard({ trade, result, resultSignal }) {
               className="trade-card__rrr"
               title="Risco/retorno planejado (alvo ÷ stop) e executado (resultado ÷ risco)"
             >
-              R:R
-              {planned ? <> Plan {planned.label}</> : null}
-              {planned && (realized || violated) ? ' vs ' : ' '}
+              {planned ? <>Plan {planned.label}</> : null}
+              {planned && (realized || violated) ? ' vs ' : null}
               {violated ? (
                 <em className="trade-card__rrr-violated">Violado</em>
               ) : realized ? (

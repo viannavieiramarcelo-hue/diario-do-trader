@@ -108,7 +108,7 @@ const formatRatio = (value) =>
 
 /**
  * Relação Risco/Retorno do trade para exibição no card
- * (ex.: "R:R Plan 1:2.1 vs Exec +0.8 R").
+ * (ex.: "Plan 1:2.1 vs Exec +0.8 R").
  * Planejado vem de entrada/stop/alvo; realizado é o R-múltiplo do resultado.
  * `violated` marca perdas que estouraram o stop além da tolerância de slippage.
  *
