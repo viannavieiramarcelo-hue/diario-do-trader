@@ -200,24 +200,6 @@
   color: var(--cor-texto-suave);
 }
 
-.jrnl-meta__define {
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--cor-texto-suave);
-  font-size: 0.8rem;
-  font-weight: 500;
-  font-style: italic;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.jrnl-meta__define:hover {
-  color: var(--cor-texto);
-}
-
 .jrnl-mindset {
   display: flex;
   flex-wrap: wrap;
@@ -317,6 +299,12 @@
 .jrnl-flip__nav:hover {
   color: var(--cor-texto);
   background: var(--cor-hover-overlay);
+}
+
+.jrnl-flip__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .jrnl-page__head {

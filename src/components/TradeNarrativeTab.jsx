@@ -252,28 +252,28 @@ export default function TradeNarrativeTab({ trade, metrics, onEdit }) {
           </section>
         )}
 
-        <div className="jrnl-sep" role="separator" />
-
-        <section className="jrnl-meta" aria-label="Mindset">
-          <div className="jrnl-meta__row">
-            <span className="jrnl-meta__key">Mindset</span>
-            {mindsetChips.length > 0 ? (
-              <ul className="jrnl-mindset">
-                {mindsetChips.map((chip) => (
-                  <li key={chip.key} className={`jrnl-mindset__chip is-${chip.tone}`}>
-                    <span className="jrnl-mindset__dot" aria-hidden />
-                    {chip.label}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <button type="button" className="jrnl-meta__define" onClick={handleEdit}>
-                definir
-              </button>
-            )}
-            {flipButton}
-          </div>
-        </section>
+        {/* Mindset só quando há preenchimento — evita ambiguidade com o CTA CSV */}
+        {mindsetChips.length > 0 ? (
+          <>
+            <div className="jrnl-sep" role="separator" />
+            <section className="jrnl-meta" aria-label="Mindset">
+              <div className="jrnl-meta__row">
+                <span className="jrnl-meta__key">Mindset</span>
+                <ul className="jrnl-mindset">
+                  {mindsetChips.map((chip) => (
+                    <li key={chip.key} className={`jrnl-mindset__chip is-${chip.tone}`}>
+                      <span className="jrnl-mindset__dot" aria-hidden />
+                      {chip.label}
+                    </li>
+                  ))}
+                </ul>
+                {flipButton}
+              </div>
+            </section>
+          </>
+        ) : (
+          <div className="jrnl-flip__bar">{flipButton}</div>
+        )}
       </>
     )
   })
