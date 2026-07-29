@@ -5,6 +5,7 @@
 
 import { toSafeNumber, roundFloat, MAX_SAMPLE_SIZE } from './core'
 import { isSeguiuPlanoNao, isSeguiuPlanoSim } from '@shared/trade/seguiuPlano.js'
+import { MIN_DATA_COVERAGE, MAX_MISSING_OPTIONAL_DATA } from '../stats/dataCoverage'
 import {
   calculateTradeResult,
   calculateRiskValue,
@@ -537,7 +538,7 @@ export const calculateAverageEfficiency = (trades) => {
  *   winRateNotFollowed: number,- Win rate quando NÃO seguiu (%)
  *   avgResultFollowed: number, - Resultado médio R$ quando seguiu
  *   avgResultNotFollowed: number, - Resultado médio R$ quando NÃO seguiu
- *   hasData: boolean           - Se há dados suficientes para exibir
+ *   hasData: boolean           - Se cobertura de seguiu_plano atende os limiares
  * }}
  */
 export const calculatePlanAdherence = (trades) => {
@@ -552,6 +553,10 @@ export const calculatePlanAdherence = (trades) => {
     (t) => t.seguiu_plano !== null && t.seguiu_plano !== undefined
   )
   const withoutData = closedTrades.length - withData.length
+  const coverageOk =
+    closedTrades.length > 0 &&
+    withoutData <= MAX_MISSING_OPTIONAL_DATA &&
+    withData.length / closedTrades.length >= MIN_DATA_COVERAGE
 
   if (withData.length === 0) {
     return {
@@ -604,7 +609,7 @@ export const calculatePlanAdherence = (trades) => {
     winRateNotFollowed: calcGroupWinRate(notFollowed),
     avgResultFollowed: calcGroupAvgResult(followed),
     avgResultNotFollowed: calcGroupAvgResult(notFollowed),
-    hasData: true
+    hasData: coverageOk
   }
 }
 

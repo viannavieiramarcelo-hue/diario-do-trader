@@ -21,9 +21,9 @@
  */
 
 import { roundFloat } from './core'
+import { UNCATEGORIZED_THRESHOLD, meetsCoverage } from '../stats/dataCoverage'
 
 const UNCATEGORIZED_LABEL = 'Não Informado'
-const UNCATEGORIZED_THRESHOLD = 0.3
 
 const fmtBRL = (v) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
@@ -144,7 +144,13 @@ export function buildNextActions(stats, opts = {}) {
   // ------------------------------------------------------------------------
   const eff = Number(stats.efficiencyIndex?.value)
   const effSample = Number(stats.efficiencyIndex?.tradesAnalisados) || 0
-  if (Number.isFinite(eff) && eff > 0 && eff < 30 && effSample >= 10) {
+  if (
+    meetsCoverage(stats.dataCoverage, 'target') &&
+    Number.isFinite(eff) &&
+    eff > 0 &&
+    eff < 30 &&
+    effSample >= 10
+  ) {
     pushIfPositive(actions, {
       id: 'efficiency-low',
       category: 'execution',

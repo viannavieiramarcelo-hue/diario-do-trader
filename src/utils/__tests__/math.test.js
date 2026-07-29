@@ -562,6 +562,15 @@ describe('math.js - Utilitários Financeiros', () => {
     it('destaca segmento com expectativa bem abaixo da média global', () => {
       const stats = {
         expectancyR: { value: 0.4 },
+        dataCoverage: {
+          closed: 10,
+          withMarketContext: 10,
+          withEmotion: 0,
+          pctMarketContext: 1,
+          pctEmotion: 0,
+          minCoverage: 0.7,
+          maxMissing: 4
+        },
         statsByContextoMercado: [
           { name: 'Em tendência', totalTrades: 10, expectancy: -0.2, winRate: 40, result: -100 }
         ],
@@ -570,6 +579,26 @@ describe('math.js - Utilitários Financeiros', () => {
       const lines = buildBehavioralInsights(stats)
       expect(lines.length).toBeGreaterThanOrEqual(1)
       expect(lines[0].text).toContain('Em tendência')
+    })
+
+    it('não gera insights comportamentais sem cobertura mínima do eixo', () => {
+      const stats = {
+        expectancyR: { value: 0.4 },
+        dataCoverage: {
+          closed: 10,
+          withMarketContext: 2,
+          withEmotion: 2,
+          pctMarketContext: 0.2,
+          pctEmotion: 0.2,
+          minCoverage: 0.7,
+          maxMissing: 4
+        },
+        statsByContextoMercado: [
+          { name: 'Em tendência', totalTrades: 10, expectancy: -0.2, winRate: 40, result: -100 }
+        ],
+        statsByEstadoEmocional: []
+      }
+      expect(buildBehavioralInsights(stats)).toHaveLength(0)
     })
 
     it('destaca horário fraco vs benchmark', () => {

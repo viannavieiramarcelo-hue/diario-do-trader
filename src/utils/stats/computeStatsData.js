@@ -23,10 +23,12 @@ import {
   calculateStatsByField,
   buildBehavioralInsights
 } from '../math/index'
+import { computeDataCoverage } from './dataCoverage'
 
 export function computeStatsData(filteredTrades = [], initialCapital = 0) {
   const expectancyR = calculateExpectancyInR(filteredTrades)
-  const totalClosedTrades = filteredTrades.filter((t) => calculateTradeResult(t).isFechado).length
+  const dataCoverage = computeDataCoverage(filteredTrades)
+  const totalClosedTrades = dataCoverage.closed
   const totalValidRTrades = expectancyR.tradesAnalisados
   const winRate = calculateWinRate(filteredTrades)
 
@@ -93,6 +95,7 @@ export function computeStatsData(filteredTrades = [], initialCapital = 0) {
     totalTrades: filteredTrades.length,
     totalClosedTrades,
     totalValidRTrades,
+    dataCoverage,
     winningDays,
     losingDays,
     breakevenDays,

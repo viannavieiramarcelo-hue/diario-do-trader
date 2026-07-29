@@ -5,6 +5,7 @@ import { useAccountCapital } from '../hooks/useAccountCapital'
 import { useStatsPageFilters } from '../hooks/useStatsPageFilters'
 import { buildNextActions } from '../utils/math/index'
 import { getCurvePerformanceTone } from '../utils/performanceHealth'
+import { meetsCoverage, coverageBlockedMessage } from '../utils/stats/dataCoverage'
 
 import EquityChart from '../components/EquityChart'
 import DataFetchError from '../components/DataFetchError'
@@ -244,7 +245,7 @@ function StatsPage() {
                         datasetLabel="Capital Acumulado"
                         healthTone={curvePerformanceTone}
                       />
-                    ) : (
+                    ) : meetsCoverage(stats.dataCoverage, 'stop') ? (
                       <EquityChart
                         labels={stats.equityCurveR.labels}
                         data={stats.equityCurveR.data}
@@ -252,6 +253,17 @@ function StatsPage() {
                         datasetLabel="R Acumulado"
                         healthTone={curvePerformanceTone}
                       />
+                    ) : (
+                      <div className="chart-coverage-empty" role="status">
+                        <p className="chart-coverage-empty__title">Coletando curva em R</p>
+                        <p className="chart-coverage-empty__body">
+                          {coverageBlockedMessage(
+                            stats.dataCoverage,
+                            'stop',
+                            'a curva em R-múltiplos'
+                          )}
+                        </p>
+                      </div>
                     )}
                   </div>
                 </div>

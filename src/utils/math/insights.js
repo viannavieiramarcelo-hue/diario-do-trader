@@ -4,6 +4,7 @@
  */
 
 import { roundFloat } from './core'
+import { meetsCoverage } from '../stats/dataCoverage'
 
 const BEHAVIORAL_MIN_N = 8
 const TIMING_MIN_N = 6
@@ -32,11 +33,20 @@ export function buildBehavioralInsights(stats) {
   const rows = []
 
   const sections = [
-    { category: 'Contexto', data: stats.statsByContextoMercado },
-    { category: 'Emoção', data: stats.statsByEstadoEmocional }
+    {
+      category: 'Contexto',
+      data: stats.statsByContextoMercado,
+      coverageKey: 'marketContext'
+    },
+    {
+      category: 'Emoção',
+      data: stats.statsByEstadoEmocional,
+      coverageKey: 'emotion'
+    }
   ]
 
-  for (const { category, data } of sections) {
+  for (const { category, data, coverageKey } of sections) {
+    if (!meetsCoverage(stats.dataCoverage, coverageKey)) continue
     if (!Array.isArray(data)) continue
     for (const row of data) {
       if (!row || row.name === SKIP_LABEL || row.totalTrades < BEHAVIORAL_MIN_N) continue

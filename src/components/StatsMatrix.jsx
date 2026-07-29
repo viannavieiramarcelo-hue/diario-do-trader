@@ -6,6 +6,12 @@ import {
   getDisciplineTone,
   getRiskOfRuinTone
 } from '../utils/indicatorTones'
+import {
+  MAX_MISSING_OPTIONAL_DATA,
+  meetsCoverage,
+  missingCount,
+  coverageBlockedMessage
+} from '../utils/stats/dataCoverage'
 
 /**
  * Pré-visualização UX — altere para `true` para ver o card com as 4 métricas liberadas.
@@ -57,9 +63,28 @@ function getMatrixSampleCount(stats, indicatorKey) {
   }
 }
 
-function lockedTooltip(current, required, sampleHint) {
+function getCoverageKeyForIndicator(indicatorKey, hasPlanData) {
+  switch (indicatorKey) {
+    case 'expectancy':
+    case 'riskOfRuin':
+      return 'stop'
+    case 'discipline':
+      return hasPlanData ? 'plan' : 'stop'
+    default:
+      return null
+  }
+}
+
+function sampleLockedTooltip(current, required, sampleHint) {
   const sampleLabel = sampleHint ? ` ${sampleHint}` : ''
   return `Faltam ${Math.max(0, required - current)} trade(s)${sampleLabel} para liberar (atual ${current}/${required}).`
+}
+
+function lockedTooltip({ lockReason, current, required, sampleHint, coverage, coverageKey }) {
+  if (lockReason === 'coverage') {
+    return coverageBlockedMessage(coverage, coverageKey, 'esta métrica')
+  }
+  return sampleLockedTooltip(current, required, sampleHint)
 }
 
 function IndicatorPaneCell({
@@ -71,15 +96,28 @@ function IndicatorPaneCell({
   tooltip,
   current,
   required,
-  sampleHint
+  sampleHint,
+  lockReason = 'sample',
+  coverage = null,
+  coverageKey = null,
+  missing = 0
 }) {
+  const pendingLabel =
+    !unlocked && lockReason === 'coverage'
+      ? `${missing}/${MAX_MISSING_OPTIONAL_DATA}`
+      : `${current}/${required}`
+
   return (
     <div
       className={['perf-indicators-pane__cell', unlocked ? null : 'perf-indicators-pane__cell--locked']
         .filter(Boolean)
         .join(' ')}
       data-matrix-tone={unlocked ? tone : undefined}
-      title={unlocked ? tooltip : lockedTooltip(current, required, sampleHint)}
+      title={
+        unlocked
+          ? tooltip
+          : lockedTooltip({ lockReason, current, required, sampleHint, coverage, coverageKey })
+      }
     >
       <span className="perf-indicators-pane__label">{title}</span>
       {unlocked ? (
@@ -88,7 +126,7 @@ function IndicatorPaneCell({
           {suffix ? <span className="perf-indicators-pane__suffix">{suffix}</span> : null}
         </span>
       ) : (
-        <span className="perf-indicators-pane__pending">{current}/{required}</span>
+        <span className="perf-indicators-pane__pending">{pendingLabel}</span>
       )}
     </div>
   )
@@ -103,20 +141,46 @@ IndicatorPaneCell.propTypes = {
   tooltip: PropTypes.string,
   current: PropTypes.number,
   required: PropTypes.number,
-  sampleHint: PropTypes.string
+  sampleHint: PropTypes.string,
+  lockReason: PropTypes.oneOf(['sample', 'coverage']),
+  coverage: PropTypes.object,
+  coverageKey: PropTypes.string,
+  missing: PropTypes.number
 }
 
 function StatsMatrix({ stats }) {
   if (!stats) return null
 
   const previewAll = PREVIEW_ALL_INDICATORS_UNLOCKED
+  const coverage = stats.dataCoverage
   const sampleFor = (key) => getMatrixSampleCount(stats, key)
-  const isIndicatorUnlocked = (key) =>
-    previewAll || sampleFor(key) >= MIN_TRADES_PER_INDICATOR[key]
+
+  const hasPlanData = previewAll
+    ? PREVIEW_INDICATOR_DEMO.hasPlanData || stats.planAdherence?.hasData
+    : stats.planAdherence?.hasData
+
+  const getIndicatorLock = (key) => {
+    if (previewAll) {
+      return { unlocked: true, lockReason: 'sample', coverageKey: null, missing: 0 }
+    }
+
+    const sampleOk = sampleFor(key) >= MIN_TRADES_PER_INDICATOR[key]
+    const coverageKey = getCoverageKeyForIndicator(key, hasPlanData)
+    const coverageOk = !coverageKey || meetsCoverage(coverage, coverageKey)
+    const missing = coverageKey ? missingCount(coverage, coverageKey) : 0
+
+    if (!sampleOk) {
+      return { unlocked: false, lockReason: 'sample', coverageKey, missing }
+    }
+    if (!coverageOk) {
+      return { unlocked: false, lockReason: 'coverage', coverageKey, missing }
+    }
+    return { unlocked: true, lockReason: 'sample', coverageKey, missing }
+  }
 
   const unlockedCount = previewAll
     ? Object.keys(MIN_TRADES_PER_INDICATOR).length
-    : Object.keys(MIN_TRADES_PER_INDICATOR).filter((key) => isIndicatorUnlocked(key)).length
+    : Object.keys(MIN_TRADES_PER_INDICATOR).filter((key) => getIndicatorLock(key).unlocked).length
   const totalIndicators = Object.keys(MIN_TRADES_PER_INDICATOR).length
 
   const rawNetExpectancy = stats.expectancyR.value - stats.breakevenR
@@ -125,9 +189,6 @@ function StatsMatrix({ stats }) {
       ? PREVIEW_INDICATOR_DEMO.netExpectancyR
       : rawNetExpectancy
 
-  const hasPlanData = previewAll
-    ? PREVIEW_INDICATOR_DEMO.hasPlanData || stats.planAdherence?.hasData
-    : stats.planAdherence?.hasData
   const disciplineValue = hasPlanData
     ? previewAll && stats.planAdherence?.hasData !== true
       ? PREVIEW_INDICATOR_DEMO.disciplinePct
@@ -163,7 +224,7 @@ function StatsMatrix({ stats }) {
             ? 'Edge saudável — pode buscar escala com disciplina.'
             : null
       ),
-      unlocked: isIndicatorUnlocked('profitFactor'),
+      ...getIndicatorLock('profitFactor'),
       value: pfValue,
       tone: getProfitFactorTone(pfValue),
       suffix: ''
@@ -177,7 +238,7 @@ function StatsMatrix({ stats }) {
       tooltip: hasPlanData
         ? matrixTooltip(MATRIX_TOOLTIPS.planAdherence)
         : matrixTooltip(MATRIX_TOOLTIPS.stopDiscipline),
-      unlocked: isIndicatorUnlocked('discipline'),
+      ...getIndicatorLock('discipline'),
       value: disciplineValue,
       tone: getDisciplineTone(disciplineValue),
       suffix: '%'
@@ -189,7 +250,7 @@ function StatsMatrix({ stats }) {
       required: MIN_TRADES_PER_INDICATOR.expectancy,
       sampleHint: SAMPLE_HINT_BY_INDICATOR.expectancy,
       tooltip: matrixTooltip(MATRIX_TOOLTIPS.expectancy),
-      unlocked: isIndicatorUnlocked('expectancy'),
+      ...getIndicatorLock('expectancy'),
       value: netExpectancy.toFixed(2),
       tone: getExpectancyTone(netExpectancy),
       suffix: 'R'
@@ -201,7 +262,7 @@ function StatsMatrix({ stats }) {
       required: MIN_TRADES_PER_INDICATOR.riskOfRuin,
       sampleHint: SAMPLE_HINT_BY_INDICATOR.riskOfRuin,
       tooltip: matrixTooltip(MATRIX_TOOLTIPS.riskOfRuin),
-      unlocked: isIndicatorUnlocked('riskOfRuin'),
+      ...getIndicatorLock('riskOfRuin'),
       value: riskOfRuinPct,
       tone: getRiskOfRuinTone(riskOfRuinPct),
       suffix: '%'
@@ -239,6 +300,10 @@ function StatsMatrix({ stats }) {
               current={row.current}
               required={row.required}
               sampleHint={row.sampleHint}
+              lockReason={row.lockReason}
+              coverage={coverage}
+              coverageKey={row.coverageKey}
+              missing={row.missing}
             />
           ))}
         </div>
@@ -251,6 +316,12 @@ StatsMatrix.propTypes = {
   stats: PropTypes.shape({
     totalClosedTrades: PropTypes.number,
     totalValidRTrades: PropTypes.number,
+    dataCoverage: PropTypes.shape({
+      closed: PropTypes.number,
+      pctStop: PropTypes.number,
+      pctPlan: PropTypes.number,
+      minCoverage: PropTypes.number
+    }),
     profitFactor: PropTypes.shape({ value: PropTypes.number }),
     expectancyR: PropTypes.shape({ value: PropTypes.number }),
     breakevenR: PropTypes.number,

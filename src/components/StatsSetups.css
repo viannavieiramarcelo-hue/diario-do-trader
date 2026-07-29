@@ -234,6 +234,21 @@
   font-size: var(--fs-base);
 }
 
+.setup-empty-state__title {
+  margin: 0 0 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.setup-empty-state__body {
+  margin: 0 auto;
+  max-width: 32rem;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--cor-texto-suave);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .setup-card {

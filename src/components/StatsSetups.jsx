@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { calculateStatsBySetup } from '../utils/math/advanced'
+import { meetsCoverage, coverageBlockedMessage } from '../utils/stats/dataCoverage'
 import './StatsSetups.css'
 
 const MIN_TRADES_REQUIRED = 15
@@ -45,6 +46,7 @@ function StatsSetups({ stats, trades }) {
 
   if (!stats) return null
 
+  const setupCoverageOk = meetsCoverage(stats.dataCoverage, 'setup')
   const totalSetups = setups.length
   const visibleCount = expanded ? totalSetups : Math.min(TOP_VISIBLE_DEFAULT, totalSetups)
   const visibleSetups = setups.slice(0, visibleCount)
@@ -56,29 +58,38 @@ function StatsSetups({ stats, trades }) {
       <div className="bento-card-header">
         <span className="bento-card-title">Ranking de Setups</span>
 
-        <div className="setup-direction-filter">
-          <button
-            className={directionFilter === 'all' ? 'active' : ''}
-            onClick={() => setDirectionFilter('all')}
-          >
-            Todos
-          </button>
-          <button
-            className={directionFilter === 'long' ? 'active' : ''}
-            onClick={() => setDirectionFilter('long')}
-          >
-            Compra
-          </button>
-          <button
-            className={directionFilter === 'short' ? 'active' : ''}
-            onClick={() => setDirectionFilter('short')}
-          >
-            Venda
-          </button>
-        </div>
+        {setupCoverageOk ? (
+          <div className="setup-direction-filter">
+            <button
+              className={directionFilter === 'all' ? 'active' : ''}
+              onClick={() => setDirectionFilter('all')}
+            >
+              Todos
+            </button>
+            <button
+              className={directionFilter === 'long' ? 'active' : ''}
+              onClick={() => setDirectionFilter('long')}
+            >
+              Compra
+            </button>
+            <button
+              className={directionFilter === 'short' ? 'active' : ''}
+              onClick={() => setDirectionFilter('short')}
+            >
+              Venda
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      {totalSetups > 0 ? (
+      {!setupCoverageOk ? (
+        <div className="setup-empty-state" role="status">
+          <p className="setup-empty-state__title">Coletando ranking de setups</p>
+          <p className="setup-empty-state__body">
+            {coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
+          </p>
+        </div>
+      ) : totalSetups > 0 ? (
         <>
           <div className="setup-stats-content setup-stats-content--grid">
             {visibleSetups.map((setup, index) => {
@@ -183,6 +194,11 @@ function StatsSetups({ stats, trades }) {
 
 StatsSetups.propTypes = {
   stats: PropTypes.shape({
+    dataCoverage: PropTypes.shape({
+      closed: PropTypes.number,
+      pctSetup: PropTypes.number,
+      minCoverage: PropTypes.number
+    }),
     statsBySetup: PropTypes.arrayOf(
       PropTypes.shape({
         setup: PropTypes.string.isRequired,
