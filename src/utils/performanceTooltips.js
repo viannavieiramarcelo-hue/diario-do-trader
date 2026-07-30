@@ -52,7 +52,3 @@ export const INSIGHT_STRIP_TOOLTIPS = {
   timing: (limit) =>
     `Horário ou dia com N≥6 e expectativa ≥0,12R abaixo da média. Dia é leitura agregada — confirme com amostra antes de agir. Até ${limit} destaques.`
 }
-
-export const DIRECTIONAL_TOOLTIPS = {
-  payoff: 'Ganho médio ÷ perda média no lado (R$). Acima de 1,0 o ganho cobre a perda média.'
-}

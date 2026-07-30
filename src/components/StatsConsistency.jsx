@@ -1,9 +1,11 @@
 import PropTypes from 'prop-types'
 import { formatCurrency } from '../utils/math/index'
-import { DIRECTIONAL_TOOLTIPS } from '../utils/performanceTooltips'
-import './StatsDirectional.css'
+import './StatsConsistency.css'
 
 const MIN_DIR_SAMPLE = 8
+
+const PAYOFF_TOOLTIP =
+  'Ganho médio ÷ perda média no lado (R$). Acima de 1,0 o ganho cobre a perda média.'
 
 const payoffStatus = (value) => {
   if (!Number.isFinite(value) || value <= 0) return 'neutral'
@@ -14,10 +16,10 @@ const payoffStatus = (value) => {
 
 const payoffTooltip = (value) =>
   value < 1
-    ? `${DIRECTIONAL_TOOLTIPS.payoff}\nAbaixo de 1,0: perdas médias superam ganhos.`
+    ? `${PAYOFF_TOOLTIP}\nAbaixo de 1,0: perdas médias superam ganhos.`
     : value >= 1.5
-      ? `${DIRECTIONAL_TOOLTIPS.payoff}\nRelação saudável neste lado.`
-      : DIRECTIONAL_TOOLTIPS.payoff
+      ? `${PAYOFF_TOOLTIP}\nRelação saudável neste lado.`
+      : PAYOFF_TOOLTIP
 
 const resultTone = (value) => (value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral')
 
@@ -45,11 +47,11 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
 
   if (!lOk && !sOk) {
     return (
-      <div className="perf-cons-verdict perf-cons-verdict--neutral" role="status">
-        <p className="perf-cons-verdict__title">Amostra baixa</p>
-        <p className="perf-cons-verdict__body">
-          Precisa de pelo menos {MIN_DIR_SAMPLE} trades por lado para um diagnóstico confiável de edge
-          direcional.
+      <div className="stats-cons__verdict stats-cons__verdict--neutral" role="status">
+        <p className="stats-cons__verdict-title">Amostra baixa</p>
+        <p className="stats-cons__verdict-body">
+          Precisa de pelo menos {MIN_DIR_SAMPLE} trades por lado para um diagnóstico confiável de
+          edge direcional.
         </p>
       </div>
     )
@@ -66,12 +68,12 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
     const winnerVal = longPositive ? longResult : shortResult
     const loserVal = longPositive ? shortResult : longResult
     return (
-      <div className="perf-cons-verdict perf-cons-verdict--positive" role="status">
-        <p className="perf-cons-verdict__title">Edge direcional identificado</p>
-        <p className="perf-cons-verdict__body">
+      <div className="stats-cons__verdict stats-cons__verdict--positive" role="status">
+        <p className="stats-cons__verdict-title">Edge direcional identificado</p>
+        <p className="stats-cons__verdict-body">
           Seu edge real está em <strong>{winnerLabel}</strong> ({formatCurrency(winnerVal)}) vs{' '}
-          <strong>{loserLabel}</strong> ({formatCurrency(loserVal)}). Reduza agressividade no lado fraco
-          enquanto investiga a causa.
+          <strong>{loserLabel}</strong> ({formatCurrency(loserVal)}). Reduza agressividade no lado
+          fraco enquanto investiga a causa.
         </p>
       </div>
     )
@@ -85,9 +87,9 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
       const dominantVal = lAbs > sAbs ? longResult : shortResult
       const otherVal = lAbs > sAbs ? shortResult : longResult
       return (
-        <div className="perf-cons-verdict perf-cons-verdict--neutral" role="status">
-          <p className="perf-cons-verdict__title">Dois lados positivos</p>
-          <p className="perf-cons-verdict__body">
+        <div className="stats-cons__verdict stats-cons__verdict--neutral" role="status">
+          <p className="stats-cons__verdict-title">Dois lados positivos</p>
+          <p className="stats-cons__verdict-body">
             <strong>{dominant}</strong> domina ({formatCurrency(dominantVal)} vs{' '}
             {formatCurrency(otherVal)}). Sistema saudável — escale onde tem mais convicção.
           </p>
@@ -95,9 +97,9 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
       )
     }
     return (
-      <div className="perf-cons-verdict perf-cons-verdict--neutral" role="status">
-        <p className="perf-cons-verdict__title">Equilíbrio entre lados</p>
-        <p className="perf-cons-verdict__body">
+      <div className="stats-cons__verdict stats-cons__verdict--neutral" role="status">
+        <p className="stats-cons__verdict-title">Equilíbrio entre lados</p>
+        <p className="stats-cons__verdict-body">
           Compra e Venda geram resultado parecido — bom sinal de robustez em ambos os regimes.
         </p>
       </div>
@@ -106,11 +108,12 @@ function DirectionalVerdict({ longResult, shortResult, longCount, shortCount }) 
 
   if (bothNegative) {
     return (
-      <div className="perf-cons-verdict perf-cons-verdict--negative" role="status">
-        <p className="perf-cons-verdict__title">Ambos os lados negativos</p>
-        <p className="perf-cons-verdict__body">
-          Compra ({formatCurrency(longResult)}) e Venda ({formatCurrency(shortResult)}) estão no vermelho.
-          Pare de escalar tamanho e revise setups antes de continuar operando os dois lados.
+      <div className="stats-cons__verdict stats-cons__verdict--negative" role="status">
+        <p className="stats-cons__verdict-title">Ambos os lados negativos</p>
+        <p className="stats-cons__verdict-body">
+          Compra ({formatCurrency(longResult)}) e Venda ({formatCurrency(shortResult)}) estão no
+          vermelho. Pare de escalar tamanho e revise setups antes de continuar operando os dois
+          lados.
         </p>
       </div>
     )
@@ -134,33 +137,36 @@ function DirectionSide({ label, tone, stats, payoff, payoffTone }) {
 
   return (
     <div
-      className={`perf-cons-side perf-cons-side--${tone}`}
+      className={`stats-cons__side stats-cons__side--${tone}`}
       title={lowSample ? `Amostra baixa (${count}/${MIN_DIR_SAMPLE} trades por lado).` : undefined}
     >
-      <div className="perf-cons-side__head">
-        <span className="perf-cons-side__label">{label}</span>
-        <span className="perf-cons-side__count">{count} trades</span>
+      <div className="stats-cons__side-head">
+        <span className="stats-cons__side-label">{label}</span>
+        <span className="stats-cons__side-count">{count} trades</span>
       </div>
 
-      <span className={`perf-cons-side__pnl perf-cons-side__pnl--${pnlTone}`}>
+      <span className={`stats-cons__side-pnl stats-cons__side-pnl--${pnlTone}`}>
         {formatCurrency(stats?.result || 0)}
       </span>
 
-      <dl className="perf-cons-side__meta">
-        <div className="perf-cons-side__meta-item">
+      <dl className="stats-cons__side-meta">
+        <div className="stats-cons__side-meta-item">
           <dt>Tx. acerto</dt>
           <dd>{winRate != null ? `${winRate}%` : '—'}</dd>
         </div>
-        <div className="perf-cons-side__meta-item">
+        <div className="stats-cons__side-meta-item">
           <dt title={payoffTooltip(payoff)}>Payoff</dt>
-          <dd className={`perf-cons-side__payoff perf-cons-side__payoff--${payoffTone}`}>
+          <dd className={`stats-cons__payoff stats-cons__payoff--${payoffTone}`}>
             {payoff > 0 ? payoff.toFixed(2) : '—'}
           </dd>
         </div>
       </dl>
 
       {lowSample ? (
-        <span className="perf-cons-side__sample" aria-label={`Amostra baixa: ${count} de ${MIN_DIR_SAMPLE} trades`}>
+        <span
+          className="stats-cons__side-sample"
+          aria-label={`Amostra baixa: ${count} de ${MIN_DIR_SAMPLE} trades`}
+        >
           N&lt;{MIN_DIR_SAMPLE}
         </span>
       ) : null}
@@ -176,64 +182,65 @@ DirectionSide.propTypes = {
   payoffTone: PropTypes.string.isRequired
 }
 
-function StreaksRail({ currentWin, currentLoss, expectedMaxLoss, nearLossLimit }) {
+function StreaksPanel({ currentWin, currentLoss, expectedMaxLoss, nearLossLimit }) {
   const lossMeterPct =
     expectedMaxLoss > 0 ? Math.min(100, Math.round((currentLoss / expectedMaxLoss) * 100)) : 0
 
   return (
-    <section className="perf-cons-streaks" aria-label="Sequências de ganhos e perdas">
-      <header className="perf-cons-streaks__head">
-        <span className="perf-cons-streaks__title">Sequências</span>
-        <span className="perf-cons-streaks__hint">Estado atual vs limite</span>
+    <section className="stats-cons__streaks" aria-label="Sequências de ganhos e perdas">
+      <header className="stats-cons__panel-head">
+        <span className="stats-cons__panel-title">Sequências</span>
+        <span className="stats-cons__panel-hint">Estado atual vs limite</span>
       </header>
 
-      <div className="perf-cons-streaks__grid">
-        <article className="perf-cons-streak perf-cons-streak--win">
-          <span className="perf-cons-streak__label">Ganhos seguidos</span>
-          <div className="perf-cons-streak__value-row">
+      <div className="stats-cons__streaks-grid">
+        <article className="stats-cons__streak stats-cons__streak--win">
+          <span className="stats-cons__streak-label">Ganhos seguidos</span>
+          <div className="stats-cons__streak-value-row">
             <span
-              className={`perf-cons-streak__value ${currentWin > 0 ? 'perf-cons-streak__value--active-win' : ''}`}
+              className={`stats-cons__streak-value ${currentWin > 0 ? 'is-active-win' : ''}`}
             >
               {currentWin}
             </span>
-            <span className="perf-cons-streak__unit">trades</span>
+            <span className="stats-cons__streak-unit">trades</span>
           </div>
         </article>
 
         <article
-          className={`perf-cons-streak perf-cons-streak--loss ${nearLossLimit ? 'perf-cons-streak--warn' : ''}`}
+          className={`stats-cons__streak stats-cons__streak--loss ${nearLossLimit ? 'is-warn' : ''}`}
         >
-          <div className="perf-cons-streak__label-row">
-            <span className="perf-cons-streak__label">Perdas</span>
+          <div className="stats-cons__streak-label-row">
+            <span className="stats-cons__streak-label">Perdas</span>
             {nearLossLimit ? (
-              <span className="perf-cons-streak__badge">Próximo ao limite</span>
+              <span className="stats-cons__streak-badge">Próximo ao limite</span>
             ) : null}
           </div>
-          <div className="perf-cons-streak__value-row">
+          <div className="stats-cons__streak-value-row">
             <span
-              className={`perf-cons-streak__value ${currentLoss > 0 ? 'perf-cons-streak__value--active-loss' : ''}`}
+              className={`stats-cons__streak-value ${currentLoss > 0 ? 'is-active-loss' : ''}`}
             >
               {currentLoss}
             </span>
-            <span className="perf-cons-streak__unit">trades</span>
+            <span className="stats-cons__streak-unit">trades</span>
           </div>
           {expectedMaxLoss > 0 ? (
             <div
-              className="perf-cons-streak__meter"
+              className="stats-cons__streak-meter"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={expectedMaxLoss}
               aria-valuenow={currentLoss}
               aria-label={`Sequência de perdas ${currentLoss} de ${expectedMaxLoss} esperadas`}
             >
-              <span className="perf-cons-streak__meter-fill" style={{ width: `${lossMeterPct}%` }} />
+              <span
+                className="stats-cons__streak-meter-fill"
+                style={{ width: `${lossMeterPct}%` }}
+              />
             </div>
           ) : null}
-          <footer className="perf-cons-streak__foot">
-            <span className="perf-cons-streak__foot-label-group">
-              <span className="perf-cons-streak__foot-label">Limite esperado</span>
-              <span className="perf-cons-streak__foot-value">{expectedMaxLoss || '—'}</span>
-            </span>
+          <footer className="stats-cons__streak-foot">
+            <span>Limite esperado</span>
+            <strong>{expectedMaxLoss || '—'}</strong>
           </footer>
         </article>
       </div>
@@ -241,29 +248,37 @@ function StreaksRail({ currentWin, currentLoss, expectedMaxLoss, nearLossLimit }
   )
 }
 
-StreaksRail.propTypes = {
+StreaksPanel.propTypes = {
   currentWin: PropTypes.number.isRequired,
   currentLoss: PropTypes.number.isRequired,
   expectedMaxLoss: PropTypes.number.isRequired,
   nearLossLimit: PropTypes.bool.isRequired
 }
 
-function StatsDirectional({ stats }) {
-  if (!stats || !stats.directionalStats) return null
+/**
+ * Performance & Consistência — veredito direcional, edge por lado e sequências.
+ */
+function StatsConsistency({ stats }) {
+  if (!stats?.directionalStats) return null
 
   const longStats = stats.directionalStats.long
   const shortStats = stats.directionalStats.short
-
   const longPayoff = computePayoff(longStats)
   const shortPayoff = computePayoff(shortStats)
 
-  const currentWin = stats.streaks?.currentStreak?.type === 'win' ? stats.streaks.currentStreak.length : 0
-  const currentLoss = stats.streaks?.currentStreak?.type === 'loss' ? stats.streaks.currentStreak.length : 0
+  const currentWin =
+    stats.streaks?.currentStreak?.type === 'win' ? stats.streaks.currentStreak.length : 0
+  const currentLoss =
+    stats.streaks?.currentStreak?.type === 'loss' ? stats.streaks.currentStreak.length : 0
   const expectedMaxLoss = Number(stats.streaks?.expectedMaxLossStreak) || 0
   const nearLossLimit = expectedMaxLoss > 0 && currentLoss >= Math.max(1, expectedMaxLoss - 1)
 
   return (
-    <div className="perf-cons">
+    <div className="bento-card stats-cons">
+      <div className="bento-card-header">
+        <span className="bento-card-title">Performance &amp; Consistência</span>
+      </div>
+
       <DirectionalVerdict
         longResult={longStats.result || 0}
         shortResult={shortStats.result || 0}
@@ -271,13 +286,13 @@ function StatsDirectional({ stats }) {
         shortCount={shortStats.count || 0}
       />
 
-      <div className="perf-cons__columns">
-        <section className="perf-cons-direction" aria-label="Edge por direção">
-          <header className="perf-cons-section-head">
-            <span className="perf-cons-section-head__title">Edge por direção</span>
-            <span className="perf-cons-section-head__hint">P&L líquido · taxa · payoff</span>
+      <div className="stats-cons__grid">
+        <section className="stats-cons__direction" aria-label="Edge por direção">
+          <header className="stats-cons__panel-head">
+            <span className="stats-cons__panel-title">Edge por direção</span>
+            <span className="stats-cons__panel-hint">P&amp;L líquido · taxa · payoff</span>
           </header>
-          <div className="perf-cons-direction__pane">
+          <div className="stats-cons__direction-pane">
             <DirectionSide
               label="Compra"
               tone="long"
@@ -295,7 +310,7 @@ function StatsDirectional({ stats }) {
           </div>
         </section>
 
-        <StreaksRail
+        <StreaksPanel
           currentWin={currentWin}
           currentLoss={currentLoss}
           expectedMaxLoss={expectedMaxLoss}
@@ -306,7 +321,7 @@ function StatsDirectional({ stats }) {
   )
 }
 
-StatsDirectional.propTypes = {
+StatsConsistency.propTypes = {
   stats: PropTypes.shape({
     directionalStats: PropTypes.shape({
       long: PropTypes.shape({
@@ -334,7 +349,7 @@ StatsDirectional.propTypes = {
       maxWinStreak: PropTypes.number,
       expectedMaxLossStreak: PropTypes.number
     })
-  }).isRequired
+  })
 }
 
-export default StatsDirectional
+export default StatsConsistency

@@ -1,54 +1,75 @@
 .stats-daily-risk-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--cor-borda);
-  background: var(--cor-fundo-claro);
-  color: var(--cor-texto-secundario);
-  font-size: 0.72rem;
-  font-weight: 500;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--cor-success) 35%, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-success) 8%, var(--cor-fundo));
+  color: var(--cor-texto);
+  font-size: var(--fs-sm);
+  font-weight: 600;
   line-height: 1.2;
-  white-space: nowrap;
   cursor: help;
   font-variant-numeric: tabular-nums;
 }
 
-.stats-daily-risk-chip__icon {
-  flex-shrink: 0;
+.stats-daily-risk-chip__left,
+.stats-daily-risk-chip__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
-.stats-daily-risk-chip__label {
+.stats-daily-risk-chip__icon {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-daily-risk-chip__title {
+  color: var(--cor-texto);
   white-space: nowrap;
 }
 
-.stats-daily-risk-chip--ok .stats-daily-risk-chip__icon {
+.stats-daily-risk-chip__status-icon {
+  flex-shrink: 0;
+}
+
+.stats-daily-risk-chip__status {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.stats-daily-risk-chip--ok {
+  border-color: color-mix(in srgb, var(--cor-success) 40%, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-success) 9%, var(--cor-fundo));
+}
+
+.stats-daily-risk-chip--ok .stats-daily-risk-chip__status,
+.stats-daily-risk-chip--ok .stats-daily-risk-chip__status-icon {
   color: var(--cor-success);
 }
 
 .stats-daily-risk-chip--warn {
-  border-color: var(--cor-warning-border);
-  background: var(--cor-warning-bg);
-  color: var(--cor-texto);
+  border-color: color-mix(in srgb, var(--cor-warning) 45%, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-warning) 10%, var(--cor-fundo));
 }
 
-.stats-daily-risk-chip--warn .stats-daily-risk-chip__icon {
+.stats-daily-risk-chip--warn .stats-daily-risk-chip__status,
+.stats-daily-risk-chip--warn .stats-daily-risk-chip__status-icon {
   color: var(--cor-warning);
 }
 
 .stats-daily-risk-chip--alert {
-  border-color: var(--cor-danger-border);
-  background: var(--cor-danger-bg);
-  color: var(--cor-texto);
+  border-color: color-mix(in srgb, var(--cor-danger) 45%, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-danger) 10%, var(--cor-fundo));
 }
 
-.stats-daily-risk-chip--alert .stats-daily-risk-chip__icon {
-  color: var(--cor-danger-texto);
-}
-
-@media (max-width: 900px) {
-  .stats-daily-risk-chip {
-    display: none;
-  }
+.stats-daily-risk-chip--alert .stats-daily-risk-chip__status,
+.stats-daily-risk-chip--alert .stats-daily-risk-chip__status-icon {
+  color: var(--cor-danger-texto, var(--cor-danger));
 }

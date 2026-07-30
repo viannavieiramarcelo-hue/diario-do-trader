@@ -13,6 +13,7 @@ import {
   calculateTradeResult,
   formatCurrency,
   formatCurrencyCompact,
+  calculateEquityCurve,
   calculateEquityCurveInR,
   calculateRiskValue,
   sumRiskBrlForDay,
@@ -467,6 +468,40 @@ describe('math.js - Utilitários Financeiros', () => {
     it('deve retornar "-" para valores inválidos', () => {
       expect(formatCurrencyCompact(null)).toBe('-')
       expect(formatCurrencyCompact(undefined)).toBe('-')
+    })
+  })
+
+  // ==========================================================================
+  // calculateEquityCurve - Bruto + Líquido
+  // ==========================================================================
+
+  describe('calculateEquityCurve()', () => {
+    it('deve retornar estruturas vazias sem trades fechados', () => {
+      expect(calculateEquityCurve([])).toEqual({
+        labels: [],
+        data: [],
+        grossData: [],
+        drawdownData: []
+      })
+    })
+
+    it('acumula bruto e líquido a partir do capital inicial', () => {
+      const trade = {
+        qtd_contratos: 1,
+        valor_tick: 1,
+        tipo_operacao: 'Compra',
+        preco_entrada: 100,
+        preco_saida: 110,
+        preco_stop: 90,
+        custo_operacional: 2,
+        irrf_descontado: 0,
+        datetime_entrada: '2025-01-01 10:00:00',
+        datetime_saida: '2025-01-01 11:00:00'
+      }
+      const curve = calculateEquityCurve([trade], 1000)
+      expect(curve.data).toEqual([1000, 1008])
+      expect(curve.grossData).toEqual([1000, 1010])
+      expect(curve.drawdownData).toEqual([0, 0])
     })
   })
 

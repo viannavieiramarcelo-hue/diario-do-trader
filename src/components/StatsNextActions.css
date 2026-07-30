@@ -1,215 +1,174 @@
 /* ============================================
-   StatsNextActions (P2.1)
-   Fechamento da página: top 3 ações priorizadas
+   Cockpit alert strip — Próximas ações (Fase 2)
    ============================================ */
 
-.stats-next-actions {
-  gap: 14px;
-  border: 1px solid var(--cor-borda);
-  /* Destaca o painel como "fechamento" da página */
-  background: linear-gradient(180deg, var(--cor-fundo-claro) 0%, var(--cor-fundo-modal) 100%);
-}
-
-.stats-next-actions__card-header {
-  margin-bottom: 8px;
-}
-
-.stats-next-actions__header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stats-next-actions__title-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.stats-next-actions__icon {
-  color: var(--cor-acao-em-texto);
-  flex-shrink: 0;
-}
-
-.stats-next-actions__title {
-  margin: 0;
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--cor-texto);
-}
-
-.stats-next-actions__count {
-  margin-left: auto;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--cor-texto-suave);
-  padding: 3px 8px;
-  border-radius: 10px;
-  background: var(--cor-fundo);
-  border: 1px solid var(--cor-borda);
-  font-variant-numeric: tabular-nums;
-}
-
-.stats-next-actions__lead {
-  margin: 0 0 16px;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  color: var(--cor-texto-secundario);
-}
-
-.stats-next-actions__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.cockpit-alert-strip {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.stats-next-actions__item {
+.cockpit-alert-strip__secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cockpit-alert-strip__secondary--single {
+  grid-template-columns: 1fr;
+}
+
+.cockpit-alert-card {
+  --alert-accent: var(--cor-acao);
+  --alert-bg: var(--cor-fundo-claro);
+  --alert-border: var(--cor-borda);
+  --alert-soft: color-mix(in srgb, var(--alert-accent) 12%, var(--cor-fundo-claro));
+
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--cor-borda);
-  background: var(--cor-fundo);
+  border-radius: 14px;
+  border: 1px solid var(--alert-border);
+  background:
+    linear-gradient(135deg, var(--alert-soft) 0%, transparent 55%),
+    var(--alert-bg);
   position: relative;
   overflow: hidden;
-  transition:
-    border-color 0.15s ease,
-    transform 0.12s ease;
+  min-height: 72px;
 }
 
-.stats-next-actions__item::before {
+.cockpit-alert-card::before {
   content: '';
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 4px;
-  background: var(--cor-texto-suave);
+  width: 3px;
+  background: var(--alert-accent);
 }
 
-.stats-next-actions__item--danger::before {
-  background: var(--cor-danger);
+.cockpit-alert-card--featured {
+  padding: 16px 18px;
+  min-height: 84px;
+  gap: 16px;
 }
 
-.stats-next-actions__item--warning::before {
-  background: var(--cor-warning);
+.cockpit-alert-card--danger {
+  --alert-accent: var(--cor-danger);
+  --alert-border: color-mix(in srgb, var(--cor-danger-border, var(--cor-danger)) 70%, var(--cor-borda));
+  --alert-soft: var(--cor-danger-bg-strong, color-mix(in srgb, var(--cor-danger) 14%, var(--cor-fundo-claro)));
 }
 
-.stats-next-actions__item--positive::before {
-  background: var(--cor-success);
+.cockpit-alert-card--warning {
+  --alert-accent: var(--cor-warning);
+  --alert-border: color-mix(in srgb, var(--cor-warning-border, var(--cor-warning)) 65%, var(--cor-borda));
+  --alert-soft: var(--cor-warning-bg-strong, color-mix(in srgb, var(--cor-warning) 12%, var(--cor-fundo-claro)));
 }
 
-.stats-next-actions__item--neutral::before {
-  background: var(--cor-acao);
+.cockpit-alert-card--positive {
+  --alert-accent: var(--cor-success);
+  --alert-border: color-mix(in srgb, var(--cor-success-border, var(--cor-success)) 65%, var(--cor-borda));
+  --alert-soft: var(--cor-success-bg-strong, color-mix(in srgb, var(--cor-success) 12%, var(--cor-fundo-claro)));
 }
 
-.stats-next-actions__item:hover {
-  border-color: var(--cor-borda-light);
+.cockpit-alert-card--neutral {
+  --alert-accent: var(--cor-acao);
+  --alert-border: color-mix(in srgb, var(--cor-acao-borda, var(--cor-acao)) 55%, var(--cor-borda));
+  --alert-soft: var(--cor-acao-tinta-10, color-mix(in srgb, var(--cor-acao) 12%, var(--cor-fundo-claro)));
 }
 
-.stats-next-actions__rank {
+.cockpit-alert-card__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: var(--fs-base);
-  font-weight: 700;
-  color: var(--cor-texto);
-  background: var(--cor-fundo-claro);
-  border: 1px solid var(--cor-borda);
-  font-variant-numeric: tabular-nums;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--alert-accent);
+  background: color-mix(in srgb, var(--alert-accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--alert-accent) 28%, transparent);
+  flex-shrink: 0;
 }
 
-.stats-next-actions__item--danger .stats-next-actions__rank {
-  background: var(--cor-danger-bg-strong);
-  border-color: var(--cor-danger-border);
-  color: var(--cor-danger-texto);
+.cockpit-alert-card--featured .cockpit-alert-card__icon {
+  width: 40px;
+  height: 40px;
 }
 
-.stats-next-actions__item--warning .stats-next-actions__rank {
-  background: var(--cor-warning-bg-strong);
-  border-color: var(--cor-warning-border);
-  color: var(--cor-warning);
-}
-
-.stats-next-actions__item--positive .stats-next-actions__rank {
-  background: var(--cor-success-bg-strong);
-  border-color: var(--cor-success-border);
-  color: var(--cor-success);
-}
-
-.stats-next-actions__body {
+.cockpit-alert-card__body {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 0;
 }
 
-.stats-next-actions__action-title {
+.cockpit-alert-card__title {
   margin: 0;
   font-size: var(--fs-base);
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--cor-texto);
-  line-height: 1.35;
 }
 
-.stats-next-actions__action-detail {
+.cockpit-alert-card--featured .cockpit-alert-card__title {
+  font-size: var(--fs-md);
+}
+
+.cockpit-alert-card__detail {
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--cor-texto-secundario);
 }
 
-.stats-next-actions__cta {
+.cockpit-alert-card__cta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 8px;
   font-size: var(--fs-sm);
   font-weight: 600;
-  border: 1px solid var(--cor-acao-borda);
-  background: var(--cor-acao-tinta-15);
-  color: var(--cor-acao-em-texto);
+  border: 1px solid color-mix(in srgb, var(--alert-accent) 40%, var(--cor-borda));
+  background: color-mix(in srgb, var(--alert-accent) 12%, var(--cor-fundo));
+  color: var(--cor-texto);
   cursor: pointer;
+  white-space: nowrap;
   transition:
     background 0.15s ease,
+    border-color 0.15s ease,
     transform 0.1s ease;
-  white-space: nowrap;
 }
 
-.stats-next-actions__cta:hover {
-  background: var(--cor-acao);
-  color: #ffffff;
-  border-color: var(--cor-acao);
+.cockpit-alert-card__cta:hover {
+  background: color-mix(in srgb, var(--alert-accent) 22%, var(--cor-fundo));
+  border-color: color-mix(in srgb, var(--alert-accent) 55%, var(--cor-borda));
 }
 
-.stats-next-actions__cta:active {
+.cockpit-alert-card__cta:active {
   transform: translateY(1px);
 }
 
-.stats-next-actions__cta:focus-visible {
+.cockpit-alert-card__cta:focus-visible {
   outline: 2px solid var(--cor-acao-ring);
   outline-offset: 2px;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .stats-next-actions__item {
+@media (max-width: 900px) {
+  .cockpit-alert-strip__secondary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .cockpit-alert-card {
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
   }
 
-  .stats-next-actions__cta {
+  .cockpit-alert-card__cta {
     grid-column: 1 / -1;
     justify-content: center;
     width: 100%;

@@ -1,0 +1,40 @@
+/* ============================================
+   StatsTimingChart — Hora / Dia
+   ============================================ */
+
+.stats-timing {
+  --segment-accent: var(--cor-acao-em-texto, var(--cor-acao));
+  --segment-accent-fill: var(--cor-acao);
+  gap: 12px;
+  min-height: 280px;
+}
+
+.stats-timing__toggle {
+  flex-shrink: 0;
+}
+
+.stats-timing__toggle .chart-mode-segment__slider[data-mode='day'] {
+  transform: translateX(100%);
+}
+
+.stats-timing__toggle .chart-mode-segment__btn {
+  min-width: 3.25rem;
+}
+
+.stats-timing__chart {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  min-height: 200px;
+}
+
+.stats-timing__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 20px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--cor-texto-suave);
+}

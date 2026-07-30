@@ -566,3 +566,69 @@
   color: var(--cor-texto-secundario);
   text-align: left;
 }
+
+/* ========== Cockpit header filter toolbar ========== */
+.cockpit-filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cockpit-filter-toolbar__item {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cockpit-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-claro);
+  color: var(--cor-texto-secundario);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.cockpit-filter-btn:hover {
+  color: var(--cor-texto);
+  border-color: color-mix(in srgb, var(--cor-borda) 70%, var(--cor-texto-suave));
+  background: color-mix(in srgb, var(--cor-fundo-hover) 80%, var(--cor-fundo-claro));
+}
+
+.cockpit-filter-btn:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
+}
+
+.cockpit-filter-btn.is-active {
+  color: var(--cor-acao-em-texto);
+  border-color: var(--cor-acao-borda);
+  background: var(--cor-acao-tinta-10);
+}
+
+.cockpit-filter-btn__label {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cockpit-filter-toolbar__item--asset .asset-dropdown {
+  left: auto;
+  right: 0;
+  min-width: 240px;
+}
+
+.cockpit-filter-toolbar__item--period .date-dropdown {
+  right: 0;
+}

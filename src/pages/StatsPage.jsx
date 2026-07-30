@@ -3,7 +3,6 @@ import { useStatsData } from '../hooks/useStatsData'
 import { useTrades } from '../hooks/useTrades'
 import { useAccountCapital } from '../hooks/useAccountCapital'
 import { useStatsPageFilters } from '../hooks/useStatsPageFilters'
-import { buildNextActions } from '../utils/math/index'
 import { getCurvePerformanceTone } from '../utils/performanceHealth'
 import { meetsCoverage, coverageBlockedMessage } from '../utils/stats/dataCoverage'
 
@@ -11,18 +10,18 @@ import EquityChart from '../components/EquityChart'
 import DataFetchError from '../components/DataFetchError'
 import StatsFilterBar from '../components/StatsFilterBar'
 import StatsKPICards from '../components/StatsKPICards'
-import StatsMatrix from '../components/StatsMatrix'
-import StatsDirectional from '../components/StatsDirectional'
+import StatsMotor from '../components/StatsMotor'
+import StatsDisciplineRisk from '../components/StatsDisciplineRisk'
 import StatsSetups from '../components/StatsSetups'
+import StatsConsistency from '../components/StatsConsistency'
+import StatsTimingChart from '../components/StatsTimingChart'
 
 import StatsNextActions from '../components/StatsNextActions'
-import StatsReviewChip from '../components/StatsReviewChip'
-import StatsDailyRiskChip from '../components/StatsDailyRiskChip'
 
 import StatsPageSkeleton from '../components/StatsPageSkeleton'
 import AtlasReportModal from '../components/AtlasReportModal'
 import AtlasChat from '../components/AtlasChat'
-import { Sparkles, CalendarRange, BarChart3, X as XIcon } from 'lucide-react'
+import { Sparkles, BarChart3, X as XIcon } from 'lucide-react'
 import './StatsPageBento.css'
 
 function StatsPage() {
@@ -30,8 +29,6 @@ function StatsPage() {
   const { accountCapital: initialCapital } = useAccountCapital()
   const [chartMode, setChartMode] = useState('financial') // 'financial' | 'r'
 
-  // H1.1/H1.3 — ref para que os chips do header consigam abrir o range picker
-  // e limpar o filtro de ativo sem duplicar o estado dos filtros.
   const filterBarRef = useRef(null)
   const [isAtlasModalOpen, setIsAtlasModalOpen] = useState(false)
 
@@ -59,96 +56,80 @@ function StatsPage() {
   const isEmptyPerformance = Boolean(stats && !tradesError && !isLoading && stats.totalTrades === 0)
   const emptyBecauseNoTrades = trades.length === 0
 
-  const hasNextActions = useMemo(() => {
-    if (!stats) return false
-    const actions = buildNextActions(stats, { topN: 3 })
-    return Array.isArray(actions) && actions.length > 0
-  }, [stats])
-
   const curvePerformanceTone = useMemo(
     () => getCurvePerformanceTone(stats, chartMode),
     [stats, chartMode]
   )
 
+  const assetFilterLabel = filters.search && String(filters.search).trim()
+
   return (
-    <div className="stats-page-container">
-      <header className="app-header stats-page-header">
-        {/* CONTEXT (esquerda) — "o que estou vendo agora":
-            janela ativa → filtro de ativo. Descreve o estado da query atual. */}
-        <div className="stats-page-header__context">
-          {stats && (
-            <button
-              type="button"
-              className={`stats-window-chip stats-window-chip--button ${isFiltered ? 'stats-window-chip--filtered' : ''}`}
-              title={`${statsWindowLabel} Clique para alterar a janela.`}
-              aria-label={`${statsWindowLabel} Clique para alterar a janela.`}
-              onClick={() => filterBarRef.current?.openDatePicker()}
-            >
-              <CalendarRange size={14} className="stats-window-chip__icon" aria-hidden />
-              <span className="stats-window-chip__label">{statsWindowShortLabel}</span>
-              <span className="stats-window-chip__sep" aria-hidden />
-              <span className="stats-window-chip__count">
-                <strong>{stats.totalTrades}</strong> trades
-              </span>
-            </button>
-          )}
-          {/* H1.3 — chip removível para o filtro de ativo (sai do chip da janela
-              para evitar ambiguidade entre "alterar período" e "limpar ativo"). */}
-          {filters.search && String(filters.search).trim() ? (
-            <span
-              className="stats-asset-chip"
-              title={`Filtrando por ${String(filters.search).trim()}. Clique no × para remover.`}
-            >
-              <span className="stats-asset-chip__label">{String(filters.search).trim()}</span>
-              <button
-                type="button"
-                className="stats-asset-chip__remove"
-                onClick={() => filterBarRef.current?.clearAsset()}
-                aria-label={`Remover filtro de ativo ${String(filters.search).trim()}`}
-              >
-                <XIcon size={12} aria-hidden />
-              </button>
-            </span>
-          ) : null}
+    <div className="stats-page-container stats-page-container--cockpit">
+      <header className="cockpit-header">
+        <div className="cockpit-header__brand">
+          <h1 className="cockpit-header__title">Cockpit de Performance</h1>
+          <p className="cockpit-header__subtitle">
+            Visão consolidada de execução e disciplina
+          </p>
         </div>
 
-        {/* CENTER — engrenagem neutra: cápsula de filtros vive no meio do header
-            como ponto de equilíbrio entre o "estado" (esquerda) e o "agir/revisar"
-            (direita). Posição central reforça que mexer aqui afeta os dois lados. */}
-        <div className="stats-page-header__center">
+        <div className="cockpit-header__toolbar">
           <StatsFilterBar
             ref={filterBarRef}
+            variant="cockpit"
+            periodLabel={statsWindowShortLabel || 'Todo o histórico'}
             onFilterChange={handleFilterChange}
             availableAssets={availableAssets}
           />
-        </div>
 
-        {/* CONTROLS (direita) — guardrail diário + revisão + ATLAS secundário */}
-        <div className="stats-page-header__controls">
-          {hasPerformanceData && (
-            <div
-              className="stats-header-review-group"
-              role="region"
-              aria-label="Disciplina diária, revisão da performance e ATLAS"
+          {stats ? (
+            <span
+              className={`cockpit-trades-badge ${isFiltered ? 'cockpit-trades-badge--filtered' : ''}`}
+              title={statsWindowLabel}
             >
-              <StatsDailyRiskChip trades={trades} accountCapital={initialCapital} />
-              <StatsReviewChip trades={trades} />
-              <button
-                type="button"
-                className="btn-cta-atlas btn-cta-atlas--secondary"
-                onClick={() => setIsAtlasModalOpen(true)}
-                title="Resumo inteligente com base nas suas métricas e operações registradas."
-              >
-                <Sparkles size={14} aria-hidden />
-                Gerar revisão ATLAS
-              </button>
-            </div>
-          )}
+              <strong>{stats.totalTrades}</strong> Trades
+            </span>
+          ) : null}
+
+          {hasPerformanceData ? (
+            <button
+              type="button"
+              className="cockpit-atlas-btn"
+              onClick={() => setIsAtlasModalOpen(true)}
+              title="Resumo inteligente com base nas suas métricas e operações registradas."
+            >
+              <span className="cockpit-atlas-btn__glyph" aria-hidden>
+                <Sparkles size={13} strokeWidth={2.25} />
+              </span>
+              <span className="cockpit-atlas-btn__copy">
+                <span className="cockpit-atlas-btn__brand">ATLAS</span>
+                <span className="cockpit-atlas-btn__label">Gerar revisão</span>
+              </span>
+            </button>
+          ) : null}
         </div>
       </header>
 
-      {/* Content Area */}
-      <div className="stats-content">
+      {assetFilterLabel ? (
+        <div className="cockpit-active-filters">
+          <span
+            className="stats-asset-chip"
+            title={`Filtrando por ${assetFilterLabel}. Clique no × para remover.`}
+          >
+            <span className="stats-asset-chip__label">{assetFilterLabel}</span>
+            <button
+              type="button"
+              className="stats-asset-chip__remove"
+              onClick={() => filterBarRef.current?.clearAsset()}
+              aria-label={`Remover filtro de ativo ${assetFilterLabel}`}
+            >
+              <XIcon size={12} aria-hidden />
+            </button>
+          </span>
+        </div>
+      ) : null}
+
+      <div className="stats-content stats-content--cockpit">
         {tradesError ? (
           <DataFetchError
             title="Não foi possível carregar a performance"
@@ -172,13 +153,12 @@ function StatsPage() {
                 <>
                   Registre trades fechados no <strong>Diário</strong>: P&amp;L, risco (R) e
                   consistência aparecem aqui automaticamente. Quanto mais histórico fechado, mais
-                  confiáveis ficam taxa de acerto, drawdown e a matriz de risco.
+                  confiáveis ficam taxa de acerto, expectativa e o motor de execução.
                 </>
               ) : (
                 <>
                   Os filtros de data ou a busca por ativo não encontraram operações neste período.
-                  Ajuste o intervalo no centro do cabeçalho ou limpe a busca para ver o desempenho
-                  completo.
+                  Ajuste o intervalo no cabeçalho ou limpe a busca para ver o desempenho completo.
                 </>
               )}
             </p>
@@ -188,18 +168,29 @@ function StatsPage() {
             </p>
           </div>
         ) : stats ? (
-          <div className="bento-grid">
-            {/* Top Section: Independent Columns */}
-            <div className="stats-top-section">
-              <div className="stats-hero-row">
-                <StatsKPICards stats={stats} windowLabel={statsWindowShortLabel} />
-                <StatsMatrix stats={stats} />
-              </div>
+          <div className="cockpit-grid">
+            {/* Slot: Alertas = Próximas ações (bento cards); some se não houver ações */}
+            <div className="cockpit-slot cockpit-slot--alerts">
+              <StatsNextActions stats={stats} />
+            </div>
 
-              {/* Gráfico de Patrimônio */}
-              <div className="bento-card chart-area area-chart" data-kpi-health={curvePerformanceTone}>
+            {/* Slot: Hero — Resultado | Curva */}
+            <section className="cockpit-slot cockpit-slot--hero" aria-label="Resultado e curva de capital">
+              <div className="cockpit-hero">
+                <div className="cockpit-hero__result">
+                  <StatsKPICards
+                    stats={stats}
+                    windowLabel={statsWindowShortLabel}
+                    variant="net"
+                  />
+                </div>
+
+                <div
+                  className="bento-card chart-area cockpit-hero__curve"
+                  data-kpi-health={curvePerformanceTone}
+                >
                   <div className="bento-card-header">
-                    <span className="bento-card-title">Curva de Performance</span>
+                    <span className="bento-card-title">Curva de Capital</span>
                     <div
                       className="chart-mode-segment"
                       role="tablist"
@@ -241,8 +232,10 @@ function StatsPage() {
                       <EquityChart
                         labels={stats.equityCurve.labels}
                         data={stats.equityCurve.data}
-                        drawdownData={stats.equityCurve.drawdownData}
-                        datasetLabel="Capital Acumulado"
+                        grossData={stats.equityCurve.grossData}
+                        datasetLabel="Líquido"
+                        grossLabel="Bruto"
+                        showDrawdown={false}
                         healthTone={curvePerformanceTone}
                       />
                     ) : meetsCoverage(stats.dataCoverage, 'stop') ? (
@@ -251,6 +244,7 @@ function StatsPage() {
                         data={stats.equityCurveR.data}
                         drawdownData={stats.equityCurveR.drawdownData}
                         datasetLabel="R Acumulado"
+                        showDrawdown
                         healthTone={curvePerformanceTone}
                       />
                     ) : (
@@ -267,30 +261,42 @@ function StatsPage() {
                     )}
                   </div>
                 </div>
-            </div>
+              </div>
+            </section>
 
-            {/* Próximas ações — logo após o “hero” para priorizar revisão sobre densidade */}
-            {hasNextActions && (
-              <StatsNextActions stats={stats} />
-            )}
-
-            {/* Análise Avançada (Colapsável) */}
-            <details className="stats-advanced-details">
-              <summary className="stats-advanced-summary">
-                <span className="stats-advanced-title">Análise Avançada</span>
-                <span className="stats-advanced-hint">Direcional e setups</span>
-              </summary>
-              <div className="stats-advanced-content">
-                <div className="bento-card perf-card-v3 stats-advanced-directional">
-                  <div className="pc3-header">
-                    <span className="bento-card-title">Performance & Consistência</span>
-                  </div>
-                  <StatsDirectional stats={stats} />
+            {/* Slot: Triade — Motor | Setups | Disciplina */}
+            <section className="cockpit-slot cockpit-slot--triad" aria-label="Sistema, setups e disciplina">
+              <div className="cockpit-triad">
+                <div className="cockpit-triad__motor">
+                  <StatsMotor stats={stats} />
                 </div>
 
-                <StatsSetups stats={stats} trades={trades} />
+                <div className="cockpit-triad__setups">
+                  <StatsSetups stats={stats} trades={tradesForStats} />
+                </div>
+
+                <div className="cockpit-triad__discipline">
+                  <StatsDisciplineRisk
+                    stats={stats}
+                    trades={trades}
+                    accountCapital={initialCapital}
+                  />
+                </div>
               </div>
-            </details>
+            </section>
+
+            {/* Slot: Performance & Consistência */}
+            <section
+              className="cockpit-slot cockpit-slot--consistency"
+              aria-label="Performance e consistência"
+            >
+              <StatsConsistency stats={stats} />
+            </section>
+
+            {/* Slot: Timing — Hora / Dia da Semana */}
+            <section className="cockpit-slot cockpit-slot--timing" aria-label="Resultado por horário">
+              <StatsTimingChart stats={stats} />
+            </section>
           </div>
         ) : null}
       </div>

@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { ChevronDown, ChevronUp } from 'lucide-react'
-import { calculateStatsBySetup } from '../utils/math/advanced'
-import { meetsCoverage, coverageBlockedMessage } from '../utils/stats/dataCoverage'
+import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
+import { meetsCoverage, coverageBlockedMessage, missingCount } from '../utils/stats/dataCoverage'
 import './StatsSetups.css'
 
 const MIN_TRADES_REQUIRED = 15
-const TOP_VISIBLE_DEFAULT = 6
+const TOP_VISIBLE_DEFAULT = 8
+const NO_SETUP_LABEL = 'Sem Setup'
 
 /**
  * Edge ajustado: expectativa em R penalizada pela amostra.
- * Quando trades < threshold, penaliza linearmente para evitar que setups
- * com 2 trades excelentes apareçam no topo.
  */
 const adjustedEdge = (setup) => {
   const expectancy = Number.parseFloat(setup.expectancy)
@@ -20,148 +18,183 @@ const adjustedEdge = (setup) => {
   return expectancy * sampleConfidence
 }
 
-function StatsSetups({ stats, trades }) {
-  const [expanded, setExpanded] = useState(false)
-  const [directionFilter, setDirectionFilter] = useState('all')
+function isNoSetupRow(setup) {
+  const name = String(setup?.setup || '').trim()
+  return name === '' || name.toLowerCase() === NO_SETUP_LABEL.toLowerCase()
+}
 
-  const setups = useMemo(() => {
-    // Se directionFilter for 'all', usamos os dados já calculados no stats (otimização)
-    if (directionFilter === 'all' && stats?.statsBySetup) {
-      return [...stats.statsBySetup].sort((a, b) => adjustedEdge(b) - adjustedEdge(a))
+function formatWinRate(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '—'
+  const rounded = Math.round(n * 10) / 10
+  return `${Number.isInteger(rounded) ? Math.trunc(rounded) : rounded.toFixed(1)}%`
+}
+
+function formatPayoff(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n) || n <= 0) return '—'
+  return n.toFixed(2)
+}
+
+function formatExpectancy(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '—'
+  const sign = n > 0 ? '+' : ''
+  return `${sign}${n.toFixed(2)}R`
+}
+
+function toneClass(value, { invert = false } = {}) {
+  const n = Number(value)
+  if (!Number.isFinite(n) || n === 0) return 'is-neutral'
+  const positive = invert ? n < 0 : n > 0
+  return positive ? 'is-positive' : 'is-negative'
+}
+
+function StatsSetups({ stats }) {
+  const [expanded, setExpanded] = useState(false)
+
+  const { namedSetups, noSetupRow } = useMemo(() => {
+    const raw = Array.isArray(stats?.statsBySetup) ? [...stats.statsBySetup] : []
+    const named = []
+    let orphan = null
+
+    for (const row of raw) {
+      if (isNoSetupRow(row)) orphan = row
+      else named.push(row)
     }
 
-    if (!trades || trades.length === 0) return []
-
-    // Filtra os trades pela direção
-    const filteredTrades = trades.filter((t) => {
-      if (directionFilter === 'long') return t.tipo_operacao === 'Compra'
-      if (directionFilter === 'short') return t.tipo_operacao === 'Venda'
-      return true
-    })
-
-    // Recalcula statsBySetup on the fly
-    const rawSetups = calculateStatsBySetup(filteredTrades)
-    return rawSetups.sort((a, b) => adjustedEdge(b) - adjustedEdge(a))
-  }, [stats?.statsBySetup, trades, directionFilter])
+    named.sort((a, b) => adjustedEdge(b) - adjustedEdge(a))
+    return { namedSetups: named, noSetupRow: orphan }
+  }, [stats?.statsBySetup])
 
   if (!stats) return null
 
   const setupCoverageOk = meetsCoverage(stats.dataCoverage, 'setup')
-  const totalSetups = setups.length
-  const visibleCount = expanded ? totalSetups : Math.min(TOP_VISIBLE_DEFAULT, totalSetups)
-  const visibleSetups = setups.slice(0, visibleCount)
-  const remaining = totalSetups - visibleCount
-  const hasMore = totalSetups > TOP_VISIBLE_DEFAULT
+  const visibleNamed = expanded
+    ? namedSetups
+    : namedSetups.slice(0, TOP_VISIBLE_DEFAULT)
+  const remaining = namedSetups.length - visibleNamed.length
+  const hasMore = namedSetups.length > TOP_VISIBLE_DEFAULT
+  const hasAnyRow = namedSetups.length > 0 || Boolean(noSetupRow)
 
   return (
-    <div className="bento-card area-side-10">
+    <div className="bento-card stats-raiox">
       <div className="bento-card-header">
-        <span className="bento-card-title">Ranking de Setups</span>
-
-        {setupCoverageOk ? (
-          <div className="setup-direction-filter">
-            <button
-              className={directionFilter === 'all' ? 'active' : ''}
-              onClick={() => setDirectionFilter('all')}
-            >
-              Todos
-            </button>
-            <button
-              className={directionFilter === 'long' ? 'active' : ''}
-              onClick={() => setDirectionFilter('long')}
-            >
-              Compra
-            </button>
-            <button
-              className={directionFilter === 'short' ? 'active' : ''}
-              onClick={() => setDirectionFilter('short')}
-            >
-              Venda
-            </button>
-          </div>
+        <span className="bento-card-title">Raio-X de Setups</span>
+        {!setupCoverageOk && hasAnyRow ? (
+          <span
+            className="stats-raiox__coverage-chip"
+            title={coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
+          >
+            {missingCount(stats.dataCoverage, 'setup')} sem setup
+          </span>
         ) : null}
       </div>
 
-      {!setupCoverageOk ? (
+      {!hasAnyRow ? (
         <div className="setup-empty-state" role="status">
-          <p className="setup-empty-state__title">Coletando ranking de setups</p>
+          <p className="setup-empty-state__title">Sem setups neste recorte</p>
+          <p className="setup-empty-state__body">
+            Cadastre o nome do setup nos trades para ver taxa de acerto, payoff e expectativa por
+            estratégia.
+          </p>
+        </div>
+      ) : !setupCoverageOk && namedSetups.length === 0 ? (
+        <div className="setup-empty-state" role="status">
+          <p className="setup-empty-state__title">Coletando raio-X de setups</p>
           <p className="setup-empty-state__body">
             {coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
           </p>
+          {noSetupRow ? (
+            <p className="stats-raiox__orphan-note">
+              <AlertTriangle size={14} aria-hidden />
+              {noSetupRow.totalTrades} trades em «Sem Setup (Indisciplina)» — preencha o Diário para
+              destravar o raio-X.
+            </p>
+          ) : null}
         </div>
-      ) : totalSetups > 0 ? (
+      ) : (
         <>
-          <div className="setup-stats-content setup-stats-content--grid">
-            {visibleSetups.map((setup, index) => {
-              const isValidated = setup.totalTrades >= MIN_TRADES_REQUIRED
-              const sampleProgress = Math.min(
-                100,
-                Math.round((setup.totalTrades / MIN_TRADES_REQUIRED) * 100)
-              )
-              const lowSampleTooltip = `Amostra baixa (${setup.totalTrades}/${MIN_TRADES_REQUIRED} trades) — números mostrados como indicação, ainda em validação.`
+          {!setupCoverageOk ? (
+            <p className="stats-raiox__coverage-banner" role="status">
+              {coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
+            </p>
+          ) : null}
 
-              return (
-                <div
-                  key={setup.setup}
-                  className={`setup-card setup-card--rank-${index + 1} ${!isValidated ? 'low-sample' : ''}`}
-                  title={!isValidated ? lowSampleTooltip : undefined}
-                >
-                  <div className="setup-card-header">
-                    <div
-                      className={`setup-rank-badge ${index < 3 ? 'setup-rank-badge--top' : ''}`}
+          <div className="stats-raiox__table-wrap">
+            <table className="stats-raiox__table">
+              <thead>
+                <tr>
+                  <th scope="col">Setup</th>
+                  <th scope="col" className="is-num">
+                    Trades
+                  </th>
+                  <th scope="col" className="is-num">
+                    Tx. Acerto
+                  </th>
+                  <th scope="col" className="is-num">
+                    Payoff
+                  </th>
+                  <th scope="col" className="is-num">
+                    Expect.
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleNamed.map((setup, index) => {
+                  const lowSample = setup.totalTrades < MIN_TRADES_REQUIRED
+                  return (
+                    <tr
+                      key={setup.setup}
+                      className={lowSample ? 'is-low-sample' : undefined}
+                      title={
+                        lowSample
+                          ? `Amostra baixa (${setup.totalTrades}/${MIN_TRADES_REQUIRED}) — indicação.`
+                          : undefined
+                      }
                     >
-                      {index + 1}
-                    </div>
-                    <span className="setup-name setup-name--wrap" title={setup.setup}>
-                      {setup.setup}
-                    </span>
-                    <span className="setup-trades-count">{setup.totalTrades} trades</span>
-                  </div>
-
-                  {!isValidated && (
-                    <div className="setup-sample-progress">
-                      <div className="setup-sample-progress__bar">
-                        <div
-                          className="setup-sample-progress__fill"
-                          style={{ width: `${sampleProgress}%` }}
-                          aria-hidden
-                        />
-                      </div>
-                      <span className="setup-sample-progress__label">
-                        baixa confiança · N={setup.totalTrades}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="setup-stats-list">
-                    <div className="setup-stat-row">
-                      <span className="setup-stat-row-label">Tx. Acerto</span>
-                      <span className="setup-stat-row-dots" />
-                      <span className="setup-stat-row-value">{setup.winRate}%</span>
-                    </div>
-                    <div className="setup-stat-row">
-                      <span className="setup-stat-row-label">Payoff</span>
-                      <span className="setup-stat-row-dots" />
-                      <span className="setup-stat-row-value">{setup.payoff || '0'}</span>
-                    </div>
-                    <div className="setup-stat-row">
-                      <span className="setup-stat-row-label">Expectativa</span>
-                      <span className="setup-stat-row-dots" />
-                      <span
-                        className={`setup-stat-row-value ${
-                          Number.parseFloat(setup.expectancy) > 0 ? 'positive' : Number.parseFloat(setup.expectancy) < 0 ? 'negative' : 'neutral'
-                        }`}
-                      >
-                        {setup.expectancy}R
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
+                      <td className="stats-raiox__setup-cell">
+                        <span className="stats-raiox__index" aria-hidden>
+                          {index + 1}
+                        </span>
+                        <span className="stats-raiox__setup-name" title={setup.setup}>
+                          {setup.setup}
+                        </span>
+                      </td>
+                      <td className="is-num">{setup.totalTrades}</td>
+                      <td className={`is-num ${toneClass(setup.winRate - 50)}`}>
+                        {formatWinRate(setup.winRate)}
+                      </td>
+                      <td className="is-num">{formatPayoff(setup.payoff)}</td>
+                      <td className={`is-num ${toneClass(setup.expectancy)}`}>
+                        {formatExpectancy(setup.expectancy)}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+              {noSetupRow ? (
+                <tfoot>
+                  <tr className="stats-raiox__orphan-row">
+                    <td className="stats-raiox__setup-cell">
+                      <AlertTriangle size={14} className="stats-raiox__orphan-icon" aria-hidden />
+                      <span className="stats-raiox__setup-name">Sem Setup (Indisciplina)</span>
+                    </td>
+                    <td className="is-num">{noSetupRow.totalTrades}</td>
+                    <td className={`is-num ${toneClass(noSetupRow.winRate - 50)}`}>
+                      {formatWinRate(noSetupRow.winRate)}
+                    </td>
+                    <td className="is-num">{formatPayoff(noSetupRow.payoff)}</td>
+                    <td className={`is-num ${toneClass(noSetupRow.expectancy)}`}>
+                      {formatExpectancy(noSetupRow.expectancy)}
+                    </td>
+                  </tr>
+                </tfoot>
+              ) : null}
+            </table>
           </div>
 
-          {hasMore && (
+          {hasMore ? (
             <button
               type="button"
               className="setup-toggle-btn"
@@ -180,13 +213,8 @@ function StatsSetups({ stats, trades }) {
                 </>
               )}
             </button>
-          )}
+          ) : null}
         </>
-      ) : (
-        <div className="setup-empty-state">
-          Cadastre o nome do setup nos trades para ver ranking, taxa de acerto e expectativa por
-          estratégia.
-        </div>
       )}
     </div>
   )
@@ -197,7 +225,8 @@ StatsSetups.propTypes = {
     dataCoverage: PropTypes.shape({
       closed: PropTypes.number,
       pctSetup: PropTypes.number,
-      minCoverage: PropTypes.number
+      minCoverage: PropTypes.number,
+      maxMissing: PropTypes.number
     }),
     statsBySetup: PropTypes.arrayOf(
       PropTypes.shape({
@@ -208,7 +237,8 @@ StatsSetups.propTypes = {
         totalTrades: PropTypes.number
       })
     )
-  })
+  }),
+  trades: PropTypes.array
 }
 
 export default StatsSetups

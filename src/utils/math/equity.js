@@ -10,7 +10,8 @@ import { calculateTradeResult, calculateRMultiple } from './tradeResult'
  * Calcula a curva de equity (patrimônio acumulado ao longo do tempo)
  * @param {Array} trades - Lista de trades
  * @param {number} initialCapital - Capital inicial (padrão 0)
- * @returns {{labels: Array, data: Array, drawdownData: Array}}
+ * @returns {{labels: Array, data: Array, grossData: Array, drawdownData: Array}}
+ *   `data` = capital líquido acumulado; `grossData` = capital bruto acumulado
  */
 export const calculateEquityCurve = (trades, initialCapital = 0) => {
   const closedTrades = trades
@@ -32,25 +33,30 @@ export const calculateEquityCurve = (trades, initialCapital = 0) => {
     return {
       labels: [],
       data: [],
+      grossData: [],
       drawdownData: []
     }
   }
 
   const labels = []
   const data = []
+  const grossData = []
   const drawdownData = []
 
   let balance = initialCapital
+  let grossBalance = initialCapital
   let peak = initialCapital
 
   // Ponto inicial
   labels.push('Início')
   data.push(initialCapital)
+  grossData.push(initialCapital)
   drawdownData.push(0)
 
   closedTrades.forEach((trade) => {
     const result = calculateTradeResult(trade)
     balance += result.liquido
+    grossBalance += result.bruto
 
     // Atualiza o pico se necessário
     if (balance > peak) {
@@ -76,12 +82,16 @@ export const calculateEquityCurve = (trades, initialCapital = 0) => {
 
     labels.push(label)
     data.push(roundFloat(balance))
-    drawdownData.push(roundFloat(-currentDrawdown)) // Negativo para exibir abaixo do zero
+    grossData.push(roundFloat(grossBalance))
+    let dd = roundFloat(-currentDrawdown) // Negativo para exibir abaixo do zero
+    if (Object.is(dd, -0)) dd = 0
+    drawdownData.push(dd)
   })
 
   return {
     labels,
     data,
+    grossData,
     drawdownData
   }
 }

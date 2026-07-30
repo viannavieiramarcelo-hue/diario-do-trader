@@ -21,13 +21,17 @@ import {
   calculateTradeResult,
   calculateStreaks,
   calculateStatsByField,
+  calculateStatsByHour,
+  calculateStatsByDayOfWeek,
   buildBehavioralInsights
 } from '../math/index'
 import { computeDataCoverage } from './dataCoverage'
+import { computeBehavioralMetrics } from './behavioralMetrics'
 
 export function computeStatsData(filteredTrades = [], initialCapital = 0) {
   const expectancyR = calculateExpectancyInR(filteredTrades)
   const dataCoverage = computeDataCoverage(filteredTrades)
+  const behavioralMetrics = computeBehavioralMetrics(filteredTrades)
   const totalClosedTrades = dataCoverage.closed
   const totalValidRTrades = expectancyR.tradesAnalisados
   const winRate = calculateWinRate(filteredTrades)
@@ -80,6 +84,8 @@ export function computeStatsData(filteredTrades = [], initialCapital = 0) {
     statsBySetup: calculateStatsBySetup(filteredTrades),
     statsByEstadoEmocional: calculateStatsByField(filteredTrades, 'estado_emocional'),
     statsByContextoMercado: calculateStatsByField(filteredTrades, 'contexto_mercado'),
+    statsByHour: calculateStatsByHour(filteredTrades),
+    statsByDayOfWeek: calculateStatsByDayOfWeek(filteredTrades),
     directionalStats: calculateDirectionalStats(filteredTrades),
     riskIntegrity: calculateRiskIntegrity(filteredTrades),
     efficiencyIndex: calculateAverageEfficiency(filteredTrades),
@@ -96,6 +102,7 @@ export function computeStatsData(filteredTrades = [], initialCapital = 0) {
     totalClosedTrades,
     totalValidRTrades,
     dataCoverage,
+    behavioralMetrics,
     winningDays,
     losingDays,
     breakevenDays,

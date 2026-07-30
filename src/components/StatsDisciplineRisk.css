@@ -1,0 +1,110 @@
+/* ============================================
+   Disciplina & Risco — layout mock
+   ============================================ */
+
+.stats-discipline {
+  gap: 16px;
+  height: 100%;
+}
+
+.stats-discipline__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}
+
+.stats-discipline__metric {
+  --disc-accent: var(--cor-texto-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-discipline__metric--poor {
+  --disc-accent: var(--priority-risk, var(--cor-danger-texto, var(--cor-danger)));
+}
+
+.stats-discipline__metric--caution {
+  --disc-accent: var(--cor-warning);
+}
+
+.stats-discipline__metric--good {
+  --disc-accent: var(--cor-success);
+}
+
+.stats-discipline__metric--excellent {
+  --disc-accent: var(--cor-primaria);
+}
+
+.stats-discipline__metric-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stats-discipline__metric-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.stats-discipline__metric-value {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-feature-settings: 'tnum';
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--disc-accent, var(--cor-texto));
+  white-space: nowrap;
+}
+
+.stats-discipline__metric-value-strong {
+  color: inherit;
+}
+
+.stats-discipline__metric-value-muted {
+  color: var(--cor-texto-muted);
+  font-weight: 700;
+  font-size: 0.92em;
+}
+
+.stats-discipline__metric--locked .stats-discipline__metric-value {
+  font-size: 1.15rem;
+}
+
+.stats-discipline__bar {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-borda) 85%, transparent);
+  overflow: hidden;
+}
+
+.stats-discipline__bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--disc-accent, var(--cor-texto-muted));
+  transition: width 0.35s ease;
+}
+
+.stats-discipline__hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--cor-texto-suave);
+  line-height: 1.3;
+}
+
+.stats-discipline__hint svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.stats-discipline__daily {
+  margin-top: auto;
+  padding-top: 2px;
+}
