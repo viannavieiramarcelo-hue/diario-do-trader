@@ -11,7 +11,7 @@
  *   - tone: 'danger' | 'warning' | 'neutral' | 'positive'
  *   - priority: número (maior = mais urgente). Mistura severidade + impacto financeiro.
  *   - cta: { label, action } onde `action` é uma string roteável
- *           ('go-diary-direction-long', 'go-diary-setup', 'mark-reviewed', ...).
+ *           ('go-diary-direction-long', 'go-diary-setup', ...).
  *           O componente que consome decide como navegar.
  *
  * Ordenação:

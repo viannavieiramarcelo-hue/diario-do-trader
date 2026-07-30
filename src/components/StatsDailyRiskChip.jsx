@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import PropTypes from 'prop-types'
-import { AlertTriangle, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react'
 
 import { useUserPreference } from '../hooks/useUserPreference'
 import { formatCurrency, sumRiskBrlForDay, sumRealizedPnlForDay } from '../utils/math/index'
@@ -19,10 +19,10 @@ function getDisciplineTone(realizedLossPct) {
   return 'ok'
 }
 
-function getDisciplineLabel(tone, realizedLossPct) {
-  if (tone === 'alert') return 'Limite violado — reduzir tamanho amanhã'
-  if (tone === 'warn') return `Quase no limite diário (${Math.round(realizedLossPct)}%)`
-  return 'Limite diário respeitado'
+function getStatusLabel(tone) {
+  if (tone === 'alert') return 'Violado'
+  if (tone === 'warn') return 'Em alerta'
+  return 'Respeitado'
 }
 
 function buildDisciplineTooltip({
@@ -55,6 +55,9 @@ function buildDisciplineTooltip({
   return lines.join(' ')
 }
 
+/**
+ * Pill de limite diário — layout footer do card Disciplina & Risco.
+ */
 function StatsDailyRiskChip({ trades, accountCapital }) {
   const { value: dailyLimitPct, loaded } = useUserPreference('daily_risk_limit_pct', {
     defaultValue: 0,
@@ -78,7 +81,7 @@ function StatsDailyRiskChip({ trades, accountCapital }) {
 
     return {
       tone,
-      label: getDisciplineLabel(tone, realizedLossPct),
+      statusLabel: getStatusLabel(tone),
       title: buildDisciplineTooltip({
         realizedPnl,
         realizedLossPct,
@@ -93,17 +96,23 @@ function StatsDailyRiskChip({ trades, accountCapital }) {
 
   if (!summary) return null
 
-  const Icon = summary.tone === 'ok' ? ShieldCheck : AlertTriangle
+  const StatusIcon = summary.tone === 'ok' ? CheckCircle2 : AlertTriangle
 
   return (
-    <span
+    <div
       className={`stats-daily-risk-chip stats-daily-risk-chip--${summary.tone}`}
       title={summary.title}
       aria-label={summary.title}
     >
-      <Icon size={13} className="stats-daily-risk-chip__icon" aria-hidden />
-      <span className="stats-daily-risk-chip__label">{summary.label}</span>
-    </span>
+      <span className="stats-daily-risk-chip__left">
+        <ShieldAlert size={14} className="stats-daily-risk-chip__icon" aria-hidden />
+        <span className="stats-daily-risk-chip__title">Limite Diário</span>
+      </span>
+      <span className="stats-daily-risk-chip__right">
+        <StatusIcon size={14} className="stats-daily-risk-chip__status-icon" aria-hidden />
+        <span className="stats-daily-risk-chip__status">{summary.statusLabel}</span>
+      </span>
+    </div>
   )
 }
 

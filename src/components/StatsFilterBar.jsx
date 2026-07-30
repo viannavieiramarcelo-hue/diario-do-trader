@@ -1,17 +1,20 @@
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import PropTypes from 'prop-types'
+import { CalendarRange, Funnel } from 'lucide-react'
 import './FilterBar.css'
 
 /**
  * Barra de filtros para a página de Performance/Stats
  * Contém filtro por ativo (dropdown) e filtro de data.
  *
- * H1.1/H1.3: expõe `openDatePicker()`, `clearAsset()` e `expandPeriodToAll()` via ref para que o chip
- * persistente do header (StatsPage) possa atuar como trigger principal/secundário
- * sem duplicar o estado dos filtros.
+ * H1.1/H1.3: expõe `openDatePicker()`, `openAssetPicker()`, `clearAsset()` e
+ * `expandPeriodToAll()` via ref.
  *
  * @param {boolean} [assetOnly=false] — Quando true, oculta o acionador visual do
- * filtro de data na cápsula (o calendário continua abrindo via `openDatePicker()` à esquerda).
+ * filtro de data na cápsula (o calendário continua abrindo via `openDatePicker()`).
+ * @param {'default'|'cockpit'} [variant='default'] — `cockpit` renderiza triggers
+ * no estilo do header do Cockpit (período + Filtrar).
+ * @param {string} [periodLabel='Todo o histórico'] — Rótulo do botão de período (variant cockpit).
  * @param {(open: boolean) => void} [onDateDropdownOpenChange] — Sincroniza `aria-expanded`
  * no botão de período do header (StatsPage).
  *
@@ -21,7 +24,14 @@ const STATS_DATE_RANGE_PANEL_ID = 'stats-date-range-panel'
 const STATS_ASSET_DROPDOWN_ID = 'stats-asset-dropdown-panel'
 
 const StatsFilterBar = forwardRef(function StatsFilterBar(
-  { onFilterChange, availableAssets = [], assetOnly = false, onDateDropdownOpenChange },
+  {
+    onFilterChange,
+    availableAssets = [],
+    assetOnly = false,
+    variant = 'default',
+    periodLabel = 'Todo o histórico',
+    onDateDropdownOpenChange
+  },
   ref
 ) {
   const [filters, setFilters] = useState({
@@ -47,6 +57,13 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
           ...prev,
           isDateDropdownOpen: true,
           isAssetDropdownOpen: false
+        }))
+      },
+      openAssetPicker: () => {
+        setFilters((prev) => ({
+          ...prev,
+          isAssetDropdownOpen: true,
+          isDateDropdownOpen: false
         }))
       },
       clearAsset: () => {
@@ -141,11 +158,169 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
 
   const totalTrades = availableAssets.reduce((sum, a) => sum + a.count, 0)
 
+  const toggleAssetDropdown = () =>
+    setFilters((prev) => ({
+      ...prev,
+      isAssetDropdownOpen: !prev.isAssetDropdownOpen,
+      isDateDropdownOpen: false
+    }))
+
+  const toggleDateDropdown = () =>
+    setFilters((prev) => ({
+      ...prev,
+      isDateDropdownOpen: !prev.isDateDropdownOpen,
+      isAssetDropdownOpen: false
+    }))
+
+  const assetDropdown = (
+    <div
+      ref={assetDropdownRef}
+      id={STATS_ASSET_DROPDOWN_ID}
+      role="group"
+      aria-label="Ativos disponíveis"
+      className={`asset-dropdown ${filters.isAssetDropdownOpen ? 'show' : ''}`}
+    >
+      <div className="asset-dropdown-header">ATIVOS DISPONÍVEIS</div>
+      <button
+        type="button"
+        className={`asset-option ${filters.selectedAsset === 'all' ? 'selected' : ''}`}
+        onClick={() => handleAssetSelect('all')}
+      >
+        <span className="asset-option-bullet all">•</span>
+        <span className="asset-option-name">Todos os Ativos</span>
+        <span className="asset-option-count">{totalTrades}</span>
+      </button>
+      {availableAssets.map((asset) => (
+        <button
+          key={asset.name}
+          type="button"
+          className={`asset-option ${filters.selectedAsset === asset.name ? 'selected' : ''}`}
+          onClick={() => handleAssetSelect(asset.name)}
+        >
+          <span className="asset-option-bullet">•</span>
+          <span className="asset-option-name">{asset.name}</span>
+          <span className="asset-option-count">{asset.count}</span>
+        </button>
+      ))}
+    </div>
+  )
+
+  const dateDropdown = (
+    <div
+      ref={dateDropdownRef}
+      id={STATS_DATE_RANGE_PANEL_ID}
+      role="region"
+      aria-label="Período de análise"
+      className={`date-dropdown ${filters.isDateDropdownOpen ? 'show' : ''}`}
+    >
+      <button
+        type="button"
+        className={`date-option ${filters.dateRange === 'all' ? 'selected' : ''}`}
+        onClick={() => handleDatePresetClick('all')}
+      >
+        Todo o Período
+      </button>
+      <button
+        type="button"
+        className={`date-option ${filters.dateRange === 'today' ? 'selected' : ''}`}
+        onClick={() => handleDatePresetClick('today')}
+      >
+        Hoje
+      </button>
+      <button
+        type="button"
+        className={`date-option ${filters.dateRange === 'week' ? 'selected' : ''}`}
+        onClick={() => handleDatePresetClick('week')}
+      >
+        Esta Semana
+      </button>
+      <button
+        type="button"
+        className={`date-option ${filters.dateRange === 'month' ? 'selected' : ''}`}
+        onClick={() => handleDatePresetClick('month')}
+      >
+        Este Mês
+      </button>
+
+      <div className="date-custom-inputs">
+        <div className="date-field">
+          <label>De:</label>
+          <input
+            type="date"
+            value={filters.dateStart}
+            onChange={(e) => {
+              setFilters((prev) => ({ ...prev, dateStart: e.target.value }))
+              handleCustomDateChange()
+            }}
+          />
+        </div>
+        <div className="date-field">
+          <label>Até:</label>
+          <input
+            type="date"
+            value={filters.dateEnd}
+            onChange={(e) => {
+              setFilters((prev) => ({ ...prev, dateEnd: e.target.value }))
+              handleCustomDateChange()
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+
+  if (variant === 'cockpit') {
+    return (
+      <div className="cockpit-filter-toolbar" role="group" aria-label="Filtros da performance">
+        <div className="cockpit-filter-toolbar__item cockpit-filter-toolbar__item--period">
+          <button
+            ref={dateButtonRef}
+            type="button"
+            className={`cockpit-filter-btn ${isDateFilterActive ? 'is-active' : ''}`}
+            aria-haspopup="true"
+            aria-expanded={filters.isDateDropdownOpen}
+            aria-controls={STATS_DATE_RANGE_PANEL_ID}
+            aria-label={`${periodLabel}. Alterar período de análise.`}
+            title={periodLabel}
+            onClick={toggleDateDropdown}
+          >
+            <CalendarRange size={15} aria-hidden />
+            <span className="cockpit-filter-btn__label">{periodLabel}</span>
+          </button>
+          {dateDropdown}
+        </div>
+
+        <div className="cockpit-filter-toolbar__item cockpit-filter-toolbar__item--asset">
+          <button
+            ref={assetButtonRef}
+            type="button"
+            id="stats-asset-filter-trigger"
+            className={`cockpit-filter-btn ${isAssetFilterActive ? 'is-active' : ''}`}
+            aria-haspopup="dialog"
+            aria-expanded={filters.isAssetDropdownOpen}
+            aria-controls={STATS_ASSET_DROPDOWN_ID}
+            aria-label={
+              isAssetFilterActive
+                ? `Ativo selecionado: ${filters.selectedAsset}. Abrir lista para trocar.`
+                : 'Filtrar por ativo'
+            }
+            onClick={toggleAssetDropdown}
+          >
+            <Funnel size={15} aria-hidden />
+            <span className="cockpit-filter-btn__label">
+              {isAssetFilterActive ? filters.selectedAsset : 'Filtrar'}
+            </span>
+          </button>
+          {assetDropdown}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       className={`filter-capsule stats-filter-capsule ${assetOnly ? 'stats-filter-capsule--asset-only' : ''}`}
     >
-      {/* Dropdown de Ativo */}
       <div className="asset-filter-container">
         <button
           ref={assetButtonRef}
@@ -160,13 +335,7 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
               ? `Ativo selecionado: ${filters.selectedAsset}. Abrir lista para trocar.`
               : 'Filtrar por ativo ou ver todos'
           }
-          onClick={() =>
-            setFilters((prev) => ({
-              ...prev,
-              isAssetDropdownOpen: !prev.isAssetDropdownOpen,
-              isDateDropdownOpen: false
-            }))
-          }
+          onClick={toggleAssetDropdown}
         >
           <svg
             width="16"
@@ -196,43 +365,12 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
-
-        {/* Dropdown de Ativos */}
-        <div
-          ref={assetDropdownRef}
-          id={STATS_ASSET_DROPDOWN_ID}
-          role="group"
-          aria-label="Ativos disponíveis"
-          className={`asset-dropdown ${filters.isAssetDropdownOpen ? 'show' : ''}`}
-        >
-          <div className="asset-dropdown-header">ATIVOS DISPONÍVEIS</div>
-          <button
-            className={`asset-option ${filters.selectedAsset === 'all' ? 'selected' : ''}`}
-            onClick={() => handleAssetSelect('all')}
-          >
-            <span className="asset-option-bullet all">•</span>
-            <span className="asset-option-name">Todos os Ativos</span>
-            <span className="asset-option-count">{totalTrades}</span>
-          </button>
-          {availableAssets.map((asset) => (
-            <button
-              key={asset.name}
-              className={`asset-option ${filters.selectedAsset === asset.name ? 'selected' : ''}`}
-              onClick={() => handleAssetSelect(asset.name)}
-            >
-              <span className="asset-option-bullet">•</span>
-              <span className="asset-option-name">{asset.name}</span>
-              <span className="asset-option-count">{asset.count}</span>
-            </button>
-          ))}
-        </div>
+        {assetDropdown}
       </div>
 
       {!assetOnly && (
         <>
           <div className="divider" />
-
-          {/* Botão de Filtro de Data */}
           <button
             ref={dateButtonRef}
             type="button"
@@ -241,13 +379,7 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
             aria-expanded={filters.isDateDropdownOpen}
             aria-controls={STATS_DATE_RANGE_PANEL_ID}
             aria-label="Filtrar estatísticas por data"
-            onClick={() =>
-              setFilters((prev) => ({
-                ...prev,
-                isDateDropdownOpen: !prev.isDateDropdownOpen,
-                isAssetDropdownOpen: false
-              }))
-            }
+            onClick={toggleDateDropdown}
             title="Filtrar por data"
           >
             <svg
@@ -268,64 +400,7 @@ const StatsFilterBar = forwardRef(function StatsFilterBar(
         </>
       )}
 
-      {/* Dropdown de Data — permanece montado para openDatePicker() mesmo em assetOnly */}
-      <div
-        ref={dateDropdownRef}
-        id={STATS_DATE_RANGE_PANEL_ID}
-        role="region"
-        aria-label="Período de análise"
-        className={`date-dropdown ${filters.isDateDropdownOpen ? 'show' : ''}`}
-      >
-        <button
-          className={`date-option ${filters.dateRange === 'all' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('all')}
-        >
-          Todo o Período
-        </button>
-        <button
-          className={`date-option ${filters.dateRange === 'today' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('today')}
-        >
-          Hoje
-        </button>
-        <button
-          className={`date-option ${filters.dateRange === 'week' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('week')}
-        >
-          Esta Semana
-        </button>
-        <button
-          className={`date-option ${filters.dateRange === 'month' ? 'selected' : ''}`}
-          onClick={() => handleDatePresetClick('month')}
-        >
-          Este Mês
-        </button>
-
-        <div className="date-custom-inputs">
-          <div className="date-field">
-            <label>De:</label>
-            <input
-              type="date"
-              value={filters.dateStart}
-              onChange={(e) => {
-                setFilters((prev) => ({ ...prev, dateStart: e.target.value }))
-                handleCustomDateChange()
-              }}
-            />
-          </div>
-          <div className="date-field">
-            <label>Até:</label>
-            <input
-              type="date"
-              value={filters.dateEnd}
-              onChange={(e) => {
-                setFilters((prev) => ({ ...prev, dateEnd: e.target.value }))
-                handleCustomDateChange()
-              }}
-            />
-          </div>
-        </div>
-      </div>
+      {dateDropdown}
     </div>
   )
 })
@@ -334,6 +409,8 @@ StatsFilterBar.propTypes = {
   onFilterChange: PropTypes.func.isRequired,
   onDateDropdownOpenChange: PropTypes.func,
   assetOnly: PropTypes.bool,
+  variant: PropTypes.oneOf(['default', 'cockpit']),
+  periodLabel: PropTypes.string,
   availableAssets: PropTypes.arrayOf(
     PropTypes.shape({
       name: PropTypes.string.isRequired,

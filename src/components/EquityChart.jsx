@@ -8,18 +8,29 @@ import {
   LineElement,
   Title,
   Tooltip,
-  Filler
+  Filler,
+  Legend
 } from 'chart.js'
 import { Line } from 'react-chartjs-2'
 import { getPerformanceHealthChartColors, PERFORMANCE_CHART_GRID_COLOR } from '../utils/performanceHealth'
 import EquityChartSkeleton from './EquityChartSkeleton'
 import './EquityChart.css'
 
-// Registrar componentes do Chart.js
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Filler)
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Filler,
+  Legend
+)
 
 const CURVE_MARKER_COLOR = '#94a3b8'
 const CURVE_MARKER_BORDER_COLOR = '#1d2026'
+/** Série bruta — neutra, alinhada à paleta atual (sem glow). */
+const GROSS_LINE_COLOR = 'rgba(148, 163, 184, 0.85)'
 
 /**
  * Identifica os pontos críticos da curva para anotar:
@@ -61,30 +72,31 @@ function findCurveMarkers(data) {
 }
 
 /**
- * Componente de gráfico de curva de equity (patrimônio acumulado)
- *
- * @param {Object} props
- * @param {Array} props.labels - Labels do eixo X (datas)
- * @param {Array} props.data - Dados do equity (saldo acumulado)
+ * Curva de equity — modo financeiro (Bruto + Líquido) ou R (com drawdown).
  */
 function EquityChart({
   labels,
   data,
-  drawdownData,
-  datasetLabel = 'Capital Acumulado',
+  grossData = null,
+  drawdownData = null,
+  datasetLabel = 'Líquido',
+  grossLabel = 'Bruto',
+  showDrawdown = false,
   healthTone = 'neutral',
   isLoading
 }) {
   const chartRef = useRef(null)
   const colors = getPerformanceHealthChartColors(healthTone)
+  const hasGross = Array.isArray(grossData) && grossData.length === data.length
+  const hasDrawdown =
+    showDrawdown && Array.isArray(drawdownData) && drawdownData.length === data.length
 
   if (isLoading) {
     return <EquityChartSkeleton />
   }
 
-  // P1.2 — Detecta pico, vale e ponto atual para destacar visualmente
   const markers = findCurveMarkers(data)
-  const isCurrency = !datasetLabel.includes('R')
+  const isCurrency = !datasetLabel.includes('R') || hasGross
 
   const buildMarkerArray = (idx) => {
     if (idx < 0 || idx >= data.length) return null
@@ -95,7 +107,6 @@ function EquityChart({
 
   const peakArr = buildMarkerArray(markers.peakIdx)
   const valleyArr = buildMarkerArray(markers.valleyIdx)
-  // "Hoje" só faz sentido se for diferente do pico/vale (último ponto da série)
   const todayArr =
     markers.todayIdx >= 0 &&
     markers.todayIdx !== markers.peakIdx &&
@@ -110,26 +121,44 @@ function EquityChart({
     return gradient
   }
 
-  const datasets = [
-    {
-      label: datasetLabel,
-      data,
-      borderColor: colors.line,
-      backgroundColor: (context) => {
-        const { chart } = context
-        const { ctx } = chart
-        return createGradient(ctx)
-      },
+  const datasets = []
+
+  if (hasGross) {
+    datasets.push({
+      label: grossLabel,
+      data: grossData,
+      borderColor: GROSS_LINE_COLOR,
+      backgroundColor: 'transparent',
       borderWidth: 2,
-      pointBackgroundColor: '#1d2026',
-      pointBorderColor: colors.pointBorder,
       pointRadius: 0,
-      pointHoverRadius: 6,
-      fill: true,
+      pointHoverRadius: 4,
+      fill: false,
       tension: 0.4,
-      order: 1
+      order: 2
+    })
+  }
+
+  datasets.push({
+    label: datasetLabel,
+    data,
+    borderColor: colors.line,
+    backgroundColor: (context) => {
+      const { chart } = context
+      const { ctx } = chart
+      return createGradient(ctx)
     },
-    {
+    borderWidth: 2,
+    pointBackgroundColor: '#1d2026',
+    pointBorderColor: colors.pointBorder,
+    pointRadius: 0,
+    pointHoverRadius: 6,
+    fill: true,
+    tension: 0.4,
+    order: 1
+  })
+
+  if (hasDrawdown) {
+    datasets.push({
       label: 'Drawdown',
       data: drawdownData,
       borderColor: 'rgba(148, 163, 184, 0.3)',
@@ -139,12 +168,11 @@ function EquityChart({
       pointHoverRadius: 0,
       fill: false,
       tension: 0.4,
-      order: 2,
+      order: 3,
       yAxisID: 'y1'
-    }
-  ]
+    })
+  }
 
-  // P1.2 — Markers (datasets de pontos isolados sobre a curva)
   if (peakArr) {
     datasets.push({
       label: 'Pico',
@@ -204,12 +232,18 @@ function EquityChart({
       ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v)
       : `${v.toFixed(2)}R`
 
+  const legendLabels = hasGross
+    ? [grossLabel, datasetLabel]
+    : ['Pico', 'Vale (DD máx.)', 'Hoje']
+
+  const showLegend = hasGross || peakArr || valleyArr || todayArr
+
   const options = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: peakArr || valleyArr || todayArr ? true : false,
+        display: Boolean(showLegend),
         position: 'top',
         align: 'end',
         labels: {
@@ -222,8 +256,7 @@ function EquityChart({
           boxHeight: 8,
           padding: 12,
           usePointStyle: true,
-          // Mostra na legenda apenas os marcadores Pico/Vale/Hoje
-          filter: (item) => ['Pico', 'Vale (DD máx.)', 'Hoje'].includes(item.text)
+          filter: (item) => legendLabels.includes(item.text)
         }
       },
       tooltip: {
@@ -237,7 +270,6 @@ function EquityChart({
         padding: 12,
         callbacks: {
           label: function (context) {
-            // Suprime datasets sem valor neste índice (markers isolados em outros pontos)
             if (context.parsed.y == null) return null
 
             let label = context.dataset.label || ''
@@ -260,10 +292,10 @@ function EquityChart({
     },
     scales: {
       x: {
-        display: false // Hide X Axis
+        display: false
       },
       y: {
-        beginAtZero: false, // Allow negative values for drawdown
+        beginAtZero: false,
         grid: {
           color: PERFORMANCE_CHART_GRID_COLOR,
           drawBorder: false
@@ -274,7 +306,7 @@ function EquityChart({
             size: 11
           },
           callback: function (value) {
-            if (datasetLabel.includes('R')) {
+            if (!isCurrency) {
               return value.toFixed(1) + 'R'
             }
             return new Intl.NumberFormat('pt-BR', {
@@ -307,8 +339,11 @@ function EquityChart({
 EquityChart.propTypes = {
   labels: PropTypes.arrayOf(PropTypes.string).isRequired,
   data: PropTypes.arrayOf(PropTypes.number).isRequired,
-  drawdownData: PropTypes.arrayOf(PropTypes.number).isRequired,
+  grossData: PropTypes.arrayOf(PropTypes.number),
+  drawdownData: PropTypes.arrayOf(PropTypes.number),
   datasetLabel: PropTypes.string,
+  grossLabel: PropTypes.string,
+  showDrawdown: PropTypes.bool,
   healthTone: PropTypes.oneOf(['negative', 'neutral', 'positive', 'excellent']),
   isLoading: PropTypes.bool
 }

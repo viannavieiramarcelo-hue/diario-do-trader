@@ -143,104 +143,6 @@
   min-height: 0;
 }
 
-/* Estado pendente com barra de progresso (substitui "Coletando Dados" mudo) */
-.matrix-card-pending {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 0 1 auto;
-  width: 100%;
-}
-
-.matrix-card-pending__progress {
-  height: 4px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.matrix-card-pending__bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--cor-texto-suave), var(--cor-texto-secundario));
-  border-radius: 2px;
-  transition: width 0.5s ease;
-}
-
-.matrix-card-pending__hint {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--cor-texto-secundario);
-}
-
-.matrix-card-pending__hint-sub {
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--cor-texto-suave);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Matrix Card - faixa compacta: título no topo, valor + badge numa linha. */
-.matrix-card {
-  background-color: var(--cor-fundo-claro);
-  border: 1px solid var(--cor-borda);
-  border-radius: 12px;
-  padding: 14px 16px 14px 20px;
-  min-height: 92px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-
-.matrix-card:hover {
-  border-color: var(--cor-texto-suave);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-texto-suave) 16%, transparent);
-}
-
-/* Matrix card content row - horizontal layout for value and badge.
-   flex:1 + align-items:center centram value+badge verticalmente abaixo do título. */
-.matrix-card-content {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-/* Estado pendente: conteúdo em coluna, também centralizado verticalmente
-   para alinhar com o valor dos cards liberados (mesma âncora óptica). */
-.matrix-card.collecting .matrix-card-content {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-}
-
-.matrix-card .bento-card-title {
-  font-size: var(--fs-xs);
-}
-
-.matrix-card .bento-card-value {
-  font-size: var(--fs-2xl);
-}
-
-.matrix-card .bento-card-sub {
-  font-size: var(--fs-xs);
-}
-
-.matrix-card .metric-badge {
-  font-size: var(--fs-xs);
-  padding: 2px 6px;
-}
-
 .bento-card.chart-area {
   flex: 1;
   min-height: 200px;
@@ -366,18 +268,6 @@
     grid-template-rows: repeat(2, auto);
     gap: var(--space-4);
   }
-
-  .matrix-card {
-    padding: var(--space-4);
-  }
-
-  .matrix-card .bento-card-title {
-    font-size: var(--fs-xs);
-  }
-
-  .matrix-card .bento-card-value {
-    font-size: var(--fs-2xl);
-  }
 }
 
 @media (max-width: 768px) {
@@ -409,179 +299,6 @@
   .area-matrix {
     grid-template-columns: 1fr;
   }
-}
-
-/* Matrix Card Enhancements — sistema de tom único por card.
-   Em vez de "borrões" radiais multicoloridos (ruído visual), cada card recebe
-   uma tinta de fundo discreta + um trilho de acento vertical, governados por
-   uma única variável --matrix-tone-color. Estética de painel de instrumentos. */
-.matrix-card {
-  position: relative;
-  overflow: hidden;
-  /* Título fixo no topo; conteúdo principal centralizado no espaço restante.
-     Garante ancoragem vertical idêntica entre cards liberados e "coletando". */
-  justify-content: flex-start;
-}
-
-/* Mapa de tom → cor (alinhado às pílulas de status). */
-.matrix-card[data-matrix-tone='excellent'] {
-  --matrix-tone-color: var(--cor-success);
-}
-.matrix-card[data-matrix-tone='good'] {
-  --matrix-tone-color: var(--cor-primaria);
-}
-.matrix-card[data-matrix-tone='neutral'] {
-  --matrix-tone-color: var(--cor-warning);
-}
-.matrix-card[data-matrix-tone='poor'] {
-  --matrix-tone-color: var(--cor-danger);
-}
-.matrix-card[data-matrix-tone='exceptional'] {
-  --matrix-tone-color: var(--cor-acao-ring);
-}
-.matrix-card[data-matrix-tone='neon-green'] {
-  --matrix-tone-color: var(--cor-lime);
-}
-.matrix-card[data-matrix-tone='orange'] {
-  --matrix-tone-color: var(--cor-orange);
-}
-.matrix-card[data-matrix-tone='pending'] {
-  --matrix-tone-color: var(--cor-texto-muted);
-}
-
-/* Tinta de fundo sutil — diagonal curta, some antes da metade do card. */
-.matrix-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--matrix-tone-color, transparent) 10%, transparent),
-    transparent 52%
-  );
-  pointer-events: none;
-  border-radius: 12px;
-  transition: opacity 0.2s ease;
-}
-
-.matrix-card:hover {
-  transform: translateY(-1px);
-}
-
-.matrix-card:hover::before {
-  opacity: 0.65;
-}
-
-/* Trilho de acento vertical à esquerda — leitura imediata da "saúde" do card. */
-.matrix-card__rail {
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--matrix-tone-color, var(--cor-texto-muted));
-  z-index: 1;
-}
-
-.matrix-card .bento-card-title,
-.matrix-card .bento-card-value {
-  position: relative;
-  z-index: 1;
-}
-
-/* Score label — pílula compacta com dot de status. */
-.matrix-score-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  padding: 3px 9px 3px 7px;
-  border-radius: 999px;
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.matrix-score-label__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-.matrix-score-label.excellent {
-  background: rgba(34, 197, 94, 0.15);
-  color: var(--cor-success);
-}
-
-.matrix-score-label.good {
-  background: rgba(59, 130, 246, 0.15);
-  color: var(--cor-primaria);
-}
-
-.matrix-score-label.neutral {
-  background: rgba(245, 158, 11, 0.14);
-  color: var(--cor-warning);
-}
-
-.matrix-score-label.poor {
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--cor-danger-texto);
-}
-
-.matrix-score-label.exceptional {
-  background: var(--cor-acao-tinta-15);
-  color: var(--cor-acao-em-texto);
-}
-
-.matrix-score-label.neon-green {
-  background: rgba(132, 204, 22, 0.15);
-  color: #84cc16;
-  /* Lime 500 */
-}
-
-.matrix-score-label.orange {
-  background: rgba(249, 115, 22, 0.15);
-  color: #f97316;
-  /* Orange 500 */
-}
-
-/* Collecting Data State - Insufficient trades */
-.matrix-card.collecting {
-  border: 1px dashed var(--cor-borda);
-  background: var(--cor-fundo-claro);
-}
-
-.matrix-card.collecting::before {
-  display: none;
-}
-
-.matrix-card.collecting .matrix-card__rail {
-  background: color-mix(in srgb, var(--cor-texto-muted) 55%, transparent);
-}
-
-.matrix-score-label.collecting {
-  background: rgba(128, 128, 128, 0.15);
-  color: var(--cor-texto-terciario);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.03em;
-}
-
-.bento-card-value.collecting {
-  color: var(--cor-texto-terciario);
-  opacity: 0.6;
-}
-
-/* Tooltip styles for matrix cards */
-.matrix-card[title] {
-  cursor: help;
 }
 
 /* Coluna empilhada — largura pelo conteúdo (como cada card em 1fr antes) */
@@ -983,9 +700,12 @@
   flex-direction: column;
   min-height: 400px;
   --chart-accent: var(--cor-texto-muted);
+  /* Toggle R$/R: accent de marca (índigo), independente do health da curva */
+  --segment-accent: var(--cor-acao-em-texto, var(--cor-acao));
+  --segment-accent-fill: var(--cor-acao);
 }
 
-/* Curva de Performance — seletor minimalista (pill + accent dinâmico). */
+/* Curva / Timing — seletor minimalista com accent roxo da marca. */
 .chart-mode-segment {
   position: relative;
   display: inline-flex;
@@ -993,7 +713,7 @@
   flex-shrink: 0;
   padding: 2px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--cor-borda) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--segment-accent-fill, var(--cor-acao)) 28%, var(--cor-borda));
   background: color-mix(in srgb, var(--cor-fundo) 55%, transparent);
 }
 
@@ -1004,8 +724,8 @@
   width: calc(50% - 2px);
   height: calc(100% - 4px);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--chart-accent) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chart-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--segment-accent-fill, var(--cor-acao)) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--segment-accent-fill, var(--cor-acao)) 38%, transparent);
   transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
 }
@@ -1034,15 +754,28 @@
 }
 
 .chart-mode-segment__btn:hover {
-  color: var(--cor-texto-secundario);
+  /* Anula button:hover global (azul primário) */
+  color: var(--cor-acao-em-texto);
+  background: transparent;
+  background-color: transparent;
+  transform: none;
+  box-shadow: none;
 }
 
 .chart-mode-segment__btn.is-active {
-  color: var(--chart-accent);
+  color: var(--segment-accent, var(--cor-acao-em-texto));
+}
+
+.chart-mode-segment__btn.is-active:hover {
+  color: var(--cor-acao-ring);
+  background: transparent;
+  background-color: transparent;
+  transform: none;
+  box-shadow: none;
 }
 
 .chart-mode-segment__btn:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--chart-accent) 55%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--segment-accent-fill, var(--cor-acao)) 55%, transparent);
   outline-offset: 2px;
 }
 
@@ -1725,56 +1458,6 @@ button.btn-cta-atlas--secondary:focus-visible {
   line-height: 1.45;
 }
 
-/* ============================================
-   P2.5 — Análise Avançada (Colapsável)
-   ============================================ */
-.stats-advanced-details {
-  background-color: var(--cor-fundo-claro);
-  border: 1px solid var(--cor-borda);
-  border-radius: 12px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-
-.stats-advanced-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
-  cursor: pointer;
-  user-select: none;
-  background-color: var(--cor-fundo-secundario);
-  transition: background-color 0.2s ease;
-}
-
-.stats-advanced-summary:hover {
-  background-color: var(--cor-fundo-hover);
-}
-
-.stats-advanced-summary::-webkit-details-marker {
-  display: none;
-}
-
-.stats-advanced-title {
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--cor-texto);
-}
-
-.stats-advanced-hint {
-  font-size: var(--fs-sm);
-  color: var(--cor-texto-suave);
-}
-
-.stats-advanced-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bento-gap);
-  padding: var(--space-5);
-  border-top: 1px solid var(--cor-borda);
-  background-color: var(--cor-fundo);
-}
-
 /* ==========================================================================
    Performance Hero Row — 3 cards (Resultado / Taxa de Acerto / Indicadores)
    ========================================================================== */
@@ -2163,159 +1846,296 @@ button.btn-cta-atlas--secondary:focus-visible {
   background: color-mix(in srgb, var(--cor-borda) 72%, transparent);
 }
 
-/* Indicadores — painel 2×2 com acento por quadrante (fundo neutro, sem gradiente). */
-.perf-hero-card--indicators {
-  --indicators-pane-divider: color-mix(in srgb, var(--cor-borda) 48%, transparent);
-}
-
-.perf-indicators-badge {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--cor-texto-secundario);
-  font-variant-numeric: tabular-nums;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cor-fundo) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--cor-borda) 85%, transparent);
-  white-space: nowrap;
-}
-
-.perf-indicators-badge strong {
-  color: var(--cor-texto);
-  font-weight: 700;
-}
-
-.perf-indicators-badge__preview {
-  font-weight: 600;
-  color: var(--cor-warning);
-  text-transform: lowercase;
-}
-
-/* Indicadores — painel 2×2 com cruz central (quadrantes iguais). */
-.perf-hero-card--indicators .perf-hero-card__body--indicators {
-  flex: 1 1 auto;
-  min-height: 0;
-  justify-content: center;
-}
-
-.perf-indicators-pane {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--indicators-pane-divider, color-mix(in srgb, var(--cor-borda) 48%, transparent));
-  font-variant-numeric: tabular-nums;
-}
-
-.perf-indicators-pane__cell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 6px;
-  padding: clamp(10px, 3cqi, 14px) clamp(11px, 3.2cqi, 15px);
-  min-width: 0;
-  min-height: 0;
-  background: var(--cor-fundo-claro);
-  cursor: help;
-  overflow: hidden;
-}
-
-/* Trilho lateral esquerdo — acento alinhado ao tom semântico da métrica. */
-.perf-indicators-pane__cell[data-matrix-tone]::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 0;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--indicator-accent);
-  opacity: 0.62;
-}
-
-.perf-indicators-pane__cell[data-matrix-tone='poor'] {
-  --indicator-accent: var(--priority-risk);
-}
-
-.perf-indicators-pane__cell[data-matrix-tone='caution'] {
-  --indicator-accent: var(--cor-warning);
-}
-
-.perf-indicators-pane__cell[data-matrix-tone='good'] {
-  --indicator-accent: var(--cor-success);
-}
-
-.perf-indicators-pane__cell[data-matrix-tone='excellent'] {
-  --indicator-accent: var(--cor-primaria);
-}
-
-.perf-indicators-pane__label {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--cor-texto-suave);
-  line-height: 1.2;
-  min-width: 0;
-}
-
-/* Label com tinta suave da mesma cor do valor/filete — reforço sem ruído. */
-.perf-indicators-pane__cell[data-matrix-tone] .perf-indicators-pane__label {
-  color: color-mix(in srgb, var(--indicator-accent) 44%, var(--cor-texto-suave));
-}
-
-.perf-indicators-pane__value {
-  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
-  font-feature-settings: 'tnum';
-  font-size: clamp(1rem, 5.2cqi, 1.35rem);
-  font-weight: 800;
-  line-height: 1.05;
-  color: var(--indicator-accent, var(--cor-texto));
-  letter-spacing: -0.03em;
-}
-
-.perf-indicators-pane__cell[data-matrix-tone] .perf-indicators-pane__suffix {
-  color: color-mix(in srgb, var(--indicator-accent) 78%, var(--cor-texto-secundario));
-}
-
-.perf-indicators-pane__suffix {
-  margin-left: 1px;
-  font-size: 0.72em;
-  font-weight: 700;
-  color: var(--cor-texto-secundario);
-}
-
-.perf-indicators-pane__pending {
-  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
-  font-feature-settings: 'tnum';
-  font-size: clamp(0.9rem, 4.5cqi, 1.05rem);
-  font-weight: 700;
-  line-height: 1.05;
-  color: var(--cor-texto-muted);
-}
-
-.perf-indicators-pane__cell--locked .perf-indicators-pane__label {
-  color: var(--cor-texto-muted);
-}
-
 @container perf-hero-card (max-width: 280px) {
-  .perf-indicators-pane__value {
-    font-size: 0.95rem;
-  }
-
   .perf-hero-net-value .kpi-hero-value__amount {
     font-size: 1.55rem;
   }
 }
 
+/* ========================================
+   COCKPIT LAYOUT — Fase 1 (shell)
+   ======================================== */
+
+.stats-page-container--cockpit {
+  gap: var(--space-4);
+  /* Espaço para o FAB do ATLAS não cobrir o slot de Timing */
+  padding-bottom: calc(var(--space-6) + 72px);
+}
+
+.stats-page-container--cockpit .atlas-chat-fab,
+.stats-page-container--cockpit .atlas-chat-window {
+  bottom: 28px;
+  right: 28px;
+}
+
+.cockpit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: 4px 2px 2px;
+}
+
+.cockpit-header__brand {
+  min-width: min(100%, 16rem);
+  flex: 1 1 16rem;
+}
+
+.cockpit-header__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--cor-texto);
+}
+
+.cockpit-header__subtitle {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  color: var(--cor-texto-suave);
+}
+
+.cockpit-header__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.cockpit-trades-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cor-acao) 35%, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-acao) 14%, var(--cor-fundo-claro));
+  color: var(--cor-acao-em-texto);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cockpit-trades-badge strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.cockpit-trades-badge--filtered {
+  border-color: color-mix(in srgb, var(--cor-warning, #f59e0b) 45%, var(--cor-borda));
+  background: color-mix(in srgb, var(--cor-warning, #f59e0b) 12%, var(--cor-fundo-claro));
+}
+
+/* ATLAS — CTA do header alinhado à toolbar (altura/raio dos filtros e badge). */
+.cockpit-atlas-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--cor-acao) 42%, var(--cor-borda));
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cor-acao) 28%, var(--cor-fundo-claro)) 0%,
+      color-mix(in srgb, var(--cor-acao) 12%, var(--cor-fundo-claro)) 100%
+    );
+  color: var(--cor-acao-em-texto);
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.cockpit-atlas-btn__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--cor-acao) 42%, transparent);
+  color: #e0e7ff;
+  flex-shrink: 0;
+}
+
+.cockpit-atlas-btn__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.05;
+  min-width: 0;
+}
+
+.cockpit-atlas-btn__brand {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-acao-ring);
+}
+
+.cockpit-atlas-btn__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--cor-texto);
+  white-space: nowrap;
+}
+
+.cockpit-atlas-btn:hover {
+  border-color: color-mix(in srgb, var(--cor-acao) 65%, var(--cor-borda));
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cor-acao) 38%, var(--cor-fundo-claro)) 0%,
+      color-mix(in srgb, var(--cor-acao) 18%, var(--cor-fundo-claro)) 100%
+    );
+  color: var(--cor-acao-em-texto);
+  transform: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-acao) 22%, transparent);
+}
+
+.cockpit-atlas-btn:hover .cockpit-atlas-btn__label {
+  color: #fff;
+}
+
+.cockpit-atlas-btn:active {
+  background: color-mix(in srgb, var(--cor-acao) 32%, var(--cor-fundo-claro));
+  transform: none;
+  box-shadow: none;
+}
+
+.cockpit-atlas-btn:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .cockpit-atlas-btn__label {
+    max-width: 6.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.cockpit-active-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.stats-content--cockpit {
+  padding-right: 4px;
+}
+
+.cockpit-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bento-gap, var(--space-4));
+  padding-bottom: var(--space-4);
+}
+
+.cockpit-slot--alerts:not(:has(.cockpit-alert-strip)) {
+  display: none;
+}
+
+.cockpit-hero {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 2.1fr);
+  gap: var(--bento-gap, var(--space-4));
+  align-items: stretch;
+}
+
+.cockpit-hero__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bento-gap, var(--space-4));
+  min-width: 0;
+}
+
+.cockpit-hero__result .perf-hero-card {
+  flex: 1 1 auto;
+}
+
+.cockpit-hero__curve {
+  min-width: 0;
+  min-height: 280px;
+  --segment-accent: var(--cor-acao-em-texto, var(--cor-acao));
+  --segment-accent-fill: var(--cor-acao);
+}
+
+.cockpit-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bento-gap, var(--space-4));
+  align-items: stretch;
+}
+
+.cockpit-triad__motor,
+.cockpit-triad__setups,
+.cockpit-triad__discipline {
+  min-width: 0;
+}
+
+.cockpit-triad__motor .stats-motor,
+.cockpit-triad__setups .bento-card,
+.cockpit-triad__discipline {
+  height: 100%;
+}
+
+.cockpit-hero__curve.bento-card.area-chart {
+  grid-column: auto;
+  grid-row: auto;
+  min-height: 300px;
+}
+
+.cockpit-triad__discipline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cockpit-triad__discipline .stats-discipline {
+  flex: 1;
+}
+
+@media (max-width: 1100px) {
+  .cockpit-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .cockpit-triad {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .cockpit-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cockpit-header__toolbar {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .cockpit-filter-btn__label {
+    max-width: 8rem;
+  }
+}
 

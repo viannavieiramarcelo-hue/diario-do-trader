@@ -79,6 +79,76 @@
   height: 400px;
 }
 
+/* Cockpit skeleton (Fase 1) */
+.cockpit-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cockpit-skeleton__alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cockpit-skeleton__alert-full {
+  height: 72px;
+  border-radius: 12px;
+}
+
+.cockpit-skeleton__alerts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cockpit-skeleton__alert-half {
+  height: 64px;
+  border-radius: 12px;
+}
+
+.cockpit-skeleton__hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 2.1fr);
+  gap: 16px;
+}
+
+.cockpit-skeleton__result {
+  min-height: 220px;
+  height: auto;
+}
+
+.cockpit-skeleton__curve {
+  min-height: 220px;
+  height: 100%;
+  border-radius: 16px;
+}
+
+.cockpit-skeleton__triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cockpit-skeleton__triad .stats-card-skeleton {
+  min-height: 180px;
+  height: auto;
+}
+
+.cockpit-skeleton__timing {
+  height: 160px;
+  border-radius: 16px;
+}
+
+@media (max-width: 1100px) {
+  .cockpit-skeleton__hero,
+  .cockpit-skeleton__triad,
+  .cockpit-skeleton__alerts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .chart-skeleton {
   background: var(--cor-fundo-card);
   border: 1px solid var(--cor-borda);

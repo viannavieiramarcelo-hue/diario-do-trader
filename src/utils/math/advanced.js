@@ -653,10 +653,9 @@ export const calculateStatsByHour = (trades) => {
 
     // Tenta extrair a hora (0-23)
     try {
-      const date = new Date(trade.datetime_entrada)
+      const date = new Date(String(trade.datetime_entrada).replace(' ', 'T'))
       if (isNaN(date.getTime())) return
 
-      // Formatar como "09:00 - 10:00"
       const hour = date.getHours()
       const hourLabel = `${hour.toString().padStart(2, '0')}:00`
 
@@ -719,7 +718,7 @@ export const calculateStatsByDayOfWeek = (trades) => {
     if (!trade.datetime_entrada) return
 
     try {
-      const date = new Date(trade.datetime_entrada)
+      const date = new Date(String(trade.datetime_entrada).replace(' ', 'T'))
       if (isNaN(date.getTime())) return
 
       const dayName = dayNames[date.getDay()]

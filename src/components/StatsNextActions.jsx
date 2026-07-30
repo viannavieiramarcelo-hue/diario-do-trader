@@ -1,79 +1,128 @@
 import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Info,
+  ShieldAlert,
+  TrendingDown
+} from 'lucide-react'
 import { buildNextActions } from '../utils/math/index'
 import './StatsNextActions.css'
 
+function toneIcon(tone) {
+  switch (tone) {
+    case 'danger':
+      return AlertTriangle
+    case 'warning':
+      return TrendingDown
+    case 'positive':
+      return ShieldAlert
+    default:
+      return Info
+  }
+}
+
+function handleCtaNavigate(navigate, cta) {
+  if (!cta?.action) return
+  const { action } = cta
+  if (action.startsWith('go-diary-direction-')) {
+    const direction = action.endsWith('long') ? 'long' : 'short'
+    navigate('/', { state: { filterDirection: direction, fromStatsPage: true } })
+    return
+  }
+  if (action.startsWith('go-diary-setup:')) {
+    const setupName = action.slice('go-diary-setup:'.length)
+    navigate('/', { state: { filterSetup: setupName, fromStatsPage: true } })
+    return
+  }
+  if (action === 'go-diary-uncategorized') {
+    navigate('/', { state: { focusOnIncomplete: true, fromStatsPage: true } })
+  }
+}
+
+function AlertCard({ action, featured = false, onCta }) {
+  const tone = action.tone || 'neutral'
+  const Icon = toneIcon(tone)
+
+  return (
+    <article
+      className={[
+        'cockpit-alert-card',
+        `cockpit-alert-card--${tone}`,
+        featured ? 'cockpit-alert-card--featured' : null
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <div className="cockpit-alert-card__icon" aria-hidden>
+        <Icon size={featured ? 20 : 18} strokeWidth={2} />
+      </div>
+      <div className="cockpit-alert-card__body">
+        <h3 className="cockpit-alert-card__title">{action.title}</h3>
+        <p className="cockpit-alert-card__detail">{action.detail}</p>
+      </div>
+      {action.cta ? (
+        <button
+          type="button"
+          className="cockpit-alert-card__cta"
+          onClick={() => onCta?.(action.cta)}
+          aria-label={action.cta.label}
+        >
+          {action.cta.label}
+          <ArrowUpRight size={14} aria-hidden />
+        </button>
+      ) : null}
+    </article>
+  )
+}
+
+AlertCard.propTypes = {
+  action: PropTypes.shape({
+    id: PropTypes.string,
+    title: PropTypes.string,
+    detail: PropTypes.string,
+    tone: PropTypes.string,
+    cta: PropTypes.shape({
+      label: PropTypes.string,
+      action: PropTypes.string
+    })
+  }).isRequired,
+  featured: PropTypes.bool,
+  onCta: PropTypes.func
+}
+
 /**
- * Painel "Próximas Ações" — fecha a Página de Performance com até 3 ações
- * concretas, derivadas dos stats. Cada ação tem CTA navegável.
- *
- * O componente é silencioso quando não há ações suficientes (página sem dados
- * ou trader com tudo equilibrado).
+ * Faixa de alertas do Cockpit — top 3 ações de `buildNextActions`
+ * como bento cards (1 full-width + até 2 lado a lado).
  */
 function StatsNextActions({ stats }) {
   const navigate = useNavigate()
-
   const actions = useMemo(() => buildNextActions(stats, { topN: 3 }), [stats])
 
   if (!actions || actions.length === 0) return null
 
-  const handleCta = (action) => {
-    if (!action) return
-    if (action.action.startsWith('go-diary-direction-')) {
-      const direction = action.action.endsWith('long') ? 'long' : 'short'
-      navigate('/', { state: { filterDirection: direction, fromStatsPage: true } })
-    } else if (action.action.startsWith('go-diary-setup:')) {
-      const setupName = action.action.slice('go-diary-setup:'.length)
-      navigate('/', { state: { filterSetup: setupName, fromStatsPage: true } })
-    } else if (action.action === 'go-diary-uncategorized') {
-      navigate('/', { state: { focusOnIncomplete: true, fromStatsPage: true } })
-    }
-  }
+  const [primary, ...secondary] = actions
+  const onCta = (cta) => handleCtaNavigate(navigate, cta)
 
   return (
-    <section className="bento-card stats-next-actions" aria-labelledby="stats-next-actions-heading">
-      <div className="bento-card-header stats-next-actions__card-header">
-        <div className="bento-card-title-row">
-          <h2 id="stats-next-actions-heading" className="bento-card-title">
-            Próximas ações da semana
-          </h2>
+    <section className="cockpit-alert-strip" aria-label="Próximas ações prioritárias">
+      <AlertCard action={primary} featured onCta={onCta} />
+      {secondary.length > 0 ? (
+        <div
+          className={[
+            'cockpit-alert-strip__secondary',
+            secondary.length === 1 ? 'cockpit-alert-strip__secondary--single' : null
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {secondary.map((action) => (
+            <AlertCard key={action.id} action={action} onCta={onCta} />
+          ))}
         </div>
-        <span className="bento-card-sub">
-          {actions.length} {actions.length === 1 ? 'ação' : 'ações'}
-        </span>
-      </div>
-      <p className="stats-next-actions__lead">
-        Top movimentos priorizados pelo impacto. Derivados automaticamente do recorte atual — use
-        como pauta da sua revisão semanal.
-      </p>
-
-      <ol className="stats-next-actions__list">
-        {actions.map((a, idx) => (
-          <li
-            key={a.id}
-            className={`stats-next-actions__item stats-next-actions__item--${a.tone || 'neutral'}`}
-          >
-            <span className="stats-next-actions__rank">{idx + 1}</span>
-            <div className="stats-next-actions__body">
-              <h3 className="stats-next-actions__action-title">{a.title}</h3>
-              <p className="stats-next-actions__action-detail">{a.detail}</p>
-            </div>
-            {a.cta && (
-              <button
-                type="button"
-                className="stats-next-actions__cta"
-                onClick={() => handleCta(a.cta)}
-                aria-label={a.cta.label}
-              >
-                {a.cta.label}
-                <ArrowUpRight size={14} aria-hidden />
-              </button>
-            )}
-          </li>
-        ))}
-      </ol>
+      ) : null}
     </section>
   )
 }
