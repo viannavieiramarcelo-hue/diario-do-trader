@@ -1,6 +1,6 @@
 import { Suspense, lazy, Fragment } from 'react'
 
-import { CheckSquare, Loader2, Trash2, X } from 'lucide-react'
+import { CheckSquare, Loader2, Plus, Trash2, Upload, X } from 'lucide-react'
 
 import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
@@ -106,72 +106,46 @@ function DiaryPage() {
             filterPreset={filterPreset}
           />
         </div>
-        <div className="diary-header-actions">
+        <div className="diary-header-actions" role="group" aria-label="Ações do diário">
           {!isSelectionMode && trades.length > 0 && (
             <button
               type="button"
               onClick={enterSelectionMode}
-              className="diary-select-mode"
+              className="diary-action diary-action--ghost"
               title="Selecionar múltiplos trades para excluir"
               aria-label="Ativar modo de seleção de trades"
               disabled={isLoading}
             >
-              <CheckSquare size={17} aria-hidden="true" />
-              <span className="diary-select-mode__label">Selecionar</span>
+              <CheckSquare size={16} strokeWidth={2} aria-hidden="true" />
+              <span className="diary-action__label">Selecionar</span>
             </button>
           )}
           <button
             type="button"
             onClick={handleOpenImport}
-            className="diary-import-csv"
+            className="diary-action diary-action--outline"
             title="Importar trades de relatório CSV do Profit Pro"
             aria-label="Importar trades do Profit Pro via arquivo CSV"
             disabled={isLoading}
           >
-            <svg
-              className="diary-import-csv__icon"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+            <Upload
+              className="diary-action__icon diary-action__icon--accent"
+              size={16}
+              strokeWidth={2.25}
               aria-hidden="true"
-            >
-              <path
-                d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="diary-import-csv__label">Importar Profit</span>
+            />
+            <span className="diary-action__label">Importar Profit</span>
           </button>
           <button
             type="button"
             onClick={openNewForm}
-            className="diary-new-trade"
+            className="diary-action diary-action--primary"
             title={newTradeButtonTitle}
             aria-label="Registrar novo trade no diário"
             disabled={isLoading}
           >
-            <svg
-              className="diary-new-trade__icon"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 5v14M5 12h14"
-                stroke="currentColor"
-                strokeWidth="2.25"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="diary-new-trade__label">Novo Trade</span>
+            <Plus size={17} strokeWidth={2.5} aria-hidden="true" />
+            <span className="diary-action__label">Novo Trade</span>
           </button>
         </div>
       </header>

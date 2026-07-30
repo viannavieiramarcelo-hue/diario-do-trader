@@ -31,62 +31,161 @@
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.diary-import-csv {
+/*
+ * Ações do header — hierarquia em 3 níveis (ghost / outline / primary).
+ * Anula o button:hover azul global do main.css.
+ */
+.diary-action {
   box-sizing: border-box;
-  height: auto;
-  min-height: 44px;
   margin: 0;
   display: inline-flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border: 1px solid var(--cor-borda-light);
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: 9999px;
-  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  background-color: transparent;
+  color: var(--cor-texto);
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  color: var(--cor-texto);
-  background-color: transparent;
-  transition: all 150ms ease;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
 }
 
-.diary-import-csv__icon {
+.diary-action svg {
   flex-shrink: 0;
   display: block;
-  color: var(--cor-primaria-light);
 }
 
-.diary-import-csv__label {
+.diary-action__label {
   flex-shrink: 0;
 }
 
-.diary-import-csv:hover:not(:disabled) {
-  background-color: var(--cor-hover-overlay);
-  border-color: var(--cor-primaria);
-  color: var(--cor-texto-white);
+.diary-action__icon--accent {
+  color: var(--cor-primaria-light, #38bdf8);
 }
 
-.diary-import-csv:focus-visible {
-  outline: 2px solid var(--cor-primaria);
+.diary-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Ghost — Selecionar */
+.diary-action--ghost {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--cor-texto-suave);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.diary-action--ghost:hover:not(:disabled) {
+  color: var(--cor-texto);
+  background: transparent;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.diary-action--ghost:active:not(:disabled) {
+  color: var(--cor-texto-secundario);
+  background: transparent;
+  transform: none;
+}
+
+.diary-action--ghost:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cor-acao-ring) 70%, transparent);
   outline-offset: 2px;
 }
 
-.diary-import-csv:active:not(:disabled) {
-  transform: scale(0.98);
+/* Outline — Importar Profit */
+.diary-action--outline {
+  padding: 0 18px;
+  border-color: color-mix(in srgb, var(--cor-borda) 92%, var(--cor-texto-suave));
+  background: transparent;
+  color: var(--cor-texto);
 }
 
-.diary-import-csv:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
+.diary-action--outline:hover:not(:disabled) {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--cor-borda) 70%, var(--cor-texto-secundario));
+  background: color-mix(in srgb, var(--cor-fundo-claro) 70%, transparent);
+  background-color: color-mix(in srgb, var(--cor-fundo-claro) 70%, transparent);
+  box-shadow: none;
+  transform: none;
+}
+
+.diary-action--outline:hover:not(:disabled) .diary-action__icon--accent {
+  color: var(--cor-primaria-light, #38bdf8);
+}
+
+.diary-action--outline:active:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-fundo-claro) 90%, transparent);
+  transform: none;
+  box-shadow: none;
+}
+
+.diary-action--outline:focus-visible {
+  outline: 2px solid var(--cor-primaria-light, #38bdf8);
+  outline-offset: 2px;
+}
+
+/* Primary — Novo Trade */
+.diary-action--primary {
+  padding: 0 20px;
+  border-color: transparent;
+  color: #fff;
+  background: var(--cor-acao);
+  background-color: var(--cor-acao);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.diary-action--primary:hover:not(:disabled) {
+  color: #fff;
+  background: var(--cor-acao-hover);
+  background-color: var(--cor-acao-hover);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.diary-action--primary:active:not(:disabled) {
+  background: var(--cor-acao-active);
+  background-color: var(--cor-acao-active);
+  transform: none;
+  box-shadow: none;
+}
+
+.diary-action--primary:focus-visible {
+  outline: 2px solid var(--cor-acao-ring);
+  outline-offset: 3px;
+}
+
+.diary-action--primary:disabled {
+  opacity: 0.5;
 }
 
 @media (max-width: 1024px) {
@@ -126,81 +225,6 @@
   font-weight: 500;
   color: var(--cor-texto-suave);
   letter-spacing: 0.01em;
-}
-
-/*
- * CTA “Novo Trade” no header do diário.
- * Classe dedicada (diary-new-trade): o main.css tinha .btn-new-trade como botão 42×42
- * e quebrava qualquer outro uso do mesmo nome.
- */
-.diary-new-trade {
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
-  min-height: 44px;
-  margin: 0;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 24px;
-  border: none;
-  border-radius: 9999px;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: #fff;
-  background-color: var(--cor-acao);
-  /*
-   * Sombra dupla: 1px curta para profundidade real + halo indigo
-   * sutil para o sentimento de CTA. Mantém o botão "premium" sem
-   * o glow exagerado que existia (alpha 0.55 sobre 14px de blur).
-   */
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 4px 12px rgba(67, 56, 202, 0.25);
-  transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.12s ease;
-}
-
-.diary-new-trade__icon {
-  flex-shrink: 0;
-  display: block;
-  color: inherit;
-}
-
-.diary-new-trade__label {
-  flex-shrink: 0;
-}
-
-.diary-new-trade:hover:not(:disabled) {
-  background-color: var(--cor-acao-hover);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    0 6px 18px rgba(67, 56, 202, 0.35);
-}
-
-.diary-new-trade:active:not(:disabled) {
-  background-color: var(--cor-acao-active);
-  transform: scale(0.98);
-}
-
-.diary-new-trade:focus-visible {
-  outline: 2px solid var(--cor-acao-ring);
-  outline-offset: 3px;
-}
-
-.diary-new-trade:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  box-shadow: none;
 }
 
 .modal-loader-overlay {
@@ -476,41 +500,6 @@
 
 /* ============ Seleção múltipla (exclusão em lote) ============ */
 
-.diary-select-mode {
-  box-sizing: border-box;
-  height: auto;
-  min-height: 44px;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--cor-texto-secundario);
-  background-color: transparent;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.diary-select-mode:hover:not(:disabled) {
-  color: var(--cor-texto);
-  background-color: var(--cor-hover-overlay);
-}
-
-.diary-select-mode:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .diary-selection-bar {
   position: sticky;
   top: 0;
@@ -628,7 +617,17 @@
     justify-content: center;
   }
 
-  .diary-select-mode__label {
+  .diary-action--ghost .diary-action__label {
     display: none;
+  }
+
+  .diary-action--ghost {
+    padding: 0 8px;
+    min-width: 36px;
+  }
+
+  .diary-action--outline,
+  .diary-action--primary {
+    padding: 0 14px;
   }
 }
