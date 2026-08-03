@@ -64,7 +64,7 @@ function MotorMetric({
         .filter(Boolean)
         .join(' ')}
       data-matrix-tone={unlocked ? tone : undefined}
-      title={unlocked ? tooltip : undefined}
+      title={tooltip || undefined}
     >
       <span className="stats-motor__metric-label">{label}</span>
       {unlocked ? (
@@ -171,7 +171,6 @@ function StatsMotor({ stats }) {
             <StatsCoveragePaused
               variant="inline"
               samplePending={{
-                title: 'Amostra insuficiente',
                 reason: 'Fator Lucro exige mais trades fechados.',
                 progressLabel: `${closed} de ${MIN_TRADES.profitFactor}`
               }}
@@ -184,13 +183,18 @@ function StatsMotor({ stats }) {
           value={netExpectancy != null ? netExpectancy.toFixed(2) : '—'}
           suffix="R"
           tone={expectancyTone}
-          tooltip={matrixTooltip(MATRIX_TOOLTIPS.expectancy)}
+          tooltip={
+            expectancyUnlocked
+              ? matrixTooltip(MATRIX_TOOLTIPS.expectancy)
+              : !expectancySampleOk
+                ? sampleLockedTooltip(rValid, MIN_TRADES.expectancy, 'com R válido')
+                : expectancyGate.reason
+          }
           lockContent={
             !expectancySampleOk ? (
               <StatsCoveragePaused
                 variant="inline"
                 samplePending={{
-                  title: 'Amostra insuficiente',
                   reason: 'Precisa de trades com stop (R válido).',
                   progressLabel: `${rValid} de ${MIN_TRADES.expectancy}`
                 }}

@@ -1,29 +1,48 @@
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, NotebookPen } from 'lucide-react'
 import './StatsCoveragePaused.css'
 
+function shortPausedLabel(evaluation) {
+  if (!evaluation) return 'Pausada'
+  if (evaluation.code === 'trailing_gap' || evaluation.code === 'recent_drift') {
+    return 'Dados recentes incompletos'
+  }
+  if (evaluation.code === 'global_low') {
+    return evaluation.pendingLabel || 'Cobertura insuficiente'
+  }
+  if (evaluation.code === 'no_sample') {
+    return 'Sem dados'
+  }
+  return evaluation.pendingLabel || 'Pausada'
+}
+
 /**
- * Estado de métrica pausada por cobertura insuficiente / drift qualitativo.
- * CTA leva ao Diário com filtro de incompletos.
+ * Estado minimalista de métrica pausada / coletando.
+ * Motivo completo vai no title (hover); CTA é um link discreto.
  */
 export default function StatsCoveragePaused({
   evaluation,
-  variant = 'card',
+  variant = 'inline',
   samplePending = null
 }) {
   const navigate = useNavigate()
 
+  const goDiary = (event) => {
+    event?.stopPropagation?.()
+    navigate('/', { state: { focusOnIncomplete: true, fromStatsPage: true } })
+  }
+
   if (samplePending) {
+    const tip = [samplePending.reason, samplePending.progressLabel].filter(Boolean).join(' · ')
     return (
-      <div className={`stats-cov-paused stats-cov-paused--${variant}`} role="status">
-        <p className="stats-cov-paused__eyebrow">Coletando amostra</p>
-        <p className="stats-cov-paused__title">{samplePending.title}</p>
-        {samplePending.reason ? (
-          <p className="stats-cov-paused__reason">{samplePending.reason}</p>
-        ) : null}
+      <div
+        className={`stats-cov-paused stats-cov-paused--${variant} stats-cov-paused--sample`}
+        role="status"
+        title={tip || undefined}
+      >
+        <span className="stats-cov-paused__status">Coletando</span>
         {samplePending.progressLabel ? (
-          <p className="stats-cov-paused__progress">{samplePending.progressLabel}</p>
+          <span className="stats-cov-paused__value">{samplePending.progressLabel}</span>
         ) : null}
       </div>
     )
@@ -31,37 +50,25 @@ export default function StatsCoveragePaused({
 
   if (!evaluation || evaluation.ok) return null
 
-  const goDiary = () => {
-    navigate('/', { state: { focusOnIncomplete: true, fromStatsPage: true } })
-  }
+  const statusLine = shortPausedLabel(evaluation)
+  const tip = evaluation.reason || evaluation.ctaHint || statusLine
 
   return (
     <div
       className={`stats-cov-paused stats-cov-paused--${variant}`}
       role="status"
       data-reason={evaluation.code}
+      title={tip}
     >
-      <div className="stats-cov-paused__icon" aria-hidden="true">
-        <AlertTriangle size={variant === 'inline' ? 14 : 18} strokeWidth={2} />
+      <div className="stats-cov-paused__main">
+        <span className="stats-cov-paused__status">Pausada</span>
+        {variant === 'banner' || variant === 'panel' ? (
+          <span className="stats-cov-paused__detail">{statusLine}</span>
+        ) : null}
       </div>
-      <div className="stats-cov-paused__copy">
-        <p className="stats-cov-paused__eyebrow">Métrica pausada</p>
-        <p className="stats-cov-paused__title">{evaluation.title}</p>
-        {variant !== 'inline' ? (
-          <p className="stats-cov-paused__reason">{evaluation.reason}</p>
-        ) : (
-          <p className="stats-cov-paused__reason stats-cov-paused__reason--short">
-            {evaluation.pendingLabel || evaluation.ctaHint}
-          </p>
-        )}
-      </div>
-      <button type="button" className="stats-cov-paused__cta" onClick={goDiary}>
-        <NotebookPen size={14} aria-hidden="true" />
-        <span>{evaluation.ctaLabel}</span>
+      <button type="button" className="stats-cov-paused__cta" onClick={goDiary} title={tip}>
+        Completar
       </button>
-      {variant !== 'inline' ? (
-        <p className="stats-cov-paused__hint">{evaluation.ctaHint}</p>
-      ) : null}
     </div>
   )
 }
@@ -76,9 +83,9 @@ StatsCoveragePaused.propTypes = {
     ctaLabel: PropTypes.string,
     ctaHint: PropTypes.string
   }),
-  variant: PropTypes.oneOf(['card', 'panel', 'inline', 'banner']),
+  variant: PropTypes.oneOf(['inline', 'row', 'banner', 'panel']),
   samplePending: PropTypes.shape({
-    title: PropTypes.string.isRequired,
+    title: PropTypes.string,
     reason: PropTypes.string,
     progressLabel: PropTypes.string
   })

@@ -23,31 +23,30 @@ function ProgressMetric({ title, hint, unlocked, valueNode, pctFill, tone, toolt
       ]
         .filter(Boolean)
         .join(' ')}
-      title={unlocked ? tooltip : undefined}
+      title={tooltip || undefined}
     >
       <div className="stats-discipline__metric-row">
         <span className="stats-discipline__metric-title">{title}</span>
-        {unlocked ? <span className="stats-discipline__metric-value">{valueNode}</span> : null}
+        {unlocked ? (
+          <span className="stats-discipline__metric-value">{valueNode}</span>
+        ) : (
+          <div className="stats-discipline__lock">{lockNode}</div>
+        )}
       </div>
 
-      {unlocked ? (
-        <>
-          <div className="stats-discipline__bar" aria-hidden>
-            <div
-              className="stats-discipline__bar-fill"
-              style={{ width: `${Math.max(0, Math.min(100, Number(pctFill) || 0))}%` }}
-            />
-          </div>
-          {hint ? (
-            <p className="stats-discipline__hint">
-              <TrendingDown size={12} aria-hidden />
-              <span>{hint}</span>
-            </p>
-          ) : null}
-        </>
-      ) : (
-        <div className="stats-discipline__lock">{lockNode}</div>
-      )}
+      <div className="stats-discipline__bar" aria-hidden>
+        <div
+          className="stats-discipline__bar-fill"
+          style={{ width: `${Math.max(0, Math.min(100, Number(pctFill) || 0))}%` }}
+        />
+      </div>
+
+      {unlocked && hint ? (
+        <p className="stats-discipline__hint">
+          <TrendingDown size={12} aria-hidden />
+          <span>{hint}</span>
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -105,7 +104,7 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
     ? Number.isFinite(rorPct)
       ? Math.min(100, rorPct * 4)
       : 0
-    : 0
+    : Math.min(100, (rValid / MIN_TRADES.riskOfRuin) * 100)
 
   const rorHint = rorUnlocked
     ? Number.isFinite(rorPct)
@@ -129,19 +128,26 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
           hint={disciplineHint}
           unlocked={disciplineUnlocked}
           valueNode={`${Number.isFinite(disciplineValue) ? disciplineValue.toFixed(1) : '—'}%`}
-          pctFill={disciplineValue}
           tone={disciplineUnlocked ? disciplineTone : 'caution'}
           tooltip={
-            hasPlanData
-              ? matrixTooltip(MATRIX_TOOLTIPS.planAdherence)
-              : matrixTooltip(MATRIX_TOOLTIPS.stopDiscipline)
+            disciplineUnlocked
+              ? hasPlanData
+                ? matrixTooltip(MATRIX_TOOLTIPS.planAdherence)
+                : matrixTooltip(MATRIX_TOOLTIPS.stopDiscipline)
+              : !disciplineSampleOk
+                ? `Faltam ${Math.max(0, MIN_TRADES.discipline - disciplineSample)} trades (atual ${disciplineSample} de ${MIN_TRADES.discipline}).`
+                : disciplineGate.reason
+          }
+          pctFill={
+            disciplineUnlocked
+              ? disciplineValue
+              : Math.min(100, (disciplineSample / MIN_TRADES.discipline) * 100)
           }
           lockNode={
             !disciplineSampleOk ? (
               <StatsCoveragePaused
-                variant="card"
+                variant="row"
                 samplePending={{
-                  title: 'Amostra insuficiente',
                   reason: hasPlanData
                     ? 'Aderência ao plano precisa de mais trades com o campo preenchido.'
                     : 'Disciplina precisa de mais trades com stop (R válido).',
@@ -149,7 +155,7 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
                 }}
               />
             ) : (
-              <StatsCoveragePaused variant="card" evaluation={disciplineGate} />
+              <StatsCoveragePaused variant="row" evaluation={disciplineGate} />
             )
           }
         />
@@ -161,19 +167,24 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
           valueNode={rorValueNode}
           pctFill={rorBarFill}
           tone={rorTone}
-          tooltip={matrixTooltip(MATRIX_TOOLTIPS.riskOfRuin)}
+          tooltip={
+            rorUnlocked
+              ? matrixTooltip(MATRIX_TOOLTIPS.riskOfRuin)
+              : !rorSampleOk
+                ? `Faltam ${Math.max(0, MIN_TRADES.riskOfRuin - rValid)} trades com R válido (atual ${rValid} de ${MIN_TRADES.riskOfRuin}).`
+                : rorGate.reason
+          }
           lockNode={
             !rorSampleOk ? (
               <StatsCoveragePaused
-                variant="card"
+                variant="row"
                 samplePending={{
-                  title: 'Amostra insuficiente',
                   reason: 'Ruína exige série maior com R válido para ser estatisticamente útil.',
                   progressLabel: `${rValid} de ${MIN_TRADES.riskOfRuin}`
                 }}
               />
             ) : (
-              <StatsCoveragePaused variant="card" evaluation={rorGate} />
+              <StatsCoveragePaused variant="row" evaluation={rorGate} />
             )
           }
         />

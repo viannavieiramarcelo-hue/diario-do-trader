@@ -95,12 +95,11 @@ function StatsSetups({ stats }) {
         </div>
       ) : !setupCoverageOk && namedSetups.length === 0 ? (
         <div className="setup-empty-state" role="status">
-          <StatsCoveragePaused variant="card" evaluation={setupGate} />
+          <StatsCoveragePaused variant="panel" evaluation={setupGate} />
           {noSetupRow ? (
             <p className="stats-raiox__orphan-note">
               <AlertTriangle size={14} aria-hidden />
-              {noSetupRow.totalTrades} trades em «Sem Setup (Indisciplina)» — preencha o Diário para
-              destravar o raio-X.
+              {noSetupRow.totalTrades} em «Sem Setup» — complete no Diário para destravar.
             </p>
           ) : null}
         </div>

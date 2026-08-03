@@ -105,13 +105,9 @@
 
 .stats-motor__metric--locked {
   border-style: dashed;
-  opacity: 0.92;
-  min-height: 118px;
-  justify-content: flex-start;
-}
-
-.stats-motor__metric--locked .stats-cov-paused--inline {
-  margin-top: 2px;
+  border-color: color-mix(in srgb, var(--cor-borda) 85%, transparent);
+  opacity: 0.95;
+  min-height: 72px;
 }
 
 .stats-motor__behavioral {
