@@ -42,12 +42,24 @@ export async function fetchAnalyzeTrade(narrativa) {
   return runAtlasAction(() => invokeAtlasFunction('atlas-analyze', { narrativa: narrativa.trim() }))
 }
 
-export async function fetchGenerateWeeklyReport(statsPayload) {
+/**
+ * @param {object} statsPayload
+ * @param {{ windowLabel?: string, previousReports?: unknown[] }} [options]
+ */
+export async function fetchGenerateWeeklyReport(statsPayload, options = {}) {
   if (!statsPayload || typeof statsPayload !== 'object') {
     return fail('Payload de estatísticas inválido.')
   }
 
-  return runAtlasAction(() => invokeAtlasFunction('atlas-report', { statsPayload }))
+  const body = { statsPayload }
+  if (typeof options.windowLabel === 'string' && options.windowLabel.trim()) {
+    body.windowLabel = options.windowLabel.trim()
+  }
+  if (Array.isArray(options.previousReports) && options.previousReports.length > 0) {
+    body.previousReports = options.previousReports
+  }
+
+  return runAtlasAction(() => invokeAtlasFunction('atlas-report', body))
 }
 
 export async function fetchAtlasChat({ message, history, contextData }) {

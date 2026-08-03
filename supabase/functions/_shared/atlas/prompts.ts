@@ -47,14 +47,41 @@ ${narrativaBruta}
 """`
 }
 
-export function buildWeeklyReportPrompt(statsPayload: Record<string, unknown>): string {
-  return `Você é o ATLAS, um mentor sênior de Price Action focado na metodologia Al Brooks e em psicologia de trading.
-Sua missão é gerar um relatório de revisão de desempenho para o trader com base nos dados estatísticos e comportamentais agregados.
+export type WeeklyReportPromptOptions = {
+  windowLabel?: string
+  previousReports?: unknown[]
+}
 
-Dados da Sessão/Semana:
+export function buildWeeklyReportPrompt(
+  statsPayload: Record<string, unknown>,
+  options: WeeklyReportPromptOptions = {}
+): string {
+  const windowLabel =
+    typeof options.windowLabel === 'string' && options.windowLabel.trim()
+      ? options.windowLabel.trim()
+      : 'Recorte atual (filtros ativos na Performance)'
+
+  const previousReports = Array.isArray(options.previousReports) ? options.previousReports : []
+  const memoryBlock =
+    previousReports.length > 0
+      ? `Memória de revisões anteriores do mesmo trader (mais recente primeiro).
+Use essa memória para acompanhar evolução, estagnação ou regressão: cite padrões recorrentes, compare a nota/disciplina com revisões passadas e diga se os planos de ação anteriores parecem ter sido incorporados (ou ignorados) nos dados atuais.
+${JSON.stringify(previousReports, null, 2)}`
+      : `Memória de revisões anteriores: nenhuma revisão prévia disponível. Esta é a primeira análise registrada para este trader.`
+
+  return `Você é o ATLAS, um mentor sênior de Price Action focado na metodologia Al Brooks e em psicologia de trading.
+Sua missão é gerar um relatório de revisão de desempenho do trader com base no RECORTE ATUAL COMPLETO — ou seja, o conjunto inteiro de métricas agregadas do período e filtros ativos na página de Performance.
+NÃO restrinja a análise à "semana vigente" a menos que o próprio recorte indicado seja essa semana. Analise o recorte como um todo.
+
+Recorte em análise: ${windowLabel}
+
+Dados estatísticos e comportamentais do recorte (analise o conjunto inteiro):
 ${JSON.stringify(statsPayload, null, 2)}
 
+${memoryBlock}
+
 Sua análise deve ser direta, fria e profissional. Aponte onde ele foi bem, onde vacilou no risco ou na disciplina, e gere um plano de ação tático.
+Quando houver memória de revisões anteriores, incorpore no executive_summary e no action_plan o acompanhamento da evolução (o que mudou, o que se repete, o que ainda precisa ser corrigido).
 O campo 'rating' é uma nota geral de 1 a 10 para o desempenho, considerando não só o financeiro, mas principalmente a disciplina (seguiu plano) e a métrica de qualidade do sistema (Expectativa Matemática / Profit Factor).`
 }
 

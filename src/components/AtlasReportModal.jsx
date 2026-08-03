@@ -25,7 +25,10 @@ import {
   saveAtlasReport,
   deleteAtlasReport
 } from '../services/atlasReportHistoryService'
-import { createReportEntry } from '@shared/atlas/reportHistory.js'
+import {
+  createReportEntry,
+  summarizeReportsForAtlasMemory
+} from '@shared/atlas/reportHistory.js'
 import AtlasByokBanner from './AtlasByokBanner'
 import './AtlasReportModal.css'
 
@@ -91,7 +94,13 @@ AtlasReportLoading.propTypes = {
   activeStep: PropTypes.number.isRequired
 }
 
-export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
+export default function AtlasReportModal({
+  isOpen,
+  onClose,
+  statsPayload,
+  windowLabel = '',
+  windowShortLabel = ''
+}) {
   const [current, setCurrent] = useState(null)
   const [history, setHistory] = useState([])
   const [historyLoaded, setHistoryLoaded] = useState(false)
@@ -105,6 +114,18 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
   const { isAtlasConfigured, isCheckingAtlasAccess } = useAtlasAccess()
   const atlasBlocked = !isCheckingAtlasAccess && !isAtlasConfigured
 
+  const resolveWindowLabel = useCallback(() => {
+    const long = typeof windowLabel === 'string' ? windowLabel.trim() : ''
+    const short = typeof windowShortLabel === 'string' ? windowShortLabel.trim() : ''
+    return long || short || 'Recorte atual'
+  }, [windowLabel, windowShortLabel])
+
+  const resolveWindowShortLabel = useCallback(() => {
+    const short = typeof windowShortLabel === 'string' ? windowShortLabel.trim() : ''
+    const long = typeof windowLabel === 'string' ? windowLabel.trim() : ''
+    return short || long || null
+  }, [windowLabel, windowShortLabel])
+
   const generateReport = useCallback(async () => {
     if (atlasBlocked) return
 
@@ -112,14 +133,21 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
     setHasError(false)
     setView('report')
     try {
-      const res = await generateWeeklyReport(statsPayload)
+      const previousReports = summarizeReportsForAtlasMemory(history)
+      const res = await generateWeeklyReport(statsPayload, {
+        windowLabel: resolveWindowLabel(),
+        previousReports
+      })
       if (!res.success) {
         setHasError(true)
         toast.error(getAtlasErrorToastMessage(res.message))
         return
       }
 
-      const meta = { totalTrades: statsPayload?.totalTrades }
+      const meta = {
+        totalTrades: statsPayload?.totalTrades,
+        windowLabel: resolveWindowShortLabel()
+      }
       const saveRes = await saveAtlasReport(res.data, meta)
       if (saveRes.success) {
         setCurrent(saveRes.data.entry)
@@ -136,7 +164,15 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
     } finally {
       setIsGenerating(false)
     }
-  }, [atlasBlocked, generateWeeklyReport, statsPayload, toast])
+  }, [
+    atlasBlocked,
+    generateWeeklyReport,
+    history,
+    resolveWindowLabel,
+    resolveWindowShortLabel,
+    statsPayload,
+    toast
+  ])
 
   // Carrega o histórico ao abrir; a revisão mais recente vira o conteúdo inicial.
   useEffect(() => {
@@ -376,6 +412,7 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
                             </span>
                             <span className="atlas-report-history__meta">
                               {formatEntryDate(entry.generated_at)}
+                              {entry.window_label ? ` · ${entry.window_label}` : ''}
                               {Number.isFinite(entry.total_trades)
                                 ? ` · ${entry.total_trades} trade${entry.total_trades === 1 ? '' : 's'}`
                                 : ''}
@@ -407,10 +444,11 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
 
               <p className="atlas-report-saved-line">
                 Gerada em <strong>{formatEntryDate(current.generated_at)}</strong>
+                {current.window_label ? ` · ${current.window_label}` : ''}
                 {Number.isFinite(current.total_trades)
                   ? ` · ${current.total_trades} trade${current.total_trades === 1 ? '' : 's'} analisados`
                   : ''}{' '}
-                · salva no histórico
+                · salva na memória do ATLAS
               </p>
 
               <section className="atlas-report-hero" data-rating={ratingTone}>
@@ -510,5 +548,7 @@ export default function AtlasReportModal({ isOpen, onClose, statsPayload }) {
 AtlasReportModal.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
-  statsPayload: PropTypes.object.isRequired
+  statsPayload: PropTypes.object.isRequired,
+  windowLabel: PropTypes.string,
+  windowShortLabel: PropTypes.string
 }

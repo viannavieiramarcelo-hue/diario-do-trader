@@ -306,6 +306,8 @@ function StatsPage() {
           isOpen={isAtlasModalOpen}
           onClose={() => setIsAtlasModalOpen(false)}
           statsPayload={stats}
+          windowLabel={statsWindowLabel}
+          windowShortLabel={statsWindowShortLabel}
         />
       )}
 

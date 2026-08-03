@@ -74,8 +74,20 @@ export async function analyzeTradeNarrative(
   return stripAtlasInternalFields(parsed)
 }
 
-export async function generateWeeklyReport(apiKey: string, statsPayload: Record<string, unknown>) {
-  const prompt = buildWeeklyReportPrompt(statsPayload)
+export type GenerateWeeklyReportOptions = {
+  windowLabel?: string
+  previousReports?: unknown[]
+}
+
+export async function generateWeeklyReport(
+  apiKey: string,
+  statsPayload: Record<string, unknown>,
+  options: GenerateWeeklyReportOptions = {}
+) {
+  const prompt = buildWeeklyReportPrompt(statsPayload, {
+    windowLabel: options.windowLabel,
+    previousReports: options.previousReports
+  })
   return generateJsonContent<Record<string, unknown>>({
     apiKey,
     prompt,

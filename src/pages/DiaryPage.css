@@ -216,7 +216,11 @@
 
 .app-header--diary h1 {
   margin: 0;
-  line-height: 1.2;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--cor-texto);
 }
 
 .diary-header-subtitle {

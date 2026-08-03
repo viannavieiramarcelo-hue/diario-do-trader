@@ -11,7 +11,8 @@ import {
 
 export const atlasClient = {
   analyzeTrade: (narrativa) => fetchAnalyzeTrade(narrativa),
-  generateWeeklyReport: (statsPayload) => fetchGenerateWeeklyReport(statsPayload),
+  generateWeeklyReport: (statsPayload, options) =>
+    fetchGenerateWeeklyReport(statsPayload, options),
   chat: (payload) => fetchAtlasChat(payload),
   reviewTrade: (tradePayload) => fetchReviewTrade(tradePayload)
 }

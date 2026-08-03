@@ -9,6 +9,8 @@ const FUNCTION_NAME = 'atlas-report'
 
 type ReportBody = {
   statsPayload?: Record<string, unknown>
+  windowLabel?: string
+  previousReports?: unknown[]
 }
 
 Deno.serve(async (req) => {
@@ -28,7 +30,10 @@ Deno.serve(async (req) => {
     }
 
     const { apiKey } = await resolveGeminiApiKey(supabase, userId)
-    const result = await generateWeeklyReport(apiKey, body.statsPayload)
+    const result = await generateWeeklyReport(apiKey, body.statsPayload, {
+      windowLabel: typeof body.windowLabel === 'string' ? body.windowLabel : undefined,
+      previousReports: Array.isArray(body.previousReports) ? body.previousReports : []
+    })
 
     return ok(result, req)
   } catch (err) {

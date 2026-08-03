@@ -1,9 +1,11 @@
 import {
   ATLAS_REPORT_HISTORY_LIMIT,
+  ATLAS_REPORT_MEMORY_LIMIT,
   createReportEntry,
   normalizeReportHistory,
   prependReportEntry,
-  removeReportEntry
+  removeReportEntry,
+  summarizeReportsForAtlasMemory
 } from '../reportHistory.js'
 
 const validReport = {
@@ -51,17 +53,57 @@ describe('reportHistory', () => {
 
   describe('createReportEntry()', () => {
     test('gera id, timestamp e metadados', () => {
-      const entry = createReportEntry(validReport, { totalTrades: 42 })
+      const entry = createReportEntry(validReport, {
+        totalTrades: 42,
+        windowLabel: 'Todo o histórico'
+      })
       expect(entry.id).toEqual(expect.any(String))
       expect(entry.id.length).toBeGreaterThan(0)
       expect(new Date(entry.generated_at).getTime()).not.toBeNaN()
       expect(entry.total_trades).toBe(42)
+      expect(entry.window_label).toBe('Todo o histórico')
       expect(entry.report).toBe(validReport)
     })
 
     test('totalTrades inválido vira null', () => {
       expect(createReportEntry(validReport, {}).total_trades).toBeNull()
       expect(createReportEntry(validReport, { totalTrades: NaN }).total_trades).toBeNull()
+    })
+  })
+
+  describe('summarizeReportsForAtlasMemory()', () => {
+    test('compacta entradas e limita quantidade', () => {
+      const longText = 'x'.repeat(400)
+      const history = Array.from({ length: ATLAS_REPORT_MEMORY_LIMIT + 3 }, (_, i) =>
+        makeEntry({
+          id: `e${i}`,
+          window_label: 'Esta semana',
+          report: {
+            ...validReport,
+            title: `Rev ${i}`,
+            rating: 6,
+            executive_summary: longText,
+            strengths: ['a', 'b', 'c', 'd'],
+            weaknesses: ['w1', 'w2'],
+            action_plan: ['p1', 'p2', 'p3', 'p4'],
+            psychological_feedback: longText
+          }
+        })
+      )
+
+      const memory = summarizeReportsForAtlasMemory(history)
+      expect(memory).toHaveLength(ATLAS_REPORT_MEMORY_LIMIT)
+      expect(memory[0].title).toBe('Rev 0')
+      expect(memory[0].window_label).toBe('Esta semana')
+      expect(memory[0].strengths).toEqual(['a', 'b', 'c'])
+      expect(memory[0].action_plan).toEqual(['p1', 'p2', 'p3'])
+      expect(memory[0].executive_summary.length).toBeLessThanOrEqual(280)
+      expect(memory[0].executive_summary.endsWith('…')).toBe(true)
+    })
+
+    test('histórico vazio ou inválido retorna []', () => {
+      expect(summarizeReportsForAtlasMemory(null)).toEqual([])
+      expect(summarizeReportsForAtlasMemory([])).toEqual([])
     })
   })
 

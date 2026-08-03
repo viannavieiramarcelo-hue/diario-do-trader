@@ -9,8 +9,11 @@ import { sanitizeStatsPayloadForAtlas } from '../utils/atlasPayload'
 export function useAtlas() {
   const analyzeTrade = useCallback((narrativa) => atlasClient.analyzeTrade(narrativa), [])
 
-  const generateWeeklyReport = useCallback((statsPayload) => {
-    return atlasClient.generateWeeklyReport(sanitizeStatsPayloadForAtlas(statsPayload))
+  const generateWeeklyReport = useCallback((statsPayload, options = {}) => {
+    return atlasClient.generateWeeklyReport(sanitizeStatsPayloadForAtlas(statsPayload), {
+      windowLabel: options.windowLabel,
+      previousReports: options.previousReports
+    })
   }, [])
 
   const chat = useCallback(({ message, history, contextData }) => {

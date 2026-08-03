@@ -11,6 +11,19 @@ export const ATLAS_REPORT_HISTORY_KEY = 'atlas_report_history'
 /** Máximo de revisões guardadas por usuário (evita crescer sem limite no KV). */
 export const ATLAS_REPORT_HISTORY_LIMIT = 20
 
+/** Quantas revisões anteriores entram na memória do prompt do ATLAS. */
+export const ATLAS_REPORT_MEMORY_LIMIT = 8
+
+const MEMORY_TEXT_MAX = 280
+
+function truncateMemoryText(value, max = MEMORY_TEXT_MAX) {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  if (trimmed.length <= max) return trimmed
+  return `${trimmed.slice(0, max - 1).trimEnd()}…`
+}
+
 function isValidEntry(entry) {
   return Boolean(
     entry &&
@@ -73,4 +86,32 @@ export function prependReportEntry(history, entry, limit = ATLAS_REPORT_HISTORY_
  */
 export function removeReportEntry(history, id) {
   return normalizeReportHistory(history).filter((entry) => entry.id !== id)
+}
+
+/**
+ * Compacta o histórico para a memória do ATLAS (tokens limitados).
+ * Mais recente primeiro.
+ * @param {unknown} history
+ * @param {number} [limit]
+ * @returns {Array<object>}
+ */
+export function summarizeReportsForAtlasMemory(history, limit = ATLAS_REPORT_MEMORY_LIMIT) {
+  const max = Math.max(1, Number.isFinite(limit) ? limit : ATLAS_REPORT_MEMORY_LIMIT)
+  return normalizeReportHistory(history)
+    .slice(0, max)
+    .map((entry) => {
+      const report = entry.report || {}
+      return {
+        generated_at: entry.generated_at,
+        window_label: entry.window_label ?? null,
+        total_trades: entry.total_trades ?? null,
+        rating: Number.isFinite(report.rating) ? report.rating : null,
+        title: typeof report.title === 'string' ? report.title : null,
+        executive_summary: truncateMemoryText(report.executive_summary),
+        strengths: Array.isArray(report.strengths) ? report.strengths.slice(0, 3) : [],
+        weaknesses: Array.isArray(report.weaknesses) ? report.weaknesses.slice(0, 3) : [],
+        action_plan: Array.isArray(report.action_plan) ? report.action_plan.slice(0, 3) : [],
+        psychological_feedback: truncateMemoryText(report.psychological_feedback)
+      }
+    })
 }
