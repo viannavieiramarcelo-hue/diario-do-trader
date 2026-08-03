@@ -6,12 +6,8 @@ import {
   getExpectancyTone,
   getIndicatorsSystemHealth
 } from '../utils/indicatorTones'
-import {
-  MAX_MISSING_OPTIONAL_DATA,
-  meetsCoverage,
-  missingCount,
-  coverageBlockedMessage
-} from '../utils/stats/dataCoverage'
+import { evaluateCoverage } from '../utils/stats/dataCoverage'
+import StatsCoveragePaused from './StatsCoveragePaused'
 import './StatsMotor.css'
 
 const MIN_TRADES = {
@@ -50,7 +46,7 @@ function getPayoffTone(ratio) {
 
 function sampleLockedTooltip(current, required, sampleHint) {
   const sampleLabel = sampleHint ? ` ${sampleHint}` : ''
-  return `Faltam ${Math.max(0, required - current)} trade(s)${sampleLabel} para liberar (atual ${current}/${required}).`
+  return `Faltam ${Math.max(0, required - current)} trade(s)${sampleLabel} para liberar (atual ${current} de ${required}).`
 }
 
 function MotorMetric({
@@ -60,7 +56,7 @@ function MotorMetric({
   suffix = '',
   tone = 'caution',
   tooltip,
-  pendingLabel
+  lockContent = null
 }) {
   return (
     <div
@@ -68,7 +64,7 @@ function MotorMetric({
         .filter(Boolean)
         .join(' ')}
       data-matrix-tone={unlocked ? tone : undefined}
-      title={tooltip}
+      title={unlocked ? tooltip : undefined}
     >
       <span className="stats-motor__metric-label">{label}</span>
       {unlocked ? (
@@ -77,7 +73,7 @@ function MotorMetric({
           {suffix ? <span className="stats-motor__metric-suffix">{suffix}</span> : null}
         </span>
       ) : (
-        <span className="stats-motor__metric-pending">{pendingLabel}</span>
+        lockContent
       )}
     </div>
   )
@@ -90,12 +86,11 @@ MotorMetric.propTypes = {
   suffix: PropTypes.string,
   tone: PropTypes.string,
   tooltip: PropTypes.string,
-  pendingLabel: PropTypes.string
+  lockContent: PropTypes.node
 }
 
 /**
  * Card "O Motor (Sistema)" — Tx. Acerto, Payoff, Fator Lucro, Expect. Líq.
- * + rodapé de métricas comportamentais (estrutura; dados na Fase 6).
  */
 function StatsMotor({ stats }) {
   if (!stats) return null
@@ -116,18 +111,9 @@ function StatsMotor({ stats }) {
   const rawNetExpectancy = Number(stats.expectancyR?.value) - Number(stats.breakevenR)
   const netExpectancy = Number.isFinite(rawNetExpectancy) ? rawNetExpectancy : null
   const expectancySampleOk = rValid >= MIN_TRADES.expectancy
-  const expectancyCoverageOk = meetsCoverage(coverage, 'stop')
-  const expectancyUnlocked = expectancySampleOk && expectancyCoverageOk
-  const expectancyMissing = missingCount(coverage, 'stop')
+  const expectancyGate = evaluateCoverage(coverage, 'stop', 'a Expectativa Líquida')
+  const expectancyUnlocked = expectancySampleOk && expectancyGate.ok
   const expectancyTone = getExpectancyTone(netExpectancy)
-
-  const expectancyLockTooltip = !expectancySampleOk
-    ? sampleLockedTooltip(rValid, MIN_TRADES.expectancy, 'com R válido')
-    : coverageBlockedMessage(coverage, 'stop', 'esta métrica')
-
-  const expectancyPending = !expectancySampleOk
-    ? `${rValid}/${MIN_TRADES.expectancy}`
-    : `${expectancyMissing}/${MAX_MISSING_OPTIONAL_DATA}`
 
   const pfTooltip = matrixTooltip(
     MATRIX_TOOLTIPS.profitFactor,
@@ -160,7 +146,7 @@ function StatsMotor({ stats }) {
           suffix="%"
           tone={getWinRateTone(winRatePct)}
           tooltip={KPI_TOOLTIPS.winRate}
-          pendingLabel="—"
+          lockContent={<span className="stats-motor__metric-pending">—</span>}
         />
         <MotorMetric
           label="Payoff"
@@ -169,23 +155,28 @@ function StatsMotor({ stats }) {
           suffix="x"
           tone={getPayoffTone(stats.riskReturnRatio)}
           tooltip={KPI_TOOLTIPS.payoff}
-          pendingLabel="—"
+          lockContent={<span className="stats-motor__metric-pending">—</span>}
         />
         <MotorMetric
           label="Fator Lucro"
           unlocked={pfUnlocked}
-          value={
-            Number.isFinite(Number(pfValue))
-              ? Number(pfValue).toFixed(2)
-              : '—'
-          }
+          value={Number.isFinite(Number(pfValue)) ? Number(pfValue).toFixed(2) : '—'}
           tone={pfTone}
           tooltip={
             pfUnlocked
               ? pfTooltip
               : sampleLockedTooltip(closed, MIN_TRADES.profitFactor, 'fechados')
           }
-          pendingLabel={`${closed}/${MIN_TRADES.profitFactor}`}
+          lockContent={
+            <StatsCoveragePaused
+              variant="inline"
+              samplePending={{
+                title: 'Amostra insuficiente',
+                reason: 'Fator Lucro exige mais trades fechados.',
+                progressLabel: `${closed} de ${MIN_TRADES.profitFactor}`
+              }}
+            />
+          }
         />
         <MotorMetric
           label="Expect. Líq."
@@ -193,12 +184,21 @@ function StatsMotor({ stats }) {
           value={netExpectancy != null ? netExpectancy.toFixed(2) : '—'}
           suffix="R"
           tone={expectancyTone}
-          tooltip={
-            expectancyUnlocked
-              ? matrixTooltip(MATRIX_TOOLTIPS.expectancy)
-              : expectancyLockTooltip
+          tooltip={matrixTooltip(MATRIX_TOOLTIPS.expectancy)}
+          lockContent={
+            !expectancySampleOk ? (
+              <StatsCoveragePaused
+                variant="inline"
+                samplePending={{
+                  title: 'Amostra insuficiente',
+                  reason: 'Precisa de trades com stop (R válido).',
+                  progressLabel: `${rValid} de ${MIN_TRADES.expectancy}`
+                }}
+              />
+            ) : (
+              <StatsCoveragePaused variant="inline" evaluation={expectancyGate} />
+            )
           }
-          pendingLabel={expectancyPending}
         />
       </div>
 

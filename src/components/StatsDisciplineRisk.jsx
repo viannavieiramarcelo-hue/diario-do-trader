@@ -2,13 +2,9 @@ import PropTypes from 'prop-types'
 import { TrendingDown } from 'lucide-react'
 import { matrixTooltip, MATRIX_TOOLTIPS } from '../utils/performanceTooltips'
 import { getDisciplineTone, getRiskOfRuinTone } from '../utils/indicatorTones'
-import {
-  MAX_MISSING_OPTIONAL_DATA,
-  meetsCoverage,
-  missingCount,
-  coverageBlockedMessage
-} from '../utils/stats/dataCoverage'
+import { evaluateCoverage } from '../utils/stats/dataCoverage'
 import StatsDailyRiskChip from './StatsDailyRiskChip'
+import StatsCoveragePaused from './StatsCoveragePaused'
 import './StatsDisciplineRisk.css'
 
 const MIN_TRADES = {
@@ -17,21 +13,7 @@ const MIN_TRADES = {
 }
 const PLAN_IDEAL_PCT = 80
 
-function sampleLockedTooltip(current, required, sampleHint) {
-  const sampleLabel = sampleHint ? ` ${sampleHint}` : ''
-  return `Faltam ${Math.max(0, required - current)} trade(s)${sampleLabel} para liberar (atual ${current}/${required}).`
-}
-
-function ProgressMetric({
-  title,
-  hint,
-  unlocked,
-  valueNode,
-  pctFill,
-  tone,
-  tooltip,
-  pendingLabel
-}) {
+function ProgressMetric({ title, hint, unlocked, valueNode, pctFill, tone, tooltip, lockNode }) {
   return (
     <div
       className={[
@@ -41,28 +23,31 @@ function ProgressMetric({
       ]
         .filter(Boolean)
         .join(' ')}
-      title={tooltip}
+      title={unlocked ? tooltip : undefined}
     >
       <div className="stats-discipline__metric-row">
         <span className="stats-discipline__metric-title">{title}</span>
-        <span className="stats-discipline__metric-value">
-          {unlocked ? valueNode : pendingLabel}
-        </span>
+        {unlocked ? <span className="stats-discipline__metric-value">{valueNode}</span> : null}
       </div>
 
-      <div className="stats-discipline__bar" aria-hidden>
-        <div
-          className="stats-discipline__bar-fill"
-          style={{ width: `${Math.max(0, Math.min(100, Number(pctFill) || 0))}%` }}
-        />
-      </div>
-
-      {hint ? (
-        <p className="stats-discipline__hint">
-          <TrendingDown size={12} aria-hidden />
-          <span>{hint}</span>
-        </p>
-      ) : null}
+      {unlocked ? (
+        <>
+          <div className="stats-discipline__bar" aria-hidden>
+            <div
+              className="stats-discipline__bar-fill"
+              style={{ width: `${Math.max(0, Math.min(100, Number(pctFill) || 0))}%` }}
+            />
+          </div>
+          {hint ? (
+            <p className="stats-discipline__hint">
+              <TrendingDown size={12} aria-hidden />
+              <span>{hint}</span>
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <div className="stats-discipline__lock">{lockNode}</div>
+      )}
     </div>
   )
 }
@@ -75,7 +60,7 @@ ProgressMetric.propTypes = {
   pctFill: PropTypes.number,
   tone: PropTypes.string,
   tooltip: PropTypes.string,
-  pendingLabel: PropTypes.node
+  lockNode: PropTypes.node
 }
 
 /**
@@ -88,32 +73,19 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
   const rValid = stats.totalValidRTrades ?? stats.expectancyR?.tradesAnalisados ?? 0
   const hasPlanData = Boolean(stats.planAdherence?.hasData)
 
-  const disciplineSample = hasPlanData
-    ? stats.planAdherence.totalWithData ?? 0
-    : rValid
+  const disciplineSample = hasPlanData ? stats.planAdherence.totalWithData ?? 0 : rValid
   const disciplineCoverageKey = hasPlanData ? 'plan' : 'stop'
   const disciplineSampleOk = disciplineSample >= MIN_TRADES.discipline
-  const disciplineCoverageOk = meetsCoverage(coverage, disciplineCoverageKey)
-  const disciplineUnlocked = disciplineSampleOk && disciplineCoverageOk
+  const disciplineGate = evaluateCoverage(
+    coverage,
+    disciplineCoverageKey,
+    hasPlanData ? 'a Aderência ao Plano' : 'a Disciplina'
+  )
+  const disciplineUnlocked = disciplineSampleOk && disciplineGate.ok
   const disciplineValue = hasPlanData
     ? Number(stats.planAdherence.percentage) || 0
     : Number(stats.riskIntegrity?.percentage) || 0
   const disciplineTone = getDisciplineTone(disciplineValue)
-  const disciplineMissing = missingCount(coverage, disciplineCoverageKey)
-  const disciplinePending = !disciplineSampleOk
-    ? `${disciplineSample}/${MIN_TRADES.discipline}`
-    : `${disciplineMissing}/${MAX_MISSING_OPTIONAL_DATA}`
-  const disciplineTooltip = disciplineUnlocked
-    ? hasPlanData
-      ? matrixTooltip(MATRIX_TOOLTIPS.planAdherence)
-      : matrixTooltip(MATRIX_TOOLTIPS.stopDiscipline)
-    : !disciplineSampleOk
-      ? sampleLockedTooltip(
-          disciplineSample,
-          MIN_TRADES.discipline,
-          hasPlanData ? 'com dado de plano' : 'com stop preenchido (R válido)'
-        )
-      : coverageBlockedMessage(coverage, disciplineCoverageKey, 'esta métrica')
 
   const disciplineHint = !disciplineUnlocked
     ? null
@@ -124,32 +96,16 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
       : 'Integridade de stop (fallback)'
 
   const rorSampleOk = rValid >= MIN_TRADES.riskOfRuin
-  const rorCoverageOk = meetsCoverage(coverage, 'stop')
-  const rorUnlocked = rorSampleOk && rorCoverageOk
+  const rorGate = evaluateCoverage(coverage, 'stop', 'o Risco de Ruína')
+  const rorUnlocked = rorSampleOk && rorGate.ok
   const rorPct = Number(stats.riskOfRuin?.percentage)
   const rorTone = rorUnlocked ? getRiskOfRuinTone(rorPct) : 'poor'
-  const rorMissing = missingCount(coverage, 'stop')
-  const rorPendingNode = !rorSampleOk ? (
-    <>
-      <span className="stats-discipline__metric-value-strong">{rValid}</span>
-      <span className="stats-discipline__metric-value-muted">/{MIN_TRADES.riskOfRuin}</span>
-    </>
-  ) : (
-    `${rorMissing}/${MAX_MISSING_OPTIONAL_DATA}`
-  )
-  const rorTooltip = rorUnlocked
-    ? matrixTooltip(MATRIX_TOOLTIPS.riskOfRuin)
-    : !rorSampleOk
-      ? sampleLockedTooltip(rValid, MIN_TRADES.riskOfRuin, 'com R válido')
-      : coverageBlockedMessage(coverage, 'stop', 'esta métrica')
 
   const rorBarFill = rorUnlocked
     ? Number.isFinite(rorPct)
       ? Math.min(100, rorPct * 4)
       : 0
-    : !rorSampleOk
-      ? Math.min(100, (rValid / MIN_TRADES.riskOfRuin) * 100)
-      : 0
+    : 0
 
   const rorHint = rorUnlocked
     ? Number.isFinite(rorPct)
@@ -157,9 +113,7 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
         ? 'Série de perdas limite estourada em breve'
         : 'Dentro de faixa aceitável'
       : null
-    : !rorSampleOk
-      ? 'Coletando amostra com R válido'
-      : null
+    : null
 
   const rorValueNode = Number.isFinite(rorPct) ? `${rorPct.toFixed(1)}%` : '—'
 
@@ -175,10 +129,29 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
           hint={disciplineHint}
           unlocked={disciplineUnlocked}
           valueNode={`${Number.isFinite(disciplineValue) ? disciplineValue.toFixed(1) : '—'}%`}
-          pctFill={disciplineUnlocked ? disciplineValue : Math.min(100, (disciplineSample / MIN_TRADES.discipline) * 100)}
+          pctFill={disciplineValue}
           tone={disciplineUnlocked ? disciplineTone : 'caution'}
-          tooltip={disciplineTooltip}
-          pendingLabel={disciplinePending}
+          tooltip={
+            hasPlanData
+              ? matrixTooltip(MATRIX_TOOLTIPS.planAdherence)
+              : matrixTooltip(MATRIX_TOOLTIPS.stopDiscipline)
+          }
+          lockNode={
+            !disciplineSampleOk ? (
+              <StatsCoveragePaused
+                variant="card"
+                samplePending={{
+                  title: 'Amostra insuficiente',
+                  reason: hasPlanData
+                    ? 'Aderência ao plano precisa de mais trades com o campo preenchido.'
+                    : 'Disciplina precisa de mais trades com stop (R válido).',
+                  progressLabel: `${disciplineSample} de ${MIN_TRADES.discipline}`
+                }}
+              />
+            ) : (
+              <StatsCoveragePaused variant="card" evaluation={disciplineGate} />
+            )
+          }
         />
 
         <ProgressMetric
@@ -188,8 +161,21 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
           valueNode={rorValueNode}
           pctFill={rorBarFill}
           tone={rorTone}
-          tooltip={rorTooltip}
-          pendingLabel={rorPendingNode}
+          tooltip={matrixTooltip(MATRIX_TOOLTIPS.riskOfRuin)}
+          lockNode={
+            !rorSampleOk ? (
+              <StatsCoveragePaused
+                variant="card"
+                samplePending={{
+                  title: 'Amostra insuficiente',
+                  reason: 'Ruína exige série maior com R válido para ser estatisticamente útil.',
+                  progressLabel: `${rValid} de ${MIN_TRADES.riskOfRuin}`
+                }}
+              />
+            ) : (
+              <StatsCoveragePaused variant="card" evaluation={rorGate} />
+            )
+          }
         />
 
         <div className="stats-discipline__daily">

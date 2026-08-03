@@ -5,7 +5,7 @@
 
 import { toSafeNumber, roundFloat, MAX_SAMPLE_SIZE } from './core'
 import { isSeguiuPlanoNao, isSeguiuPlanoSim } from '@shared/trade/seguiuPlano.js'
-import { MIN_DATA_COVERAGE, MAX_MISSING_OPTIONAL_DATA } from '../stats/dataCoverage'
+import { computeDataCoverage, meetsCoverage } from '../stats/dataCoverage'
 import {
   calculateTradeResult,
   calculateRiskValue,
@@ -553,10 +553,7 @@ export const calculatePlanAdherence = (trades) => {
     (t) => t.seguiu_plano !== null && t.seguiu_plano !== undefined
   )
   const withoutData = closedTrades.length - withData.length
-  const coverageOk =
-    closedTrades.length > 0 &&
-    withoutData <= MAX_MISSING_OPTIONAL_DATA &&
-    withData.length / closedTrades.length >= MIN_DATA_COVERAGE
+  const coverageOk = meetsCoverage(computeDataCoverage(closedTrades), 'plan')
 
   if (withData.length === 0) {
     return {

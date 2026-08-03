@@ -94,16 +94,24 @@
 }
 
 .stats-motor__metric-pending {
-  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
-  font-feature-settings: 'tnum';
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
   color: var(--cor-texto-muted);
+  text-wrap: balance;
+  max-width: 100%;
 }
 
 .stats-motor__metric--locked {
   border-style: dashed;
   opacity: 0.92;
+  min-height: 118px;
+  justify-content: flex-start;
+}
+
+.stats-motor__metric--locked .stats-cov-paused--inline {
+  margin-top: 2px;
 }
 
 .stats-motor__behavioral {

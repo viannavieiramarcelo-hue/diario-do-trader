@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
-import { meetsCoverage, coverageBlockedMessage, missingCount } from '../utils/stats/dataCoverage'
+import { evaluateCoverage } from '../utils/stats/dataCoverage'
+import StatsCoveragePaused from './StatsCoveragePaused'
 import './StatsSetups.css'
 
 const MIN_TRADES_REQUIRED = 15
@@ -69,7 +70,8 @@ function StatsSetups({ stats }) {
 
   if (!stats) return null
 
-  const setupCoverageOk = meetsCoverage(stats.dataCoverage, 'setup')
+  const setupGate = evaluateCoverage(stats.dataCoverage, 'setup', 'o raio-X de setups')
+  const setupCoverageOk = setupGate.ok
   const visibleNamed = expanded
     ? namedSetups
     : namedSetups.slice(0, TOP_VISIBLE_DEFAULT)
@@ -81,14 +83,6 @@ function StatsSetups({ stats }) {
     <div className="bento-card stats-raiox">
       <div className="bento-card-header">
         <span className="bento-card-title">Raio-X de Setups</span>
-        {!setupCoverageOk && hasAnyRow ? (
-          <span
-            className="stats-raiox__coverage-chip"
-            title={coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
-          >
-            {missingCount(stats.dataCoverage, 'setup')} sem setup
-          </span>
-        ) : null}
       </div>
 
       {!hasAnyRow ? (
@@ -101,10 +95,7 @@ function StatsSetups({ stats }) {
         </div>
       ) : !setupCoverageOk && namedSetups.length === 0 ? (
         <div className="setup-empty-state" role="status">
-          <p className="setup-empty-state__title">Coletando raio-X de setups</p>
-          <p className="setup-empty-state__body">
-            {coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
-          </p>
+          <StatsCoveragePaused variant="card" evaluation={setupGate} />
           {noSetupRow ? (
             <p className="stats-raiox__orphan-note">
               <AlertTriangle size={14} aria-hidden />
@@ -116,9 +107,7 @@ function StatsSetups({ stats }) {
       ) : (
         <>
           {!setupCoverageOk ? (
-            <p className="stats-raiox__coverage-banner" role="status">
-              {coverageBlockedMessage(stats.dataCoverage, 'setup', 'o ranking por estratégia')}
-            </p>
+            <StatsCoveragePaused variant="banner" evaluation={setupGate} />
           ) : null}
 
           <div className="stats-raiox__table-wrap">

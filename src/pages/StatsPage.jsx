@@ -4,7 +4,8 @@ import { useTrades } from '../hooks/useTrades'
 import { useAccountCapital } from '../hooks/useAccountCapital'
 import { useStatsPageFilters } from '../hooks/useStatsPageFilters'
 import { getCurvePerformanceTone } from '../utils/performanceHealth'
-import { meetsCoverage, coverageBlockedMessage } from '../utils/stats/dataCoverage'
+import { evaluateCoverage } from '../utils/stats/dataCoverage'
+import StatsCoveragePaused from '../components/StatsCoveragePaused'
 
 import EquityChart from '../components/EquityChart'
 import DataFetchError from '../components/DataFetchError'
@@ -59,6 +60,11 @@ function StatsPage() {
   const curvePerformanceTone = useMemo(
     () => getCurvePerformanceTone(stats, chartMode),
     [stats, chartMode]
+  )
+
+  const rCurveGate = useMemo(
+    () => evaluateCoverage(stats?.dataCoverage, 'stop', 'a curva em R-múltiplos'),
+    [stats?.dataCoverage]
   )
 
   const assetFilterLabel = filters.search && String(filters.search).trim()
@@ -238,7 +244,7 @@ function StatsPage() {
                         showDrawdown={false}
                         healthTone={curvePerformanceTone}
                       />
-                    ) : meetsCoverage(stats.dataCoverage, 'stop') ? (
+                    ) : rCurveGate.ok ? (
                       <EquityChart
                         labels={stats.equityCurveR.labels}
                         data={stats.equityCurveR.data}
@@ -249,14 +255,7 @@ function StatsPage() {
                       />
                     ) : (
                       <div className="chart-coverage-empty" role="status">
-                        <p className="chart-coverage-empty__title">Coletando curva em R</p>
-                        <p className="chart-coverage-empty__body">
-                          {coverageBlockedMessage(
-                            stats.dataCoverage,
-                            'stop',
-                            'a curva em R-múltiplos'
-                          )}
-                        </p>
+                        <StatsCoveragePaused variant="panel" evaluation={rCurveGate} />
                       </div>
                     )}
                   </div>

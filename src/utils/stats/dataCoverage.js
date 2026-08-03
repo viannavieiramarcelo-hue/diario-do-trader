@@ -1,27 +1,88 @@
 /**
  * Cobertura de campos opcionais nos trades fechados.
- * Métricas que dependem desses campos só devem ser liberadas quando
- * a base fechada tem o dado preenchido de forma representativa.
+ *
+ * Filosofia (risco): métricas que dependem de stop/plano/setup só são
+ * confiáveis se a base for representativa — e, sobretudo, se os registros
+ * RECENTES ainda tiverem o dado. Se o trader começar bem e depois só
+ * registrar execução quantitativa, a métrica é pausada para não distorcer.
  */
 
 import { calculateTradeResult } from '../math/tradeResult'
 
-/** Fração mínima de trades fechados com o campo exigido (70%). */
-export const MIN_DATA_COVERAGE = 0.7
+/** @deprecated Preferir COVERAGE_POLICIES[key].globalMinPct */
+export const MIN_DATA_COVERAGE = 0.75
 
 /**
- * Máximo de trades fechados sem o campo exigido.
- * A partir do 5º incompleto a métrica é bloqueada.
+ * Máx. de incompletos consecutivos no fim da amostra (trailing gap).
+ * O 5º trade seguido sem o campo pausa a métrica.
+ * @deprecated Preferir COVERAGE_POLICIES[key].maxTrailingMissing
  */
 export const MAX_MISSING_OPTIONAL_DATA = 4
 
 /**
- * Limiar de trades sem categoria ≈ cobertura insuficiente.
- * Deve permanecer igual a `1 - MIN_DATA_COVERAGE` (literal evita float IEEE).
+ * Limiar de trades sem categoria ≈ cobertura insuficiente (Next Actions).
+ * Mantido alinhado a ~1 − cobertura global típica de setup/plano.
  */
 export const UNCATEGORIZED_THRESHOLD = 0.3
 
-const COVERAGE_KEYS = ['stop', 'target', 'plan', 'setup', 'emotion', 'marketContext']
+/** Tamanho máximo da série recente persistida no objeto de cobertura. */
+export const RECENT_SERIES_CAP = 20
+
+/**
+ * Políticas por campo — calibradas para integridade da métrica.
+ *
+ * - globalMinPct: piso no histórico do recorte
+ * - recentWindow / recentMinPct: integridade da cauda (anti-drift)
+ * - maxTrailingMissing: buraco consecutivo no fim da série
+ *
+ * @type {Record<string, { globalMinPct: number, recentWindow: number, recentMinPct: number, maxTrailingMissing: number }>}
+ */
+export const COVERAGE_POLICIES = {
+  /** Expectativa em R, ruína, curva em R — sem stop o R é ficção. */
+  stop: {
+    globalMinPct: 0.75,
+    recentWindow: 20,
+    recentMinPct: 0.8,
+    maxTrailingMissing: 4
+  },
+  /** Eficiência / ações que dependem de alvo. */
+  target: {
+    globalMinPct: 0.7,
+    recentWindow: 20,
+    recentMinPct: 0.75,
+    maxTrailingMissing: 4
+  },
+  /** Aderência ao plano — comportamento atual importa mais que o passado. */
+  plan: {
+    globalMinPct: 0.7,
+    recentWindow: 15,
+    recentMinPct: 0.75,
+    maxTrailingMissing: 4
+  },
+  /** Ranking por setup. */
+  setup: {
+    globalMinPct: 0.7,
+    recentWindow: 20,
+    recentMinPct: 0.75,
+    maxTrailingMissing: 4
+  },
+  /** Insights emocionais. */
+  emotion: {
+    globalMinPct: 0.65,
+    recentWindow: 20,
+    recentMinPct: 0.7,
+    maxTrailingMissing: 5
+  },
+  /** Insights de contexto de mercado. */
+  marketContext: {
+    globalMinPct: 0.65,
+    recentWindow: 20,
+    recentMinPct: 0.7,
+    maxTrailingMissing: 5
+  }
+}
+
+const COVERAGE_KEYS = Object.keys(COVERAGE_POLICIES)
 
 function hasFilledText(value) {
   return value !== null && value !== undefined && String(value).trim() !== ''
@@ -39,9 +100,37 @@ function hasPlan(trade) {
   return trade.seguiu_plano !== null && trade.seguiu_plano !== undefined
 }
 
-function pct(count, closed) {
-  if (closed <= 0) return 0
-  return count / closed
+function hasSetup(trade) {
+  return hasFilledText(trade.setup)
+}
+
+function hasEmotion(trade) {
+  return hasFilledText(trade.estado_emocional)
+}
+
+function hasMarketContext(trade) {
+  return hasFilledText(trade.contexto_mercado)
+}
+
+const HAS_FIELD = {
+  stop: hasStop,
+  target: hasTarget,
+  plan: hasPlan,
+  setup: hasSetup,
+  emotion: hasEmotion,
+  marketContext: hasMarketContext
+}
+
+function pct(count, total) {
+  if (total <= 0) return 0
+  return count / total
+}
+
+function tradeTimeMs(trade) {
+  const raw = trade?.datetime_saida || trade?.datetime_entrada
+  if (!raw) return 0
+  const parsed = Date.parse(String(raw).replace(' ', 'T'))
+  return Number.isFinite(parsed) ? parsed : 0
 }
 
 /**
@@ -63,18 +152,26 @@ function pct(count, closed) {
  * @property {number} pctSetup
  * @property {number} pctEmotion
  * @property {number} pctMarketContext
+ * @property {Record<CoverageKey, boolean[]>} recentSeries
+ * @property {Record<CoverageKey, number>} trailingMissing
  * @property {number} minCoverage
  * @property {number} maxMissing
  */
 
 /**
- * Calcula cobertura de campos opcionais sobre trades fechados.
+ * Calcula cobertura global + série recente + trailing gap.
  *
  * @param {Array<object>} trades
  * @returns {DataCoverage}
  */
 export function computeDataCoverage(trades = []) {
-  let closed = 0
+  const closedTrades = []
+  for (const trade of trades) {
+    if (!calculateTradeResult(trade).isFechado) continue
+    closedTrades.push(trade)
+  }
+  closedTrades.sort((a, b) => tradeTimeMs(a) - tradeTimeMs(b))
+
   let withStop = 0
   let withTarget = 0
   let withPlan = 0
@@ -82,15 +179,51 @@ export function computeDataCoverage(trades = []) {
   let withEmotion = 0
   let withMarketContext = 0
 
-  for (const trade of trades) {
-    if (!calculateTradeResult(trade).isFechado) continue
-    closed++
-    if (hasStop(trade)) withStop++
-    if (hasTarget(trade)) withTarget++
-    if (hasPlan(trade)) withPlan++
-    if (hasFilledText(trade.setup)) withSetup++
-    if (hasFilledText(trade.estado_emocional)) withEmotion++
-    if (hasFilledText(trade.contexto_mercado)) withMarketContext++
+  const flags = {
+    stop: [],
+    target: [],
+    plan: [],
+    setup: [],
+    emotion: [],
+    marketContext: []
+  }
+
+  for (const trade of closedTrades) {
+    const stop = hasStop(trade)
+    const target = hasTarget(trade)
+    const plan = hasPlan(trade)
+    const setup = hasSetup(trade)
+    const emotion = hasEmotion(trade)
+    const marketContext = hasMarketContext(trade)
+
+    if (stop) withStop++
+    if (target) withTarget++
+    if (plan) withPlan++
+    if (setup) withSetup++
+    if (emotion) withEmotion++
+    if (marketContext) withMarketContext++
+
+    flags.stop.push(stop)
+    flags.target.push(target)
+    flags.plan.push(plan)
+    flags.setup.push(setup)
+    flags.emotion.push(emotion)
+    flags.marketContext.push(marketContext)
+  }
+
+  const closed = closedTrades.length
+  const recentSeries = {}
+  const trailingMissing = {}
+
+  for (const key of COVERAGE_KEYS) {
+    const series = flags[key]
+    recentSeries[key] = series.slice(-RECENT_SERIES_CAP)
+    let trailing = 0
+    for (let i = series.length - 1; i >= 0; i--) {
+      if (series[i]) break
+      trailing++
+    }
+    trailingMissing[key] = trailing
   }
 
   return {
@@ -107,6 +240,8 @@ export function computeDataCoverage(trades = []) {
     pctSetup: pct(withSetup, closed),
     pctEmotion: pct(withEmotion, closed),
     pctMarketContext: pct(withMarketContext, closed),
+    recentSeries,
+    trailingMissing,
     minCoverage: MIN_DATA_COVERAGE,
     maxMissing: MAX_MISSING_OPTIONAL_DATA
   }
@@ -130,6 +265,33 @@ const PCT_BY_KEY = {
   marketContext: 'pctMarketContext'
 }
 
+const FIELD_LABEL_BY_KEY = {
+  stop: 'stop',
+  target: 'stop e alvo',
+  plan: 'aderência ao plano (seguiu o plano)',
+  setup: 'setup',
+  emotion: 'estado emocional',
+  marketContext: 'contexto de mercado'
+}
+
+const FIELD_SHORT_LABEL_BY_KEY = {
+  stop: 'stop',
+  target: 'alvo',
+  plan: 'plano',
+  setup: 'setup',
+  emotion: 'emoção',
+  marketContext: 'contexto'
+}
+
+const CTA_FIELD_HINT = {
+  stop: 'Preencha o stop nos trades incompletos',
+  target: 'Preencha stop e alvo nos trades incompletos',
+  plan: 'Informe se seguiu o plano nos trades incompletos',
+  setup: 'Nomeie o setup nos trades incompletos',
+  emotion: 'Preencha o estado emocional nos trades incompletos',
+  marketContext: 'Preencha o contexto de mercado nos trades incompletos'
+}
+
 /**
  * @param {DataCoverage|null|undefined} coverage
  * @param {CoverageKey} key
@@ -142,47 +304,163 @@ export function missingCount(coverage, key) {
 }
 
 /**
- * Cobertura ok se: % com dado ≥ 70% E incompletos ≤ 4 (o 5º bloqueia).
- *
- * @param {DataCoverage|null|undefined} coverage
- * @param {CoverageKey} key
- * @returns {boolean}
- */
-export function meetsCoverage(coverage, key) {
-  if (!coverage || coverage.closed <= 0) return false
-  if (!COVERAGE_KEYS.includes(key)) return false
-
-  const withCount = coverage[COUNT_BY_KEY[key]] ?? 0
-  const missing = coverage.closed - withCount
-  const maxMissing = coverage.maxMissing ?? MAX_MISSING_OPTIONAL_DATA
-  if (missing > maxMissing) return false
-
-  const pctKey = PCT_BY_KEY[key]
-  const value = coverage[pctKey]
-  const threshold = coverage.minCoverage ?? MIN_DATA_COVERAGE
-  return Number.isFinite(value) && value >= threshold
-}
-
-/**
  * @param {DataCoverage|null|undefined} coverage
  * @param {CoverageKey} key
  * @returns {number} percentual 0–100 arredondado
  */
 export function coveragePercent(coverage, key) {
   if (!coverage) return 0
-  const pctKey = PCT_BY_KEY[key]
-  const value = coverage[pctKey]
+  const value = coverage[PCT_BY_KEY[key]]
   if (!Number.isFinite(value)) return 0
   return Math.round(value * 100)
 }
 
-const FIELD_LABEL_BY_KEY = {
-  stop: 'stop',
-  target: 'stop e alvo',
-  plan: 'aderência ao plano (seguiu o plano)',
-  setup: 'setup',
-  emotion: 'estado emocional',
-  marketContext: 'contexto de mercado'
+function recentSliceStats(coverage, key, windowSize) {
+  const series = coverage?.recentSeries?.[key]
+  if (!Array.isArray(series) || series.length === 0) {
+    return { size: 0, withCount: 0, missing: 0, pct: 0 }
+  }
+  const slice = series.slice(-Math.max(1, windowSize))
+  const withCount = slice.reduce((sum, flag) => sum + (flag ? 1 : 0), 0)
+  const size = slice.length
+  return {
+    size,
+    withCount,
+    missing: size - withCount,
+    pct: pct(withCount, size)
+  }
+}
+
+/**
+ * Avalia se a cobertura permite liberar a métrica + copy de UX.
+ *
+ * @param {DataCoverage|null|undefined} coverage
+ * @param {CoverageKey} key
+ * @param {string} [metricLabel]
+ * @returns {{
+ *   ok: boolean,
+ *   code: 'ok'|'no_sample'|'global_low'|'recent_drift'|'trailing_gap',
+ *   key: CoverageKey|string,
+ *   fieldLabel: string,
+ *   fieldShort: string,
+ *   globalPct: number,
+ *   recentPct: number,
+ *   recentWindow: number,
+ *   missing: number,
+ *   recentMissing: number,
+ *   trailingMissing: number,
+ *   title: string,
+ *   reason: string,
+ *   ctaLabel: string,
+ *   ctaHint: string,
+ *   pendingLabel: string
+ * }}
+ */
+export function evaluateCoverage(coverage, key, metricLabel = 'esta métrica') {
+  const fieldLabel = FIELD_LABEL_BY_KEY[key] || 'os dados necessários'
+  const fieldShort = FIELD_SHORT_LABEL_BY_KEY[key] || 'dado'
+  const policy = COVERAGE_POLICIES[key] || COVERAGE_POLICIES.stop
+  const ctaHint = CTA_FIELD_HINT[key] || 'Complete os registros no Diário'
+  const base = {
+    key,
+    fieldLabel,
+    fieldShort,
+    globalPct: coveragePercent(coverage, key),
+    recentPct: 0,
+    recentWindow: policy.recentWindow,
+    missing: missingCount(coverage, key),
+    recentMissing: 0,
+    trailingMissing: coverage?.trailingMissing?.[key] ?? 0,
+    ctaLabel: 'Completar no Diário',
+    ctaHint
+  }
+
+  if (!coverage || coverage.closed <= 0 || !COVERAGE_KEYS.includes(key)) {
+    return {
+      ...base,
+      ok: false,
+      code: 'no_sample',
+      title: `${metricLabel} pausada`,
+      reason: `Ainda não há trades fechados suficientes com ${fieldLabel} para ${metricLabel} fazer sentido.`,
+      pendingLabel: `Sem ${fieldShort}`
+    }
+  }
+
+  const recent = recentSliceStats(coverage, key, policy.recentWindow)
+  base.recentPct = Math.round(recent.pct * 100)
+  base.recentWindow = recent.size
+  base.recentMissing = recent.missing
+  base.trailingMissing = coverage.trailingMissing?.[key] ?? 0
+
+  const globalPct = coverage[PCT_BY_KEY[key]] ?? 0
+  const trailing = base.trailingMissing
+
+  if (trailing > policy.maxTrailingMissing) {
+    return {
+      ...base,
+      ok: false,
+      code: 'trailing_gap',
+      title: `${metricLabel} pausada`,
+      reason: `Os últimos ${trailing} trades fechados estão sem ${fieldLabel}. Continuar exibindo ${metricLabel} distorceria o diagnóstico — parece que o diário qualitativo foi abandonado.`,
+      pendingLabel: 'Registros recentes incompletos',
+      ctaHint: `${ctaHint} (priorize os mais recentes)`
+    }
+  }
+
+  if (recent.size >= Math.min(8, policy.recentWindow) && recent.pct < policy.recentMinPct) {
+    const needPct = Math.round(policy.recentMinPct * 100)
+    return {
+      ...base,
+      ok: false,
+      code: 'recent_drift',
+      title: `${metricLabel} pausada`,
+      reason: `Nos últimos ${recent.size} trades, só ${base.recentPct}% têm ${fieldLabel} (mín. ${needPct}%). A amostra recente ficou quantitativa demais — ${metricLabel} ficaria enviesada.`,
+      pendingLabel: `${recent.missing} recentes sem ${fieldShort}`
+    }
+  }
+
+  if (globalPct < policy.globalMinPct) {
+    const needPct = Math.round(policy.globalMinPct * 100)
+    return {
+      ...base,
+      ok: false,
+      code: 'global_low',
+      title: `${metricLabel} pausada`,
+      reason: `Só ${base.globalPct}% dos trades fechados têm ${fieldLabel} (mín. ${needPct}%). Complete os registros no Diário para ${metricLabel} voltar a ser exibida.`,
+      pendingLabel: `${base.missing} sem ${fieldShort}`
+    }
+  }
+
+  return {
+    ...base,
+    ok: true,
+    code: 'ok',
+    title: metricLabel,
+    reason: '',
+    pendingLabel: ''
+  }
+}
+
+/**
+ * Cobertura ok se passar nos gates global + recente + trailing.
+ *
+ * @param {DataCoverage|null|undefined} coverage
+ * @param {CoverageKey} key
+ * @returns {boolean}
+ */
+export function meetsCoverage(coverage, key) {
+  return evaluateCoverage(coverage, key).ok
+}
+
+/**
+ * Texto curto no valor bloqueado por cobertura.
+ *
+ * @param {DataCoverage|null|undefined} coverage
+ * @param {CoverageKey} key
+ * @returns {string}
+ */
+export function coveragePendingLabel(coverage, key) {
+  return evaluateCoverage(coverage, key).pendingLabel
 }
 
 /**
@@ -190,19 +468,12 @@ const FIELD_LABEL_BY_KEY = {
  *
  * @param {DataCoverage|null|undefined} coverage
  * @param {CoverageKey} key
- * @param {string} [metricLabel] - ex.: "esta métrica", "a curva em R"
+ * @param {string} [metricLabel]
  * @returns {string}
  */
 export function coverageBlockedMessage(coverage, key, metricLabel = 'esta métrica') {
-  const fieldLabel = FIELD_LABEL_BY_KEY[key] || 'os dados necessários'
-  const missing = missingCount(coverage, key)
-  const maxMissing = coverage?.maxMissing ?? MAX_MISSING_OPTIONAL_DATA
-
-  if (missing > maxMissing) {
-    return `Há ${missing} trades fechados sem ${fieldLabel} (máx. ${maxMissing}). Complete os registros no Diário para ${metricLabel} fazer sentido.`
-  }
-
-  const pct = coveragePercent(coverage, key)
-  const minPct = Math.round((coverage?.minCoverage ?? MIN_DATA_COVERAGE) * 100)
-  return `Só ${pct}% dos trades fechados têm ${fieldLabel} preenchido (mín. ${minPct}%). Complete os registros no Diário para ${metricLabel} fazer sentido.`
+  return evaluateCoverage(coverage, key, metricLabel).reason
 }
+
+/** Exposto para testes / introspecção. */
+export const __coverageInternals = { HAS_FIELD, tradeTimeMs, recentSliceStats }

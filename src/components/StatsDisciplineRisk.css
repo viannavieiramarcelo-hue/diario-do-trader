@@ -75,6 +75,15 @@
   font-size: 1.15rem;
 }
 
+.stats-discipline__lock {
+  min-width: 0;
+}
+
+.stats-discipline__lock .stats-cov-paused--card {
+  min-height: 0;
+  padding: 12px;
+}
+
 .stats-discipline__bar {
   height: 4px;
   border-radius: 999px;
