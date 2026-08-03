@@ -313,9 +313,9 @@ export default function TradeNarrativeTab({ trade, metrics, onEdit }) {
         {/* Níveis — grade 2×2 com ar para as labels */}
         <div className="jrnl-tape" role="group" aria-label="Níveis">
           <StatCell label="Entrada" value={entry} emptyLabel="Não definido" />
+          <StatCell label="Alvo" value={target} tone="target" emptyLabel="Não definido" />
           <StatCell label="Saída" value={exit} emptyLabel="Não definido" />
           <StatCell label="Stop Loss" value={stop} tone="stop" emptyLabel="Não definido" />
-          <StatCell label="Alvo" value={target} tone="target" emptyLabel="Não definido" />
         </div>
 
         {/* Operacional — 3 + 2, sem esmagar rótulos */}

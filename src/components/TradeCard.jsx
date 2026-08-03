@@ -9,15 +9,14 @@ import {
   formatTime,
   OP_BUY
 } from '../utils'
-import { isMetricsOnlyTrade } from '../utils/tradeModalHelpers'
-import { getTradeRiskReward } from '../utils/diaryDiscipline'
+import { isTradeIncomplete } from '../utils/tradeFilters'
 import { Check, Star, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 
 /**
  * Card do Diário — réplica do mockup dark premium:
- * topo (tape à esquerda, horário/fonte à direita) → TESE (setup, contexto,
- * tags) ou box "Execução Quantitativa" → rodapé (R$ + pts à esquerda,
- * RRR à direita).
+ * topo (tape à esquerda, horário/favorito à direita) → tese completa
+ * (setup, contexto, tags) ou box "Execução Quantitativa" quando incompleto
+ * → rodapé com R$ / pts.
  */
 
 function formatPontosLabel(pontos) {
@@ -57,9 +56,8 @@ TradeCardMoney.propTypes = {
 }
 
 /**
- * Corpo para registros só quantitativos (import CSV do Profit):
- * box tracejado "Execução Quantitativa" com entrada/saída/tempo simétricos
- * e CTA para completar o diário.
+ * Corpo para trades incompletos (sem setup e/ou tags comportamentais):
+ * box "Execução Quantitativa" com entrada/saída/tempo e CTA para completar.
  */
 function QuantitativeTradeCard({ trade, result, resultSignal, onEdit }) {
   const duration =
@@ -118,26 +116,18 @@ QuantitativeTradeCard.propTypes = {
   onEdit: PropTypes.func
 }
 
-/** Corpo completo: setup como título, contexto em prosa, tags e rodapé RRR. */
+/** Corpo completo: setup como título, contexto em prosa, tags e P&L. */
 function NarrativeTradeCard({ trade, result, resultSignal }) {
   const { setup, contexto, contexto_mercado, estado_emocional } = trade
-
-  const riskReward = useMemo(() => getTradeRiskReward(trade), [trade])
 
   const setupText = setup?.trim()
   const contextoText = contexto?.trim()
 
-  const { planned, realized, violated } = riskReward
-  const showRRR = Boolean(planned || realized)
-
   return (
     <>
       <div className="trade-card__thesis">
-        <p
-          className={`trade-card__setup${!setupText ? ' trade-card__setup--empty' : ''}`}
-          title={setupText || undefined}
-        >
-          {setupText || 'Sem categorizar'}
+        <p className="trade-card__setup" title={setupText || undefined}>
+          {setupText}
         </p>
         {contextoText ? <p className="trade-card__context">{contextoText}</p> : null}
         {(contexto_mercado || estado_emocional) && (
@@ -152,22 +142,6 @@ function NarrativeTradeCard({ trade, result, resultSignal }) {
 
       <footer className="trade-card__result">
         <TradeCardMoney result={result} resultSignal={resultSignal} />
-        <div className="trade-card__meta">
-          {showRRR && (
-            <p
-              className="trade-card__rrr"
-              title="Risco/retorno planejado (alvo ÷ stop) e executado (resultado ÷ risco)"
-            >
-              {planned ? <>Plan {planned.label}</> : null}
-              {planned && (realized || violated) ? ' vs ' : null}
-              {violated ? (
-                <em className="trade-card__rrr-violated">Violado</em>
-              ) : realized ? (
-                <>Exec {realized.label}</>
-              ) : null}
-            </p>
-          )}
-        </div>
       </footer>
     </>
   )
@@ -190,7 +164,7 @@ function TradeCard({
 }) {
   const { id, ativo, setup, datetime_entrada, tipo_operacao, is_favorite } = trade
 
-  const metricsOnly = isMetricsOnlyTrade(trade)
+  const incomplete = isTradeIncomplete(trade)
   const result = useMemo(() => calculateTradeResult(trade), [trade])
   const { bruto, isFechado } = result
   const resultSignal = !isFechado ? 'open' : bruto >= 0 ? 'gain' : 'loss'
@@ -221,9 +195,7 @@ function TradeCard({
     const direcao = tipo_operacao ? tipo_operacao.toLowerCase() : 'direção não informada'
     const setupTxt = setup?.trim()
       ? `setup ${setup.trim()}`
-      : metricsOnly
-        ? 'registro automático do Profit'
-        : 'sem categorização'
+      : 'execução quantitativa incompleta'
     const resultadoTxt = isFechado
       ? `resultado bruto ${bruto >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(bruto)}`
       : 'trade em aberto'
@@ -232,17 +204,7 @@ function TradeCard({
       ? `Pressione Enter para ${isSelected ? 'desmarcar' : 'selecionar'}.`
       : 'Pressione Enter para abrir.'
     return `Trade ${ativoTxt}, ${direcao}, ${timeLabel}, ${setupTxt}, ${resultadoTxt}. ${acao}`
-  }, [
-    ativo,
-    tipo_operacao,
-    timeLabel,
-    setup,
-    metricsOnly,
-    isFechado,
-    bruto,
-    selectionMode,
-    isSelected
-  ])
+  }, [ativo, tipo_operacao, timeLabel, setup, isFechado, bruto, selectionMode, isSelected])
 
   const SideArrow = isLong ? ArrowUpRight : ArrowDownRight
 
@@ -250,7 +212,7 @@ function TradeCard({
     <article
       className={[
         'trade-card',
-        metricsOnly ? 'trade-card--quant' : '',
+        incomplete ? 'trade-card--quant' : '',
         selectionMode ? 'is-selectable' : '',
         isSelected ? 'is-selected' : ''
       ]
@@ -315,7 +277,7 @@ function TradeCard({
           </span>
         </header>
 
-        {metricsOnly ? (
+        {incomplete ? (
           <QuantitativeTradeCard
             trade={trade}
             result={result}
