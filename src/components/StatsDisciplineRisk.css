@@ -80,16 +80,26 @@
   margin-left: auto;
 }
 
-.stats-discipline__metric--locked .stats-discipline__bar-fill {
-  opacity: 0.28;
-}
-
 .stats-discipline__metric--locked {
-  --disc-accent: var(--cor-texto-muted);
+  --disc-accent: color-mix(in srgb, var(--cor-texto-muted) 80%, var(--cor-primaria) 20%);
 }
 
 .stats-discipline__metric--locked .stats-discipline__metric-row {
-  align-items: center;
+  align-items: flex-start;
+}
+
+.stats-discipline__metric--locked .stats-discipline__metric-title {
+  padding-top: 4px;
+  color: var(--cor-texto-secundario);
+}
+
+.stats-discipline__metric--locked .stats-discipline__bar-fill {
+  opacity: 0.55;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cor-primaria) 55%, var(--cor-texto-muted)),
+    color-mix(in srgb, var(--cor-texto-muted) 70%, transparent)
+  );
 }
 
 .stats-discipline__bar {

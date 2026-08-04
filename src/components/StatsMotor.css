@@ -104,10 +104,21 @@
 }
 
 .stats-motor__metric--locked {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--cor-borda) 85%, transparent);
-  opacity: 0.95;
-  min-height: 72px;
+  position: relative;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--cor-borda) 92%, transparent);
+  background: color-mix(in srgb, var(--cor-fundo) 72%, var(--cor-fundo-claro));
+  min-height: 84px;
+}
+
+.stats-motor__metric--locked::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: color-mix(in srgb, var(--cor-texto-muted) 55%, transparent);
 }
 
 .stats-motor__behavioral {

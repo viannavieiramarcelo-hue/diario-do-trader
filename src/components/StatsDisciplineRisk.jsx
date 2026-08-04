@@ -155,7 +155,7 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
                 }}
               />
             ) : (
-              <StatsCoveragePaused variant="row" evaluation={disciplineGate} />
+              <StatsCoveragePaused variant="row" unit="%" evaluation={disciplineGate} />
             )
           }
         />
@@ -184,7 +184,7 @@ function StatsDisciplineRisk({ stats, trades, accountCapital }) {
                 }}
               />
             ) : (
-              <StatsCoveragePaused variant="row" evaluation={rorGate} />
+              <StatsCoveragePaused variant="row" unit="%" evaluation={rorGate} />
             )
           }
         />

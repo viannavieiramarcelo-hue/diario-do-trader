@@ -194,13 +194,14 @@ function StatsMotor({ stats }) {
             !expectancySampleOk ? (
               <StatsCoveragePaused
                 variant="inline"
+                unit="R"
                 samplePending={{
                   reason: 'Precisa de trades com stop (R válido).',
                   progressLabel: `${rValid} de ${MIN_TRADES.expectancy}`
                 }}
               />
             ) : (
-              <StatsCoveragePaused variant="inline" evaluation={expectancyGate} />
+              <StatsCoveragePaused variant="inline" unit="R" evaluation={expectancyGate} />
             )
           }
         />
