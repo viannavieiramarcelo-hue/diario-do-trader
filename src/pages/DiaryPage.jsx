@@ -262,7 +262,14 @@ function DiaryPage() {
                 const countLabel = `${count} ${count === 1 ? 'trade' : 'trades'}`
                 const daySummary = formatDaySummaryLabel(group.trades)
                 const { totalBruto, closed, open, winRate } = summarizeTradesForDay(group.trades)
-                const summaryTone = closed > 0 ? (totalBruto >= 0 ? 'gain' : 'loss') : 'neutral'
+                const summaryTone =
+                  closed === 0
+                    ? 'neutral'
+                    : totalBruto > 0
+                      ? 'gain'
+                      : totalBruto < 0
+                        ? 'loss'
+                        : 'neutral'
                 const separatorAria = daySummary
                   ? `${group.dateLabel}, ${countLabel}, ${daySummary}`
                   : `${group.dateLabel}, ${countLabel}`

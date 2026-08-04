@@ -52,7 +52,7 @@ TradeCardMoney.propTypes = {
     bruto: PropTypes.number,
     isFechado: PropTypes.bool
   }).isRequired,
-  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open', 'flat']).isRequired
 }
 
 /**
@@ -112,7 +112,7 @@ function QuantitativeTradeCard({ trade, result, resultSignal, onEdit }) {
 QuantitativeTradeCard.propTypes = {
   trade: tradePropType.isRequired,
   result: TradeCardMoney.propTypes.result,
-  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired,
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open', 'flat']).isRequired,
   onEdit: PropTypes.func
 }
 
@@ -150,7 +150,7 @@ function NarrativeTradeCard({ trade, result, resultSignal }) {
 NarrativeTradeCard.propTypes = {
   trade: tradePropType.isRequired,
   result: TradeCardMoney.propTypes.result,
-  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open']).isRequired
+  resultSignal: PropTypes.oneOf(['gain', 'loss', 'open', 'flat']).isRequired
 }
 
 function TradeCard({
@@ -167,7 +167,13 @@ function TradeCard({
   const incomplete = isTradeIncomplete(trade)
   const result = useMemo(() => calculateTradeResult(trade), [trade])
   const { bruto, isFechado } = result
-  const resultSignal = !isFechado ? 'open' : bruto >= 0 ? 'gain' : 'loss'
+  const resultSignal = !isFechado
+    ? 'open'
+    : bruto > 0
+      ? 'gain'
+      : bruto < 0
+        ? 'loss'
+        : 'flat'
   const isLong = tipo_operacao === OP_BUY
   const timeLabel = datetime_entrada ? formatTime(datetime_entrada) : '—'
 
@@ -197,7 +203,9 @@ function TradeCard({
       ? `setup ${setup.trim()}`
       : 'execução quantitativa incompleta'
     const resultadoTxt = isFechado
-      ? `resultado bruto ${bruto >= 0 ? 'positivo' : 'negativo'} ${formatCurrency(bruto)}`
+      ? `resultado bruto ${
+          bruto > 0 ? 'positivo' : bruto < 0 ? 'negativo' : 'neutro (breakeven)'
+        } ${formatCurrency(bruto)}`
       : 'trade em aberto'
     const ativoTxt = ativo || 'ativo desconhecido'
     const acao = selectionMode

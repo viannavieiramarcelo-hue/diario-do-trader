@@ -42,6 +42,10 @@
   border-color: color-mix(in srgb, var(--cor-warning-amber) 28%, var(--cor-borda));
 }
 
+.trade-card[data-result='flat'] {
+  border-color: var(--cor-borda);
+}
+
 /* Faixa lateral mais forte — assinatura do resultado */
 .trade-card::before {
   content: '';
@@ -69,6 +73,10 @@
   background-color: var(--cor-warning-amber);
 }
 
+.trade-card[data-result='flat']::before {
+  background-color: var(--cor-texto-suave);
+}
+
 .trade-card:focus {
   outline: none;
 }
@@ -94,6 +102,10 @@
 
 .trade-card[data-result='open']:hover {
   border-color: color-mix(in srgb, var(--cor-warning-amber) 50%, var(--cor-borda));
+}
+
+.trade-card[data-result='flat']:hover {
+  border-color: color-mix(in srgb, var(--cor-texto-suave) 40%, var(--cor-borda));
 }
 
 .trade-card__body {
@@ -320,6 +332,10 @@
 
 .trade-card__pnl--open {
   color: var(--cor-texto);
+}
+
+.trade-card__pnl--flat {
+  color: var(--cor-texto-secundario);
 }
 
 .trade-card__pts {
