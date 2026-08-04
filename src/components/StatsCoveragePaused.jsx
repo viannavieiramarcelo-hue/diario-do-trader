@@ -1,37 +1,15 @@
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
 import './StatsCoveragePaused.css'
 
-function shortPausedLabel(evaluation) {
-  if (!evaluation) return 'Cobertura insuficiente'
-  if (evaluation.code === 'trailing_gap' || evaluation.code === 'recent_drift') {
-    return 'Registros recentes incompletos'
-  }
-  if (evaluation.code === 'global_low') {
-    return evaluation.pendingLabel || 'Cobertura insuficiente'
-  }
-  if (evaluation.code === 'no_sample') {
-    return 'Sem amostra válida'
-  }
-  return evaluation.pendingLabel || 'Cobertura insuficiente'
-}
-
-function parseProgress(label) {
-  const match = String(label || '').match(/(\d+)\s*de\s*(\d+)/i)
-  if (!match) return null
-  return { current: match[1], required: match[2] }
-}
-
 /**
- * Gate visual premium para métrica pausada / coletando.
- * Mantém hierarquia de readout (mono) do Cockpit; motivo no title.
+ * Estado compacto: métrica pausada ou coletando amostra.
+ * Motivo completo no title; sem inflar o card.
  */
 export default function StatsCoveragePaused({
   evaluation,
   variant = 'inline',
-  samplePending = null,
-  unit = ''
+  samplePending = null
 }) {
   const navigate = useNavigate()
 
@@ -41,58 +19,41 @@ export default function StatsCoveragePaused({
   }
 
   if (samplePending) {
-    const progress = parseProgress(samplePending.progressLabel)
     const tip = [samplePending.reason, samplePending.progressLabel].filter(Boolean).join(' · ')
-
     return (
       <div
-        className={`stats-cov-gate stats-cov-gate--${variant} stats-cov-gate--sample`}
+        className={`stats-cov-gate stats-cov-gate--${variant} is-sample`}
         role="status"
         title={tip || undefined}
       >
-        <div className="stats-cov-gate__readout">
-          {progress ? (
-            <>
-              <span className="stats-cov-gate__num">{progress.current}</span>
-              <span className="stats-cov-gate__den">/{progress.required}</span>
-            </>
-          ) : (
-            <span className="stats-cov-gate__ghost">···</span>
-          )}
-        </div>
-        <span className="stats-cov-gate__badge stats-cov-gate__badge--sample">Sample</span>
+        <span className="stats-cov-gate__label">Coletando</span>
+        {samplePending.progressLabel ? (
+          <span className="stats-cov-gate__progress">{samplePending.progressLabel}</span>
+        ) : null}
       </div>
     )
   }
 
   if (!evaluation || evaluation.ok) return null
 
-  const detail = shortPausedLabel(evaluation)
-  const tip = evaluation.reason || evaluation.ctaHint || detail
-  const ghost = unit === '%' ? '——' : '—.——'
+  const tip = evaluation.reason || evaluation.ctaHint || 'Complete os registros no Diário'
+  const detail =
+    variant === 'banner' || variant === 'panel'
+      ? evaluation.pendingLabel || 'Dados incompletos'
+      : null
 
   return (
     <div
-      className={`stats-cov-gate stats-cov-gate--${variant} stats-cov-gate--hold`}
+      className={`stats-cov-gate stats-cov-gate--${variant} is-paused`}
       role="status"
       data-reason={evaluation.code}
       title={tip}
     >
-      <div className="stats-cov-gate__readout" aria-hidden="true">
-        <span className="stats-cov-gate__ghost">{ghost}</span>
-        {unit ? <span className="stats-cov-gate__unit">{unit}</span> : null}
-      </div>
-
-      <div className="stats-cov-gate__meta">
-        <span className="stats-cov-gate__badge">Hold</span>
-        {(variant === 'banner' || variant === 'panel') && (
-          <span className="stats-cov-gate__detail">{detail}</span>
-        )}
-        <button type="button" className="stats-cov-gate__action" onClick={goDiary} title={tip}>
-          <span>Completar</span>
-          <ArrowUpRight size={12} strokeWidth={2.25} aria-hidden="true" />
-        </button>
-      </div>
+      <span className="stats-cov-gate__label">Pausada</span>
+      {detail ? <span className="stats-cov-gate__detail">{detail}</span> : null}
+      <button type="button" className="stats-cov-gate__cta" onClick={goDiary} title={tip}>
+        Completar
+      </button>
     </div>
   )
 }
@@ -112,6 +73,5 @@ StatsCoveragePaused.propTypes = {
     title: PropTypes.string,
     reason: PropTypes.string,
     progressLabel: PropTypes.string
-  }),
-  unit: PropTypes.string
+  })
 }
