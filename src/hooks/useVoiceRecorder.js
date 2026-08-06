@@ -118,7 +118,21 @@ export function useVoiceRecorder({
     } catch (err) {
       releaseStream()
       setStatus('idle')
-      fail(err?.message || 'Não foi possível acessar o microfone.')
+      const name = err?.name || ''
+      const raw = typeof err?.message === 'string' ? err.message : ''
+      if (
+        name === 'NotAllowedError' ||
+        name === 'PermissionDeniedError' ||
+        /permission denied/i.test(raw)
+      ) {
+        fail(
+          'Microfone bloqueado. Permita o acesso nas configurações do navegador (ícone do cadeado na barra de endereço) e tente de novo.'
+        )
+      } else if (name === 'NotFoundError') {
+        fail('Nenhum microfone encontrado neste dispositivo.')
+      } else {
+        fail(raw || 'Não foi possível acessar o microfone.')
+      }
       return false
     }
   }, [fail, maxDurationMs, status, supported])
