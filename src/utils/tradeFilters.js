@@ -1,5 +1,5 @@
 import { calculateTradeResult } from './math'
-import { getMissingBehavioralFields } from './behavioralCategorization'
+import { hasBehavioralSignal } from './behavioralCategorization'
 
 /**
  * Determina o status de um trade (gain, loss, open)
@@ -66,17 +66,14 @@ export const matchSetupFilter = (trade, setupFilter) => {
 }
 
 /**
- * Trade sem setup ou sem dimensões comportamentais (contexto/emoção).
+ * Trade sem sinal comportamental completo
+ * (setup + contexto de mercado + emoção + seguiu o plano).
+ * Diário rico (narrativa/textos/print) não entra nesta definição.
  * Usado pelo filtro do Diário / deep-link da Performance — não implica erro.
  * @param {object} trade
  * @returns {boolean}
  */
-export const isTradeIncomplete = (trade) => {
-  const setup = (trade.setup || '').trim()
-  const hasSetup = setup && setup.toLowerCase() !== 'sem setup'
-  if (!hasSetup) return true
-  return getMissingBehavioralFields(trade).length > 0
-}
+export const isTradeIncomplete = (trade) => !hasBehavioralSignal(trade)
 
 /**
  * Filtra por direção (long = Compra, short = Venda).

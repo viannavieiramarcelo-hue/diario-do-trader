@@ -10,6 +10,7 @@ import {
   deleteTrades as deleteTradesRequest,
   getTrades as getTradesRequest,
   getTradeById as getTradeByIdRequest,
+  patchTradeQualitative as patchTradeQualitativeRequest,
   toggleFavorite as toggleFavoriteRequest,
   updateTrade as updateTradeRequest
 } from '../services/tradesClient'
@@ -188,6 +189,35 @@ export default function TradesProvider({ children }) {
     [patchTrade, trades]
   )
 
+  /**
+   * Patch do sinal comportamental (setup / contexto / emoção / plano).
+   * Atualiza o estado local só com os campos retornados — não recarrega o trade inteiro.
+   */
+  const patchTradeQualitative = useCallback(
+    async (tradeId, partial) => {
+      try {
+        const data = unwrapResponse(
+          await patchTradeQualitativeRequest(tradeId, partial),
+          'Falha ao atualizar categorização.'
+        )
+        const { id, ...fields } = data || {}
+        if (id != null) {
+          patchTrade(id, fields)
+        }
+        return { success: true, data, message: null }
+      } catch (err) {
+        logger.error('TradesProvider: erro ao patch qualitativo', err)
+        return {
+          success: false,
+          data: null,
+          message: err?.message || 'Falha ao atualizar categorização.',
+          errors: err?.errors
+        }
+      }
+    },
+    [patchTrade]
+  )
+
   const loadTradeDetail = useCallback(async (tradeId) => {
     try {
       const trade = unwrapResponse(
@@ -218,7 +248,8 @@ export default function TradesProvider({ children }) {
       updateTrade,
       deleteTrade,
       deleteTrades,
-      toggleFavorite
+      toggleFavorite,
+      patchTradeQualitative
     }),
     [
       trades,
@@ -233,7 +264,8 @@ export default function TradesProvider({ children }) {
       updateTrade,
       deleteTrade,
       deleteTrades,
-      toggleFavorite
+      toggleFavorite,
+      patchTradeQualitative
     ]
   )
 

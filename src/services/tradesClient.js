@@ -9,6 +9,7 @@ import {
   getDistinctSetups,
   getTradeById,
   getTrades,
+  patchTradeQualitative,
   toggleFavorite,
   tradesService,
   updateTrade
@@ -24,5 +25,6 @@ export {
   deleteTrade,
   deleteTrades,
   toggleFavorite,
+  patchTradeQualitative,
   getDistinctSetups
 }

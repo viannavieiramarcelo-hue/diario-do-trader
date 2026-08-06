@@ -11,6 +11,7 @@ import {
   deleteTrade,
   getDistinctSetups,
   getTrades,
+  patchTradeQualitative,
   toggleFavorite,
   updateTrade
 } from './tradesClient.js'
@@ -22,6 +23,7 @@ export const supabaseAdapter = {
   getDistinctSetups,
   deleteTrade,
   toggleFavorite,
+  patchTradeQualitative,
   settings: {
     get: getSetting,
     set: setFlat,

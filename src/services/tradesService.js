@@ -2,7 +2,11 @@
  * CRUD de trades via Supabase (runtime web).
  */
 
-import { validateTrade, validateTradeId } from '@shared/validation/tradeValidator'
+import {
+  validateQualitativePatch,
+  validateTrade,
+  validateTradeId
+} from '@shared/validation/tradeValidator'
 import { normalizeSeguiuPlanoToDb, normalizeSeguiuPlanoToForm } from '@shared/trade/seguiuPlano.js'
 import {
   TRADE_DETAIL_SELECT,
@@ -495,6 +499,62 @@ export async function toggleFavorite(id, isFavorite) {
   })
 }
 
+/**
+ * Atualiza só os campos do sinal comportamental (caminho rápido / 10s).
+ * Não exige o payload completo do trade — evita o TradeModal para categorização.
+ *
+ * @param {string|number} tradeId
+ * @param {object} partial - subset de setup | contexto_mercado | estado_emocional | seguiu_plano
+ * @returns {Promise<{ success: boolean, data?: object, message?: string, errors?: object }>}
+ */
+export async function patchTradeQualitative(tradeId, partial) {
+  return runTradeAction(async () => {
+    await requireUserId()
+
+    const idValidation = validateTradeId(tradeId)
+    if (!idValidation.valid) {
+      throw new Error(idValidation.error)
+    }
+
+    const validation = validateQualitativePatch(partial)
+    if (!validation.valid) {
+      throw { message: 'Erro de validação', errors: validation.errors }
+    }
+
+    const row = {}
+    for (const [field, value] of Object.entries(validation.sanitized)) {
+      row[field] = toDbValue(field, value)
+    }
+
+    const selectCols = ['id', ...Object.keys(row)].join(', ')
+    const { data, error } = await supabase
+      .from('trades')
+      .update(row)
+      .eq('id', tradeId)
+      .select(selectCols)
+      .maybeSingle()
+
+    if (error) {
+      throw new Error(mapSupabaseError(error, 'Falha ao atualizar categorização.'))
+    }
+
+    if (!data) {
+      throw new Error('Operação não encontrada.')
+    }
+
+    const result = { id: data.id }
+    for (const field of Object.keys(row)) {
+      if (field === 'seguiu_plano') {
+        result.seguiu_plano = normalizeSeguiuPlanoToForm(data.seguiu_plano)
+      } else {
+        result[field] = data[field] ?? null
+      }
+    }
+
+    return result
+  })
+}
+
 export async function getDistinctSetups() {
   return runTradeAction(async () => {
     await requireUserId()
@@ -539,5 +599,6 @@ export const tradesService = {
   deleteTrade,
   deleteTrades,
   toggleFavorite,
+  patchTradeQualitative,
   getDistinctSetups
 }

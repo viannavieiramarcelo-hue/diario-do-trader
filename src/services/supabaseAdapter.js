@@ -11,6 +11,7 @@ import {
   deleteTrade,
   getDistinctSetups,
   getTrades,
+  patchTradeQualitative,
   toggleFavorite,
   updateTrade
 } from './tradesService.js'
@@ -27,6 +28,7 @@ function createSupabaseAdapter() {
     getDistinctSetups,
     deleteTrade,
     toggleFavorite,
+    patchTradeQualitative,
 
     settings: {
       get: getSetting,

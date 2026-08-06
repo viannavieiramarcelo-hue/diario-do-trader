@@ -8,7 +8,9 @@ export const getTradeById = jest.fn(ok)
 export const addTrade = jest.fn(ok)
 export const updateTrade = jest.fn(ok)
 export const deleteTrade = jest.fn(ok)
+export const deleteTrades = jest.fn(ok)
 export const toggleFavorite = jest.fn(ok)
+export const patchTradeQualitative = jest.fn(ok)
 export const getDistinctSetups = jest.fn(emptyList)
 
 export const tradesService = {
@@ -17,7 +19,9 @@ export const tradesService = {
   addTrade,
   updateTrade,
   deleteTrade,
+  deleteTrades,
   toggleFavorite,
+  patchTradeQualitative,
   getDistinctSetups
 }
 

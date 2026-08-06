@@ -4,11 +4,7 @@ import { Send, X, Bot, User, Loader2 } from 'lucide-react'
 import { useAtlas } from '../hooks/useAtlas'
 import { useAtlasAccess } from '../hooks/useAtlasAccess'
 import { getAtlasChatErrorMessage } from '../utils/atlasErrors'
-import {
-  ATLAS_CHAT_WELCOME,
-  loadAtlasChatMessages,
-  saveAtlasChatMessages
-} from '../utils/atlasChatHistory'
+import { loadAtlasChatMessages, saveAtlasChatMessages } from '../utils/atlasChatHistory'
 import { parseMarkdown } from '../utils/markdownParser'
 import AtlasByokBanner from './AtlasByokBanner'
 import './MarkdownContent.css'

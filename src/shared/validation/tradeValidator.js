@@ -465,3 +465,84 @@ export function validateTradeId(id) {
     error: 'ID do trade inválido'
   }
 }
+
+/**
+ * Campos permitidos no patch qualitativo (sinal comportamental / caminho rápido).
+ * Alinhado ao sinal comportamental em `behavioralCategorization`.
+ * @type {ReadonlyArray<string>}
+ */
+export const QUALITATIVE_PATCH_FIELDS = Object.freeze([
+  'setup',
+  'contexto_mercado',
+  'estado_emocional',
+  'seguiu_plano'
+])
+
+const QUALITATIVE_PATCH_FIELD_SET = new Set(QUALITATIVE_PATCH_FIELDS)
+
+/**
+ * Valida um patch parcial só com campos do sinal comportamental.
+ * Exige ao menos um campo conhecido; rejeita chaves desconhecidas.
+ *
+ * @param {object} partial
+ * @returns {{ valid: boolean, errors: Record<string, string>, sanitized: Record<string, unknown> }}
+ */
+export function validateQualitativePatch(partial) {
+  const errors = {}
+  const sanitized = {}
+
+  if (!partial || typeof partial !== 'object' || Array.isArray(partial)) {
+    return {
+      valid: false,
+      errors: { _form: 'Patch qualitativo inválido' },
+      sanitized
+    }
+  }
+
+  const keys = Object.keys(partial)
+  if (keys.length === 0) {
+    return {
+      valid: false,
+      errors: { _form: 'Informe ao menos um campo qualitativo para atualizar' },
+      sanitized
+    }
+  }
+
+  for (const fieldName of keys) {
+    if (!QUALITATIVE_PATCH_FIELD_SET.has(fieldName)) {
+      errors[fieldName] = `Campo não permitido no patch qualitativo: ${fieldName}`
+      continue
+    }
+
+    const rules = VALIDATION_RULES[fieldName]
+    const value = partial[fieldName]
+    const result = validateField(fieldName, value, rules)
+
+    if (!result.valid) {
+      errors[fieldName] = result.error
+      continue
+    }
+
+    if (rules.type === 'string') {
+      if (value === null || value === undefined || value === '') {
+        sanitized[fieldName] = null
+      } else {
+        sanitized[fieldName] = sanitizeString(value)
+      }
+    } else if (fieldName === 'seguiu_plano') {
+      if (value === null || value === undefined || value === '') {
+        sanitized[fieldName] = null
+      } else {
+        sanitized[fieldName] = normalizeSeguiuPlanoToForm(value)
+      }
+    } else {
+      sanitized[fieldName] = value
+    }
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    sanitized
+  }
+}

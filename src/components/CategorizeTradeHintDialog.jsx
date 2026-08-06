@@ -4,8 +4,10 @@ import { Tag, Info } from 'lucide-react'
 import './CategorizeTradeHintDialog.css'
 
 const FIELD_CHIP_LABELS = {
+  setup: 'Setup',
   contexto_mercado: 'Contexto de mercado',
-  estado_emocional: 'Estado emocional'
+  estado_emocional: 'Estado emocional',
+  seguiu_plano: 'Seguiu o plano'
 }
 
 /**
