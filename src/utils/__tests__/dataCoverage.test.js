@@ -211,6 +211,38 @@ describe('dataCoverage', () => {
     expect(gate.ctaLabel).toBe('Completar no Diário')
     expect(gate.reason.length).toBeGreaterThan(20)
     expect(gate.title).toMatch(/Expectativa/i)
+    expect(gate.reason).not.toMatch(/abandonado/i)
+  })
+
+  it('evaluateCoverage usa tom de progresso e CTA de 10s no sinal comportamental', () => {
+    const ordered = [
+      ...Array.from({ length: 20 }, (_, i) =>
+        makeClosedTrade({
+          datetime_entrada: `2026-01-01 10:${String(i).padStart(2, '0')}:00`,
+          datetime_saida: `2026-01-01 11:${String(i).padStart(2, '0')}:00`
+        })
+      ),
+      ...Array.from({ length: 6 }, (_, i) =>
+        makeClosedTrade({
+          estado_emocional: null,
+          contexto_mercado: null,
+          setup: '',
+          seguiu_plano: null,
+          datetime_entrada: `2026-02-01 10:${String(i).padStart(2, '0')}:00`,
+          datetime_saida: `2026-02-01 11:${String(i).padStart(2, '0')}:00`
+        })
+      )
+    ]
+    const coverage = computeDataCoverage(ordered)
+    const emotion = evaluateCoverage(coverage, 'emotion', 'os insights de emoção')
+
+    expect(emotion.ok).toBe(false)
+    expect(emotion.code).toBe('trailing_gap')
+    expect(emotion.ctaLabel).toBe('Completar em 10s')
+    expect(emotion.reason).toMatch(/destravar/i)
+    expect(emotion.reason).not.toMatch(/abandonado/i)
+    expect(emotion.pendingLabel).toMatch(/Faltam|\+/i)
+    expect(emotion.ctaHint).toMatch(/Completar em 10s/i)
   })
 })
 

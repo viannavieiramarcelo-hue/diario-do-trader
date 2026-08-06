@@ -41,6 +41,8 @@ export default function StatsCoveragePaused({
     variant === 'banner' || variant === 'panel'
       ? evaluation.pendingLabel || 'Dados incompletos'
       : null
+  const ctaText =
+    evaluation.ctaLabel === 'Completar em 10s' ? 'Completar em 10s' : 'Completar'
 
   return (
     <div
@@ -52,7 +54,7 @@ export default function StatsCoveragePaused({
       <span className="stats-cov-gate__label">Pausada</span>
       {detail ? <span className="stats-cov-gate__detail">{detail}</span> : null}
       <button type="button" className="stats-cov-gate__cta" onClick={goDiary} title={tip}>
-        Completar
+        {ctaText}
       </button>
     </div>
   )

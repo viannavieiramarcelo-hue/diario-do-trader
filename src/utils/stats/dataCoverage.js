@@ -283,13 +283,34 @@ const FIELD_SHORT_LABEL_BY_KEY = {
   marketContext: 'contexto'
 }
 
+/** Campos do sinal comportamental — CTA aponta para o caminho rápido (~10s). */
+const QUICK_SIGNAL_KEYS = new Set(['plan', 'setup', 'emotion', 'marketContext'])
+
 const CTA_FIELD_HINT = {
-  stop: 'Preencha o stop nos trades incompletos',
-  target: 'Preencha stop e alvo nos trades incompletos',
-  plan: 'Informe se seguiu o plano nos trades incompletos',
-  setup: 'Nomeie o setup nos trades incompletos',
-  emotion: 'Preencha o estado emocional nos trades incompletos',
-  marketContext: 'Preencha o contexto de mercado nos trades incompletos'
+  stop: 'Preencha o stop nos trades incompletos do Diário',
+  target: 'Preencha stop e alvo nos trades incompletos do Diário',
+  plan: 'No Diário, use «Completar em 10s» e marque se seguiu o plano',
+  setup: 'No Diário, use «Completar em 10s» e nomeie o setup',
+  emotion: 'No Diário, use «Completar em 10s» e marque a emoção',
+  marketContext: 'No Diário, use «Completar em 10s» e marque o contexto de mercado'
+}
+
+function ctaLabelForKey(key) {
+  return QUICK_SIGNAL_KEYS.has(key) ? 'Completar em 10s' : 'Completar no Diário'
+}
+
+/**
+ * Quantos trades com o campo ainda faltam para atingir o piso global.
+ * @param {DataCoverage} coverage
+ * @param {CoverageKey} key
+ * @param {number} globalMinPct
+ */
+function remainingToGlobalMin(coverage, key, globalMinPct) {
+  const closed = coverage.closed || 0
+  if (closed <= 0) return 0
+  const withCount = coverage[COUNT_BY_KEY[key]] ?? 0
+  const needCount = Math.ceil(globalMinPct * closed)
+  return Math.max(0, needCount - withCount)
 }
 
 /**
@@ -371,7 +392,7 @@ export function evaluateCoverage(coverage, key, metricLabel = 'esta métrica') {
     missing: missingCount(coverage, key),
     recentMissing: 0,
     trailingMissing: coverage?.trailingMissing?.[key] ?? 0,
-    ctaLabel: 'Completar no Diário',
+    ctaLabel: ctaLabelForKey(key),
     ctaHint
   }
 
@@ -380,8 +401,8 @@ export function evaluateCoverage(coverage, key, metricLabel = 'esta métrica') {
       ...base,
       ok: false,
       code: 'no_sample',
-      title: `${metricLabel} pausada`,
-      reason: `Ainda não há trades fechados suficientes com ${fieldLabel} para ${metricLabel} fazer sentido.`,
+      title: `${metricLabel} aguardando dados`,
+      reason: `Assim que houver trades fechados com ${fieldLabel}, ${metricLabel} entra no ar.`,
       pendingLabel: `Sem ${fieldShort}`
     }
   }
@@ -396,38 +417,49 @@ export function evaluateCoverage(coverage, key, metricLabel = 'esta métrica') {
   const trailing = base.trailingMissing
 
   if (trailing > policy.maxTrailingMissing) {
+    const unlockHint =
+      trailing - policy.maxTrailingMissing === 1
+        ? `1 trade recente com ${fieldShort}`
+        : `${trailing - policy.maxTrailingMissing} trades recentes com ${fieldShort}`
     return {
       ...base,
       ok: false,
       code: 'trailing_gap',
       title: `${metricLabel} pausada`,
-      reason: `Os últimos ${trailing} trades fechados estão sem ${fieldLabel}. Continuar exibindo ${metricLabel} distorceria o diagnóstico — parece que o diário qualitativo foi abandonado.`,
-      pendingLabel: 'Registros recentes incompletos',
-      ctaHint: `${ctaHint} (priorize os mais recentes)`
+      reason: `Os últimos ${trailing} trades fechados estão sem ${fieldLabel}. Marque ${unlockHint} para destravar ${metricLabel} com amostra confiável.`,
+      pendingLabel: `Faltam ${trailing - policy.maxTrailingMissing} recentes com ${fieldShort}`,
+      ctaHint: `${ctaHint} — priorize os mais recentes`
     }
   }
 
   if (recent.size >= Math.min(8, policy.recentWindow) && recent.pct < policy.recentMinPct) {
     const needPct = Math.round(policy.recentMinPct * 100)
+    const needInWindow = Math.ceil(policy.recentMinPct * recent.size)
+    const remainingRecent = Math.max(0, needInWindow - recent.withCount)
     return {
       ...base,
       ok: false,
       code: 'recent_drift',
       title: `${metricLabel} pausada`,
-      reason: `Nos últimos ${recent.size} trades, só ${base.recentPct}% têm ${fieldLabel} (mín. ${needPct}%). A amostra recente ficou quantitativa demais — ${metricLabel} ficaria enviesada.`,
-      pendingLabel: `${recent.missing} recentes sem ${fieldShort}`
+      reason: `Nos últimos ${recent.size} trades, ${base.recentPct}% têm ${fieldLabel} (meta ${needPct}%). Mais ${remainingRecent} com ${fieldShort} nos recentes destravam ${metricLabel}.`,
+      pendingLabel:
+        remainingRecent > 0
+          ? `+${remainingRecent} recentes com ${fieldShort}`
+          : `${recent.missing} recentes sem ${fieldShort}`
     }
   }
 
   if (globalPct < policy.globalMinPct) {
     const needPct = Math.round(policy.globalMinPct * 100)
+    const remaining = remainingToGlobalMin(coverage, key, policy.globalMinPct)
     return {
       ...base,
       ok: false,
       code: 'global_low',
       title: `${metricLabel} pausada`,
-      reason: `Só ${base.globalPct}% dos trades fechados têm ${fieldLabel} (mín. ${needPct}%). Complete os registros no Diário para ${metricLabel} voltar a ser exibida.`,
-      pendingLabel: `${base.missing} sem ${fieldShort}`
+      reason: `${base.globalPct}% dos trades fechados têm ${fieldLabel} (meta ${needPct}%). Faltam ${remaining} com ${fieldShort} para destravar ${metricLabel}.`,
+      pendingLabel:
+        remaining > 0 ? `+${remaining} com ${fieldShort}` : `${base.missing} sem ${fieldShort}`
     }
   }
 

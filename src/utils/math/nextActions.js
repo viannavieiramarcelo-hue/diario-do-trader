@@ -131,10 +131,10 @@ export function buildNextActions(stats, opts = {}) {
         id: 'categorize-trades',
         category: 'tagging',
         title: 'Completar categorias nos trades recentes',
-        detail: `${offenders.join(' · ')}. Preencha contexto e emoção ao fechar o próximo trade para destravar insights na Performance.`,
+        detail: `${offenders.join(' · ')}. No Diário, use «Completar em 10s» (setup, contexto, emoção e plano) para destravar insights na Performance.`,
         tone: 'warning',
         priority: 40 + offenders.length * 10,
-        cta: { label: 'Revisar no Diário', action: 'go-diary-uncategorized' }
+        cta: { label: 'Completar em 10s', action: 'go-diary-uncategorized' }
       })
     }
   }

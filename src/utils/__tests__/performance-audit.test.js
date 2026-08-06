@@ -132,7 +132,8 @@ describe('buildNextActions() — setup negativo', () => {
     const actions = buildNextActions(stats, { topN: 5 })
     const tag = actions.find((a) => a.id === 'categorize-trades')
     expect(tag?.title).toMatch(/Completar categorias/i)
-    expect(tag?.detail).toMatch(/fechar o próximo trade/i)
+    expect(tag?.detail).toMatch(/Completar em 10s/i)
+    expect(tag?.cta?.label).toMatch(/Completar em 10s/i)
   })
 })
 
