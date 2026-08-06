@@ -35,6 +35,7 @@ module.exports = {
     'src/shared/dataRetentionPolicy.js',
     'src/shared/diary/diaryListPolicy.js',
     'src/shared/diary/dayDebriefPolicy.js',
+    'src/shared/atlas/voicePolicy.js',
     'src/shared/import/profitCsvBulk.js',
     'src/shared/import/profitCsvPolicy.js',
     'src/shared/subscription/subscriptionAccessCore.js',

@@ -11,6 +11,8 @@ import {
   HeartPulse
 } from 'lucide-react'
 
+import VoiceRecordButton from './VoiceRecordButton'
+
 /**
  * Tópicos que o ATLAS extrai. Cada chip "acende" quando a narrativa
  * cobre o assunto, guiando o trader a contar uma história completa.
@@ -149,9 +151,23 @@ export default function NarrativeInput({
       </div>
 
       <div className="narrative-panel__footer">
-        <span className="narrative-panel__shortcut">
-          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para analisar
-        </span>
+        <div className="narrative-panel__footer-left">
+          <VoiceRecordButton
+            atlasBlocked={atlasBlocked}
+            disabled={isAnalyzing}
+            label="Falar"
+            onTranscript={(text) => {
+              setNarrative((prev) => {
+                const current = typeof prev === 'string' ? prev.trim() : ''
+                if (!current) return text
+                return `${current}\n\n${text}`
+              })
+            }}
+          />
+          <span className="narrative-panel__shortcut">
+            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para analisar
+          </span>
+        </div>
         <button
           type="button"
           className="btn-primario"

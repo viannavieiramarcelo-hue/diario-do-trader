@@ -13,5 +13,6 @@ export const atlasClient = {
       regra_acionavel: 'mock',
       processo_nota: 7
     })
-  )
+  ),
+  transcribeAudio: jest.fn(() => ok({ transcript: 'mock transcript' }))
 }

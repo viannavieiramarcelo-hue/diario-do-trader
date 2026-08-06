@@ -7,8 +7,10 @@ import {
   DAY_DEBRIEF_PLACEHOLDER,
   previewDayDebriefNota
 } from '@shared/diary/dayDebriefPolicy.js'
+import { useAtlasAccess } from '../hooks/useAtlasAccess'
 import { upsertDayDebriefNota } from '../services/dayDebriefClient'
 import { useToast } from './Toast'
+import VoiceRecordButton from './VoiceRecordButton'
 import './DayIrrfChip.css'
 import './DayDebriefChip.css'
 
@@ -19,6 +21,8 @@ const POPOVER_ESTIMATED_HEIGHT = 340
  */
 export default function DayDebriefChip({ dateKey, debriefRow, onUpdated }) {
   const toast = useToast()
+  const { isAtlasConfigured, isCheckingAtlasAccess } = useAtlasAccess()
+  const atlasBlocked = !isCheckingAtlasAccess && !isAtlasConfigured
   const [open, setOpen] = useState(false)
   const [placement, setPlacement] = useState('top')
   const [draft, setDraft] = useState('')
@@ -148,6 +152,18 @@ export default function DayDebriefChip({ dateKey, debriefRow, onUpdated }) {
               onChange={(e) => setDraft(e.target.value)}
             />
             <div className="day-debrief-popover__meta">
+              <VoiceRecordButton
+                atlasBlocked={atlasBlocked}
+                disabled={saving}
+                label="Falar"
+                onTranscript={(text) => {
+                  setDraft((prev) => {
+                    const current = prev.trim()
+                    if (!current) return text
+                    return `${current}\n\n${text}`
+                  })
+                }}
+              />
               <span>
                 {draft.trim().length}/{DAY_DEBRIEF_MAX_CHARS}
               </span>

@@ -6,7 +6,8 @@ import {
   fetchAnalyzeTrade,
   fetchAtlasChat,
   fetchGenerateWeeklyReport,
-  fetchReviewTrade
+  fetchReviewTrade,
+  fetchTranscribeAudio
 } from './atlasService.js'
 
 export const atlasClient = {
@@ -14,5 +15,6 @@ export const atlasClient = {
   generateWeeklyReport: (statsPayload, options) =>
     fetchGenerateWeeklyReport(statsPayload, options),
   chat: (payload) => fetchAtlasChat(payload),
-  reviewTrade: (tradePayload) => fetchReviewTrade(tradePayload)
+  reviewTrade: (tradePayload) => fetchReviewTrade(tradePayload),
+  transcribeAudio: (payload) => fetchTranscribeAudio(payload)
 }

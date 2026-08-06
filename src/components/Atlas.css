@@ -516,6 +516,14 @@
   gap: 12px;
 }
 
+.narrative-panel__footer-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .narrative-panel__shortcut {
   font-size: 0.74rem;
   color: var(--cor-texto-suave);

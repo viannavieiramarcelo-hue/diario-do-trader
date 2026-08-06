@@ -1,0 +1,67 @@
+.voice-record {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-record__timer {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-danger, #ef4444);
+}
+
+.voice-record__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-fundo-claro);
+  color: var(--cor-texto-secundario);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.voice-record__btn:hover:not(:disabled) {
+  background: var(--cor-fundo-hover);
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-light);
+}
+
+.voice-record__btn.is-recording {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--cor-texto);
+}
+
+.voice-record__btn.is-busy {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.voice-record__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.voice-record__btn--cancel {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding-inline: 4px;
+}
+
+.voice-record__btn--cancel:hover:not(:disabled) {
+  background: transparent;
+  color: var(--cor-texto);
+}

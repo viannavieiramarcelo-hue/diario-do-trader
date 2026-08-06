@@ -84,9 +84,33 @@ export async function fetchReviewTrade(tradePayload) {
   return runAtlasAction(() => invokeAtlasFunction('atlas-review-trade', { tradePayload }))
 }
 
+/**
+ * Transcreve áudio (BYOK Gemini multimodal) via Edge Function atlas-transcribe.
+ * @param {{ audioBase64: string, mimeType: string }} payload
+ */
+export async function fetchTranscribeAudio(payload) {
+  if (!payload || typeof payload !== 'object') {
+    return fail('Payload de áudio inválido.')
+  }
+  if (typeof payload.audioBase64 !== 'string' || !payload.audioBase64.trim()) {
+    return fail('Áudio vazio.')
+  }
+  if (typeof payload.mimeType !== 'string' || !payload.mimeType.trim()) {
+    return fail('Tipo de áudio inválido.')
+  }
+
+  return runAtlasAction(() =>
+    invokeAtlasFunction('atlas-transcribe', {
+      audioBase64: payload.audioBase64.trim(),
+      mimeType: payload.mimeType.trim()
+    })
+  )
+}
+
 export const atlasService = {
   fetchAnalyzeTrade,
   fetchGenerateWeeklyReport,
   fetchAtlasChat,
-  fetchReviewTrade
+  fetchReviewTrade,
+  fetchTranscribeAudio
 }

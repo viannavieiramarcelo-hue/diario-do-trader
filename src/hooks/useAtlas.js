@@ -26,10 +26,13 @@ export function useAtlas() {
 
   const reviewTrade = useCallback((tradePayload) => atlasClient.reviewTrade(tradePayload), [])
 
+  const transcribeAudio = useCallback((payload) => atlasClient.transcribeAudio(payload), [])
+
   return {
     analyzeTrade,
     generateWeeklyReport,
     chat,
-    reviewTrade
+    reviewTrade,
+    transcribeAudio
   }
 }

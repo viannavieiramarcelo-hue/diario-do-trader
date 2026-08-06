@@ -17,6 +17,20 @@ jest.mock('../Toast', () => ({
   })
 }))
 
+jest.mock('../../hooks/useAtlasAccess', () => ({
+  useAtlasAccess: () => ({
+    isAtlasConfigured: true,
+    isCheckingAtlasAccess: false
+  })
+}))
+
+jest.mock('../VoiceRecordButton', () => {
+  function MockVoice() {
+    return <div data-testid="voice-btn">voice</div>
+  }
+  return MockVoice
+})
+
 describe('DayDebriefChip', () => {
   beforeEach(() => {
     jest.clearAllMocks()
