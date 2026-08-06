@@ -60,7 +60,14 @@ TradeCardMoney.propTypes = {
  * Corpo para trades incompletos (sem sinal comportamental):
  * box "Execução Quantitativa" + caminho rápido inline (chips).
  */
-function QuantitativeTradeCard({ trade, result, resultSignal, onEdit, allowQuickComplete }) {
+function QuantitativeTradeCard({
+  trade,
+  result,
+  resultSignal,
+  onEdit,
+  allowQuickComplete,
+  drawdownMode = false
+}) {
   const [quickOpen, setQuickOpen] = useState(false)
   const duration =
     trade.datetime_entrada && trade.datetime_saida
@@ -90,7 +97,11 @@ function QuantitativeTradeCard({ trade, result, resultSignal, onEdit, allowQuick
       </div>
 
       {allowQuickComplete && quickOpen ? (
-        <TradeQuickComplete trade={trade} onOpenFull={onEdit} />
+        <TradeQuickComplete
+          trade={trade}
+          onOpenFull={drawdownMode ? undefined : onEdit}
+          drawdownMode={drawdownMode}
+        />
       ) : null}
 
       <footer className="trade-card__result">
@@ -111,7 +122,7 @@ function QuantitativeTradeCard({ trade, result, resultSignal, onEdit, allowQuick
             >
               {quickOpen ? 'Recolher' : 'Completar em 10s'}
             </button>
-            {typeof onEdit === 'function' && !quickOpen ? (
+            {typeof onEdit === 'function' && !quickOpen && !drawdownMode ? (
               <button
                 type="button"
                 className="trade-card__cta trade-card__cta--ghost"
@@ -138,7 +149,8 @@ QuantitativeTradeCard.propTypes = {
   result: TradeCardMoney.propTypes.result,
   resultSignal: PropTypes.oneOf(['gain', 'loss', 'open', 'flat']).isRequired,
   onEdit: PropTypes.func,
-  allowQuickComplete: PropTypes.bool
+  allowQuickComplete: PropTypes.bool,
+  drawdownMode: PropTypes.bool
 }
 
 /** Corpo completo: setup como título, contexto em prosa, tags e P&L. */
@@ -185,7 +197,8 @@ function TradeCard({
   onToggleFavorite,
   selectionMode = false,
   isSelected = false,
-  onToggleSelect
+  onToggleSelect,
+  drawdownMode = false
 }) {
   const { id, ativo, setup, datetime_entrada, tipo_operacao, is_favorite } = trade
 
@@ -317,6 +330,7 @@ function TradeCard({
             resultSignal={resultSignal}
             onEdit={selectionMode ? undefined : onEdit}
             allowQuickComplete={!selectionMode}
+            drawdownMode={drawdownMode}
           />
         ) : (
           <NarrativeTradeCard trade={trade} result={result} resultSignal={resultSignal} />
@@ -333,7 +347,8 @@ TradeCard.propTypes = {
   onToggleFavorite: PropTypes.func,
   selectionMode: PropTypes.bool,
   isSelected: PropTypes.bool,
-  onToggleSelect: PropTypes.func
+  onToggleSelect: PropTypes.func,
+  drawdownMode: PropTypes.bool
 }
 
 export default React.memo(TradeCard)

@@ -1,9 +1,10 @@
 import { useCallback } from 'react'
 import PropTypes from 'prop-types'
-import { DollarSign, Info, Percent, Shield, ShieldCheck } from 'lucide-react'
+import { DollarSign, Info, Percent, Shield, ShieldCheck, TrendingDown } from 'lucide-react'
 
 import { useToast } from '../Toast'
 import { useNumericPreference } from '../../hooks/useNumericPreference'
+import { parseDrawdownModePreference } from '../../utils/drawdownMode'
 import { formatCurrency } from '../../utils/math/index'
 import './SettingsOperacaoSection.css'
 
@@ -45,6 +46,7 @@ export default function SettingsOperacaoSection({ settings, loaded, savePreferen
 
   const capital = settings.account_capital ?? 0
   const dailyLimitPct = settings.daily_risk_limit_pct ?? 0
+  const drawdownMode = parseDrawdownModePreference(settings.drawdown_mode)
 
   const capitalField = useNumericPreference({
     value: capital,
@@ -56,6 +58,10 @@ export default function SettingsOperacaoSection({ settings, loaded, savePreferen
     onSave: (value) => persistPreference('daily_risk_limit_pct', value),
     max: 100
   })
+
+  const toggleDrawdownMode = useCallback(() => {
+    void persistPreference('drawdown_mode', !drawdownMode)
+  }, [drawdownMode, persistPreference])
 
   const status = resolveProtectionStatus(loaded, capital, dailyLimitPct)
   const dailyLimitBrl = capital > 0 && dailyLimitPct > 0 ? (capital * dailyLimitPct) / 100 : 0
@@ -172,6 +178,33 @@ export default function SettingsOperacaoSection({ settings, loaded, savePreferen
             Preencha capital e limite diário para ver o teto em reais.
           </p>
         )}
+
+        <div className="operacao-panel__drawdown">
+          <div className="operacao-panel__drawdown-copy">
+            <span className="operacao-panel__drawdown-label">
+              <TrendingDown size={14} aria-hidden="true" />
+              Modo drawdown
+            </span>
+            <p className="operacao-panel__field-hint">
+              Reduz o pedido de diário rico no Diário enquanto você recupera. Soft opt-in — nunca
+              obriga preenchimento.
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`operacao-panel__switch ${drawdownMode ? 'is-on' : ''}`}
+            role="switch"
+            aria-checked={drawdownMode}
+            aria-label="Ativar ou desativar modo drawdown"
+            disabled={isBusy}
+            onClick={toggleDrawdownMode}
+          >
+            <span className="operacao-panel__switch-thumb" aria-hidden="true" />
+            <span className="operacao-panel__switch-text">
+              {drawdownMode ? 'Ativo' : 'Desligado'}
+            </span>
+          </button>
+        </div>
 
         <p className="operacao-panel__footnote">
           <Info size={14} aria-hidden="true" />

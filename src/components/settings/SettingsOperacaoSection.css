@@ -249,6 +249,93 @@
   text-align: center;
 }
 
+/* Modo drawdown */
+.operacao-panel__drawdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.operacao-panel__drawdown-copy {
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.operacao-panel__drawdown-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+.operacao-panel__drawdown .operacao-panel__field-hint {
+  margin-top: 0.3rem;
+}
+
+.operacao-panel__switch {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.55rem 0.3rem 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.operacao-panel__switch-thumb {
+  width: 1.85rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.operacao-panel__switch-thumb::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--cor-texto-secundario);
+  transition: transform 0.15s ease;
+}
+
+.operacao-panel__switch.is-on {
+  border-color: var(--cor-warning-border, rgba(234, 179, 8, 0.4));
+  background: var(--cor-warning-bg, rgba(234, 179, 8, 0.1));
+  color: var(--cor-texto);
+}
+
+.operacao-panel__switch.is-on .operacao-panel__switch-thumb {
+  background: rgba(234, 179, 8, 0.28);
+}
+
+.operacao-panel__switch.is-on .operacao-panel__switch-thumb::after {
+  transform: translateX(0.7rem);
+  background: var(--cor-warning, #eab308);
+}
+
+.operacao-panel__switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* Footnote */
 .operacao-panel__footnote {
   display: flex;

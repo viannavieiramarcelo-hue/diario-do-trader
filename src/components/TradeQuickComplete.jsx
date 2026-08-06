@@ -32,7 +32,8 @@ export default function TradeQuickComplete({
   trade,
   onOpenFull,
   onSignalComplete,
-  showHeader = true
+  showHeader = true,
+  drawdownMode = false
 }) {
   const toast = useToast()
   const { patchTradeQualitative } = useTrades()
@@ -151,7 +152,9 @@ export default function TradeQuickComplete({
     >
       {showHeader ? (
         <div className="quick-complete__head">
-          <p className="quick-complete__title">Sinal comportamental</p>
+          <p className="quick-complete__title">
+            {drawdownMode ? 'Sinal opcional (10s)' : 'Sinal comportamental'}
+          </p>
           <span className="quick-complete__progress" aria-live="polite">
             {filledCount}/{BEHAVIORAL_SIGNAL_KEYS.length}
             {busy ? <Loader2 size={12} className="quick-complete__spinner" aria-hidden /> : null}
@@ -298,7 +301,7 @@ export default function TradeQuickComplete({
         </div>
       </div>
 
-      {typeof onOpenFull === 'function' ? (
+      {typeof onOpenFull === 'function' && !drawdownMode ? (
         <button
           type="button"
           className="quick-complete__full-link"
@@ -319,5 +322,6 @@ TradeQuickComplete.propTypes = {
   trade: tradePropType.isRequired,
   onOpenFull: PropTypes.func,
   onSignalComplete: PropTypes.func,
-  showHeader: PropTypes.bool
+  showHeader: PropTypes.bool,
+  drawdownMode: PropTypes.bool
 }

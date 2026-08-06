@@ -53,4 +53,18 @@ describe('TradeCard — caminho rápido', () => {
 
     expect(screen.queryByRole('button', { name: /Completar em 10s/i })).not.toBeInTheDocument()
   })
+
+  it('mantém Completar em 10s e oculta Diário completo no modo drawdown', () => {
+    render(
+      <TradeCard
+        trade={incompleteTrade}
+        onEdit={jest.fn()}
+        onOpen={jest.fn()}
+        drawdownMode
+      />
+    )
+
+    expect(screen.getByRole('button', { name: /Completar em 10s/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Diário completo/i })).not.toBeInTheDocument()
+  })
 })

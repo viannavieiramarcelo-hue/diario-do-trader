@@ -6,10 +6,12 @@ import TradeCard from '../components/TradeCard'
 import TradeCardSkeleton from '../components/TradeCardSkeleton'
 import FilterBar from '../components/FilterBar'
 import DataFetchError from '../components/DataFetchError'
+import DrawdownModeBanner from '../components/DrawdownModeBanner'
 import TaxesConfirmModal from '../components/taxes/TaxesConfirmModal'
 import { formatDaySummaryLabel, summarizeTradesForDay } from '../utils/diaryDaySummary'
 import { formatCurrency } from '../utils'
 import { useDiaryPage } from '../hooks/useDiaryPage'
+import { useDrawdownMode } from '../hooks/useDrawdownMode'
 import './DiaryPage.css'
 
 const TradeModal = lazy(() => import('../components/TradeModal'))
@@ -89,6 +91,15 @@ function DiaryPage() {
     handleImported
   } = useDiaryPage()
 
+  const {
+    enabled: drawdownMode,
+    setEnabled: setDrawdownMode,
+    eligible: drawdownEligible,
+    showBanner: showDrawdownBanner,
+    dd: drawdownStats,
+    diagnosis: drawdownDiagnosis
+  } = useDrawdownMode(trades)
+
   return (
     <div className="app-container">
       <header className="app-header app-header--diary">
@@ -154,6 +165,18 @@ function DiaryPage() {
       </header>
 
       <main className="diary-main">
+        {showDrawdownBanner && (
+          <DrawdownModeBanner
+            enabled={drawdownMode}
+            eligible={drawdownEligible}
+            daysInDrawdown={drawdownStats?.daysInCurrentDrawdown ?? undefined}
+            drawdownPct={drawdownStats?.currentDrawdownPct ?? undefined}
+            diagnosis={drawdownDiagnosis}
+            onEnable={() => setDrawdownMode(true)}
+            onDisable={() => setDrawdownMode(false)}
+          />
+        )}
+
         {isSelectionMode && (
           <div className="diary-selection-bar" role="toolbar" aria-label="Ações de seleção">
             <div className="diary-selection-bar__info">
@@ -349,6 +372,7 @@ function DiaryPage() {
                         selectionMode={isSelectionMode}
                         isSelected={selectedIds.has(trade.id)}
                         onToggleSelect={toggleTradeSelection}
+                        drawdownMode={drawdownMode}
                       />
                     ))}
                   </Fragment>
