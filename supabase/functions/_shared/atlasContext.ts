@@ -4,6 +4,7 @@ import {
   ATLAS_DAILY_TIMEZONE,
   ATLAS_SETUP_VOCAB_KEY,
   MAX_SETUPS_FROM_HISTORY,
+  type DailyContext,
   type DailyTradeRow,
   type SetupContext,
   type SetupVocabEntry
@@ -74,24 +75,33 @@ export async function getSetupContextForAtlas(
 export async function getDailyContextForAtlas(
   supabase: SupabaseClient,
   userId: string
-): Promise<DailyTradeRow[]> {
+): Promise<DailyContext> {
   const todayKey = todayDateKeyInTimezone(ATLAS_DAILY_TIMEZONE)
 
-  const { data, error } = await supabase
-    .from('trades')
-    .select(
-      'setup, tipo_operacao, contexto_mercado, estado_emocional, seguiu_plano, modelo_al_brooks, contexto, execucao, aprendizado, datetime_saida'
-    )
-    .eq('user_id', userId)
-    .not('datetime_saida', 'is', null)
-    .like('datetime_saida', `${todayKey}%`)
-    .order('datetime_saida', { ascending: true })
+  const [tradesResult, debriefResult] = await Promise.all([
+    supabase
+      .from('trades')
+      .select(
+        'setup, tipo_operacao, contexto_mercado, estado_emocional, seguiu_plano, modelo_al_brooks, contexto, execucao, aprendizado, datetime_saida'
+      )
+      .eq('user_id', userId)
+      .not('datetime_saida', 'is', null)
+      .like('datetime_saida', `${todayKey}%`)
+      .order('datetime_saida', { ascending: true }),
+    supabase
+      .from('day_debriefs')
+      .select('nota_dia')
+      .eq('user_id', userId)
+      .eq('date_key', todayKey)
+      .maybeSingle()
+  ])
 
-  if (error) {
-    return []
-  }
+  const trades = tradesResult.error ? [] : ((tradesResult.data ?? []) as DailyTradeRow[])
+  const rawNote = debriefResult.error ? null : debriefResult.data?.nota_dia
+  const dayNote =
+    typeof rawNote === 'string' && rawNote.trim().length > 0 ? rawNote.trim() : null
 
-  return (data ?? []) as DailyTradeRow[]
+  return { trades, dayNote }
 }
 
 export async function persistAtlasSetupVocabulary(

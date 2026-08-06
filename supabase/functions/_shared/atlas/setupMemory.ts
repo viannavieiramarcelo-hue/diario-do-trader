@@ -1,7 +1,7 @@
 import {
   MAX_ALIASES_PER_SETUP,
   MAX_VOCAB_ENTRIES,
-  type DailyTradeRow,
+  type DailyContext,
   type SetupContext,
   type SetupVocabEntry
 } from './constants.ts'
@@ -47,12 +47,20 @@ PADRONIZAÇÃO DE SETUP (obrigatório):
 ${vocabBlock}`
 }
 
-export function buildDailyContextBlock(trades: DailyTradeRow[]): string {
-  if (!trades || trades.length === 0) return ''
+export function buildDailyContextBlock(daily: DailyContext | null | undefined): string {
+  const trades = daily?.trades || []
+  const dayNote = typeof daily?.dayNote === 'string' ? daily.dayNote.trim() : ''
+
+  if (trades.length === 0 && !dayNote) return ''
 
   const lines = [
     '--- CONTEXTO DO DIA (trades já registrados hoje — use para entender referências como "após o último trade", "mercado continuou", etc.) ---'
   ]
+
+  if (dayNote) {
+    lines.push('\nDebrief do pregão (nota do dia escrita pelo trader):')
+    lines.push(dayNote.slice(0, 1200))
+  }
 
   trades.forEach((trade, index) => {
     lines.push(`\nTrade ${index + 1} do dia:`)

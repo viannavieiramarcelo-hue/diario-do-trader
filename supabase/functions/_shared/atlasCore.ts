@@ -42,12 +42,12 @@ export async function analyzeTradeNarrative(
   apiKey: string,
   narrativaBruta: string
 ) {
-  const [setupContext, dailyTrades] = await Promise.all([
+  const [setupContext, dailyContext] = await Promise.all([
     getSetupContextForAtlas(supabase, userId),
     getDailyContextForAtlas(supabase, userId)
   ])
 
-  const prompt = buildAnalyzeTradePrompt(narrativaBruta, setupContext, dailyTrades)
+  const prompt = buildAnalyzeTradePrompt(narrativaBruta, setupContext, dailyContext)
   const parsed = await generateJsonContent<AnalyzeResult>({
     apiKey,
     prompt,

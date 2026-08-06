@@ -17,6 +17,7 @@ const TradeDetailModal = lazy(() => import('../components/TradeDetailModal'))
 const ImportProfitCsvModal = lazy(() => import('../components/ImportProfitCsvModal'))
 const DayIrrfChip = lazy(() => import('../components/DayIrrfChip'))
 const DayCostsChip = lazy(() => import('../components/DayCostsChip'))
+const DayDebriefChip = lazy(() => import('../components/DayDebriefChip'))
 
 import TradeDetailLoader from '../components/TradeDetailLoader'
 
@@ -47,6 +48,8 @@ function DiaryPage() {
     filterPreset,
     pregaoFiscalByDate,
     handlePregaoFiscalUpdated,
+    dayDebriefByDate,
+    handleDayDebriefUpdated,
     handleOpenImport,
     handleFilterChange,
     handleClearFilters,
@@ -316,6 +319,11 @@ function DiaryPage() {
                       <div className="date-separator-line" />
                       {group.dateKey ? (
                         <Suspense fallback={null}>
+                          <DayDebriefChip
+                            dateKey={group.dateKey}
+                            debriefRow={dayDebriefByDate[group.dateKey]}
+                            onUpdated={handleDayDebriefUpdated}
+                          />
                           <DayCostsChip
                             trades={group.trades}
                             dateKey={group.dateKey}

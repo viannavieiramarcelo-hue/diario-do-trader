@@ -36,3 +36,9 @@ export type DailyTradeRow = {
   aprendizado?: string | null
   datetime_saida?: string | null
 }
+
+/** Contexto do dia para o ATLAS: trades fechados + debrief O(1). */
+export type DailyContext = {
+  trades: DailyTradeRow[]
+  dayNote: string | null
+}

@@ -1,13 +1,13 @@
-import { ATLAS_FIELD_LIMITS, type DailyTradeRow, type SetupContext } from './constants.ts'
+import { ATLAS_FIELD_LIMITS, type DailyContext, type SetupContext } from './constants.ts'
 import { buildDailyContextBlock, buildSetupStandardizationBlock } from './setupMemory.ts'
 
 export function buildAnalyzeTradePrompt(
   narrativaBruta: string,
   setupContext: SetupContext,
-  dailyTrades: DailyTradeRow[]
+  dailyContext: DailyContext
 ): string {
   const setupBlock = buildSetupStandardizationBlock(setupContext)
-  const dailyContextBlock = buildDailyContextBlock(dailyTrades)
+  const dailyContextBlock = buildDailyContextBlock(dailyContext)
 
   return `Você é o ATLAS, mentor sênior de Price Action (metodologia Al Brooks) e psicologia de trading.
 

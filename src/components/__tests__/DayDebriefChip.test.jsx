@@ -1,0 +1,62 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import '@testing-library/jest-dom'
+
+import DayDebriefChip from '../DayDebriefChip'
+import { upsertDayDebriefNota } from '../../services/dayDebriefClient'
+
+jest.mock('../Toast', () => ({
+  useToast: () => ({
+    error: jest.fn(),
+    success: jest.fn(),
+    info: jest.fn(),
+    warning: jest.fn()
+  })
+}))
+
+describe('DayDebriefChip', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    upsertDayDebriefNota.mockResolvedValue({
+      success: true,
+      data: { dateKey: '2026-08-06', notaDia: 'Mercado lateral o dia todo.' }
+    })
+  })
+
+  it('mostra traço quando não há nota', () => {
+    render(<DayDebriefChip dateKey="2026-08-06" />)
+    expect(screen.getByText('Debrief')).toBeInTheDocument()
+    expect(screen.getByText('—')).toBeInTheDocument()
+  })
+
+  it('mostra prévia quando há nota', () => {
+    render(
+      <DayDebriefChip
+        dateKey="2026-08-06"
+        debriefRow={{ date_key: '2026-08-06', nota_dia: 'Perdi disciplina após o almoço.' }}
+      />
+    )
+    expect(screen.getByText(/Perdi disciplina/i)).toBeInTheDocument()
+  })
+
+  it('abre popover e salva nota', async () => {
+    const onUpdated = jest.fn()
+    render(<DayDebriefChip dateKey="2026-08-06" onUpdated={onUpdated} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Debrief/i }))
+    const textarea = screen.getByRole('textbox')
+    fireEvent.change(textarea, { target: { value: 'Mercado lateral o dia todo.' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }))
+
+    await waitFor(() => {
+      expect(upsertDayDebriefNota).toHaveBeenCalledWith(
+        '2026-08-06',
+        'Mercado lateral o dia todo.'
+      )
+      expect(onUpdated).toHaveBeenCalled()
+    })
+  })
+})

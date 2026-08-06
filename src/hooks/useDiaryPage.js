@@ -7,6 +7,7 @@ import {
   isTradeDetailLoaded,
   TRADE_DETAIL_EXTRA_FIELDS
 } from '@shared/trade/tradeColumns.js'
+import { useDayDebriefMap } from './useDayDebriefMap'
 import { usePregaoFiscalMap } from './usePregaoFiscalMap'
 import { applyAllFilters, normalizeSetupName } from '../utils/tradeFilters'
 import { toLocalDateKey } from '../utils/date'
@@ -51,6 +52,7 @@ export function useDiaryPage() {
   const { pregaoFiscalByDate, handlePregaoFiscalUpdated } = usePregaoFiscalMap(trades, {
     refreshTrades
   })
+  const { dayDebriefByDate, handleDayDebriefUpdated } = useDayDebriefMap(trades)
 
   const handleOpenImport = useCallback(() => {
     setIsImportOpen(true)
@@ -449,6 +451,8 @@ export function useDiaryPage() {
     filterPreset,
     pregaoFiscalByDate,
     handlePregaoFiscalUpdated,
+    dayDebriefByDate,
+    handleDayDebriefUpdated,
     handleOpenImport,
     handleFilterChange,
     handleClearFilters,
