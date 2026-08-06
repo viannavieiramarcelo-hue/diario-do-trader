@@ -452,66 +452,6 @@
   margin-top: 28px;
 }
 
-.import-csv-result-later {
-  display: block;
-  margin: 14px auto 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cor-texto-suave);
-  font-size: 0.8rem;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.import-csv-result-later:hover {
-  color: var(--cor-texto-secundario);
-}
-
-/* ===== Step: CATEGORIZE ===== */
-.import-csv-body--categorize {
-  align-items: stretch;
-  text-align: left;
-  padding: 24px 28px 28px;
-  overflow-y: auto;
-}
-
-.import-csv-categorize-head {
-  margin-bottom: 8px;
-}
-
-.import-csv-body--categorize h3 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--cor-texto);
-  margin: 0 0 6px;
-}
-
-.import-csv-categorize-meta {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
-  color: var(--cor-texto-secundario);
-}
-
-.import-csv-categorize-spinner {
-  margin: 24px auto;
-}
-
-.import-csv-skip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.import-csv-body--categorize .quick-complete {
-  margin-top: 12px;
-}
-
-.import-csv-body--categorize .import-csv-result-actions {
-  justify-content: flex-end;
-}
-
 /* ===== Spinner ===== */
 .import-csv-spinner {
   animation: import-csv-rotate 800ms linear infinite;

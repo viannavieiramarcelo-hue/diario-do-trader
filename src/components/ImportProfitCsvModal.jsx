@@ -4,7 +4,6 @@ import { FileText, X } from 'lucide-react'
 
 import { useImportProfitCsv } from '../hooks/useImportProfitCsv'
 import { IMPORT_CSV_STEP } from './importProfitCsv/constants'
-import ImportProfitCsvCategorizeStep from './importProfitCsv/ImportProfitCsvCategorizeStep'
 import ImportProfitCsvPreviewStep from './importProfitCsv/ImportProfitCsvPreviewStep'
 import ImportProfitCsvResultStep from './importProfitCsv/ImportProfitCsvResultStep'
 import ImportProfitCsvSelectStep from './importProfitCsv/ImportProfitCsvSelectStep'
@@ -20,15 +19,13 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
     importedCount,
     failedCount,
     isPartialImport,
-    importedIds,
     previewStats,
     resetState,
     handleSelectFile,
     handleFileInputChange,
     toggleSelection,
     toggleAll,
-    handleConfirmImport,
-    goToCategorize
+    handleConfirmImport
   } = useImportProfitCsv({ isOpen, onClose, onImported })
 
   if (!isOpen) return null
@@ -83,15 +80,9 @@ export default function ImportProfitCsvModal({ isOpen, onClose, onImported }) {
             importedCount={importedCount}
             failedCount={failedCount}
             isPartialImport={isPartialImport}
-            canCategorize={importedIds.length > 0}
             onClose={onClose}
             onImportMore={resetState}
-            onCategorize={goToCategorize}
           />
-        )}
-
-        {step === IMPORT_CSV_STEP.CATEGORIZE && (
-          <ImportProfitCsvCategorizeStep importedIds={importedIds} onClose={onClose} />
         )}
       </div>
     </div>,

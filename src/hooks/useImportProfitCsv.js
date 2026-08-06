@@ -42,7 +42,6 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
   const [importedCount, setImportedCount] = useState(0)
   const [failedCount, setFailedCount] = useState(0)
   const [isPartialImport, setIsPartialImport] = useState(false)
-  const [importedIds, setImportedIds] = useState([])
 
   const resetState = useCallback(() => {
     setStep(IMPORT_CSV_STEP.SELECT)
@@ -52,7 +51,6 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
     setImportedCount(0)
     setFailedCount(0)
     setIsPartialImport(false)
-    setImportedIds([])
   }, [])
 
   useEffect(() => {
@@ -180,7 +178,6 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
       setImportedCount(result.data.inserted)
       setFailedCount(result.data.failed?.length ?? 0)
       setIsPartialImport(Boolean(result.data.partial))
-      setImportedIds(Array.isArray(result.data.ids) ? result.data.ids : [])
       setStep(IMPORT_CSV_STEP.RESULT)
 
       if (result.data.partial) {
@@ -208,10 +205,6 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
     return computePreviewStats(parseResult, selectedIds)
   }, [parseResult, selectedIds])
 
-  const goToCategorize = useCallback(() => {
-    setStep(IMPORT_CSV_STEP.CATEGORIZE)
-  }, [])
-
   return {
     fileInputRef,
     step,
@@ -221,14 +214,12 @@ export function useImportProfitCsv({ isOpen, onClose, onImported }) {
     importedCount,
     failedCount,
     isPartialImport,
-    importedIds,
     previewStats,
     resetState,
     handleSelectFile,
     handleFileInputChange,
     toggleSelection,
     toggleAll,
-    handleConfirmImport,
-    goToCategorize
+    handleConfirmImport
   }
 }
