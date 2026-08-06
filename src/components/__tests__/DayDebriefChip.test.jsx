@@ -40,10 +40,10 @@ describe('DayDebriefChip', () => {
     })
   })
 
-  it('mostra traço quando não há nota', () => {
+  it('mostra só o rótulo quando não há nota', () => {
     render(<DayDebriefChip dateKey="2026-08-06" />)
-    expect(screen.getByText('Debrief')).toBeInTheDocument()
-    expect(screen.getByText('—')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Debrief/i })).toBeInTheDocument()
+    expect(screen.queryByText('—')).not.toBeInTheDocument()
   })
 
   it('mostra prévia quando há nota', () => {
