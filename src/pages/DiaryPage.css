@@ -454,6 +454,13 @@
   background-color: var(--cor-borda);
 }
 
+.date-separator-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .diary-empty-cta {
   margin-top: 20px;
   display: inline-flex;

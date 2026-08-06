@@ -1,5 +1,7 @@
 .day-irrf-chip-wrap {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
 }
 
@@ -7,6 +9,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  box-sizing: border-box;
+  min-height: 28px;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--cor-borda);
@@ -14,6 +18,7 @@
   color: var(--cor-texto-secundario);
   font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   transition:
     border-color 0.15s,

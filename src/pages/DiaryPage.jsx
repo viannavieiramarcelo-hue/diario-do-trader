@@ -341,25 +341,27 @@ function DiaryPage() {
                       )}
                       <div className="date-separator-line" />
                       {group.dateKey ? (
-                        <Suspense fallback={null}>
-                          <DayDebriefChip
-                            dateKey={group.dateKey}
-                            debriefRow={dayDebriefByDate[group.dateKey]}
-                            onUpdated={handleDayDebriefUpdated}
-                          />
-                          <DayCostsChip
-                            trades={group.trades}
-                            dateKey={group.dateKey}
-                            pregaoRow={pregaoFiscalByDate[group.dateKey]}
-                            onUpdated={handlePregaoFiscalUpdated}
-                          />
-                          <DayIrrfChip
-                            trades={group.trades}
-                            dateKey={group.dateKey}
-                            pregaoRow={pregaoFiscalByDate[group.dateKey]}
-                            onUpdated={handlePregaoFiscalUpdated}
-                          />
-                        </Suspense>
+                        <div className="date-separator-chips">
+                          <Suspense fallback={null}>
+                            <DayDebriefChip
+                              dateKey={group.dateKey}
+                              debriefRow={dayDebriefByDate[group.dateKey]}
+                              onUpdated={handleDayDebriefUpdated}
+                            />
+                            <DayCostsChip
+                              trades={group.trades}
+                              dateKey={group.dateKey}
+                              pregaoRow={pregaoFiscalByDate[group.dateKey]}
+                              onUpdated={handlePregaoFiscalUpdated}
+                            />
+                            <DayIrrfChip
+                              trades={group.trades}
+                              dateKey={group.dateKey}
+                              pregaoRow={pregaoFiscalByDate[group.dateKey]}
+                              onUpdated={handlePregaoFiscalUpdated}
+                            />
+                          </Suspense>
+                        </div>
                       ) : null}
                     </div>
                     {group.trades.map((trade) => (
