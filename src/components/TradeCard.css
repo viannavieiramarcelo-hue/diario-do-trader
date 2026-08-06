@@ -421,6 +421,15 @@
   max-width: 100%;
 }
 
+.trade-card__cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .trade-card__cta {
   flex-shrink: 0;
   margin: 0;
@@ -443,6 +452,18 @@
 .trade-card__cta:hover {
   background: var(--cor-acao-tinta-15);
   border-color: var(--cor-acao-ring);
+}
+
+.trade-card__cta--ghost {
+  background: transparent;
+  border-color: var(--cor-borda);
+  color: var(--cor-texto-secundario);
+}
+
+.trade-card__cta--ghost:hover {
+  background: var(--cor-fundo-hover);
+  border-color: var(--cor-borda-light);
+  color: var(--cor-texto);
 }
 
 /* ============ Seleção múltipla ============ */

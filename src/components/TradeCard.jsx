@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react'
+import React, { useMemo, useCallback, useState } from 'react'
 import PropTypes from 'prop-types'
 import { tradePropType } from '../types/tradePropTypes'
 import './TradeCard.css'
@@ -11,6 +11,7 @@ import {
 } from '../utils'
 import { isTradeIncomplete } from '../utils/tradeFilters'
 import { Check, Star, ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import TradeQuickComplete from './TradeQuickComplete'
 
 /**
  * Card do Diário — réplica do mockup dark premium:
@@ -56,10 +57,11 @@ TradeCardMoney.propTypes = {
 }
 
 /**
- * Corpo para trades incompletos (sem setup e/ou tags comportamentais):
- * box "Execução Quantitativa" com entrada/saída/tempo e CTA para completar.
+ * Corpo para trades incompletos (sem sinal comportamental):
+ * box "Execução Quantitativa" + caminho rápido inline (chips).
  */
-function QuantitativeTradeCard({ trade, result, resultSignal, onEdit }) {
+function QuantitativeTradeCard({ trade, result, resultSignal, onEdit, allowQuickComplete }) {
+  const [quickOpen, setQuickOpen] = useState(false)
   const duration =
     trade.datetime_entrada && trade.datetime_saida
       ? calculateDuration(trade.datetime_entrada, trade.datetime_saida)
@@ -87,22 +89,44 @@ function QuantitativeTradeCard({ trade, result, resultSignal, onEdit }) {
         </dl>
       </div>
 
+      {allowQuickComplete && quickOpen ? (
+        <TradeQuickComplete trade={trade} onOpenFull={onEdit} />
+      ) : null}
+
       <footer className="trade-card__result">
         <TradeCardMoney result={result} resultSignal={resultSignal} />
-        {typeof onEdit === 'function' ? (
-          <button
-            type="button"
-            className="trade-card__cta"
-            onClick={(event) => {
-              event.stopPropagation()
-              onEdit(trade)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
-            }}
-          >
-            Completar diário
-          </button>
+        {allowQuickComplete ? (
+          <div className="trade-card__cta-group">
+            <button
+              type="button"
+              className="trade-card__cta"
+              aria-expanded={quickOpen}
+              onClick={(event) => {
+                event.stopPropagation()
+                setQuickOpen((open) => !open)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+              }}
+            >
+              {quickOpen ? 'Recolher' : 'Completar em 10s'}
+            </button>
+            {typeof onEdit === 'function' && !quickOpen ? (
+              <button
+                type="button"
+                className="trade-card__cta trade-card__cta--ghost"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onEdit(trade)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+                }}
+              >
+                Diário completo
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </footer>
     </>
@@ -113,7 +137,8 @@ QuantitativeTradeCard.propTypes = {
   trade: tradePropType.isRequired,
   result: TradeCardMoney.propTypes.result,
   resultSignal: PropTypes.oneOf(['gain', 'loss', 'open', 'flat']).isRequired,
-  onEdit: PropTypes.func
+  onEdit: PropTypes.func,
+  allowQuickComplete: PropTypes.bool
 }
 
 /** Corpo completo: setup como título, contexto em prosa, tags e P&L. */
@@ -291,6 +316,7 @@ function TradeCard({
             result={result}
             resultSignal={resultSignal}
             onEdit={selectionMode ? undefined : onEdit}
+            allowQuickComplete={!selectionMode}
           />
         ) : (
           <NarrativeTradeCard trade={trade} result={result} resultSignal={resultSignal} />

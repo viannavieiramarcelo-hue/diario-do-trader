@@ -7,8 +7,10 @@ export default function ImportProfitCsvResultStep({
   importedCount,
   failedCount,
   isPartialImport,
+  canCategorize,
   onClose,
-  onImportMore
+  onImportMore,
+  onCategorize
 }) {
   const Icon = isPartialImport ? AlertTriangle : CheckCircle2
   const iconClass = isPartialImport
@@ -29,20 +31,30 @@ export default function ImportProfitCsvResultStep({
         </p>
       ) : (
         <p className="import-csv-help">
-          Os trades já aparecem no seu diário. Abra cada um para adicionar contexto, execução e
-          aprendizado pelo ATLAS. Informe os custos de cada pregão pelo chip «Custos» no cabeçalho
-          do dia — o<strong> IRRF é recalculado automaticamente</strong> conforme você ajusta os
-          custos.
+          Os trades já aparecem no diário. Em ~10 segundos por trade você marca setup, contexto,
+          emoção e se seguiu o plano — o suficiente para as métricas comportamentais. Textos longos e
+          prints ficam para depois.
         </p>
       )}
       <div className="import-csv-result-actions">
         <button type="button" className="btn-cancel" onClick={onImportMore}>
           Importar outro arquivo
         </button>
-        <button type="button" className="btn-primario" onClick={onClose}>
-          Concluir
-        </button>
+        {canCategorize && typeof onCategorize === 'function' ? (
+          <button type="button" className="btn-primario" onClick={onCategorize}>
+            Categorizar agora
+          </button>
+        ) : (
+          <button type="button" className="btn-primario" onClick={onClose}>
+            Concluir
+          </button>
+        )}
       </div>
+      {canCategorize && typeof onCategorize === 'function' ? (
+        <button type="button" className="import-csv-result-later" onClick={onClose}>
+          Deixar para depois
+        </button>
+      ) : null}
     </div>
   )
 }
@@ -51,6 +63,8 @@ ImportProfitCsvResultStep.propTypes = {
   importedCount: PropTypes.number.isRequired,
   failedCount: PropTypes.number.isRequired,
   isPartialImport: PropTypes.bool.isRequired,
+  canCategorize: PropTypes.bool,
   onClose: PropTypes.func.isRequired,
-  onImportMore: PropTypes.func.isRequired
+  onImportMore: PropTypes.func.isRequired,
+  onCategorize: PropTypes.func
 }
