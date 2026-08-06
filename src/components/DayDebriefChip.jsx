@@ -100,9 +100,9 @@ export default function DayDebriefChip({ dateKey, debriefRow, onUpdated }) {
         aria-haspopup="dialog"
         title="Debrief do dia — fechamento qualitativo em um único texto."
       >
-        <NotebookPen size={12} aria-hidden />
+        <NotebookPen size={12} className="day-debrief-chip__icon" aria-hidden />
         <span className="day-irrf-chip__label">Debrief</span>
-        <span className="day-irrf-chip__value">{hasNota ? preview : '—'}</span>
+        {hasNota ? <span className="day-irrf-chip__value">{preview}</span> : null}
       </button>
 
       {open ? (

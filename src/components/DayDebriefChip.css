@@ -1,12 +1,30 @@
 .day-debrief-chip {
-  max-width: 180px;
+  max-width: 220px;
+  align-items: center;
+  line-height: 1;
+}
+
+.day-debrief-chip__icon {
+  display: block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--cor-texto-suave);
+}
+
+.day-debrief-chip .day-irrf-chip__label,
+.day-debrief-chip .day-irrf-chip__value {
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
 }
 
 .day-debrief-chip .day-irrf-chip__value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 96px;
+  max-width: 110px;
+  font-weight: 600;
 }
 
 .day-debrief-chip--filled {
