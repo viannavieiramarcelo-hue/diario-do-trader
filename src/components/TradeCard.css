@@ -421,19 +421,30 @@
   max-width: 100%;
 }
 
+/* Incompleto: P&L numa linha, CTAs na seguinte — evita colisão no card estreito */
+.trade-card--quant .trade-card__result {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
 .trade-card__cta-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
-  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.trade-card__cta-group:has(> :only-child) {
+  grid-template-columns: 1fr;
 }
 
 .trade-card__cta {
-  flex-shrink: 0;
   margin: 0;
-  padding: 5px 10px;
+  min-width: 0;
+  width: 100%;
+  padding: 7px 10px;
   border: 1px solid var(--cor-acao-borda);
   border-radius: 999px;
   background: var(--cor-acao-bg-suave);
@@ -441,7 +452,11 @@
   font-size: var(--fs-2xs);
   font-weight: var(--font-semibold);
   letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
